@@ -100,7 +100,7 @@ def add_directional_boundaries(font, settings):
 
 
 def build_fonts(output, version, family=FAMILY, *, source=None, capital_spacing=False,
-                delimiter_revision=False, even_spread=False):
+                capital_shape_spacing=False, delimiter_revision=False, even_spread=False):
     recipe = json.loads(RECIPE_PATH.read_text())
     refinement = json.loads(SPACING_PATH.read_text())
     apply_compact_classes(recipe, refinement)
@@ -120,10 +120,12 @@ def build_fonts(output, version, family=FAMILY, *, source=None, capital_spacing=
         with release_font(raw, version, italic=bool(suffix), family=family) as font:
             add_wide_spacing(font, face, refinement["wide_neighbor_shift"])
             add_directional_boundaries(font, refinement["directional_boundaries"])
-            if capital_spacing:
-                from code_capital_spacing import apply_capital_spacing
+            if capital_spacing or capital_shape_spacing:
+                from code_capital_spacing import add_capital_shape_spacing, apply_capital_spacing
 
                 apply_capital_spacing(font, wider=True, smart=True)
+                if capital_shape_spacing:
+                    add_capital_shape_spacing(font)
             if delimiter_revision:
                 from code_delimiter_revision import apply_delimiter_revision
 
@@ -141,8 +143,11 @@ def main():
     parser.add_argument("--output", required=True, type=Path)
     parser.add_argument("--version", default="1.1.1")
     parser.add_argument("--capital-spacing", action="store_true")
+    parser.add_argument("--capital-shape-spacing", action="store_true",
+                        help="also fit round capitals and exposed uppercase edges")
     args = parser.parse_args()
-    build_fonts(args.output, args.version, capital_spacing=args.capital_spacing)
+    build_fonts(args.output, args.version, capital_spacing=args.capital_spacing,
+                capital_shape_spacing=args.capital_shape_spacing)
 
 
 if __name__ == "__main__":

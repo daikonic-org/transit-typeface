@@ -309,6 +309,71 @@ def spacing_classes(font, *, edge_fit):
     return dict(classes), dict(mixed)
 
 
+def minimum_pair_clearances(font, pairs):
+    clearances = dict.fromkeys(pairs, float("inf"))
+    names = sorted({name for pair in clearances for name in pair})
+    for rows in profiles(font, names, STRESS_LOCATIONS):
+        for left, right in clearances:
+            clearances[left, right] = min(clearances[left, right],
+                                          min(gaps(rows[left], rows[right]), default=0))
+    return clearances
+
+
+def add_capital_shape_spacing(font):
+    """Fit round caps toward open edges and draw exposed caps inward."""
+    ordinary, _ = spacing_classes(font, edge_fit=False)
+    edges = {
+        side: {name: form for (edge, upper, form), names in ordinary.items()
+               if edge == side and upper for name in names}
+        for side in ("Left", "Right")
+    }
+    compact = {"Inset", "OpenLow", "OpenHigh"}
+    round_shift, boundary_shift = 16, BOUNDARY_SHIFT
+    # Leave room for the existing capital spacing, texture placements from
+    # the opposite neighbor, and both edges of a two-letter identifier.
+    minimum = 56 + 32 + round_shift + 2 * boundary_shift
+    clearance = minimum_pair_clearances(font, product(edges["Right"], edges["Left"]))
+    caps = " ".join(sorted(edges["Left"]))
+    continued = " ".join(sorted(identifier_glyphs(font)))
+    lookups = []
+    for side, direction in (("Left", -1), ("Right", 1)):
+        other = "Right" if side == "Left" else "Left"
+        round_pairs, boundary_pairs = defaultdict(list), defaultdict(list)
+        for (left, right), gap in clearance.items():
+            if gap < minimum:
+                continue
+            target, neighbor = (right, left) if direction < 0 else (left, right)
+            boundary_pairs[target].append(neighbor)
+            if edges[side][target] == "Curved" and edges[other][neighbor] in compact:
+                round_pairs[target].append(neighbor)
+        for name, pairs, shift in (("Round", round_pairs, round_shift),
+                                   ("Boundary", boundary_pairs, boundary_shift)):
+            if not pairs:
+                continue
+            # Emit one rule for target glyphs that share the same safe neighbors.
+            groups = defaultdict(list)
+            for target, neighbors in pairs.items():
+                groups[tuple(sorted(neighbors))].append(target)
+            label = f"CapShape{name}{side}"
+            rows = [f"lookup {label} {{"]
+            if name == "Boundary":
+                start = "@CapShapeContinue @CapShapeUpper' @CapShapeUpper"
+                end = "@CapShapeUpper @CapShapeUpper' @CapShapeContinue"
+                rows.append(f"ignore pos {end if direction < 0 else start};")
+            for neighbors, targets in sorted(groups.items()):
+                target = f"[{' '.join(sorted(targets))}]' <{direction * shift} 0 0 0>"
+                neighbor = f"[{' '.join(neighbors)}]"
+                context = (neighbor, target) if direction < 0 else (target, neighbor)
+                rows.append(f"pos {' '.join(context)};")
+            rows.append(f"}} {label};")
+            lookups.extend(rows)
+    if lookups:
+        add_features(font, "\n".join([
+            *LANGUAGES, f"@CapShapeUpper = [{caps}];", f"@CapShapeContinue = [{continued}];",
+            "feature calt {", *lookups, "} calt;",
+        ]))
+
+
 def add_spacing(font, *, edge_fit=False, smart=False):
     ordinary, mixed = spacing_classes(font, edge_fit=edge_fit)
     classes = ordinary | mixed
@@ -323,15 +388,9 @@ def add_spacing(font, *, edge_fit=False, smart=False):
         for left, right in product(mixed, repeat=2)
         if left[0] == "Right" and right[0] == "Left" and left[1] != right[1]
     }
-    glyph_gaps = {
-        (a, b): float("inf")
-        for left, right in pairs
-        for a, b in product(classes[left], classes[right])
-    }
-    all_names = sorted({name for pair in glyph_gaps for name in pair})
-    for rows in profiles(font, all_names, STRESS_LOCATIONS):
-        for a, b in glyph_gaps:
-            glyph_gaps[a, b] = min(glyph_gaps[a, b], min(gaps(rows[a], rows[b]), default=0))
+    glyph_gaps = minimum_pair_clearances(
+        font, (pair for left, right in pairs for pair in product(classes[left], classes[right])),
+    )
 
     def clearance(left, right):
         return min(glyph_gaps[a, b] for a, b in product(left, right))
