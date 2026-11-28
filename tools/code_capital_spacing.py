@@ -38,6 +38,7 @@ FAMILY = "Daikonic Transit Code Capitals"
 STEM = FAMILY.replace(" ", "")
 CELL = 600
 RECEIVERS = "MW"
+ROUND_RECEIVERS = "O"
 COMPACT_CAPITALS = "PSL"
 TERMINAL_EDITS = {"R": ("foot", 18), "K": ("arm", -12)}
 EDITED_CAPITALS = COMPACT_CAPITALS + "B" + "".join(TERMINAL_EDITS)
@@ -177,13 +178,14 @@ def widen_compact_capitals(font):
         font["hmtx"][name] = font["hmtx"][name][0], glyf[name].xMin
 
 
-def texture_donors(font):
+def texture_donors(font, receivers=RECEIVERS):
     names = names_with_alternates(font, DONORS)
     # Keep tall neighbors distinct. A receiver should never donate based on
     # clearance measured against its narrower base drawing.
-    names = [name for name in names if name.partition(".texture.")[0] not in RECEIVERS]
-    pairs = {(side, receiver): set(names) for side, receiver in product(("Left", "Right"), RECEIVERS)}
-    for rows in profiles(font, names + list(RECEIVERS), STRESS_LOCATIONS):
+    excluded = set(RECEIVERS + receivers)
+    names = [name for name in names if name.partition(".texture.")[0] not in excluded]
+    pairs = {(side, receiver): set(names) for side, receiver in product(("Left", "Right"), receivers)}
+    for rows in profiles(font, names + list(receivers), STRESS_LOCATIONS):
         for (side, receiver), candidates in pairs.items():
             for candidate in tuple(candidates):
                 order = (candidate, receiver) if side == "Left" else (receiver, candidate)
@@ -193,11 +195,11 @@ def texture_donors(font):
     return {key: sorted(values, key=font.getGlyphID) for key, values in pairs.items()}
 
 
-def receiver_drawings(font):
+def receiver_drawings(font, receivers):
     locations, model, default = designspace(font)
     shear = -tan(radians(font["post"].italicAngle))
     aliases = {}
-    for letter in RECEIVERS:
+    for letter in receivers:
         drawings = []
         for location in locations:
             glyphs = font.getGlyphSet(location=location)
@@ -229,13 +231,13 @@ def receiver_drawings(font):
     inherited_positions(font, aliases)
 
 
-def add_texture(font, donors):
-    receiver_drawings(font)
+def add_texture(font, donors, receivers=RECEIVERS):
+    receiver_drawings(font, receivers)
     marks = {name for cp, name in font.getBestCmap().items() if category(chr(cp)).startswith("M")}
     marks.update(name for name, kind in font["GDEF"].table.GlyphClassDef.classDefs.items() if kind == 3)
     mark_class = f"@CapTextureMarks = [{' '.join(sorted(marks))}];"
     definitions, lookups, restore = [mark_class], [], []
-    for letter in RECEIVERS:
+    for letter in receivers:
         left, right = (f"@Cap{letter}{side}" for side in ("Left", "Right"))
         for side, cls in (("Left", left), ("Right", right)):
             definitions.append(f"{cls} = [{' '.join(donors[side, letter])}];")
@@ -256,7 +258,7 @@ def add_texture(font, donors):
             f"pos {middle}' <{shift} 0 0 0> {right};",
             f"}} CapPlace{letter};",
         ])
-    calls = " ".join(f"lookup CapTexture{c}; lookup CapPlace{c};" for c in RECEIVERS)
+    calls = " ".join(f"lookup CapTexture{c}; lookup CapPlace{c};" for c in receivers)
     add_features(font, "\n".join([
         *LANGUAGES, *definitions, *lookups,
         f"feature calt {{ {calls} }} calt;",
@@ -328,10 +330,10 @@ def add_capital_shape_spacing(font):
         for side in ("Left", "Right")
     }
     compact = {"Inset", "OpenLow", "OpenHigh"}
-    round_shift, boundary_shift = 16, BOUNDARY_SHIFT
     # Leave room for the existing capital spacing, texture placements from
     # the opposite neighbor, and both edges of a two-letter identifier.
-    minimum = 56 + 32 + round_shift + 2 * boundary_shift
+    reserved = 56 + 32
+    tiers = ((28, 16), (16, BOUNDARY_SHIFT))
     clearance = minimum_pair_clearances(font, product(edges["Right"], edges["Left"]))
     caps = " ".join(sorted(edges["Left"]))
     continued = " ".join(sorted(identifier_glyphs(font)))
@@ -340,27 +342,28 @@ def add_capital_shape_spacing(font):
         other = "Right" if side == "Left" else "Left"
         round_pairs, boundary_pairs = defaultdict(list), defaultdict(list)
         for (left, right), gap in clearance.items():
-            if gap < minimum:
+            strength = next(((curve, edge) for curve, edge in tiers if gap >= reserved + curve + 2 * edge), None)
+            if strength is None:
                 continue
+            round_shift, boundary_shift = strength
             target, neighbor = (right, left) if direction < 0 else (left, right)
-            boundary_pairs[target].append(neighbor)
+            boundary_pairs[target, boundary_shift].append(neighbor)
             if edges[side][target] == "Curved" and edges[other][neighbor] in compact:
-                round_pairs[target].append(neighbor)
-        for name, pairs, shift in (("Round", round_pairs, round_shift),
-                                   ("Boundary", boundary_pairs, boundary_shift)):
+                round_pairs[target, round_shift].append(neighbor)
+        for name, pairs in (("Round", round_pairs), ("Boundary", boundary_pairs)):
             if not pairs:
                 continue
             # Emit one rule for target glyphs that share the same safe neighbors.
             groups = defaultdict(list)
-            for target, neighbors in pairs.items():
-                groups[tuple(sorted(neighbors))].append(target)
+            for (target, shift), neighbors in pairs.items():
+                groups[shift, tuple(sorted(neighbors))].append(target)
             label = f"CapShape{name}{side}"
             rows = [f"lookup {label} {{"]
             if name == "Boundary":
                 start = "@CapShapeContinue @CapShapeUpper' @CapShapeUpper"
                 end = "@CapShapeUpper @CapShapeUpper' @CapShapeContinue"
                 rows.append(f"ignore pos {end if direction < 0 else start};")
-            for neighbors, targets in sorted(groups.items()):
+            for (shift, neighbors), targets in sorted(groups.items()):
                 target = f"[{' '.join(sorted(targets))}]' <{direction * shift} 0 0 0>"
                 neighbor = f"[{' '.join(neighbors)}]"
                 context = (neighbor, target) if direction < 0 else (target, neighbor)
@@ -517,6 +520,10 @@ def apply_capital_spacing(font, *, wider=False, smart=False):
     add_texture(font, donors)
     spacing = add_spacing(font, edge_fit=wider, smart=smart)
     return spacing | {"texture_donors": {"".join(key): values for key, values in donors.items()}}
+
+
+def add_round_capital_texture(font):
+    add_texture(font, texture_donors(font, ROUND_RECEIVERS), ROUND_RECEIVERS)
 
 
 def build(source, target, *, wider=False, smart=False):

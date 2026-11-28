@@ -121,10 +121,13 @@ def build_fonts(output, version, family=FAMILY, *, source=None, capital_spacing=
             add_wide_spacing(font, face, refinement["wide_neighbor_shift"])
             add_directional_boundaries(font, refinement["directional_boundaries"])
             if capital_spacing or capital_shape_spacing:
-                from code_capital_spacing import add_capital_shape_spacing, apply_capital_spacing
+                from code_capital_spacing import (
+                    add_capital_shape_spacing, add_round_capital_texture, apply_capital_spacing,
+                )
 
                 apply_capital_spacing(font, wider=True, smart=True)
                 if capital_shape_spacing:
+                    add_round_capital_texture(font)
                     add_capital_shape_spacing(font)
             if delimiter_revision:
                 from code_delimiter_revision import apply_delimiter_revision
@@ -144,7 +147,7 @@ def main():
     parser.add_argument("--version", default="1.1.1")
     parser.add_argument("--capital-spacing", action="store_true")
     parser.add_argument("--capital-shape-spacing", action="store_true",
-                        help="also fit round capitals and exposed uppercase edges")
+                        help="also fit round capitals, heal O texture, and adjust exposed uppercase edges")
     args = parser.parse_args()
     build_fonts(args.output, args.version, capital_spacing=args.capital_spacing,
                 capital_shape_spacing=args.capital_shape_spacing)
