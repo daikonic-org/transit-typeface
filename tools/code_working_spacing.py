@@ -1,6 +1,7 @@
 """Build the current Code spacing previews from the reviewed source recipe."""
 
 from argparse import ArgumentParser
+from itertools import chain, product
 import json
 from pathlib import Path
 
@@ -63,26 +64,36 @@ def add_wide_spacing(font, face, amount):
 
 
 def add_directional_boundaries(font, settings):
-    convex_left = settings["convex_left"]
-    convex_right = settings["convex_right"]
-    concave_left = settings["concave_left"]
-    concave_right = settings["concave_right"]
+    from code_capital_spacing import minimum_pair_clearances
+
+    convex_left, convex_right, concave_left, concave_right = (
+        glyph_class(font, settings[group])
+        for group in ("convex_left", "convex_right", "concave_left", "concave_right")
+    )
+    pairs = chain(product(convex_right.split(), concave_left.split()),
+                  product(concave_right.split(), convex_left.split()))
     amount = settings["shift"]
     shared = amount // 2
+    # Leave 35 units of clearance and room for the earlier placement pass.
+    minimum = 35 + 24 + amount
+    blocked = sorted(pair for pair, gap in minimum_pair_clearances(font, pairs).items() if gap < minimum)
+    block_start = "\n".join(f"ignore pos {left}' {right};" for left, right in blocked)
+    block_end = "\n".join(f"ignore pos {left} {right}';" for left, right in blocked)
     continued = " ".join(sorted(identifier_glyphs(font)))
     add_features(font, f"""
         languagesystem DFLT dflt;
         languagesystem latn dflt;
         @Identifier = [{continued}];
-        @ConvexLeft = [{glyph_class(font, convex_left)}];
-        @ConvexRight = [{glyph_class(font, convex_right)}];
-        @ConcaveLeft = [{glyph_class(font, concave_left)}];
-        @ConcaveRight = [{glyph_class(font, concave_right)}];
-        @TouchLeft = [{glyph_class(font, convex_right + concave_right)}];
-        @TouchRight = [{glyph_class(font, convex_left + concave_left)}];
+        @ConvexLeft = [{convex_left}];
+        @ConvexRight = [{convex_right}];
+        @ConcaveLeft = [{concave_left}];
+        @ConcaveRight = [{concave_right}];
+        @TouchLeft = [{convex_right} {concave_right}];
+        @TouchRight = [{convex_left} {concave_left}];
         feature calt {{
             lookup DirectionalStart {{
                 ignore pos @Identifier @TouchLeft' @TouchRight;
+                {block_start}
                 pos @ConvexRight' <{amount} 0 0 0> @ConcaveLeft @Identifier;
                 pos @ConcaveRight' <{amount} 0 0 0> @ConvexLeft @Identifier;
                 pos @ConvexRight' <{shared} 0 0 0> @ConcaveLeft;
@@ -90,6 +101,7 @@ def add_directional_boundaries(font, settings):
             }} DirectionalStart;
             lookup DirectionalEnd {{
                 ignore pos @TouchLeft @TouchRight' @Identifier;
+                {block_end}
                 pos @Identifier @ConvexRight @ConcaveLeft' <-{amount} 0 0 0>;
                 pos @Identifier @ConcaveRight @ConvexLeft' <-{amount} 0 0 0>;
                 pos @ConvexRight @ConcaveLeft' <-{shared} 0 0 0>;
