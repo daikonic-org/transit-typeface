@@ -1,13 +1,15 @@
 """Build the current Code spacing previews from the reviewed source recipe."""
 
 from argparse import ArgumentParser
+from collections import defaultdict
 from itertools import chain, product
 import json
 from pathlib import Path
+from string import ascii_letters
 
 from bundle_release import sanitize
 from check_code_rebuild import RECIPE_PATH, ROOT
-from code_boundary_spacing import identifier_glyphs
+from code_boundary_spacing import add_inward_boundary_spacing
 from code_gpos_compaction import DOTS, FEATURE, FAMILY as LAYOUT_FAMILY, build
 from code_width import verify_width
 from font_feature_tools import add_features
@@ -66,53 +68,41 @@ def add_wide_spacing(font, face, amount):
 def add_directional_boundaries(font, settings):
     from code_capital_spacing import minimum_pair_clearances
 
-    convex_left, convex_right, concave_left, concave_right = (
-        glyph_class(font, settings[group])
-        for group in ("convex_left", "convex_right", "concave_left", "concave_right")
-    )
-    pairs = chain(product(convex_right.split(), concave_left.split()),
-                  product(concave_right.split(), convex_left.split()))
+    groups = [
+        (glyph_class(font, settings[left]).split(), glyph_class(font, settings[right]).split())
+        for left, right in (("convex_right", "concave_left"), ("concave_right", "convex_left"))
+    ]
+    pairs = chain.from_iterable(product(left, right) for left, right in groups)
     amount = settings["shift"]
-    shared = amount // 2
     # Leave 35 units of clearance and room for the earlier placement pass.
     minimum = 35 + 24 + amount
     blocked = sorted(pair for pair, gap in minimum_pair_clearances(font, pairs).items() if gap < minimum)
-    block_start = "\n".join(f"ignore pos {left}' {right};" for left, right in blocked)
-    block_end = "\n".join(f"ignore pos {left} {right}';" for left, right in blocked)
-    continued = " ".join(sorted(identifier_glyphs(font)))
-    add_features(font, f"""
-        languagesystem DFLT dflt;
-        languagesystem latn dflt;
-        @Identifier = [{continued}];
-        @ConvexLeft = [{convex_left}];
-        @ConvexRight = [{convex_right}];
-        @ConcaveLeft = [{concave_left}];
-        @ConcaveRight = [{concave_right}];
-        @TouchLeft = [{convex_right} {concave_right}];
-        @TouchRight = [{convex_left} {concave_left}];
-        feature calt {{
-            lookup DirectionalStart {{
-                ignore pos @Identifier @TouchLeft' @TouchRight;
-                {block_start}
-                pos @ConvexRight' <{amount} 0 0 0> @ConcaveLeft @Identifier;
-                pos @ConcaveRight' <{amount} 0 0 0> @ConvexLeft @Identifier;
-                pos @ConvexRight' <{shared} 0 0 0> @ConcaveLeft;
-                pos @ConcaveRight' <{shared} 0 0 0> @ConvexLeft;
-            }} DirectionalStart;
-            lookup DirectionalEnd {{
-                ignore pos @TouchLeft @TouchRight' @Identifier;
-                {block_end}
-                pos @Identifier @ConvexRight @ConcaveLeft' <-{amount} 0 0 0>;
-                pos @Identifier @ConcaveRight @ConvexLeft' <-{amount} 0 0 0>;
-                pos @ConvexRight @ConcaveLeft' <-{shared} 0 0 0>;
-                pos @ConcaveRight @ConvexLeft' <-{shared} 0 0 0>;
-            }} DirectionalEnd;
-        }} calt;
-    """)
+    add_inward_boundary_spacing(font, "Directional", groups, amount, blocked=blocked)
+
+
+def add_narrow_boundary_spacing(font, face, amount):
+    from code_capital_spacing import minimum_pair_clearances
+
+    narrow = glyph_class(font, face["classes"]["WidthNarrow"]).split()
+    letters = glyph_class(font, ascii_letters).split()
+    pairs = chain(product(narrow, letters), product(letters, narrow))
+    # Reserve ink clearance after the width, directional, and capital passes.
+    minimum = 48 + 32 + amount
+    neighbors = defaultdict(list)
+    for (left, right), gap in minimum_pair_clearances(font, pairs).items():
+        if gap >= minimum:
+            neighbors[left].append(right)
+    classes = defaultdict(list)
+    for left, right in neighbors.items():
+        classes[tuple(sorted(right))].append(left)
+    groups = [(sorted(left), right) for right, left in sorted(classes.items())]
+    if groups:
+        add_inward_boundary_spacing(font, "NarrowBoundary", groups, amount, contextual=True)
 
 
 def build_fonts(output, version, family=FAMILY, *, source=None, capital_spacing=False,
-                capital_shape_spacing=False, delimiter_revision=False, even_spread=False):
+                capital_shape_spacing=False, narrow_boundary_spacing=False,
+                delimiter_revision=False, even_spread=False):
     recipe = json.loads(RECIPE_PATH.read_text())
     refinement = json.loads(SPACING_PATH.read_text())
     apply_compact_classes(recipe, refinement)
@@ -147,6 +137,8 @@ def build_fonts(output, version, family=FAMILY, *, source=None, capital_spacing=
                 apply_delimiter_revision(font)
             if even_spread:
                 fit_spread_boundaries(font, DOTS, FEATURE)
+            if narrow_boundary_spacing:
+                add_narrow_boundary_spacing(font, face, refinement["narrow_boundary_shift"])
             sanitize(font)
             verify_width(font, recipe["alphabet_review"]["cell"])
             font.save(target)
@@ -160,9 +152,12 @@ def main():
     parser.add_argument("--capital-spacing", action="store_true")
     parser.add_argument("--capital-shape-spacing", action="store_true",
                         help="also fit round capitals, heal O texture, and adjust exposed uppercase edges")
+    parser.add_argument("--narrow-boundary-spacing", action="store_true",
+                        help="fit exposed pairs that include a narrow lowercase letter")
     args = parser.parse_args()
     build_fonts(args.output, args.version, capital_spacing=args.capital_spacing,
-                capital_shape_spacing=args.capital_shape_spacing)
+                capital_shape_spacing=args.capital_shape_spacing,
+                narrow_boundary_spacing=args.narrow_boundary_spacing)
 
 
 if __name__ == "__main__":

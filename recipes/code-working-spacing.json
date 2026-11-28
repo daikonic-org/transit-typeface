@@ -1,6 +1,7 @@
 {
   "compact": "vwy",
   "wide_neighbor_shift": 12,
+  "narrow_boundary_shift": 8,
   "directional_boundaries": {
     "convex_left": "adeijloqs",
     "convex_right": "beijlops",

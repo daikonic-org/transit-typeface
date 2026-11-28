@@ -29,6 +29,30 @@ def split_boundary_shift(start, end):
     return (start // 2, end // 2) if start and end else (start, end)
 
 
+def add_inward_boundary_spacing(font, label, groups, amount, *, blocked=(), contextual=False):
+    """Shift the exposed glyph in each eligible identifier-edge pair."""
+    continued = " ".join(sorted(identifier_glyphs(font, contextual=contextual)))
+    edges = " ".join(sorted({glyph for pair in groups for group in pair for glyph in group}))
+    classes = [tuple(f"[{' '.join(group)}]" for group in pair) for pair in groups]
+    shared = amount // 2
+    start = [f"ignore pos @{label}Continue @{label}Edge' @{label}Edge;"]
+    end = [f"ignore pos @{label}Edge @{label}Edge' @{label}Continue;"]
+    start.extend(f"ignore pos {left}' {right};" for left, right in blocked)
+    end.extend(f"ignore pos {left} {right}';" for left, right in blocked)
+    start.extend(f"pos {left}' <{amount} 0 0 0> {right} @{label}Continue;" for left, right in classes)
+    end.extend(f"pos @{label}Continue {left} {right}' <-{amount} 0 0 0>;" for left, right in classes)
+    start.extend(f"pos {left}' <{shared} 0 0 0> {right};" for left, right in classes)
+    end.extend(f"pos {left} {right}' <-{shared} 0 0 0>;" for left, right in classes)
+    add_features(font, "\n".join([
+        "languagesystem DFLT dflt;", "languagesystem latn dflt;",
+        f"@{label}Continue = [{continued}];", f"@{label}Edge = [{edges}];",
+        "feature calt {",
+        f"lookup {label}Start {{", *start, f"}} {label}Start;",
+        f"lookup {label}End {{", *end, f"}} {label}End;",
+        "} calt;",
+    ]))
+
+
 def boundary_rules(font, settings):
     cmap = font.getBestCmap()
     rows = [(cmap[ord(left)], cmap[ord(right)], start, end)
