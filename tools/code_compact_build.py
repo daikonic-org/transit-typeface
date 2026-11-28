@@ -86,6 +86,7 @@ def verify_compact(font, path, recipe, weights):
             ink = raw_outline(glyphs, DIRECT[token])
             first, second = sorted(box for box in (c.bounds for c in ink.contours) if box[1] < 0)
             assert second[0] - first[2] >= settings["access_dot_gap"] - .5, (weight, token, first, second)
+            assert first[1::2] == second[1::2], (weight, token, first, second)
         for name in CONTEXT_PAIRS.values():
             first, second = raw_outline(glyphs, name).contours
             assert pathops.op(first, second, pathops.PathOp.INTERSECTION).area == 0, (weight, name)

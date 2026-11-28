@@ -21,7 +21,7 @@ def dot_at(x, y, sx=1):
     return DOT, (sx, 0, 0, 1, otRound(x), otRound(y))
 
 
-def sentence_mark(font, name, radius, clearance, cell):
+def sentence_mark(font, name, radius, clearance, cell, period_y):
     """Keep the cap or descender end fixed and open a gap above or below the dot."""
     glyf = font["glyf"]
     body, old_dot = glyf[name].components
@@ -30,20 +30,21 @@ def sentence_mark(font, name, radius, clearance, cell):
     left, bottom, right, top = outline_bounds(ink, glyf)
     center_x = (left + right) / 2
     shift_x = cell / 2 - center_x - body.x
+    dot_y = old_dot.y if name.endswith("down") else period_y
     if name.endswith("down"):
         fixed = bottom
         moving = top
-        target = min(top, old_dot.y - radius - clearance - body.y)
+        target = min(top, dot_y - radius - clearance - body.y)
     else:
         fixed = top
         moving = bottom
-        target = max(bottom, old_dot.y + radius + clearance - body.y)
+        target = max(bottom, dot_y + radius + clearance - body.y)
     factor = (fixed - target) / (fixed - moving)
     for index, (x, y) in enumerate(ink.coordinates):
         ink.coordinates[index] = (x, otRound(fixed + (y - fixed) * factor))
     refresh_bounds(font, donor)
     install_components(font, name, [(donor, (1, 0, 0, 1, otRound(body.x + shift_x), body.y)),
-                                    dot_at(old_dot.x + shift_x, old_dot.y)], cell)
+                                    dot_at(old_dot.x + shift_x, dot_y)], cell)
 
 
 def build_compound_punctuation(font, cell, settings):
@@ -205,5 +206,5 @@ def build_diamond_punctuation(font, recipe):
     _, mid_y = center(outline_bounds(glyf["periodcentered"], glyf))
     install_components(font, "periodcentered", [dot_at(cell / 2, mid_y)], cell)
     for name in ("exclam", "question", "exclamdown", "questiondown"):
-        sentence_mark(font, name, radius, settings["sentence_dot_clearance"], cell)
+        sentence_mark(font, name, radius, settings["sentence_dot_clearance"], cell, period_y)
     build_compound_punctuation(font, cell, settings)
