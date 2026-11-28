@@ -15,8 +15,8 @@ from glyph_proof import collect_inline_proof, viewer_sections
 
 TOOLS = Path(__file__).resolve().parent
 EXAMPLES = {
-    "sans": "Wayfinding",
-    "system": "Legend",
+    "sans": "Wayfinding\nG H K W X a q g  fi fl  ← →",
+    "system": "Legend\nfi fl    111   248   888\nWag  ← →",
     "code": "fn trim_width<'a>(input: &'a str) -> Vec<&'a str> {\n"
             "    input.split_whitespace().collect::<Vec<_>>()\n}"
             "\n\nexit  hexit  window  windows  sweep"
@@ -28,8 +28,50 @@ EXAMPLES = {
             "\nobj?.field  ref!.value"
             "\n\nVec<>T  a <> b  Vec<Vec<>>  f((x))"
             "\n([{x}])  [[...items]]  f(x,...rest)  f(x, ...rest)"
-            "\n->  <-  <->  =>  <=>",
+            "\n->  <-  <->  =>  <=>  ==  !=  ===  !=="
+            "\n<>  []  [<>]  !p  ff  tt  ll",
 }
+
+# CSS and the Latin shaping engines used by the supported editors enable these by default.
+DEFAULT_FEATURES = {"calt", "ccmp", "clig", "kern", "liga", "locl", "mark", "mkmk", "rlig", "rvrn"}
+FEATURE_LABELS = {
+    "aalt": "Access alternates",
+    "calt": "Contextual alternates",
+    "case": "Case-sensitive forms",
+    "ccmp": "Glyph composition",
+    "clig": "Contextual ligatures",
+    "dlig": "Discretionary ligatures",
+    "kern": "Kerning",
+    "liga": "Standard ligatures",
+    "locl": "Localized forms",
+    "mark": "Mark positioning",
+    "mkmk": "Mark-to-mark positioning",
+    "ordn": "Ordinals",
+    "pnum": "Proportional figures",
+    "rlig": "Required ligatures",
+    "rvrn": "Required variation alternates",
+    "sinf": "Scientific inferiors",
+    "subs": "Subscript",
+    "sups": "Superscript",
+    "tnum": "Tabular figures",
+}
+
+
+def proof_features(font):
+    features = {}
+    for table in ("GSUB", "GPOS"):
+        if table not in font or font[table].table.FeatureList is None:
+            continue
+        for record in font[table].table.FeatureList.FeatureRecord:
+            tag = record.FeatureTag
+            name_id = getattr(record.Feature.FeatureParams, "UINameID", None)
+            name = font["name"].getDebugName(name_id) if name_id is not None else None
+            if name or tag not in features:
+                features[tag] = name or FEATURE_LABELS.get(tag, f"OpenType {tag}")
+    return [
+        {"tag": tag, "label": label, "default": tag in DEFAULT_FEATURES}
+        for tag, label in sorted(features.items())
+    ]
 
 
 def build_site(output, *, include_current_code=False):
@@ -51,16 +93,18 @@ def build_site(output, *, include_current_code=False):
         for variant, source in (("upright", upright), ("italic", italic)):
             directory = output / key / variant
             directory.mkdir(parents=True, exist_ok=True)
-            groups, comparison = collect_inline_proof(source)
+            with TTFont(source, recalcTimestamp=False) as font:
+                if key == "system" and variant == "upright":
+                    font.flavor = "woff2"
+                    font.save(assets / (source.stem + ".woff2"))
+                features = proof_features(font)
+                groups, comparison = collect_inline_proof(font)
             (directory / "proof.json").write_text(json.dumps({
                 "groups": groups,
                 "comparison": comparison,
+                "features": features,
                 "example": EXAMPLES[key],
             }, separators=(",", ":")) + "\n")
-            if key == "system" and variant == "upright":
-                with TTFont(source, recalcTimestamp=False) as font:
-                    font.flavor = "woff2"
-                    font.save(assets / (source.stem + ".woff2"))
     choices = []
     for key, config in families.items():
         label = key.title()
@@ -76,7 +120,7 @@ def build_site(output, *, include_current_code=False):
     template = Template((TOOLS / "proof_site.html").read_text())
     (output / "index.html").write_text(template.substitute(
         choices="".join(choices), version=escape(RECIPE["version"]), tag=escape(RECIPE["tag"]),
-        **viewer_sections(),
+        **viewer_sections(proof_controls=(TOOLS / "proof_site_controls.html").read_text().rstrip()),
     ))
 
 

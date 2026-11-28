@@ -365,5 +365,9 @@ function createAxisComparison(config, svg, refresh, {scrollLines = false} = {}) 
     textSamples.replaceChildren();
   }
 
-  return {active: () => loaded && changed(), render, renderRows, setTextMode, dispose};
+  function getAxisSelection() {
+    return {tag: axis.value, spec: axes[axis.value], values: {...values}};
+  }
+
+  return {active: () => loaded && changed(), render, renderRows, setTextMode, getAxisSelection, dispose};
 }

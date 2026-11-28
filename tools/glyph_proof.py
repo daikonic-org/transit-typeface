@@ -330,23 +330,21 @@ def json_for_script(value):
     return json.dumps(value).replace("<", "\\u003c")
 
 
-def viewer_sections(sample="Legend"):
+def viewer_sections(sample="Legend", *, proof_controls=""):
     return {
         "base_style": Template((TEMPLATES / "glyph_proof_base.css").read_text()).substitute(width=WIDTH),
         "sample_controls": Template((TEMPLATES / "glyph_proof_sample.html").read_text().rstrip()).substitute(
-            sample=escape(sample),
+            sample=escape(sample), proof_controls=proof_controls,
         ),
     }
 
 
-def collect_inline_proof(source):
-    with TTFont(source) as font:
-        family = font["name"].getBestFamilyName()
-        location, weights = proof_instances(font, {})
-        groups = {title: [{"name": name, "label": label} for name, label in entries]
-                  for title, entries in inventory(font)}
-        comparison = axis_comparison(font, family, location, weights, groups)
-    return groups, comparison
+def collect_inline_proof(font):
+    family = font["name"].getBestFamilyName()
+    location, weights = proof_instances(font, {})
+    groups = {title: [{"name": name, "label": label} for name, label in entries]
+              for title, entries in inventory(font)}
+    return groups, axis_comparison(font, family, location, weights, groups)
 
 
 def write_viewer(output, title, pages, pdfs, *, rows, comparison, sample="Legend"):

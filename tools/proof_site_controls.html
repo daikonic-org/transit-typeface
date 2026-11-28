@@ -1,0 +1,26 @@
+    <div class="proof-controls">
+      <details class="proof-panel">
+        <summary>OpenType features <span id="feature-count"></span></summary>
+        <p class="panel-note" id="feature-note"></p>
+        <div id="proof-features" class="feature-list"></div>
+        <button type="button" id="reset-features">Reset features</button>
+      </details>
+      <details class="proof-panel">
+        <summary id="configuration-heading">Configuration</summary>
+        <div class="control configuration-controls">
+          <div id="editor-control" class="control" hidden>
+            <label for="configuration-editor">Editor</label>
+            <select id="configuration-editor">
+              <option value="vscode">VS Code</option>
+              <option value="zed">Zed</option>
+            </select>
+          </div>
+          <label for="configuration-preset" id="configuration-axis"></label>
+          <select id="configuration-preset"></select>
+          <button type="button" id="copy-configuration">Copy</button>
+          <span id="copy-status" role="status"></span>
+        </div>
+        <p class="panel-note" id="configuration-note"></p>
+        <pre id="configuration-output" tabindex="0" aria-labelledby="configuration-heading"></pre>
+      </details>
+    </div>

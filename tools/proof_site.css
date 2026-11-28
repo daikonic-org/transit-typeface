@@ -71,6 +71,47 @@ input[type="checkbox"] { accent-color: var(--brand); }
 .text-sample { border-color: var(--subtle); }
 .text-sample-label { color: var(--quiet); font-weight: 400; }
 #sample-text { background: var(--raised); }
+.proof-controls { display: grid; gap: 0.55rem; margin-top: 0.75rem; }
+.proof-panel {
+  min-width: 0;
+  padding: 0.7rem clamp(0.9rem, 2vw, 1.35rem);
+  border: 1px solid var(--line);
+  border-radius: 0.45rem;
+  background: var(--raised);
+}
+.proof-panel summary { font-weight: 500; cursor: pointer; }
+.proof-panel summary:focus-visible, #configuration-output:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 3px;
+}
+.panel-note, #feature-count, #copy-status { color: var(--quiet); font-size: 0.85rem; font-weight: 400; }
+.panel-note { margin: 0.65rem 0; }
+.feature-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
+  gap: 0.25rem 1.25rem;
+  margin-bottom: 0.65rem;
+}
+.feature-list label {
+  display: flex;
+  align-items: first baseline;
+  gap: 0.5rem;
+  padding-block: 0.3rem;
+  cursor: pointer;
+}
+.feature-list input { margin: 0; }
+.feature-list small { display: block; color: var(--quiet); }
+.configuration-controls { margin-top: 0.65rem; }
+#configuration-output {
+  margin: 0;
+  padding: 0.75rem;
+  border: 1px solid var(--subtle);
+  border-radius: 0.25rem;
+  background: var(--surface);
+  font: 0.85rem/1.45 ui-monospace, monospace;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
 .glyph-filters select { min-width: 0; max-width: min(100%, 14rem); }
 #glyph-proof { max-width: 62rem; margin: 0 auto; }
 #glyph-proof section + section { margin-top: 1.6rem; }
@@ -112,9 +153,8 @@ input[type="checkbox"] { accent-color: var(--brand); }
 .proof-guides li { display: flex; align-items: center; gap: 0.25rem; }
 #print-face { display: none; }
 @media print {
-  .public-proof header, .public-proof footer { display: none; }
+  .public-proof header, .public-proof footer, .proof-controls { display: none; }
   #print-face { display: block; }
   #glyph-proof tr { break-inside: avoid; }
   #glyph-proof h2 { break-after: avoid; }
 }
-#type-proof.texture-off .text-sample-value { font-feature-settings: "ss04" 1; }
