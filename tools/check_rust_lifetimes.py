@@ -153,6 +153,7 @@ def check_width_lifetimes(path, font):
         location = {"wght": weight, "wdth": width}
         engine.set_variations(location)
         glyphs = font.getGlyphSet(location=location)
+        cell = round(glyphs["space"].width)
         for text, expected in samples.items():
             run = shape(engine, text, {"ss07": off})
             names = [font.getGlyphName(row[0]) for row in run]
@@ -167,7 +168,7 @@ def check_width_lifetimes(path, font):
             for i, name in enumerate(names):
                 if not name.startswith(marker):
                     continue
-                assert run[i][2] == width * 6, (text, name)
+                assert run[i][2] == cell, (location, text, name)
                 ink = shape_from_glyphs(glyphs, name).transform(1, 0, 0, 1, *positions[i])
                 for j in (i - 1, i + 1):
                     if not 0 <= j < len(run):
