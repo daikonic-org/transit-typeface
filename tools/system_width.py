@@ -15,7 +15,9 @@ from audit import shape_from_glyphs
 from sans_direct_weight import near_square_symmetry, offset_corner
 from scaling_study import vertical_stem
 from system_figures import tabular_substitutions
-from transit_width_trial import WIDTHS, add_width, scaled_row, width_ratio, width_regions
+from transit_width_trial import (
+    WIDTHS, add_width, advance_regions, narrow_center_shift, scaled_row, width_ratio, width_regions,
+)
 
 
 def stem_compensation(glyph, thickness):
@@ -63,41 +65,53 @@ def width_corrections(font):
     return corrections
 
 
-def scale_layout(font):
+def scale_layout(font, *, fixed_narrow_grid=False):
     """Move horizontal kerning, mark anchors and carets with the width axis."""
     gdef = font["GDEF"].table
     store = gdef.VarStore
     regions = width_regions(store, [axis.axisTag for axis in font["fvar"].axes])
+    grid_regions = advance_regions(regions, fixed_narrow_grid)
     cache = {}
 
-    def device(value, old):
+    def device(value, old, *, advance=False, narrow_delta=0):
         if old is not None:
             if old.DeltaFormat != 0x8000:
                 raise ValueError("System width expects design-unit layout adjustments")
             index = old.StartSize << 16 | old.EndSize
         else:
             index = 0xFFFFFFFF
-        return buildVarDevTable(scaled_row(store, regions, index, value, cache))
+        basis = grid_regions if advance else regions
+        return buildVarDevTable(scaled_row(store, basis, index, value, cache, narrow_delta=narrow_delta))
 
-    def visit(value):
+    def visit(value, narrow_delta=0):
         if isinstance(value, otTables.Anchor):
             assert value.Format in (1, 3)
-            value.XDeviceTable = device(value.XCoordinate, getattr(value, "XDeviceTable", None))
+            value.XDeviceTable = device(value.XCoordinate, getattr(value, "XDeviceTable", None),
+                                         narrow_delta=narrow_delta)
             value.YDeviceTable = getattr(value, "YDeviceTable", None)
             value.Format = 3
         elif isinstance(value, otTables.CaretValue):
             assert value.Format in (1, 3)
-            value.DeviceTable = device(value.Coordinate, getattr(value, "DeviceTable", None))
+            value.DeviceTable = device(value.Coordinate, getattr(value, "DeviceTable", None), advance=True)
             value.Format = 3
         elif isinstance(value, list):
             for entry in value:
-                visit(entry)
+                visit(entry, narrow_delta)
         elif hasattr(value, "__dict__"):
             for entry in vars(value).values():
-                visit(entry)
+                visit(entry, narrow_delta)
+
+    def center_anchors(coverage, records):
+        for index, name in enumerate(coverage.glyphs):
+            # Class-based attachments can share records before serialization.
+            records[index] = deepcopy(records[index])
+            visit(records[index], narrow_center_shift(font, name))
 
     def values(table, key, records):
         format = getattr(table, key)
+        center_slots = fixed_narrow_grid and isinstance(table, otTables.SinglePos) and bool(format & 4)
+        if center_slots:
+            format |= 1
         for prop, value_bit, dev, device_bit in (
             ("XPlacement", 1, "XPlaDevice", 0x10), ("XAdvance", 4, "XAdvDevice", 0x40)
         ):
@@ -105,7 +119,14 @@ def scale_layout(font):
                 format |= device_bit
                 for record in records:
                     if record is not None:
-                        setattr(record, dev, device(getattr(record, prop, 0), getattr(record, dev, None)))
+                        coordinate = getattr(record, prop, 0)
+                        shift = 0
+                        if center_slots and prop == "XPlacement":
+                            # Each positioned component is centered in its shaped advance.
+                            shift = otRound(-getattr(record, "XAdvance", 0) * width_ratio(WIDTHS[0][0]) / 2)
+                            record.XPlacement = coordinate
+                        setattr(record, dev, device(coordinate, getattr(record, dev, None),
+                                                    advance=prop == "XAdvance", narrow_delta=shift))
         setattr(table, key, format)
 
     for lookup in font["GPOS"].table.LookupList.Lookup:
@@ -120,6 +141,17 @@ def scale_layout(font):
                     values(table, f"ValueFormat{i}", [getattr(row, f"Value{i}", None) for row in rows])
             elif isinstance(table, otTables.SinglePos):
                 values(table, "ValueFormat", table.Value if table.Format == 2 else [table.Value])
+            elif fixed_narrow_grid and isinstance(table, otTables.MarkBasePos):
+                center_anchors(table.MarkCoverage, table.MarkArray.MarkRecord)
+                center_anchors(table.BaseCoverage, table.BaseArray.BaseRecord)
+            elif fixed_narrow_grid and isinstance(table, otTables.MarkLigPos):
+                center_anchors(table.MarkCoverage, table.MarkArray.MarkRecord)
+                center_anchors(table.LigatureCoverage, table.LigatureArray.LigatureAttach)
+            elif fixed_narrow_grid and isinstance(table, otTables.MarkMarkPos):
+                center_anchors(table.Mark1Coverage, table.Mark1Array.MarkRecord)
+                center_anchors(table.Mark2Coverage, table.Mark2Array.Mark2Record)
+            elif fixed_narrow_grid and isinstance(table, otTables.CursivePos):
+                center_anchors(table.Coverage, table.EntryExitRecord)
             else:
                 visit(table)
     visit(gdef.LigCaretList)

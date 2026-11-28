@@ -257,11 +257,17 @@ def check():
                     variable, path, ROOT / "releases/2026.11.20/code/VF" / filename,
                     shift_intermediate_texture=settings.get("shift_intermediate_texture", False),
                     working_spacing=settings.get("working_spacing", False),
+                    fixed_narrow_grid=settings.get("fixed_narrow_grid", False),
                 )
+                if settings.get("spacing_reference"):
+                    from release_code import verify_spacing_release
+
+                    verify_spacing_release(variable, path, ROOT / settings["spacing_reference"] / filename)
                 if settings.get("delimiter_revision"):
                     from code_delimiter_revision import RELEASE, verify
 
-                    verify(RELEASE / filename, path, even_spread=settings.get("even_spread", False))
+                    verify(RELEASE / filename, path, even_spread=settings.get("even_spread", False),
+                           spacing_revision=settings.get("narrow_boundary_spacing", False))
                 elif settings.get("capital_spacing_source"):
                     from code_capital_spacing import verify
 
@@ -321,6 +327,10 @@ def check():
                     )
             for tag in ("cmap", "hmtx", "GSUB", "GPOS", "GDEF"):
                 assert original.getTableData(tag) == otf.getTableData(tag), (filename, tag)
+            if settings.get("fixed_narrow_grid"):
+                style = original["name"].getDebugName(17)
+                expected = 648 if "Wide" in style.split() else 600
+                assert face["hmtx"]["space"][0] == expected, (filename, style)
             if settings.get("metadata_source") or settings.get("rebuild_code"):
                 verify_release_metadata(original, record)
                 verify_release_metadata(otf, record)

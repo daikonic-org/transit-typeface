@@ -1,7 +1,10 @@
 """Enable the reviewed Code layout and stamp the release faces."""
 
 from itertools import product
+from math import radians, tan
 
+from fontTools.pens.boundsPen import BoundsPen
+from fontTools.pens.transformPen import TransformPen
 from fontTools.ttLib import TTFont
 from fontTools.ttLib.tables import otTables
 import uharfbuzz as hb
@@ -9,7 +12,8 @@ import uharfbuzz as hb
 from check_code_rebuild import shape
 from code_receiver_texture import FEATURE as TEXTURE_FEATURE, HALF_WIDTH, add_texture
 from code_weight_width_trial import WEIGHTS, name_trial
-from code_width import verify_width
+from code_width import code_cell_width, verify_width
+from italic_returns import raw_outline
 from release_metadata import stamp_release
 
 
@@ -68,8 +72,8 @@ def release_font(source, version, *, italic, shift_intermediate_texture=False,
 
 
 def verify_release(font, path, prior, *, shift_intermediate_texture=False,
-                   working_spacing=False):
-    verify_width(font, 600)
+                   working_spacing=False, fixed_narrow_grid=False):
+    verify_width(font, 600, fixed_narrow_grid=fixed_narrow_grid)
     with TTFont(prior) as baseline:
         assert set(baseline.getBestCmap()) <= set(font.getBestCmap())
         for table in ("GSUB", "GPOS"):
@@ -94,7 +98,7 @@ def verify_release(font, path, prior, *, shift_intermediate_texture=False,
     }
     for weight, width in product((350, 375, 400, 450, 500), (94, 97, 100, 104, 108)):
         engine.set_variations({"wght": weight, "wdth": width})
-        cell = width * 6
+        cell = code_cell_width(width, fixed_narrow_grid=fixed_narrow_grid)
         for sample, cells in expected.items():
             actual = shape(engine, sample, {})
             assert sum(row[2] for row in actual) == cells * cell, (path, sample, actual)
@@ -124,3 +128,48 @@ def verify_release(font, path, prior, *, shift_intermediate_texture=False,
             assert offsets("command")[2:4] == [-8, 8 if italic else 12]
             for letter in "vwy":
                 assert offsets("ni" + letter + "an")[1:4] == offsets("nixan")[1:4]
+
+
+def verify_spacing_release(font, path, prior):
+    from code_gpos_compaction import carets_at
+
+    baseline, current = (hb.Font(hb.Face(source.read_bytes())) for source in (prior, path))
+    angle = -tan(radians(font["post"].italicAngle))
+    carets = font["GDEF"].table.LigCaretList.Coverage.glyphs
+    with TTFont(prior) as reference:
+        for weight, width in product((350, 375, 400, 450, 500), (94, 97, 100, 104, 108)):
+            location = {"wght": weight, "wdth": width}
+            for engine in (baseline, current):
+                engine.set_variations(location)
+            old, new = (face.getGlyphSet(location=location) for face in (reference, font))
+            sizes = []
+            for glyphs in (old, new):
+                pen = BoundsPen(glyphs)
+                glyphs["I"].draw(TransformPen(pen, (1, 0, -angle * width / 100, 1, 0, 0)))
+                sizes.append(pen.bounds[2] - pen.bounds[0])
+            assert abs(sizes[1] - sizes[0] - 32 * width / 100) <= 2, (location, sizes)
+            for name in ("one", "n", "eacute"):
+                shift = (new[name].width - old[name].width) / 2
+                source = raw_outline(old, name).transform(translateX=shift)
+                target = raw_outline(new, name)
+                assert all(abs(a - b) <= 1 for a, b in zip(source.bounds, target.bounds, strict=True)), (
+                    location, name
+                )
+            if width < 100:
+                assert carets_at(font, location, carets) == carets_at(font, location | {"wdth": 100}, carets), location
+            for token in ("?.", "!."):
+                rows = shape(current, token, {})
+                diamonds = [min((c.bounds for c in raw_outline(new, row[0]).contours), key=lambda b: b[1])
+                            for row in rows]
+                assert diamonds[0][1::2] == diamonds[1][1::2], (location, token, diamonds)
+            for sample, glyph in (("IOI", "O.texture.wide"), ("KON", "O.texture.middle"), ("NON", "O"),
+                                  ("FMF", "M.texture.wide"), ("JWF", "W.texture.wide")):
+                assert shape(current, sample, {})[1][0] == glyph, (location, sample)
+                assert shape(current, sample, {"ss04": True})[1][0] == sample[1], (location, sample)
+            for sample, pair, expected in (("string", (0, 1), 16), ("other", (0, 1), 8),
+                                           ("clash", (3, 4), 8), ("rotate", (1, 2), 0)):
+                before, after = (shape(engine, sample, {}) for engine in (baseline, current))
+                assert [row[:2] for row in before] == [row[:2] for row in after], (location, sample)
+                left, right = pair
+                effect = (before[right][4] - before[left][4]) - (after[right][4] - after[left][4])
+                assert effect == expected, (location, sample, effect)

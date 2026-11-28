@@ -4,7 +4,7 @@ Three companion typefaces for text, interfaces and code. Daikonic Transit brings
 
 ![Daikonic Transit Sans, System and Code](specimens/Transit-Family.png)
 
-[Download Daikonic Transit 1.1.4](https://github.com/daikonic-org/transit-typeface/releases/tag/Transit-1.1.4) · [Open interactive proofs](https://daikonic-org.github.io/transit-typeface/) · [Browse specimens](specimens/)
+[Download Daikonic Transit 1.1.5](https://github.com/daikonic-org/transit-typeface/releases/tag/Transit-1.1.5) · [Open interactive proofs](https://daikonic-org.github.io/transit-typeface/) · [Browse specimens](specimens/)
 
 All three typefaces come in upright and italic.
 
@@ -19,7 +19,7 @@ A proportional font for identity, headings, signage and editorial text, and the 
 - Standard `fi` and `fl` ligatures, plus custom `ai` and `li` combinations. A curved hook beneath the `i` and a separating band of whitespace connect the forms optically. The `ai` keeps ordinary spacing; `li` uses a matching stem gap.
 - Shared diamond details and the Transit arrow family.
 
-[Upright glyph proof](releases/1.1.4/specimens/Sans-Upright-Glyph-Proof.pdf) · [Italic glyph proof](releases/1.1.4/specimens/Sans-Italic-Glyph-Proof.pdf)
+[Upright glyph proof](releases/1.1.5/specimens/Sans-Upright-Glyph-Proof.pdf) · [Italic glyph proof](releases/1.1.5/specimens/Sans-Italic-Glyph-Proof.pdf)
 
 The samples below use the actual Book font, with the listed feature enabled or disabled.
 
@@ -41,7 +41,7 @@ An interface font for application navigation, controls, dashboards and short pas
 - `fi` and `fl` ligatures. `ai` and `li` remain separate letters for interface text.
 - The shared diamond details and arrow family, with lowercase proportions and spacing tailored to the System design.
 
-[Upright glyph proof](releases/1.1.4/specimens/System-Upright-Glyph-Proof.pdf) · [Italic glyph proof](releases/1.1.4/specimens/System-Italic-Glyph-Proof.pdf)
+[Upright glyph proof](releases/1.1.5/specimens/System-Upright-Glyph-Proof.pdf) · [Italic glyph proof](releases/1.1.5/specimens/System-Italic-Glyph-Proof.pdf)
 
 <!-- system-features -->
 | Feature / input | On | Off |
@@ -76,7 +76,7 @@ Adjacent opening or closing delimiters fit closer together in nested expressions
 
 The three dots in rest and spread expressions advance two cells. After a comma or opening delimiter, their spacing balances the gaps from the punctuation to the operand. A leading space lets the dots use a wider rhythm while keeping the space's advance.
 
-[Upright glyph proof](releases/1.1.4/specimens/Code-Upright-Glyph-Proof.pdf) · [Italic glyph proof](releases/1.1.4/specimens/Code-Italic-Glyph-Proof.pdf) · [Identifier spacing proof](releases/1.1.4/specimens/Code-Identifier-Spacing.pdf) · [Capital spacing proof](releases/1.1.4/specimens/Code-Capital-Spacing.pdf) · [Delimiter, arrow and lifetime proof](releases/1.1.4/specimens/Code-Delimiters.pdf) · [Rest and spread proof](releases/1.1.4/specimens/Code-Spread.pdf)
+[Upright glyph proof](releases/1.1.5/specimens/Code-Upright-Glyph-Proof.pdf) · [Italic glyph proof](releases/1.1.5/specimens/Code-Italic-Glyph-Proof.pdf) · [Identifier spacing proof](releases/1.1.5/specimens/Code-Identifier-Spacing.pdf) · [Capital spacing proof](releases/1.1.5/specimens/Code-Capital-Spacing.pdf) · [Delimiter, arrow and lifetime proof](releases/1.1.5/specimens/Code-Delimiters.pdf) · [Rest and spread proof](releases/1.1.5/specimens/Code-Spread.pdf) · [Code width proof](releases/1.1.5/specimens/Code-Width.pdf)
 
 ### Symbol shortcuts
 
@@ -128,14 +128,16 @@ On and Off show the same text rendered in Code Book, with contextual/ligature fe
 
 Interior capitals anchor positioning in mixed-case identifiers like `HTTPServer` and `ParseResponse`. At identifier edges, `R` and `K` fit rounded lowercase, and `I` can tuck in where there is room. Code keeps a fixed cell advance across these adjustments.
 
+Round capitals fit into open shapes, and eligible pairs at identifier edges can draw closer together. For example, `s` moves into `string`, and `h` moves toward `s` in `clash`. The wider bars on `I` make it easier to spot in `ItemID`.
+
 ### Texture healing
 
-Code uses standard, intermediate and wide forms of `M` and `W` in upright and italic. Upright also has texture alternates for lowercase `m` and `w`. The forms use the space around neighboring letters and punctuation while preserving cell advances. Enable `ss04` to turn Texture Healing off.
+Code uses standard, intermediate and wide forms of `M`, `O`, and `W` in upright and italic. Upright also has texture alternates for lowercase `m` and `w`. A wide `O` uses the space on both sides in `IOI`. All forms preserve the cell advance. Enable `ss04` to turn Texture healing off.
 
 <!-- code-texture-healing -->
 | Feature / input | On | Off |
 | --- | --- | --- |
-| Texture healing<br><code>imi imx xmi xmx .w. IMI IWI</code> | <img src="specimens/features/code-texture-healing-on.svg" width="460" alt="Texture healing on: imi imx xmi xmx .w. IMI IWI"> | <img src="specimens/features/code-texture-healing-off.svg" width="460" alt="Texture healing off: imi imx xmi xmx .w. IMI IWI"> |
+| Texture healing<br><code>imi imx xmi .w. FMF IOI JWF</code> | <img src="specimens/features/code-texture-healing-on.svg" width="460" alt="Texture healing on: imi imx xmi .w. FMF IOI JWF"> | <img src="specimens/features/code-texture-healing-off.svg" width="460" alt="Texture healing off: imi imx xmi .w. FMF IOI JWF"> |
 <!-- /code-texture-healing -->
 
 ### Hairlining
@@ -175,7 +177,7 @@ Optical-size trials for Sans and Code add `opsz` 10–36 while preserving the ex
 
 ## Downloads and release packages
 
-Release 1.1.4 includes Sans, System and Code. Choose your format from the [release page](https://github.com/daikonic-org/transit-typeface/releases/tag/Transit-1.1.4).
+Release 1.1.5 includes Sans, System and Code. Choose your format from the [release page](https://github.com/daikonic-org/transit-typeface/releases/tag/Transit-1.1.5).
 
 | Package | Contents | Use |
 | --- | --- | --- |
@@ -227,6 +229,6 @@ Install **Daikonic Transit Code** from the VF or TTC package. In VS Code, open *
 
 Install the Code variable TTFs in Font Book to choose any width from 94% to 108%. In VS Code, set `editor.fontVariations` to `"'wght' 350, 'wdth' 94"` for Narrow Book. Use `400` for Regular or `500` for Medium. [Font Book installation](https://support.apple.com/guide/font-book/welcome/mac) · [VS Code variation settings](https://code.visualstudio.com/updates/v1_74#_new-font-setting-for-opentype-fonts)
 
-The Code TTC includes Book, Regular, and Medium in Narrow (94%), standard (100%), and Wide (108%), with matching italics. Choose **Daikonic Transit Code** in a font picker and select a style such as **Book Narrow** or **Regular Wide**. [WezTerm and Zed setup](docs/editor-setup.md)
+The Code TTC includes Book, Regular, and Medium in Narrow (94%), Normal (100%), and Wide (108%), with matching italics. Widths from 94% through 100% share a 600-unit cell. The cell grows above 100% and reaches 648 units at Wide. Choose **Daikonic Transit Code** in a font picker and select a style such as **Book Narrow** or **Regular Wide**. [WezTerm and Zed setup](docs/editor-setup.md)
 
-Choose the System variable TTFs to adjust width continuously, or use the TTC for named Narrow and Wide styles at each weight and optical size. [System width downloads](https://github.com/daikonic-org/transit-typeface/releases/tag/Transit-1.1.4)
+Choose the System variable TTFs to adjust width continuously, or use the TTC for named Narrow and Wide styles at each weight and optical size. [System width downloads](https://github.com/daikonic-org/transit-typeface/releases/tag/Transit-1.1.5)

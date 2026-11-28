@@ -514,10 +514,12 @@ def build_distinct_figures(font, recipe):
     cap_bottom = cap - bar
     cell = recipe["alphabet_review"]["cell"]
 
+    extra = settings.get("capital_i_extra_overhang", 0)
+    i_left, i_right = bar_left - extra, bar_right + extra
     install_outline(font, "I", polygon((
-        (bar_left, base), (bar_left, base_top), (left, base_top), (left, cap_bottom),
-        (bar_left, cap_bottom), (bar_left, cap), (bar_right, cap), (bar_right, cap_bottom),
-        (right, cap_bottom), (right, base_top), (bar_right, base_top), (bar_right, base),
+        (i_left, base), (i_left, base_top), (left, base_top), (left, cap_bottom),
+        (i_left, cap_bottom), (i_left, cap), (i_right, cap), (i_right, cap_bottom),
+        (right, cap_bottom), (right, base_top), (i_right, base_top), (i_right, base),
     )), cell)
     for name in component_users(font, {"I"}):
         refresh_bounds(font, name)

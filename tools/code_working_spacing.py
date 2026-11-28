@@ -102,10 +102,11 @@ def add_narrow_boundary_spacing(font, face, amount):
 
 def build_fonts(output, version, family=FAMILY, *, source=None, capital_spacing=False,
                 capital_shape_spacing=False, narrow_boundary_spacing=False,
-                delimiter_revision=False, even_spread=False):
+                delimiter_revision=False, even_spread=False, fixed_narrow_grid=False):
     recipe = json.loads(RECIPE_PATH.read_text())
     refinement = json.loads(SPACING_PATH.read_text())
     apply_compact_classes(recipe, refinement)
+    recipe["layout_review"]["fixed_narrow_grid"] = fixed_narrow_grid
     if delimiter_revision:
         recipe["layout_review"]["delimiter_revision"] = True
     if even_spread:
@@ -140,7 +141,7 @@ def build_fonts(output, version, family=FAMILY, *, source=None, capital_spacing=
             if narrow_boundary_spacing:
                 add_narrow_boundary_spacing(font, face, refinement["narrow_boundary_shift"])
             sanitize(font)
-            verify_width(font, recipe["alphabet_review"]["cell"])
+            verify_width(font, recipe["alphabet_review"]["cell"], fixed_narrow_grid=fixed_narrow_grid)
             font.save(target)
         print(target, flush=True)
 
@@ -154,10 +155,13 @@ def main():
                         help="also fit round capitals, heal O texture, and adjust exposed uppercase edges")
     parser.add_argument("--narrow-boundary-spacing", action="store_true",
                         help="fit exposed pairs that include a narrow lowercase letter")
+    parser.add_argument("--fixed-narrow-grid", action="store_true",
+                        help="retain the Normal cell advance when narrowing Code outlines")
     args = parser.parse_args()
     build_fonts(args.output, args.version, capital_spacing=args.capital_spacing,
                 capital_shape_spacing=args.capital_shape_spacing,
-                narrow_boundary_spacing=args.narrow_boundary_spacing)
+                narrow_boundary_spacing=args.narrow_boundary_spacing,
+                fixed_narrow_grid=args.fixed_narrow_grid)
 
 
 if __name__ == "__main__":

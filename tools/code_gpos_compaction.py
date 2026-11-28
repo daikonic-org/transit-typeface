@@ -125,7 +125,7 @@ def carets_at(font, location, names):
             if name in names}
 
 
-def verify_positions(before, after, glyphs, replacements):
+def verify_positions(before, after, glyphs, replacements, *, narrow_reflow=0):
     old_positions, old_width = positioned(before)
     new_positions, new_width = positioned(after)
     expected = []
@@ -133,10 +133,14 @@ def verify_positions(before, after, glyphs, replacements):
     for (name, cluster, x, y), row in zip(old_positions, before, strict=True):
         aliases = replacements.get(name)
         if aliases:
-            advances.extend(split_advance(row[2], len(aliases)))
+            slots = split_advance(row[2], len(aliases))
+            advances.extend(slots)
             glyph, _ = glyphs[name]._getGlyphAndOffset()
-            expected.extend((alias, cluster + i, x + part.x, y + part.y)
-                            for i, (alias, part) in enumerate(zip(aliases, glyph.components, strict=True)))
+            prefix = 0
+            for i, (alias, part, step) in enumerate(zip(aliases, glyph.components, slots, strict=True)):
+                shift = narrow_reflow * (prefix + step / 2 - row[2] / 2)
+                expected.append((alias, cluster + i, x + part.x + shift, y + part.y))
+                prefix += step
         else:
             advances.append(row[2])
             expected.append((name, cluster, x, y))
@@ -173,7 +177,7 @@ def verify(source, target, recipe, replacements):
         checked = 0
         for weight, width in product(recipe["sample_coordinates"]["wght"], recipe["sample_coordinates"]["wdth"]):
             location = {"wght": weight, "wdth": width}
-            cell = otRound(recipe["alphabet_review"]["cell"] * width / 100)
+            reflow = max(0, 1 - width / 100) if recipe["layout_review"].get("fixed_narrow_grid") else 0
             for engine in (before, after):
                 engine.set_variations(location)
             old_glyphs, new_glyphs = [font.getGlyphSet(location=location) for font in (old, trial)]
@@ -182,7 +186,7 @@ def verify(source, target, recipe, replacements):
                 expected = shape(before, text, flags)
                 active = shape(after, text, flags | {FEATURE: True})
                 if any(row[0] in replacements for row in expected):
-                    verify_positions(expected, active, old_glyphs, replacements)
+                    verify_positions(expected, active, old_glyphs, replacements, narrow_reflow=reflow)
                 else:
                     assert active == expected, (location, text, flags, active, expected)
                 inactive = shape(after, text, flags | {FEATURE: False})
@@ -242,11 +246,13 @@ def layout_faces(recipe, *, spread_glyph):
 def build(recipe, reference, output):
     config = recipe["alphabet_review"]
     spacing = recipe["layout_review"].get("edge_spacing", {})
+    fixed_grid = recipe["layout_review"].get("fixed_narrow_grid", False)
     if reference is None:
         reference = output / "reference"
         reference.mkdir(exist_ok=True)
         for style, suffix, font in layout_faces(recipe, spread_glyph=True):
-            add_code_width(font, config["cell"], boundaries=spacing.get(style, {}).get("boundaries", ()))
+            add_code_width(font, config["cell"], boundaries=spacing.get(style, {}).get("boundaries", ()),
+                           fixed_narrow_grid=fixed_grid)
             font.save(reference / f"DaikonicTransitCode{suffix}-VF.ttf")
     report = {}
     for style, suffix, font in layout_faces(recipe, spread_glyph=False):
@@ -255,7 +261,8 @@ def build(recipe, reference, output):
         name_trial(font, FAMILY, variable=True)
         set_vertical_metrics(font, minimum_ascent=config["line_metrics"]["ascent"],
                              maximum_descent=config["line_metrics"]["descent"])
-        add_code_width(font, config["cell"], boundaries=spacing.get(style, {}).get("boundaries", ()))
+        add_code_width(font, config["cell"], boundaries=spacing.get(style, {}).get("boundaries", ()),
+                       fixed_narrow_grid=fixed_grid)
         retire_lateral_drawings(font, replacements)
         target = output / f"{FAMILY.replace(' ', '')}{suffix}-VF.ttf"
         font.save(target)

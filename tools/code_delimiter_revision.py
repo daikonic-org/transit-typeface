@@ -152,7 +152,7 @@ def positioned_paths(glyphs, rows):
 
 def verify_delimiter_spacing(engine, glyphs, location, flags, *, even_spread=False):
     width = location["wdth"]
-    cell = width * 6
+    cell = otRound(glyphs["space"].width)
     for left, right in (("((", "))"), ("[[", "]]"), ("{{", "}}"),
                         ("([{", "}])"), ("<[{", "}]>"), ("(((([", "]))))")):
         sample = left + "x" + right
@@ -191,7 +191,7 @@ def verify_delimiter_spacing(engine, glyphs, location, flags, *, even_spread=Fal
 
 
 def verify_spread_boundaries(engine, glyphs, location, flags):
-    cell = location["wdth"] * 6
+    cell = otRound(glyphs["space"].width)
     for prefix, blank in product(SPREAD_PREFIXES, ("", " ")):
         sample = prefix + blank + "...rest"
         first = 1 + len(blank)
@@ -211,7 +211,7 @@ def verify_spread_boundaries(engine, glyphs, location, flags):
             location, sample, first_dot)
 
 
-def verify(source, path, *, even_spread=False):
+def verify(source, path, *, even_spread=False, spacing_revision=False):
     before, after = [hb.Font(hb.Face(p.read_bytes())) for p in (source, path)]
     prior, font = TTFont(source), TTFont(path)
     glyphs = set(font.getGlyphOrder())
@@ -240,22 +240,40 @@ def verify(source, path, *, even_spread=False):
         "Vec<\nx>": [False, False], "Vec<" + "t" * 60 + ">": [True, True],
         "Vec<" + "t" * 61 + ">": [False, False],
     }
-    controls = ("a <= b >= c", "a <- b -> c", "'a'", "'_'", "'💡'",
-                "HTTPServer ParseResponse Read Key Index fileI IMI IWI",
-                "window windows exit sweep namespace",)
+    controls = ("a <= b >= c", "a <- b -> c", "'a'", "'_'", "'💡'")
+    spacing_controls = ("HTTPServer ParseResponse Read Key Index fileI IMI IWI",
+                        "window windows exit sweep namespace")
     lifetimes = ("'a", "'static", "'l", "'i", "'T", "'Á", "'f\u0301", "'Q\u0308", "'_", "'ff", "&'a",
                  "&'T", "<'a>", "Vec<'l>", "use<'a, 'T>")
     for weight, width in product((350, 375, 400, 450, 500), (94, 97, 100, 104, 108)):
         location = {"wght": weight, "wdth": width}
         for engine in (before, after):
             engine.set_variations(location)
-        cell = width * 6
         old, new = [f.getGlyphSet(location=location) for f in (prior, font)]
+        cell = otRound(new["space"].width)
+        prior_cell = otRound(old["space"].width)
+
+        def prior_advance(rows):
+            return otRound(sum(row[2] for row in rows) * cell / prior_cell)
         (bar_bottom, _), = spans(shape_from_glyphs(new, MARKER), 1.5 * cell, 0)
         amp = [shape_from_glyphs(gs, "ampersand").bounds for gs in (old, new)]
         assert amp[1][2] - amp[1][0] > amp[0][2] - amp[0][0] + 12, location
         for sample in controls:
-            assert shape(before, sample, {}) == shape(after, sample, {}), (location, sample)
+            earlier, current = (shape(engine, sample, {}) for engine in (before, after))
+            if cell == prior_cell:
+                assert earlier == current, (location, sample)
+            else:
+                assert [row[:2] for row in earlier] == [row[:2] for row in current], (location, sample)
+                assert prior_advance(earlier) == sum(row[2] for row in current), (location, sample)
+        for sample in spacing_controls:
+            earlier, current = (shape(engine, sample, {}) for engine in (before, after))
+            if spacing_revision:
+                assert [(row[0].split(".texture.")[0], row[1]) for row in earlier] == [
+                    (row[0].split(".texture.")[0], row[1]) for row in current
+                ], (location, sample)
+                assert prior_advance(earlier) == sum(row[2] for row in current), (location, sample)
+            else:
+                assert earlier == current, (location, sample)
         for sample in ("()", "f((x))", "map(a, b)", "$(x)"):
             plain = shape(after, sample, {OFF_FEATURE: True})
             active = shape(after, sample, {})
@@ -274,12 +292,12 @@ def verify(source, path, *, even_spread=False):
             for sample, expected in pairs.items():
                 rows = shape(after, sample, flags)
                 assert angle_styles(rows) == expected, (location, sample, rows)
-                advance = sum(row[2] for row in shape(before, sample, flags))
+                advance = prior_advance(shape(before, sample, flags))
                 assert sum(row[2] for row in rows) == advance, (location, sample, rows)
             for sample in lifetimes:
                 rows = shape(after, sample, flags)
                 paths = positioned_paths(new, rows)
-                assert sum(row[2] for row in rows) == sum(row[2] for row in shape(before, sample, flags)), (
+                assert sum(row[2] for row in rows) == prior_advance(shape(before, sample, flags)), (
                     location, sample)
                 hook_index = next(i for i, (name, _) in enumerate(paths) if name == MARKER)
                 letter_top = paths[hook_index + 1][1].bounds[3]

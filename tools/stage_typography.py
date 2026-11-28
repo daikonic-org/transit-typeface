@@ -28,6 +28,9 @@ def stage(key, settings, scratch, code_build=None):
 
         build_fonts(destination, settings["version"], config["name"], source=code_build,
                     capital_spacing=bool(settings.get("capital_spacing_source")),
+                    capital_shape_spacing=settings.get("capital_shape_spacing", False),
+                    narrow_boundary_spacing=settings.get("narrow_boundary_spacing", False),
+                    fixed_narrow_grid=settings.get("fixed_narrow_grid", False),
                     delimiter_revision=settings.get("delimiter_revision", False),
                     even_spread=settings.get("even_spread", False))
     elif settings.get("rebuild_code"):
@@ -131,7 +134,7 @@ if __name__ == "__main__":
             code_build = scratch / "code"
             code_build.mkdir()
             recipe = json.loads((ROOT / "recipes/code-rebuild.json").read_text())
-            for option in ("delimiter_revision", "even_spread"):
+            for option in ("delimiter_revision", "even_spread", "fixed_narrow_grid"):
                 if code_settings.get(option):
                     recipe["layout_review"][option] = True
             if code_settings.get("working_spacing"):

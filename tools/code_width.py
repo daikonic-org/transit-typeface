@@ -1,5 +1,7 @@
 """Restore the Code width axis without disconnecting shared arrow components."""
 
+from functools import partial
+
 from fontTools.misc.roundTools import otRound
 from fontTools.pens.recordingPen import DecomposingRecordingPen
 from fontTools.pens.transformPen import TransformPen
@@ -53,12 +55,13 @@ def normalize_component_matrices(font):
     return list(names.values())
 
 
-def add_code_width(font, cell, *, boundaries=()):
+def add_code_width(font, cell, *, boundaries=(), fixed_narrow_grid=False):
     add_boundary_spacing(font, boundaries)
     components = normalize_component_matrices(font)
     grids = {name: advance // cell for name, (advance, _) in font["hmtx"].metrics.items()
              if advance > 0 and advance % cell == 0}
-    add_width(font, grids=grids, scale_layout=scale_layout)
+    add_width(font, grids=grids, fixed_narrow_grid=fixed_narrow_grid,
+              scale_layout=partial(scale_layout, fixed_narrow_grid=fixed_narrow_grid))
     stat = font["STAT"].table
     for width, name in WIDTH_PRESETS.items():
         value = otTables.AxisValue()
@@ -72,7 +75,11 @@ def add_code_width(font, cell, *, boundaries=()):
     return components
 
 
-def verify_width(font, cell):
+def code_cell_width(width, cell=600, *, fixed_narrow_grid=False):
+    return otRound(cell * (max(width, 100) if fixed_narrow_grid else width) / 100)
+
+
+def verify_width(font, cell, *, fixed_narrow_grid=False):
     thresholds = {
         "wght": (350, 400, 500), "wdth": (94, 100, 108),
     }
@@ -81,8 +88,10 @@ def verify_width(font, cell):
         for width in (94, 97, 100, 104, 108):
             location = {"wght": weight, "wdth": width}
             glyphs = font.getGlyphSet(location=location)
+            expected = code_cell_width(width, cell, fixed_narrow_grid=fixed_narrow_grid)
             for name, (advance, _) in font["hmtx"].metrics.items():
                 if advance % cell == 0:
-                    assert otRound(glyphs[name].width) == advance // cell * cell * width / 100, (
+                    assert otRound(glyphs[name].width) == advance // cell * expected, (
                         name, location, glyphs[name].width)
-    return {str(width): cell * width // 100 for width in thresholds["wdth"]}
+    return {str(width): code_cell_width(width, cell, fixed_narrow_grid=fixed_narrow_grid)
+            for width in thresholds["wdth"]}

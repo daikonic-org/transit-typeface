@@ -36,7 +36,16 @@ def rounded_width_delta(value, factor, multiple=1):
     return multiple * otRound(value * factor / multiple)
 
 
-def extend_outlines(font, grids):
+def narrow_center_shift(font, name):
+    return otRound(-font["hmtx"][name][0] * width_ratio(WIDTHS[0][0]) / 2)
+
+
+def advance_regions(regions, fixed_narrow_grid):
+    return [(0 if fixed_narrow_grid and factor < 0 else factor, base, crossed)
+            for factor, base, crossed in regions]
+
+
+def extend_outlines(font, grids, *, fixed_narrow_grid=False):
     glyf = font["glyf"]
     variations = font["gvar"].variations
     for name in font.getGlyphOrder():
@@ -59,7 +68,18 @@ def extend_outlines(font, grids):
             factor = width_ratio(width)
             for axes, points in coordinates_by_support.items():
                 delta = [(otRound(x * factor), 0) for x in points]
-                if name in grids:
+                if fixed_narrow_grid and width < 100:
+                    if not axes:
+                        center = narrow_center_shift(font, name)
+                        parts = (glyf[name].components if glyf[name].isComposite() else ())
+                        for index in range(len(delta) - 4):
+                            shift = center
+                            if parts:
+                                donor, matrix = parts[index].getComponentInfo()
+                                shift -= matrix[0] * narrow_center_shift(font, donor)
+                            delta[index] = (delta[index][0] + otRound(shift), 0)
+                    delta[-3] = delta[-4]
+                elif name in grids:
                     advance = rounded_width_delta(points[-3] - points[-4], factor, grids[name])
                     delta[-3] = (delta[-4][0] + advance, 0)
                 if any(x for x, _ in delta):
@@ -103,29 +123,32 @@ def width_regions(store, tags):
     return output
 
 
-def scaled_row(store, basis, index, value, cache, *, multiple=1):
-    key = index, value, multiple
+def scaled_row(store, basis, index, value, cache, *, multiple=1, narrow_delta=0):
+    key = index, value, multiple, narrow_delta, tuple(f for f, _, _ in basis)
     if key not in cache:
         row = advance_row(store, index)
         values = row.copy()
-        for factor, base, crossed in basis:
+        for width_index, (factor, base, crossed) in enumerate(basis):
             combined = {base: value}
             for old_region, delta in row.items():
                 region = crossed[old_region]
                 combined[region] = combined.get(region, 0) + delta
             values.update({region: rounded_width_delta(delta, factor, multiple)
                            for region, delta in combined.items()})
+            if width_index == 0:
+                values[base] += narrow_delta
         cache[key] = len(store.VarData) << 16
         store.VarData.append(buildVarData(list(values), [list(values.values())]))
         store.VarDataCount = len(store.VarData)
     return cache[key]
 
 
-def extend_advances(font, grids):
+def extend_advances(font, grids, *, fixed_narrow_grid=False):
     hvar = font["HVAR"].table
     assert hvar.AdvWidthMap and not hvar.LsbMap and not hvar.RsbMap
     store = hvar.VarStore
-    basis = width_regions(store, [axis.axisTag for axis in font["fvar"].axes])
+    basis = advance_regions(width_regions(store, [axis.axisTag for axis in font["fvar"].axes]),
+                            fixed_narrow_grid)
     mapping = hvar.AdvWidthMap.mapping
     cache = {}
     for name, index in mapping.items():
@@ -156,9 +179,9 @@ def extend_carets(font):
         caret.DeviceTable = buildVarDevTable(indices_by_position[caret.Coordinate])
 
 
-def add_width(font, *, scale_carets=False, scale_layout=None, grids=None):
+def add_width(font, *, scale_carets=False, scale_layout=None, grids=None, fixed_narrow_grid=False):
     grids = grids or {}
-    extend_outlines(font, grids)
+    extend_outlines(font, grids, fixed_narrow_grid=fixed_narrow_grid)
     axis = Axis()
     axis.axisTag, axis.minValue, axis.defaultValue, axis.maxValue = "wdth", 94, 100, 108
     axis.flags = 0
@@ -174,7 +197,7 @@ def add_width(font, *, scale_carets=False, scale_layout=None, grids=None):
     record.AxisOrdering = max(a.AxisOrdering for a in stat.DesignAxisRecord.Axis) + 1
     stat.DesignAxisRecord.Axis.append(record)
     stat.DesignAxisCount = len(stat.DesignAxisRecord.Axis)
-    extend_advances(font, grids)
+    extend_advances(font, grids, fixed_narrow_grid=fixed_narrow_grid)
     if scale_layout is not None:
         scale_layout(font)
     else:

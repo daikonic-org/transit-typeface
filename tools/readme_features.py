@@ -46,7 +46,7 @@ FEATURES = {
             {"liga": True}, {"liga": False},
         ),
         (
-            "texture-healing", "Texture healing", "imi imx xmi xmx .w. IMI IWI",
+            "texture-healing", "Texture healing", "imi imx xmi .w. FMF IOI JWF",
             {"ss04": False}, {"ss04": True},
         ),
         (

@@ -20,9 +20,12 @@ EXAMPLES = {
     "code": "fn trim_width<'a>(input: &'a str) -> Vec<&'a str> {\n"
             "    input.split_whitespace().collect::<Vec<_>>()\n}"
             "\n\nexit  hexit  window  windows  sweep"
+            "\nstring  other  last  clash  fall  staffing"
             "\nimi  imx  xmi  xmx  iwi  .w.  minimum"
             "\n\nHTTPServer  ParseResponse  Read  Key  Index  fileI"
-            "\nIMI  IWI  WiW  MMM  WWW"
+            "\nFMF  JWF  WiW  MMM  WWW"
+            "\nDAIKONIC  IOI  KON  NOON  ItemID"
+            "\nobj?.field  ref!.value"
             "\n\nVec<>T  a <> b  Vec<Vec<>>  f((x))"
             "\n([{x}])  [[...items]]  f(x,...rest)  f(x, ...rest)"
             "\n->  <-  <->  =>  <=>",

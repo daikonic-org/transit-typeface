@@ -1,15 +1,15 @@
 {
   "sources": {
     "sans": {
-      "font": "releases/1.1.4/sans/VF/DaikonicTransitSans-VF.ttf",
-      "sha256": "c7d3a5a22c210cb4e8de2f9d5025f1ddbc83b0a80dae899530dc409693378cbe",
+      "font": "releases/1.1.5/sans/VF/DaikonicTransitSans-VF.ttf",
+      "sha256": "928a5454c72b2a4b5f59bd0ae13916808d32509ef46df6dcdd5a872a3b0a71e4",
       "location": {
         "wght": 350
       }
     },
     "system": {
-      "font": "releases/1.1.4/system/VF/DaikonicTransitSystem-VF.ttf",
-      "sha256": "144fb3f39329631403cd2cd2ac31432b318350b864950b524e60f8f24f0d5905",
+      "font": "releases/1.1.5/system/VF/DaikonicTransitSystem-VF.ttf",
+      "sha256": "a1e1f5aa567006fa1a162293a4c6eedf732b3f6efb61f9c36cc220e422ad0f1c",
       "location": {
         "wght": 350,
         "opsz": 15.272720336914062,
@@ -17,8 +17,8 @@
       }
     },
     "code": {
-      "font": "releases/1.1.4/code/VF/DaikonicTransitCode-VF.ttf",
-      "sha256": "0fc172b0f03bebb3fc9684df8c4adefddc27cebac6d6c8dbfd73e91fe4c0fc96",
+      "font": "releases/1.1.5/code/VF/DaikonicTransitCode-VF.ttf",
+      "sha256": "a8c9f4c5ea5927fdedac06802c67e11ab98f713aed9246f93ac8f14550ea3ce0",
       "location": {
         "wght": 350,
         "wdth": 100.0
@@ -589,13 +589,13 @@
         [
           "l",
           600,
-          -8,
+          -16,
           0
         ]
       ]
     },
     "code-texture-healing": {
-      "text": "imi imx xmi xmx .w. IMI IWI",
+      "text": "imi imx xmi .w. FMF IOI JWF",
       "on_features": {
         "ss04": false
       },
@@ -676,30 +676,6 @@
           0
         ],
         [
-          "x",
-          600,
-          -8,
-          0
-        ],
-        [
-          "m",
-          600,
-          0,
-          0
-        ],
-        [
-          "x",
-          600,
-          0,
-          0
-        ],
-        [
-          "space",
-          600,
-          0,
-          0
-        ],
-        [
           "period",
           600,
           0,
@@ -724,9 +700,9 @@
           0
         ],
         [
-          "I",
+          "F",
           600,
-          12,
+          0,
           0
         ],
         [
@@ -736,9 +712,9 @@
           0
         ],
         [
-          "I",
+          "F",
           600,
-          -12,
+          0,
           0
         ],
         [
@@ -750,7 +726,31 @@
         [
           "I",
           600,
-          12,
+          38,
+          0
+        ],
+        [
+          "O.texture.wide",
+          600,
+          0,
+          0
+        ],
+        [
+          "I",
+          600,
+          -34,
+          0
+        ],
+        [
+          "space",
+          600,
+          0,
+          0
+        ],
+        [
+          "J",
+          600,
+          0,
           0
         ],
         [
@@ -760,9 +760,9 @@
           0
         ],
         [
-          "I",
+          "F",
           600,
-          -12,
+          0,
           0
         ]
       ],
@@ -840,30 +840,6 @@
           0
         ],
         [
-          "x",
-          600,
-          -8,
-          0
-        ],
-        [
-          "m",
-          600,
-          0,
-          0
-        ],
-        [
-          "x",
-          600,
-          0,
-          0
-        ],
-        [
-          "space",
-          600,
-          0,
-          0
-        ],
-        [
           "period",
           600,
           0,
@@ -888,9 +864,9 @@
           0
         ],
         [
-          "I",
+          "F",
           600,
-          12,
+          0,
           0
         ],
         [
@@ -900,9 +876,9 @@
           0
         ],
         [
-          "I",
+          "F",
           600,
-          -12,
+          0,
           0
         ],
         [
@@ -914,6 +890,30 @@
         [
           "I",
           600,
+          38,
+          0
+        ],
+        [
+          "O",
+          600,
+          0,
+          0
+        ],
+        [
+          "I",
+          600,
+          -34,
+          0
+        ],
+        [
+          "space",
+          600,
+          0,
+          0
+        ],
+        [
+          "J",
+          600,
           12,
           0
         ],
@@ -924,9 +924,9 @@
           0
         ],
         [
-          "I",
+          "F",
           600,
-          -12,
+          0,
           0
         ]
       ]
@@ -1222,7 +1222,7 @@
         [
           "p",
           600,
-          8,
+          16,
           0
         ],
         [
@@ -1258,7 +1258,7 @@
         [
           "i",
           600,
-          8,
+          16,
           0
         ],
         [
@@ -1314,7 +1314,7 @@
         [
           "p",
           600,
-          8,
+          16,
           0
         ],
         [
@@ -1350,7 +1350,7 @@
         [
           "i",
           600,
-          8,
+          16,
           0
         ],
         [
@@ -3185,7 +3185,7 @@
         [
           "i",
           600,
-          8,
+          16,
           0
         ],
         [
@@ -3209,7 +3209,7 @@
         [
           "s",
           600,
-          0,
+          -8,
           0
         ],
         [
@@ -3293,7 +3293,7 @@
         [
           "t",
           600,
-          -8,
+          -24,
           0
         ],
         [
@@ -3383,7 +3383,7 @@
         [
           "t",
           600,
-          -8,
+          -24,
           0
         ],
         [
@@ -4019,7 +4019,7 @@
         [
           "s",
           600,
-          8,
+          24,
           0
         ],
         [
@@ -4501,7 +4501,7 @@
         [
           "m.texture.middle",
           600,
-          0,
+          8,
           0
         ],
         [
@@ -4513,7 +4513,7 @@
         [
           "p",
           600,
-          -8,
+          -16,
           0
         ],
         [
@@ -5053,7 +5053,7 @@
         [
           "s",
           600,
-          8,
+          24,
           0
         ],
         [
@@ -5119,7 +5119,7 @@
         [
           "a",
           600,
-          -8,
+          -16,
           0
         ],
         [
@@ -5427,10 +5427,10 @@
     }
   },
   "files": {
-    "Code-Characters.svg": "e30d40a377eb9d54bea4bffd04b25a300bf5c1c8aeb06aed04d141fc8e210ffb",
-    "code-Features.svg": "540b7c065722de7625a9f4ce983767d02fb149d3080e75dbf0ad3ec9ef84693b",
-    "code-access-off.svg": "0cade0818fd70fe9129ab4efcfc3ce8ba00975a186865ad13485d155e6701b9a",
-    "code-access-on.svg": "3ec352bcd13b84f90da3ff8c321de92901775a6c81a995e7b45ae6c66bced3d3",
+    "Code-Characters.svg": "bf0ea85759504e60247965ce3a80691ce9ba93140e268b2cd53ca30c080acbdb",
+    "code-Features.svg": "e4f21b10c2e5b29bd1b752cadcd7dd0b9b0328affe891abae53b01378cede0d2",
+    "code-access-off.svg": "dd784381fce24d81e25cb565a30f77c9e1f6e29651373c2962d006edda5622d4",
+    "code-access-on.svg": "3626261237553a514627dffd4a8366b1a870ca3d015e0fbc51272735096e0811",
     "code-arrows-off.svg": "f7a1f110fcd297bda324ea0a1537812ee434fe3a495ff7127b956eb624d48e97",
     "code-arrows-on.svg": "486703b69648b20ac6e976836681e22dc4a4f8ec857a0b56e7c837c8d772f1ac",
     "code-assignment-off.svg": "547057ebaf7696384ea58df8a9a56457b79dac39ec17a62853e834c22cc92ca6",
@@ -5442,7 +5442,7 @@
     "code-command-exists.svg": "d61508538cb1817d17c4611786a72cfa9ac74363221a4b9543bc63f0bf0c6f2c",
     "code-command-forall.svg": "fcaae295726049423330f819a802e6966083ce7722a22ac9baa205ca6f16ac3a",
     "code-command-not.svg": "4eabd243492184840602dc68718066ff0cb7be2df8d0388d9a78f350169feafa",
-    "code-comparisons-off.svg": "d552d285348d30764759df019ce07091bde2020f4115c2d119a53c41e7ca8c5b",
+    "code-comparisons-off.svg": "1878bee37e56d6306e03bfdc22aafa1e4786b8bfa55ce7e05a7276282fe973b9",
     "code-comparisons-on.svg": "f94a3223a41d4626013b0a6c78a9316a3c6fdd361588f089b4c82e4b2d22347e",
     "code-ellipsis-off.svg": "35e3ee35595fa6c1a6f293b6186821dabbddf4c2fed82b99c96b6506a6edabb8",
     "code-ellipsis-on.svg": "8d88495f488f7ab49c6637929544b2f931d8dfe7f1f98603ee1e03a277a7bf90",
@@ -5450,8 +5450,8 @@
     "code-generics-on.svg": "6da6ce3c90049331e29d577e9ad7ec0eaae38f4dc468b66cdea92366ade9a30c",
     "code-hairline-delimiters-off.svg": "3984520887c65c9e3e2f29fbc92a3bf7237fdf80ae5128f9ad857cb96a590c5c",
     "code-hairline-delimiters-on.svg": "2b293cf90ce63f1970c1dca6a9ac305b162a59c66747b5430fc83d676ebb7166",
-    "code-hairline-scope-off.svg": "e9f0279ca3589f0f340494eb3ea0a7c2f906a02512d1bd062a8f8293295bc15c",
-    "code-hairline-scope-on.svg": "63218b8e3c3979eccade6541890b96d3bdc426fcb8e7493914b35dd705fdda6e",
+    "code-hairline-scope-off.svg": "d2da29c2f05a9eac2adfb28f48d3edf9ce9d29fed582a095cfd0b552b09b1120",
+    "code-hairline-scope-on.svg": "d960eb02b25e2abbddc9d50b4009009d9abf0e2195ae770a2393fa2b136d59e8",
     "code-hashes-off.svg": "6fc7934901b514485c257c8860c643d6137dc78227dc1315b679d89078055f75",
     "code-hashes-on.svg": "add904cab5b4feefd5bcbb53e2ba167b0546cf69d3657d26ff9a083d91f1d51d",
     "code-interpolation-off.svg": "811334e3db1db752d05fc2b88469ba2d9be12d5992f6814ab05143810ba88597",
@@ -5459,9 +5459,9 @@
     "code-lifetime-literals-off.svg": "bb7e201ad01554d66662125aea559782be6f05dc01d5bc986ae72c3859d927bc",
     "code-lifetime-literals-on.svg": "6e5037732684c63c1939690829a5617fc6fd2be68c77106d6a16534c5e3ddd40",
     "code-lifetimes-off.svg": "1157cbaf4bedd694d59a3b94c0d02274bc23b363bde78eb800ec30b898c6f27a",
-    "code-lifetimes-on.svg": "458774d698665c497b0b35cbd186b5e52efc7f854f6bebcf24270dba1886aae5",
-    "code-logic-not-off.svg": "8bbf7a1f432c6a6d68a3660186667299a69b0bd8c16538fe28bc7f4c99f27e10",
-    "code-logic-not-on.svg": "597beafd172a5a6df497991311b86d2eb72a5b25e482e4e369560cd45939e119",
+    "code-lifetimes-on.svg": "bc55847cbbfb7a9a1d830a7af78a82073c069a991429227dd0053d3253b808bb",
+    "code-logic-not-off.svg": "3bdc137586455fac0f1d06d61448dc8fae66169cf49e6816858d8b63fc5410c6",
+    "code-logic-not-on.svg": "7cb8f8572c2e24d6e593ddcefd8e53239c8c86ecbc380b080ddcb8b4b0844051",
     "code-logic-off.svg": "374bd289e0a788137bdf9a830d81f9691ec68b9f6c4c7198f66b61fc576c8161",
     "code-logic-on.svg": "64dd74436e5457bd1d16755df1aa9aec218c11c6b1baeaa81bc2124a72aacdbc",
     "code-logic-order-off.svg": "62c435e1e76dcea91bfce8c958235c779766ae87a807c5c77682cb4e3ddf5ae4",
@@ -5469,11 +5469,11 @@
     "code-nested-delimiters-off.svg": "da42daf90b196457ae571e963ed3a4467744deced7d45bb8bfd9f8ec7505e02b",
     "code-nested-delimiters-on.svg": "643da37a6175bcb4147722c665431d346b3233c7b37d24668627c91973ad68b2",
     "code-optical-off.svg": "f70ac3b20ba3d1e8936a73ffd4d87edc66d8c23506012d9c6ca3eb1ca65c48de",
-    "code-optical-on.svg": "7c981009d90e1fb2762288bf9dd1b943ae4b8d1f7b5e00579a8f0cd59b5d55b2",
-    "code-paired-stems-off.svg": "020fb962f36187b02a1bcc4c854b6722fb81ed80eebe1249acaccf2b1e58446e",
+    "code-optical-on.svg": "6315291bc4d61b9573ab130f07b2c3692dbeb714b0055abf784064b12b8a21cf",
+    "code-paired-stems-off.svg": "b5d5db1df4ff13c8c0da2dd7a1b5fd5f428e492069252a34df6442229edb6b05",
     "code-paired-stems-on.svg": "e775b8fa84b912fc3ebf41d68af6fe78f3ed57a4153a5f9565eee00d6a45880b",
     "code-pipe-delimiters-off.svg": "d42682f25ef2d8cd3b89cdea4997eca5e0e38550ad865563f36fc64956289488",
-    "code-pipe-delimiters-on.svg": "d9a021446a5cac3ebb810ca2858c32bd5dcfc7fce1aa0f676bb92ba5e0eccc0d",
+    "code-pipe-delimiters-on.svg": "4fb59dd347700046f202d4b54902d214a091b6eaba5774705513c4847e5c77eb",
     "code-ranges-off.svg": "334454ae8f303efea5f7cbfa035da09fee2dcdab8febcea063dae6e14ae39378",
     "code-ranges-on.svg": "3aa0d151416af6e9dbeb0adb166f339bfaaf482702920ed7352ca04ac24b6dca",
     "code-rust-inference-off.svg": "40d2730b3ea5036f87258aee93603e21e5c35a50f4097c8890f47fb72b61f0ca",
@@ -5483,9 +5483,9 @@
     "code-scope-off.svg": "78ee4047e09be3c476c310550fd17bc25c312bc8aea21b540b174f5d1c5fade8",
     "code-scope-on.svg": "4b113f0035bcee4648b31eb85ffce9b8a49b13718895963010848d9bfe8ada28",
     "code-spread-off.svg": "7357a3e2d1c5f06ffd0871f1ddf32dc369d5aec126fcef52f8c7b67b80d52bbe",
-    "code-spread-on.svg": "1988e71bbbbbccdb9411ac561d52566fe4c5ba907c5228cdfbf39e8457fd406c",
-    "code-texture-healing-off.svg": "b0c38ee61c6fdfd06e0f67d514eaf5f7594112a531657dfaed59afa2472fae40",
-    "code-texture-healing-on.svg": "14ca48c0e3219eee2e5d09ddf7ef150d46ba7c0569b096628df234bd57974e0f",
+    "code-spread-on.svg": "365d12783dc74d11d0d5390422dbf0eca77cf9b16287fa498ccbb5f04acef11c",
+    "code-texture-healing-off.svg": "f260b05a8662bd69f95d2e371d0086851df0ce60e1abee22b72e53579ef5d068",
+    "code-texture-healing-on.svg": "f01e19249a4ca9facb63ae380564da53ba2dc8cf57c55802672aa75de7400ea7",
     "sans-Features.svg": "321f89b0666d9f1f5be7a3d4ef696f9139cd521cda7d2c0baa61c5c9a79c2952",
     "sans-hooks-off.svg": "8871c3ff4764dda5bb012f5cace07877f987c78a99ecb964399c5f5fb7be3835",
     "sans-hooks-on.svg": "25ac0b9a13030705d233368fc8867c3a5acf593fe9cc12fe230f8ca6cd5833f5",

@@ -1,6 +1,6 @@
 # Editor setup
 
-Install the Code VF or TTC from the coordinated release. The installed family name is **Daikonic Transit Code**. Book is weight 350.
+Install the Code VF or TTC from the coordinated release. The installed family name is **Daikonic Transit Code**. Book is weight 350. Widths from 94% through 100% share a 600-unit cell. Wide (108%) uses a 648-unit cell.
 
 ## WezTerm
 
