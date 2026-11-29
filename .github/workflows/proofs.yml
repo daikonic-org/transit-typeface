@@ -2,6 +2,11 @@ name: Publish type proofs
 
 on:
   workflow_dispatch:
+    inputs:
+      feature_review:
+        description: Include the Sans and Code feature review
+        type: boolean
+        default: true
 
 permissions:
   contents: read
@@ -22,11 +27,18 @@ jobs:
           cache-dependency-path: requirements.lock
       - name: Install font tools
         run: python -m pip install -r requirements.lock
-      - name: Build the proof site from the current release fonts
+      - name: Build and check the released proof and feature review
         id: site
+        env:
+          FEATURE_REVIEW: ${{ inputs.feature_review }}
         run: |
           site="$RUNNER_TEMP/transit-proof"
-          python tools/proof_site.py "$site"
+          if [ "$FEATURE_REVIEW" = true ]; then
+            python tools/proof_site.py "$site" --with-feature-review
+            python tools/check_feature_routing.py "$site/feature-review/review-fonts"
+          else
+            python tools/proof_site.py "$site"
+          fi
           echo "path=$site" >> "$GITHUB_OUTPUT"
       - uses: actions/upload-pages-artifact@7b1f4a764d45c48632c6b24a0339c27f5614fb0b # v4
         with:

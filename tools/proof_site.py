@@ -77,7 +77,7 @@ def proof_features(font):
     ]
 
 
-def build_site(output, *, include_current_code=False, feature_review=False):
+def build_site(output, *, include_current_code=False, feature_review=False, related_proof=None):
     assets = output / "assets"
     assets.mkdir(parents=True, exist_ok=True)
     copyfile(TOOLS / "proof_site.css", assets / "proof-site.css")
@@ -131,8 +131,13 @@ def build_site(output, *, include_current_code=False, feature_review=False):
         "this folder, then open http://localhost:8000 in your browser.\n"
     )
     template = Template((TOOLS / "proof_site.html").read_text())
+    proof_link = ""
+    if related_proof:
+        href, label = related_proof
+        proof_link = f'<a href="{escape(href)}">{escape(label)}</a>'
     (output / "index.html").write_text(template.substitute(
         choices="".join(choices), version=escape(RECIPE["version"]), tag=escape(RECIPE["tag"]),
+        proof_link=proof_link,
         **viewer_sections(proof_controls=(TOOLS / "proof_site_controls.html").read_text().rstrip()),
     ))
 
@@ -142,7 +147,16 @@ if __name__ == "__main__":
     parser.add_argument("output", type=Path)
     parser.add_argument("--include-current-code", action="store_true",
                         help="also include the current Code release in a local review")
-    parser.add_argument("--feature-review", action="store_true",
-                        help="build local Sans and Code feature review fonts")
+    reviews = parser.add_mutually_exclusive_group()
+    reviews.add_argument("--feature-review", action="store_true",
+                         help="build the Sans and Code feature review proof")
+    reviews.add_argument("--with-feature-review", action="store_true",
+                         help="add the feature review beside the released proof")
     args = parser.parse_args()
-    build_site(args.output, include_current_code=args.include_current_code, feature_review=args.feature_review)
+    build_site(
+        args.output, include_current_code=args.include_current_code, feature_review=args.feature_review,
+        related_proof=("feature-review/", "Feature review") if args.with_feature_review else None,
+    )
+    if args.with_feature_review:
+        build_site(args.output / "feature-review", feature_review=True,
+                   related_proof=("../", "Released proof"))
