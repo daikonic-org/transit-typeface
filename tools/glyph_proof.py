@@ -103,7 +103,7 @@ def inventory(font):
     shown = {name for _, entries in sections for name, _ in entries}
     ligatures = {}
     for tag, subtable in subtables:
-        if tag in {"liga", "dlig", "ordn", "calt"} or tag.startswith("ss"):
+        if tag in {"liga", "dlig", "ordn", "calt", "swsh"} or tag.startswith("ss"):
             for entries in getattr(subtable, "ligatures", {}).values():
                 for entry in entries:
                     if entry.LigGlyph not in shown and glyf[entry.LigGlyph].numberOfContours:

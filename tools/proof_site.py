@@ -15,7 +15,7 @@ from glyph_proof import collect_inline_proof, viewer_sections
 
 TOOLS = Path(__file__).resolve().parent
 EXAMPLES = {
-    "sans": "Wayfinding\nG H K W X a q g  fi fl  ← →",
+    "sans": "Wayfinding\nG H K W X a q g  ai li  fi fl  QU  ← →",
     "system": "Legend\nfi fl    111   248   888\nWag  ← →",
     "code": "fn trim_width<'a>(input: &'a str) -> Vec<&'a str> {\n"
             "    input.split_whitespace().collect::<Vec<_>>()\n}"
@@ -40,6 +40,7 @@ FEATURE_LABELS = {
     "case": "Case-sensitive forms",
     "ccmp": "Glyph composition",
     "clig": "Contextual ligatures",
+    "cv01": "Single-storey a",
     "dlig": "Discretionary ligatures",
     "kern": "Kerning",
     "liga": "Standard ligatures",
@@ -50,9 +51,11 @@ FEATURE_LABELS = {
     "pnum": "Proportional figures",
     "rlig": "Required ligatures",
     "rvrn": "Required variation alternates",
+    "salt": "Stylistic alternates",
     "sinf": "Scientific inferiors",
     "subs": "Subscript",
     "sups": "Superscript",
+    "swsh": "Long Q swash",
     "tnum": "Tabular figures",
 }
 
@@ -74,7 +77,7 @@ def proof_features(font):
     ]
 
 
-def build_site(output, *, include_current_code=False):
+def build_site(output, *, include_current_code=False, feature_review=False):
     assets = output / "assets"
     assets.mkdir(parents=True, exist_ok=True)
     copyfile(TOOLS / "proof_site.css", assets / "proof-site.css")
@@ -94,6 +97,13 @@ def build_site(output, *, include_current_code=False):
             directory = output / key / variant
             directory.mkdir(parents=True, exist_ok=True)
             with TTFont(source, recalcTimestamp=False) as font:
+                if feature_review and key in {"sans", "code"}:
+                    from feature_routing import route_features
+
+                    route_features(font, key)
+                    font_dir = output / "review-fonts"
+                    font_dir.mkdir(exist_ok=True)
+                    font.save(font_dir / source.name)
                 if key == "system" and variant == "upright":
                     font.flavor = "woff2"
                     font.save(assets / (source.stem + ".woff2"))
@@ -104,12 +114,15 @@ def build_site(output, *, include_current_code=False):
                 "comparison": comparison,
                 "features": features,
                 "example": EXAMPLES[key],
+                "reviewFont": f"review-fonts/{source.name}" if feature_review and key in {"sans", "code"} else None,
             }, separators=(",", ":")) + "\n")
     choices = []
     for key, config in families.items():
         label = key.title()
         if key == "code" and include_current_code:
             label += " " + config["version"]
+        if feature_review and key in {"sans", "code"}:
+            label += " · Feature review"
         selected = " selected" if key == "system" else ""
         choices.append(f'<option value="{key}"{selected}>{escape(label)}</option>')
     (output / "README.txt").write_text(
@@ -129,5 +142,7 @@ if __name__ == "__main__":
     parser.add_argument("output", type=Path)
     parser.add_argument("--include-current-code", action="store_true",
                         help="also include the current Code release in a local review")
+    parser.add_argument("--feature-review", action="store_true",
+                        help="build local Sans and Code feature review fonts")
     args = parser.parse_args()
-    build_site(args.output, include_current_code=args.include_current_code)
+    build_site(args.output, include_current_code=args.include_current_code, feature_review=args.feature_review)

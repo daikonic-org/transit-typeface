@@ -10,6 +10,7 @@ const gallery = document.querySelector("#glyph-proof");
 const typeProof = document.querySelector("#type-proof");
 const textSamples = document.querySelector("#text-samples");
 const featureList = document.querySelector("#proof-features");
+const advancedFeatures = document.querySelector("#advanced-features");
 const featureNote = document.querySelector("#feature-note");
 const featureCount = document.querySelector("#feature-count");
 const resetFeatures = document.querySelector("#reset-features");
@@ -20,12 +21,24 @@ const configurationAxis = document.querySelector("#configuration-axis");
 const configurationPreset = document.querySelector("#configuration-preset");
 const configurationOutput = document.querySelector("#configuration-output");
 const configurationNote = document.querySelector("#configuration-note");
+const reviewFont = document.querySelector("#review-font");
 const copyStatus = document.querySelector("#copy-status");
 const faceCache = new Map();
 const featureOverrides = new Map();
 const configurationPresets = new Map();
+const primaryFeatures = {
+  code: ["kern", "ss09", "ss04", "ss07", "ss02", "ss06", "liga", "calt"],
+  sans: ["liga", "dlig", "swsh", "cv01", "salt", "kern"],
+  system: ["liga", "tnum", "kern"],
+};
+const directionalFeatures = {
+  ss04: {label: "Texture healing", optIn: "ss03"},
+  ss07: {label: "Hairlining", optIn: "ss05"},
+  ss09: {label: "Operator shaping"},
+};
 const params = new URLSearchParams(location.search);
 let groups = {};
+let updateFeatureChecks;
 let comparison;
 let activeFace;
 let configurationKey;
@@ -71,7 +84,7 @@ function renderConfiguration(overrides) {
   let snippet;
   let note;
   if (code) {
-    const flags = Object.fromEntries(features.filter(({tag}) => tag === "calt" || tag === "liga")
+    const flags = Object.fromEntries(features.filter(({tag}) => ["calt", "kern", "liga"].includes(tag))
       .map(({tag, default: enabled}) => [tag, enabled]));
     Object.assign(flags, overrides);
     const editor = configurationEditor.value;
@@ -105,7 +118,7 @@ function renderConfiguration(overrides) {
     snippet = ".transit-text {\n  " + declarations.join("\n  ") + "\n}";
     note = "Apply this class where the font is installed or loaded as a web font.";
   }
-  configurationNote.textContent = note;
+  configurationNote.textContent = note + (activeFace.reviewFont ? " These settings use the review font." : "");
   configurationOutput.textContent = snippet;
   if (lastCopied !== snippet) copyStatus.textContent = "";
 }
@@ -118,6 +131,7 @@ function applyFeatures() {
   const count = Object.keys(overrides).length;
   featureCount.textContent = count ? `· ${count} changed` : "";
   resetFeatures.disabled = !count;
+  updateFeatureChecks();
   renderConfiguration(overrides);
 }
 
@@ -125,34 +139,62 @@ function showFeatures() {
   const {family, features} = activeFace;
   if (!featureOverrides.has(family)) featureOverrides.set(family, new Map());
   const saved = featureOverrides.get(family);
-  const positiveLabels = family === "code" ? {ss04: "Texture healing", ss07: "Hairlining"} : {};
-  featureNote.textContent = family === "code"
-    ? "Contextual alternates control syntax-sensitive forms. Texture healing and hairlining use inverse tags."
+  const routed = family === "code" && features.some(({tag}) => tag === "ss09");
+  featureNote.textContent = routed
+    ? "Operator shaping, healing, and hairlining follow Contextual alternates until you flip them."
     : "Features apply where the font has a matching character or sequence.";
-  featureList.replaceChildren(...features.map(feature => {
+  const byTag = new Map(features.map(feature => [feature.tag, feature]));
+  const primary = primaryFeatures[family];
+  const inputs = [];
+  const value = tag => saved.get(tag) ?? byTag.get(tag)?.default ?? false;
+  function setValue(tag, enabled) {
+    if (enabled === byTag.get(tag).default) saved.delete(tag);
+    else saved.set(tag, enabled);
+  }
+  function makeControl(feature) {
     const {tag} = feature;
-    const positive = positiveLabels[tag];
+    const behavior = family === "code" && directionalFeatures[tag];
+    const enabled = () => {
+      if (!behavior) return value(tag);
+      if (!routed) return !value(tag) && (value("calt") || value(behavior.optIn));
+      return value("calt") ? !value(tag) : value(tag) || value(behavior.optIn);
+    };
     const label = document.createElement("label");
     const input = document.createElement("input");
     input.type = "checkbox";
     input.dataset.feature = tag;
-    input.checked = (saved.get(tag) ?? feature.default) !== Boolean(positive);
+    inputs.push([input, enabled]);
     const description = document.createElement("span");
-    description.textContent = positive || feature.label;
+    const explicit = family === "code" && ["ss03", "ss05"].includes(tag);
+    description.textContent = (routed && tag === "kern")
+      ? "Optical spacing" : behavior?.label ?? (explicit ? "Explicit " + feature.label.toLowerCase() : feature.label);
     const detail = document.createElement("small");
-    const defaultOn = feature.default !== Boolean(positive);
-    detail.textContent = [tag, positive && "inverse", defaultOn ? "on by default" : "off by default"]
+    const defaultOn = feature.default !== Boolean(behavior);
+    detail.textContent = [tag, behavior && (routed ? "flip" : "inverse"), defaultOn ? "on by default" : "off by default"]
       .filter(Boolean).join(" · ");
     description.append(detail);
     label.append(input, description);
     input.addEventListener("change", () => {
-      const enabled = input.checked !== Boolean(positive);
-      if (enabled === feature.default) saved.delete(tag);
-      else saved.set(tag, enabled);
+      if (behavior && !routed && !value("calt") && byTag.has(behavior.optIn)) {
+        setValue(behavior.optIn, input.checked);
+        setValue(tag, false);
+        applyFeatures();
+        return;
+      }
+      if (behavior && routed && !input.checked && !value("calt") && byTag.has(behavior.optIn)) {
+        setValue(behavior.optIn, false);
+      }
+      const baseline = Boolean(behavior) && (!routed || value("calt"));
+      setValue(tag, input.checked !== baseline);
       applyFeatures();
     });
     return label;
-  }));
+  }
+  featureList.replaceChildren(...primary.filter(tag => byTag.has(tag)).map(tag => makeControl(byTag.get(tag))));
+  advancedFeatures.replaceChildren(...features.filter(({tag}) => !primary.includes(tag)).map(makeControl));
+  updateFeatureChecks = () => {
+    for (const [input, enabled] of inputs) input.checked = enabled();
+  };
 }
 
 function renderProof() {
@@ -196,7 +238,9 @@ async function selectFace() {
     }
     if (selectedFace !== face) return;
     const data = faceCache.get(file);
-    activeFace = {...face, name: data.comparison.family, features: data.features};
+    activeFace = {...face, name: data.comparison.family, features: data.features, reviewFont: data.reviewFont};
+    reviewFont.hidden = !data.reviewFont;
+    if (data.reviewFont) reviewFont.href = data.reviewFont;
     if (!editedSample) proofSample.value = data.example;
     document.querySelector("#print-face").textContent = data.comparison.family + (italic ? " Italic" : "");
     comparison?.dispose();
