@@ -122,7 +122,8 @@ def redirect_ligature_inputs(font, replacements):
             context.Coverage = [buildCoverage([name], mapping) for name in inputs]
             if parts:
                 pairs = [(i, selector(before, after))
-                         for i, (before, after) in enumerate(zip(inputs, parts, strict=True))]
+                         for i, (before, after) in enumerate(zip(inputs, parts, strict=True))
+                         if before != after]
             else:
                 pairs = [(0, selector(inputs, form.LigGlyph, joined=True))]
             context.SubstLookupRecord = []
@@ -142,7 +143,10 @@ def redirect_ligature_inputs(font, replacements):
             continue
         for parent, variant in tuple(sub.mapping.items()):
             if parent in replacements and variant in replacements:
-                sub.mapping.update(zip(replacements[parent], replacements[variant], strict=True))
+                sub.mapping.update(
+                    (before, after) for before, after in zip(replacements[parent], replacements[variant], strict=True)
+                    if before != after
+                )
 
 
 def retire_lateral_drawings(font, replaced_names, *, layout_closure=True, keep=()):
@@ -163,11 +167,16 @@ def retire_lateral_drawings(font, replaced_names, *, layout_closure=True, keep=(
     assert removed.isdisjoint(font.getGlyphOrder())
 
 
+def add_positioning_alias(font, alias, donor):
+    pen = TTGlyphPen(font.getGlyphSet())
+    pen.addComponent(donor, (1, 0, 0, 1, 0, 0))
+    append_glyph(font, alias, pen.glyph(), [], font["hmtx"][donor][0], metric_source=donor)
+
+
 def add_lateral_positioning(font, recipe, feature):
     locations, model, default = designspace(font)
     masters = [font.getGlyphSet(location=location) for location in locations]
     replacements, aliases, positions = {}, {}, {}
-    outlines = font.getGlyphSet()
 
     for name, settings in list(lateral_ligatures(font, masters)):
         sequence = []
@@ -178,9 +187,7 @@ def add_lateral_positioning(font, recipe, feature):
             key = (donor, advance, placements, scope_tail)
             if key not in aliases:
                 alias = SCOPE if scope_tail else f"{donor}.positioned{len(aliases)}"
-                pen = TTGlyphPen(outlines)
-                pen.addComponent(donor, (1, 0, 0, 1, 0, 0))
-                append_glyph(font, alias, pen.glyph(), [], font["hmtx"][donor][0], metric_source=donor)
+                add_positioning_alias(font, alias, donor)
                 positions[alias] = advance, placements
                 aliases[key] = alias
             sequence.append(aliases[key])

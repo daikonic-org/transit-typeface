@@ -9,7 +9,7 @@ from fontTools.ttLib.tables import otTables
 from fontTools.ttLib.tables._g_l_y_f import Glyph
 
 from code_compact_build import SCOPE
-from code_gpos_lateral import retire_lateral_drawings
+from code_gpos_lateral import add_positioning_alias, redirect_ligature_inputs, retire_lateral_drawings
 from code_math import ARROWS, BIDIRECTIONAL_ARROWS, COMPARISONS
 from code_syntax_build import syntax_names
 from font_feature_tools import (
@@ -21,6 +21,8 @@ from release_code import share_feature
 
 OPERATORS = "ss09"
 RELAXED_OPERATORS = ("?.", "!.", "//", "||")
+POSITIONED_SYNTAX = ("..=", "..", ".=", "${", "$[")
+SYNTAX_PARTS = {"period": "period.range", "dollar": "dollar.interpolation"}
 LANGUAGES = "languagesystem DFLT dflt; languagesystem latn dflt;"
 
 
@@ -98,6 +100,7 @@ def substitution_outputs(lookups, index):
 
 def operator_lookups(font, lookups, face):
     outputs = set((ARROWS | COMPARISONS | BIDIRECTIONAL_ARROWS | syntax_names(font)).values())
+    outputs.update(SYNTAX_PARTS.values())
     # Componentized access, comment and Boolean operators have retained outlines.
     donors = {"exclam", "period", "question", "bar", "slash"}
     indices = set(face["ss08"].LookupListIndex)
@@ -154,6 +157,58 @@ def relaxed_operator_parts(font):
     return tuple(zip(*pairs.values(), strict=True))
 
 
+def position_value(locations, offsets):
+    def scalar(values):
+        rounded = tuple(map(otRound, values))
+        if len(set(rounded)) == 1:
+            return str(rounded[0])
+        entries = []
+        for location, value in zip(locations, rounded, strict=True):
+            axes = ",".join(f"{tag}={coordinate:g}" for tag, coordinate in location.items())
+            entries.append(f"{axes}:{value}")
+        return "(" + " ".join(entries) + ")"
+
+    xs, ys = zip(*offsets, strict=True)
+    return f"<{scalar(xs)} {scalar(ys)} 0 0>"
+
+
+def position_syntax_parts(font):
+    for donor, alias in SYNTAX_PARTS.items():
+        add_positioning_alias(font, alias, donor)
+    _, locations = master_locations(font)
+    masters = [font.getGlyphSet(location=location) for location in locations]
+    names = syntax_names(font)
+    replacements = {}
+    rules = []
+    for token in POSITIONED_SYNTAX:
+        for name in (names[token], names[token] + ".hairline"):
+            if name not in font["glyf"]:
+                continue
+            components = font["glyf"][name].components
+            parts = tuple(SYNTAX_PARTS.get(part.glyphName, part.glyphName) for part in components)
+            offsets = []
+            for glyphs in masters:
+                compound, origin = glyphs[name]._getGlyphAndOffset()
+                cursor = 0
+                positions = []
+                for part, target in zip(compound.components, parts, strict=True):
+                    _, target_origin = glyphs[target]._getGlyphAndOffset()
+                    positions.append((origin + part.x - cursor - target_origin, part.y))
+                    cursor += glyphs[target].width
+                if cursor != glyphs[name].width:
+                    raise ValueError(f"{name} does not use one cell per input")
+                offsets.append(positions)
+            rules.append("pos " + " ".join(
+                f"{part}' {position_value(locations, offset)}"
+                for part, offset in zip(parts, zip(*offsets, strict=True), strict=True)
+            ) + ";")
+            replacements[name] = parts
+
+    redirect_ligature_inputs(font, replacements)
+    retire_lateral_drawings(font, replacements, layout_closure=False)
+    return "\n".join(rules)
+
+
 def relax_operator_spacing(font, intrinsic):
     left, right = relaxed_operator_parts(font)
     relaxed = set(left + right)
@@ -175,11 +230,7 @@ def relax_operator_spacing(font, intrinsic):
     _, locations = master_locations(font)
 
     def placement(amounts):
-        values = []
-        for location, amount in zip(locations, amounts, strict=True):
-            axes = ",".join(f"{tag}={value:g}" for tag, value in location.items())
-            values.append(f"{axes}:{otRound(amount)}")
-        return f"<({' '.join(values)}) 0 0 0>"
+        return position_value(locations, ((amount, 0) for amount in amounts))
 
     shifts = [44 * location["wdth"] / 100 for location in locations]
     inward, outward = placement(shifts), placement(-shift for shift in shifts)
@@ -266,6 +317,7 @@ def glyph_state(font, table, gates):
 
 def route_code(font):
     remove_positioning_aliases(font)
+    syntax_positions = position_syntax_parts(font)
     table = font["GSUB"].table
     face = features(font, "GSUB")
     share_feature(font, "GSUB", "calt", OPERATORS)
@@ -275,7 +327,7 @@ def route_code(font):
         if flip in face:
             set_lookups(face[flip], ())
             gates.update(dict.fromkeys(face[opt_in].LookupListIndex, (flip, ("calt", flip, opt_in))))
-    operator_indices = operator_lookups(font, table.LookupList.Lookup, face)
+    operator_indices = operator_lookups(font, table.LookupList.Lookup, face) - gates.keys()
     gates.update(dict.fromkeys(operator_indices, (OPERATORS, ("calt", OPERATORS))))
     glyph_state(font, table, gates)
     for tag, label in (("ss04", "Flip texture healing"), ("ss07", "Flip hairlining"),
@@ -304,6 +356,14 @@ def route_code(font):
     # Logic uses the same optional delimiter fitting as the rest of Code.
     if "ss02" in pos:
         set_lookups(pos["ss02"], set(pos["ss02"].LookupListIndex) - optical)
+    add_features(font, f"""
+        {LANGUAGES}
+        lookup PositionSyntaxParts {{
+            {syntax_positions}
+        }} PositionSyntaxParts;
+        feature calt {{ lookup PositionSyntaxParts; }} calt;
+        feature {OPERATORS} {{ lookup PositionSyntaxParts; }} {OPERATORS};
+    """, variable=True)
     relax_operator_spacing(font, intrinsic)
 
 

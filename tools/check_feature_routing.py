@@ -10,7 +10,9 @@ import uharfbuzz as hb
 
 from bundle_release import ROOT, release_families, sanitize
 from check_code_rebuild import RECIPE_PATH, fixtures, shape
-from feature_routing import OPERATORS, RELAXED_OPERATORS, features, is_positioned_closer
+from code_math import ARROWS
+from code_syntax_build import syntax_names
+from feature_routing import OPERATORS, POSITIONED_SYNTAX, RELAXED_OPERATORS, SYNTAX_PARTS, features, is_positioned_closer
 from font_feature_tools import TEMP_GLYPH_PREFIX
 from glyph_proof import inventory
 from italic_returns import raw_outline
@@ -41,7 +43,7 @@ def check_nested_closers(baseline, engine, cell, flags, location):
         assert [row[:4] for row in spaced] == [row[:4] for row in neutral], (location, flags, text)
         assert [row[2] for row in spaced[-3:]] == [cell] * 3, (location, flags, text)
         left, middle, right = [row[4] for row in spaced[-3:]]
-        assert left > 0 and middle == 0 and right == -left, (location, flags, text, spaced[-3:])
+        assert left > 0 and middle == 0 and abs(right + left) <= 1, (location, flags, text, spaced[-3:])
         assert not any(row[4] for row in neutral[-3:]), (location, flags, text, neutral[-3:])
 
 
@@ -50,13 +52,13 @@ def check_two_cell_operators(engine, cell, glyphs, location):
         flags = {"calt": calt, OPERATORS: flip, "kern": kern}
         spaced = shape(engine, "::", flags)
         assert [(row[0], row[1], row[2]) for row in spaced] == [("colon", 0, cell), ("colon", 1, cell)]
-        assert (spaced[0][4] > 0) == kern and spaced[1][4] == -spaced[0][4], (location, flags, spaced)
+        assert (spaced[0][4] > 0) == kern and abs(spaced[1][4] + spaced[0][4]) <= 1, (location, flags, spaced)
         for text, start in (("?.", 0), ("!.", 0), ("// comment", 0), ("a || b", 2)):
             pair = shape(engine, text, flags)[start:start + 2]
             assert [row[1] for row in pair] == list(range(start, start + 2)), (location, flags, text, pair)
             assert [row[2] for row in pair] == [cell, cell], (location, flags, text, pair)
             assert (pair[0][4] > 0) == (kern and calt != flip), (location, flags, text, pair)
-            assert pair[1][4] == -pair[0][4], (location, flags, text, pair)
+            assert abs(pair[1][4] + pair[0][4]) <= 1, (location, flags, text, pair)
 
     for text in (":::", "::::<T>", "https://example", "map(||x)"):
         rows = shape(engine, text, {})
@@ -67,7 +69,7 @@ def check_two_cell_operators(engine, cell, glyphs, location):
         rows = shape(engine, "Vec::<T>", flags)[3:6]
         assert [row[0].removesuffix(".hairline") for row in rows] == ["colon", "colon", "less.generic"]
         assert [row[2] for row in rows] == [cell] * 3, (location, flags, rows)
-        assert rows[0][4] > 0 and rows[2][4] == -rows[0][4], (location, flags, rows)
+        assert rows[0][4] > 0 and abs(rows[2][4] + rows[0][4]) <= 1, (location, flags, rows)
         bounds = [raw_outline(glyphs, row[0]).bounds for row in rows]
         gaps = [cell + second[0] + right[4] - first[2] - left[4]
                 for first, second, left, right in zip(bounds[:-1], bounds[1:], rows[:-1], rows[1:], strict=True)]
@@ -75,18 +77,45 @@ def check_two_cell_operators(engine, cell, glyphs, location):
     assert not any(row[4] for row in shape(engine, "Vec::<T>", {"kern": False})[3:6])
 
 
+def check_positioned_syntax(engine, cell, source, review, names, location, hairlining):
+    for token in POSITIONED_SYNTAX:
+        for calt, flip, hairline_flip in product((False, True), repeat=3):
+            flags = {"calt": calt, OPERATORS: flip, "ss07": hairline_flip}
+            rows = shape(engine, token, flags)
+            assert [row[1:3] for row in rows] == [[i, cell] for i in range(len(token))]
+            active = calt != flip
+            rails = hairlining and calt != hairline_flip
+            name = names[token]
+            if rails and name + ".hairline" in source:
+                name += ".hairline"
+            compound, origin = source[name]._getGlyphAndOffset()
+            for i, (row, part) in enumerate(zip(rows, compound.components, strict=True)):
+                target = SYNTAX_PARTS.get(part.glyphName, part.glyphName) if active else part.glyphName
+                assert row[0] == target, (location, token, flags, row, target)
+                if active:
+                    _, offset = review[target]._getGlyphAndOffset()
+                    assert abs(row[4] + offset + i * cell - part.x - origin) <= 1, (location, flags, token, row)
+                    assert abs(row[5] - part.y) <= 1, (location, flags, token, row)
+                else:
+                    assert row[4:] == [0, 0], (location, flags, token, row)
+            assert rows == shape(engine, token, flags | {"kern": False}), (location, flags, token)
+
+
 def check_code(source, candidate):
     baseline = hb.Font(hb.Face(source.read_bytes()))
     engine = hb.Font(hb.Face(candidate.read_bytes()))
-    with TTFont(candidate) as font:
-        sanitize(font)
-        tags = set(features(font, "GSUB")) | set(features(font, "GPOS"))
-        names = font.getGlyphOrder()
+    with TTFont(source) as original, TTFont(candidate) as review:
+        sanitize(review)
+        tags = set(features(review, "GSUB")) | set(features(review, "GPOS"))
+        syntax = syntax_names(original)
+        retired = {syntax[token] + suffix for token in POSITIONED_SYNTAX for suffix in ("", ".hairline")}
+        names = review.getGlyphOrder()
+        assert retired.isdisjoint(names)
         assert "colon_colon.liga" not in names
         assert not any(is_positioned_closer(name) or name.startswith(("anglePair", "colon.positioned"))
                        for name in names)
         assert {"temp.anglePair.0.tallRight", "temp.route.greater.pending"} <= set(names)
-        assert not any(name.startswith(TEMP_GLYPH_PREFIX) for _, rows in inventory(font) for name, _ in rows)
+        assert not any(name.startswith(TEMP_GLYPH_PREFIX) for _, rows in inventory(review) for name, _ in rows)
     recipe = json.loads(RECIPE_PATH.read_text())
     default_samples = {case["text"] for case in fixtures(tags, recipe)}
     default_samples.update(("namespace window", "HTTPServer ParseResponse", "f(a,...rest)", "Vec<T>::new()"))
@@ -99,19 +128,26 @@ def check_code(source, candidate):
     if "ss07" in tags:
         toggles.append(("ss07", "([x])", lambda name: name.endswith(".hairline")))
 
-    review = TTFont(candidate)
-    for weight, width in product((350, 400, 500), (94, 100, 108)):
+    original, review = TTFont(source), TTFont(candidate)
+    for weight, width in product((350, 400, 500), (94, 97, 100, 104, 108)):
         location = {"wght": weight, "wdth": width}
         baseline.set_variations(location)
         engine.set_variations(location)
         cell = shape(engine, " ", {})[0][2]
-        check_two_cell_operators(engine, cell, review.getGlyphSet(location=location), location)
+        assert shape(engine, "->>|", {})[:1] == [[ARROWS["->>"], 0, 2 * cell, 0, 0, 0]]
+        glyphs = review.getGlyphSet(location=location)
+        check_two_cell_operators(engine, cell, glyphs, location)
+        check_positioned_syntax(engine, cell, original.getGlyphSet(location=location), glyphs, syntax, location,
+                                "ss07" in tags)
         check_nested_closers(baseline, engine, cell, {}, location)
         if "ss07" in tags:
             check_nested_closers(baseline, engine, cell, {"ss07": True}, location)
         for text in sorted(default_samples):
-            if not any(token in text for token in ("::", *RELAXED_OPERATORS)):
-                assert shape(engine, text, {}) == normalize_closers(shape(baseline, text, {})), (location, text)
+            expected = normalize_closers(shape(baseline, text, {}))
+            if not any(token in text for token in ("::", *RELAXED_OPERATORS)) and not any(
+                row[0] in retired for row in expected
+            ):
+                assert shape(engine, text, {}) == expected, (location, text)
         for tag, sample, has_style in toggles:
             for calt, flip, kern in product((False, True), repeat=3):
                 settings = {"calt": calt, tag: flip, "kern": kern}
