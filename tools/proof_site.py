@@ -113,7 +113,10 @@ def build_site(output, *, include_current_code=False, feature_review=False, rela
                 "groups": groups,
                 "comparison": comparison,
                 "features": features,
-                "example": EXAMPLES[key],
+                "example": EXAMPLES[key] + (
+                    "\n\npath::value  Vec::<T>  let x = a || b  // comment"
+                    if feature_review and key == "code" else ""
+                ),
                 "reviewFont": f"review-fonts/{source.name}" if feature_review and key in {"sans", "code"} else None,
             }, separators=(",", ":")) + "\n")
     choices = []

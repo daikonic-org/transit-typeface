@@ -263,7 +263,7 @@ def build(recipe, reference, output):
                              maximum_descent=config["line_metrics"]["descent"])
         add_code_width(font, config["cell"], boundaries=spacing.get(style, {}).get("boundaries", ()),
                        fixed_narrow_grid=fixed_grid)
-        retire_lateral_drawings(font, replacements)
+        retire_lateral_drawings(font, replacements, keep=(SCOPE,))
         target = output / f"{FAMILY.replace(' ', '')}{suffix}-VF.ttf"
         font.save(target)
         sanitize(font)

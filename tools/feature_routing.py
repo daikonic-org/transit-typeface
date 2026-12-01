@@ -3,17 +3,24 @@
 from collections import defaultdict
 from itertools import groupby
 
-from fontTools.otlLib.builder import buildLookup, buildSingleSubstSubtable
+from fontTools.misc.roundTools import otRound
+from fontTools.otlLib.builder import buildLookup, buildSinglePos, buildSingleSubstSubtable
+from fontTools.ttLib.tables import otTables
 from fontTools.ttLib.tables._g_l_y_f import Glyph
 
+from code_compact_build import SCOPE
 from code_gpos_lateral import retire_lateral_drawings
 from code_math import ARROWS, BIDIRECTIONAL_ARROWS, COMPARISONS
 from code_syntax_build import syntax_names
-from font_feature_tools import TEMP_GLYPH_PREFIX, add_features, append_glyph, label_stylistic_set, layout_lookup_records
+from font_feature_tools import (
+    TEMP_GLYPH_PREFIX, add_features, append_glyph, label_stylistic_set, layout_lookup_records, master_locations,
+)
+from italic_returns import raw_outline
 from release_code import share_feature
 
 
 OPERATORS = "ss09"
+RELAXED_OPERATORS = ("?.", "!.", "//", "||")
 LANGUAGES = "languagesystem DFLT dflt; languagesystem latn dflt;"
 
 
@@ -91,7 +98,6 @@ def substitution_outputs(lookups, index):
 
 def operator_lookups(font, lookups, face):
     outputs = set((ARROWS | COMPARISONS | BIDIRECTIONAL_ARROWS | syntax_names(font)).values())
-    outputs.add("colon_colon.liga")
     # Componentized access, comment and Boolean operators have retained outlines.
     donors = {"exclam", "period", "question", "bar", "slash"}
     indices = set(face["ss08"].LookupListIndex)
@@ -109,7 +115,7 @@ def is_positioned_closer(name):
     return name.startswith(("greater.generic.positioned", "greater.generic.hairline.positioned"))
 
 
-def clean_nested_delimiters(font):
+def remove_positioning_aliases(font):
     # Rename these unencoded glyph indices before layout and outline tables
     # decode their names. The same glyph IDs still carry the angle-pair state.
     order = [
@@ -118,11 +124,86 @@ def clean_nested_delimiters(font):
         for name in font.getGlyphOrder()
     ]
     font.setGlyphOrder(order)
-    closers = [name for name in order if is_positioned_closer(name)]
-    if closers:
-        # Drop the old substitution and its positioning targets together.
-        # FitNestedClose already positions the ordinary tall angle in kern.
-        retire_lateral_drawings(font, closers, layout_closure=False)
+    names = {name for name in order if is_positioned_closer(name) or name.startswith("colon.positioned")}
+    if SCOPE in order:
+        names.add(SCOPE)
+    # Drop the substitutions and their positioning targets together.
+    if names:
+        retire_lateral_drawings(font, names, layout_closure=False)
+
+
+def relaxed_operator_parts(font):
+    """Read the two positioned glyphs from the existing syntax substitutions."""
+    cmap = font.getBestCmap()
+    wanted = {tuple(cmap[ord(char)] for char in token) for token in RELAXED_OPERATORS}
+    lookups = font["GSUB"].table.LookupList.Lookup
+    pairs = {}
+    for lookup in lookups:
+        for sub in subtables(lookup):
+            if not isinstance(sub, otTables.ContextSubst) or sub.Format != 3 or sub.GlyphCount != 2:
+                continue
+            glyphs = tuple(coverage.glyphs[0] for coverage in sub.Coverage)
+            if glyphs not in wanted or any(len(coverage.glyphs) != 1 for coverage in sub.Coverage):
+                continue
+            pairs[glyphs] = tuple(
+                subtables(lookups[record.LookupListIndex])[0].mapping[glyphs[record.SequenceIndex]]
+                for record in sorted(sub.SubstLookupRecord, key=lambda record: record.SequenceIndex)
+            )
+    if pairs.keys() != wanted or any(len(parts) != 2 for parts in pairs.values()):
+        raise ValueError("Missing positioned parts for the two-cell operators")
+    return tuple(zip(*pairs.values(), strict=True))
+
+
+def relax_operator_spacing(font, intrinsic):
+    left, right = relaxed_operator_parts(font)
+    relaxed = set(left + right)
+    lookups = font["GPOS"].table.LookupList.Lookup
+    for index in intrinsic:
+        lookup = lookups[index]
+        if lookup.LookupType != 1 or not (first_glyphs(lookup) & relaxed):
+            continue
+        retained = {}
+        for sub in lookup.SubTable:
+            glyphs = sub.Coverage.glyphs
+            values = [sub.Value] * len(glyphs) if sub.Format == 1 else sub.Value
+            retained.update((n, value) for n, value in zip(glyphs, values, strict=True) if n not in relaxed)
+        lookup.SubTable = buildSinglePos(retained, font.getReverseGlyphMap())
+        lookup.SubTableCount = len(lookup.SubTable)
+        if not lookup.SubTable:
+            raise ValueError("Expected positioned ellipsis in the retained operator lookup")
+
+    _, locations = master_locations(font)
+
+    def placement(amounts):
+        values = []
+        for location, amount in zip(locations, amounts, strict=True):
+            axes = ",".join(f"{tag}={value:g}" for tag, value in location.items())
+            values.append(f"{axes}:{otRound(amount)}")
+        return f"<({' '.join(values)}) 0 0 0>"
+
+    shifts = [44 * location["wdth"] / 100 for location in locations]
+    inward, outward = placement(shifts), placement(-shift for shift in shifts)
+    glyph_sets = [font.getGlyphSet(location=location) for location in locations]
+    colon_edges = [raw_outline(glyphs, "colon").bounds[0] for glyphs in glyph_sets]
+    turbofish = []
+    for name in ("less.generic", "less.generic.hairline"):
+        if name in font["glyf"]:
+            # Balance the two ink gaps even when the tall angle adds a rail.
+            middle = placement((raw_outline(glyphs, name).bounds[0] - edge) / 2
+                               for glyphs, edge in zip(glyph_sets, colon_edges, strict=True))
+            turbofish.append(f"pos colon' {inward} colon' {middle} {name}' {outward};")
+    add_features(font, f"""
+        {LANGUAGES}
+        feature kern {{
+            pos [{' '.join(left)}] {inward};
+            pos [{' '.join(right)}] {outward};
+            lookup FitScope {{
+                ignore pos colon colon' colon', colon' colon' colon;
+                {' '.join(turbofish)}
+                pos colon' {inward} colon' {outward};
+            }} FitScope;
+        }} kern;
+    """, variable=True)
 
 
 def glyph_state(font, table, gates):
@@ -184,7 +265,7 @@ def glyph_state(font, table, gates):
 
 
 def route_code(font):
-    clean_nested_delimiters(font)
+    remove_positioning_aliases(font)
     table = font["GSUB"].table
     face = features(font, "GSUB")
     share_feature(font, "GSUB", "calt", OPERATORS)
@@ -205,11 +286,11 @@ def route_code(font):
     pos = features(font, "GPOS")
     intrinsic = set(pos["ss08"].LookupListIndex)
     share_feature(font, "GPOS", "ss08", OPERATORS)
-    # These positions are part of the lifetime drawing or the compact scope
-    # operator. Optical fitting belongs to kern.
+    # These positions are part of the lifetime drawing. Optical fitting
+    # belongs to kern.
     keep_contextual = {index for index in pos["calt"].LookupListIndex
                        if first_glyphs(font["GPOS"].table.LookupList.Lookup[index]) & {
-                           "quotesingle.lifetime", "ampersand", "colon_colon.liga",
+                           "quotesingle.lifetime", "ampersand",
                        }}
     optical = (set(pos["kern"].LookupListIndex) | set(pos["calt"].LookupListIndex)) - intrinsic - keep_contextual
     if "ss03" in pos:
@@ -223,6 +304,7 @@ def route_code(font):
     # Logic uses the same optional delimiter fitting as the rest of Code.
     if "ss02" in pos:
         set_lookups(pos["ss02"], set(pos["ss02"].LookupListIndex) - optical)
+    relax_operator_spacing(font, intrinsic)
 
 
 def route_features(font, family):

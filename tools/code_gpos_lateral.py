@@ -145,7 +145,7 @@ def redirect_ligature_inputs(font, replacements):
                 sub.mapping.update(zip(replacements[parent], replacements[variant], strict=True))
 
 
-def retire_lateral_drawings(font, replaced_names, *, layout_closure=True):
+def retire_lateral_drawings(font, replaced_names, *, layout_closure=True, keep=()):
     """Remove the replaced glyphs and any intermediate caret records."""
     replaced_names = set(replaced_names)
     carets = font["GDEF"].table.LigCaretList
@@ -154,7 +154,7 @@ def retire_lateral_drawings(font, replaced_names, *, layout_closure=True):
     carets.Coverage.glyphs = [name for name, _ in retained]
     carets.LigGlyph = [value for _, value in retained]
     carets.LigGlyphCount = len(retained)
-    removed = replaced_names - {SCOPE}
+    removed = replaced_names - set(keep)
     options = Options(layout_features=["*"], layout_closure=layout_closure, notdef_outline=True, glyph_names=True,
                       name_IDs=["*"], name_languages=["*"], name_legacy=True)
     subsetter = Subsetter(options=options)

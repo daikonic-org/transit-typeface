@@ -10,9 +10,10 @@ import uharfbuzz as hb
 
 from bundle_release import ROOT, release_families, sanitize
 from check_code_rebuild import RECIPE_PATH, fixtures, shape
-from feature_routing import OPERATORS, features, is_positioned_closer
+from feature_routing import OPERATORS, RELAXED_OPERATORS, features, is_positioned_closer
 from font_feature_tools import TEMP_GLYPH_PREFIX
 from glyph_proof import inventory
+from italic_returns import raw_outline
 
 
 def normalize_closers(rows, *, plain=False):
@@ -44,6 +45,36 @@ def check_nested_closers(baseline, engine, cell, flags, location):
         assert not any(row[4] for row in neutral[-3:]), (location, flags, text, neutral[-3:])
 
 
+def check_two_cell_operators(engine, cell, glyphs, location):
+    for calt, flip, kern in product((False, True), repeat=3):
+        flags = {"calt": calt, OPERATORS: flip, "kern": kern}
+        spaced = shape(engine, "::", flags)
+        assert [(row[0], row[1], row[2]) for row in spaced] == [("colon", 0, cell), ("colon", 1, cell)]
+        assert (spaced[0][4] > 0) == kern and spaced[1][4] == -spaced[0][4], (location, flags, spaced)
+        for text, start in (("?.", 0), ("!.", 0), ("// comment", 0), ("a || b", 2)):
+            pair = shape(engine, text, flags)[start:start + 2]
+            assert [row[1] for row in pair] == list(range(start, start + 2)), (location, flags, text, pair)
+            assert [row[2] for row in pair] == [cell, cell], (location, flags, text, pair)
+            assert (pair[0][4] > 0) == (kern and calt != flip), (location, flags, text, pair)
+            assert pair[1][4] == -pair[0][4], (location, flags, text, pair)
+
+    for text in (":::", "::::<T>", "https://example", "map(||x)"):
+        rows = shape(engine, text, {})
+        assert not any(".positioned" in row[0] for row in rows), (location, text, rows)
+        assert not any(row[4] for row in rows if row[0] == "colon"), (location, text, rows)
+
+    for flags in ({}, {"ss07": True}, {OPERATORS: True}):
+        rows = shape(engine, "Vec::<T>", flags)[3:6]
+        assert [row[0].removesuffix(".hairline") for row in rows] == ["colon", "colon", "less.generic"]
+        assert [row[2] for row in rows] == [cell] * 3, (location, flags, rows)
+        assert rows[0][4] > 0 and rows[2][4] == -rows[0][4], (location, flags, rows)
+        bounds = [raw_outline(glyphs, row[0]).bounds for row in rows]
+        gaps = [cell + second[0] + right[4] - first[2] - left[4]
+                for first, second, left, right in zip(bounds[:-1], bounds[1:], rows[:-1], rows[1:], strict=True)]
+        assert min(gaps) > 0 and abs(gaps[0] - gaps[1]) <= 2, (location, flags, gaps)
+    assert not any(row[4] for row in shape(engine, "Vec::<T>", {"kern": False})[3:6])
+
+
 def check_code(source, candidate):
     baseline = hb.Font(hb.Face(source.read_bytes()))
     engine = hb.Font(hb.Face(candidate.read_bytes()))
@@ -51,14 +82,16 @@ def check_code(source, candidate):
         sanitize(font)
         tags = set(features(font, "GSUB")) | set(features(font, "GPOS"))
         names = font.getGlyphOrder()
-        assert not any(is_positioned_closer(name) or name.startswith("anglePair") for name in names)
+        assert "colon_colon.liga" not in names
+        assert not any(is_positioned_closer(name) or name.startswith(("anglePair", "colon.positioned"))
+                       for name in names)
         assert {"temp.anglePair.0.tallRight", "temp.route.greater.pending"} <= set(names)
         assert not any(name.startswith(TEMP_GLYPH_PREFIX) for _, rows in inventory(font) for name, _ in rows)
     recipe = json.loads(RECIPE_PATH.read_text())
     default_samples = {case["text"] for case in fixtures(tags, recipe)}
     default_samples.update(("namespace window", "HTTPServer ParseResponse", "f(a,...rest)", "Vec<T>::new()"))
-    advances = {"=>": 2, "->>": 2, "<=>": 2, "===": 2, "!==": 2, "<=": 1,
-                "::": 1, "?.": 1, "!.": 1, "//": 1, "...rest": 6}
+    advances = {"=>": 2, "->>": 2, "<<-": 2, "<->": 2, "<=>": 2, "===": 2, "!==": 2,
+                "<=": 1, ">=": 1, "...rest": 6}
     toggles = [
         ("ss04", "IOI", lambda name: ".texture." in name),
         (OPERATORS, "a=>b::obj?.field", lambda name: name == "equal_greater.liga"),
@@ -66,16 +99,19 @@ def check_code(source, candidate):
     if "ss07" in tags:
         toggles.append(("ss07", "([x])", lambda name: name.endswith(".hairline")))
 
+    review = TTFont(candidate)
     for weight, width in product((350, 400, 500), (94, 100, 108)):
         location = {"wght": weight, "wdth": width}
         baseline.set_variations(location)
         engine.set_variations(location)
         cell = shape(engine, " ", {})[0][2]
+        check_two_cell_operators(engine, cell, review.getGlyphSet(location=location), location)
         check_nested_closers(baseline, engine, cell, {}, location)
         if "ss07" in tags:
             check_nested_closers(baseline, engine, cell, {"ss07": True}, location)
         for text in sorted(default_samples):
-            assert shape(engine, text, {}) == normalize_closers(shape(baseline, text, {})), (location, text)
+            if not any(token in text for token in ("::", *RELAXED_OPERATORS)):
+                assert shape(engine, text, {}) == normalize_closers(shape(baseline, text, {})), (location, text)
         for tag, sample, has_style in toggles:
             for calt, flip, kern in product((False, True), repeat=3):
                 settings = {"calt": calt, tag: flip, "kern": kern}
