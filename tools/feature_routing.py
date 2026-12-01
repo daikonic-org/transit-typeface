@@ -6,9 +6,10 @@ from itertools import groupby
 from fontTools.otlLib.builder import buildLookup, buildSingleSubstSubtable
 from fontTools.ttLib.tables._g_l_y_f import Glyph
 
+from code_gpos_lateral import retire_lateral_drawings
 from code_math import ARROWS, BIDIRECTIONAL_ARROWS, COMPARISONS
 from code_syntax_build import syntax_names
-from font_feature_tools import add_features, append_glyph, label_stylistic_set, layout_lookup_records
+from font_feature_tools import TEMP_GLYPH_PREFIX, add_features, append_glyph, label_stylistic_set, layout_lookup_records
 from release_code import share_feature
 
 
@@ -104,6 +105,26 @@ def operator_lookups(font, lookups, face):
     return indices
 
 
+def is_positioned_closer(name):
+    return name.startswith(("greater.generic.positioned", "greater.generic.hairline.positioned"))
+
+
+def clean_nested_delimiters(font):
+    # Rename these unencoded glyph indices before layout and outline tables
+    # decode their names. The same glyph IDs still carry the angle-pair state.
+    order = [
+        f"{TEMP_GLYPH_PREFIX}anglePair.{name.removeprefix('anglePair')}"
+        if name.startswith("anglePair") else name
+        for name in font.getGlyphOrder()
+    ]
+    font.setGlyphOrder(order)
+    closers = [name for name in order if is_positioned_closer(name)]
+    if closers:
+        # Drop the old substitution and its positioning targets together.
+        # FitNestedClose already positions the ordinary tall angle in kern.
+        retire_lateral_drawings(font, closers, layout_closure=False)
+
+
 def glyph_state(font, table, gates):
     """Flip a lookup block relative to calt, with explicit opt-ins for older configs."""
     original = table.LookupList.Lookup
@@ -138,7 +159,7 @@ def glyph_state(font, table, gates):
         names = sorted(set.union(*(first_glyphs(original[index]) for index in indices)))
         for name in names:
             if name not in aliases:
-                aliases[name] = (f"{name}.route.pending", f"{name}.route.blocked")
+                aliases[name] = tuple(f"{TEMP_GLYPH_PREFIX}route.{name}.{state}" for state in ("pending", "blocked"))
                 for alias in aliases[name]:
                     append_glyph(font, alias, Glyph(), [], 0)
         # A blocked glyph cannot match a lookup in this block. Restore the
@@ -163,6 +184,7 @@ def glyph_state(font, table, gates):
 
 
 def route_code(font):
+    clean_nested_delimiters(font)
     table = font["GSUB"].table
     face = features(font, "GSUB")
     share_feature(font, "GSUB", "calt", OPERATORS)

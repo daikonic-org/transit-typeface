@@ -10,7 +10,38 @@ import uharfbuzz as hb
 
 from bundle_release import ROOT, release_families, sanitize
 from check_code_rebuild import RECIPE_PATH, fixtures, shape
-from feature_routing import OPERATORS, features
+from feature_routing import OPERATORS, features, is_positioned_closer
+from font_feature_tools import TEMP_GLYPH_PREFIX
+from glyph_proof import inventory
+
+
+def normalize_closers(rows, *, plain=False):
+    normalized = []
+    for name, *data in rows:
+        if is_positioned_closer(name):
+            name = name.split(".positioned")[0]
+            # The released opt-out missed the positioned hairline aliases.
+            if plain:
+                name = name.removesuffix(".hairline")
+        normalized.append([name, *data])
+    return normalized
+
+
+def check_nested_closers(baseline, engine, cell, flags, location):
+    for depth in range(2, 17):
+        text = "A<" * depth + "T" + ">" * depth
+        rows = shape(engine, text, flags)
+        expected = normalize_closers(shape(baseline, text, flags), plain=flags.get("ss07"))
+        assert rows == expected, (location, flags, text, rows, expected)
+
+    for text in ("Vec<Vec<[T]>>", "[Vec<Vec<T>>]"):
+        spaced = shape(engine, text, flags)
+        neutral = shape(engine, text, flags | {"kern": False})
+        assert [row[:4] for row in spaced] == [row[:4] for row in neutral], (location, flags, text)
+        assert [row[2] for row in spaced[-3:]] == [cell] * 3, (location, flags, text)
+        left, middle, right = [row[4] for row in spaced[-3:]]
+        assert left > 0 and middle == 0 and right == -left, (location, flags, text, spaced[-3:])
+        assert not any(row[4] for row in neutral[-3:]), (location, flags, text, neutral[-3:])
 
 
 def check_code(source, candidate):
@@ -19,6 +50,10 @@ def check_code(source, candidate):
     with TTFont(candidate) as font:
         sanitize(font)
         tags = set(features(font, "GSUB")) | set(features(font, "GPOS"))
+        names = font.getGlyphOrder()
+        assert not any(is_positioned_closer(name) or name.startswith("anglePair") for name in names)
+        assert {"temp.anglePair.0.tallRight", "temp.route.greater.pending"} <= set(names)
+        assert not any(name.startswith(TEMP_GLYPH_PREFIX) for _, rows in inventory(font) for name, _ in rows)
     recipe = json.loads(RECIPE_PATH.read_text())
     default_samples = {case["text"] for case in fixtures(tags, recipe)}
     default_samples.update(("namespace window", "HTTPServer ParseResponse", "f(a,...rest)", "Vec<T>::new()"))
@@ -36,14 +71,17 @@ def check_code(source, candidate):
         baseline.set_variations(location)
         engine.set_variations(location)
         cell = shape(engine, " ", {})[0][2]
+        check_nested_closers(baseline, engine, cell, {}, location)
+        if "ss07" in tags:
+            check_nested_closers(baseline, engine, cell, {"ss07": True}, location)
         for text in sorted(default_samples):
-            assert shape(engine, text, {}) == shape(baseline, text, {}), (location, text)
+            assert shape(engine, text, {}) == normalize_closers(shape(baseline, text, {})), (location, text)
         for tag, sample, has_style in toggles:
             for calt, flip, kern in product((False, True), repeat=3):
                 settings = {"calt": calt, tag: flip, "kern": kern}
                 rows = shape(engine, sample, settings)
                 assert any(has_style(row[0]) for row in rows) == (calt != flip), (location, settings, rows)
-                assert all(".route." not in row[0] for row in rows), (location, settings, rows)
+                assert all(not row[0].startswith(TEMP_GLYPH_PREFIX) for row in rows), (location, settings, rows)
         for calt, kern in product((False, True), repeat=2):
             for text, count in advances.items():
                 rows = shape(engine, text, {"calt": calt, OPERATORS: not calt, "kern": kern})

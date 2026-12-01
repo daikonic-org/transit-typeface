@@ -14,6 +14,9 @@ from fontTools.varLib.iup import iup_delta
 from fontTools.varLib.varStore import NO_VARIATION_INDEX
 
 
+TEMP_GLYPH_PREFIX = "temp."
+
+
 def inherit_pair_positioning(font, aliases, *, replace=False, lookup_indices=None):
     """Copy both sides of an existing pair-positioning reference to other glyphs."""
     targets = {source: (names,) if isinstance(names, str) else tuple(names)

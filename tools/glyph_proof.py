@@ -16,7 +16,7 @@ from fontTools.pens.svgPathPen import SVGPathPen
 from fontTools.ttLib import TTFont
 from fontTools.ttLib.tables._c_m_a_p import CmapSubtable
 
-from font_feature_tools import feature_subtables
+from font_feature_tools import TEMP_GLYPH_PREFIX, feature_subtables
 from render_svg import render, render_pdf
 
 TEMPLATES = Path(__file__).resolve().parent
@@ -128,7 +128,8 @@ def inventory(font):
     for group, title in titles:
         if other[group]:
             sections.append((title, list(other[group].items())))
-    return [(title, [(name, label) for name, label in entries if glyf[name].numberOfContours])
+    return [(title, [(name, label) for name, label in entries
+                     if not name.startswith(TEMP_GLYPH_PREFIX) and glyf[name].numberOfContours])
             for title, entries in sections]
 
 
