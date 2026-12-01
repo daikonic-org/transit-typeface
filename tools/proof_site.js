@@ -66,7 +66,7 @@ function cssVariations(values) {
   return Object.entries(values).map(([tag, value]) => `"${tag}" ${value}`).join(", ");
 }
 
-function renderConfiguration(overrides) {
+function renderConfiguration(overrides, kerning) {
   const {family, italic, name, features} = activeFace;
   const code = family === "code";
   const {tag, spec, values} = comparison.getAxisSelection();
@@ -110,7 +110,7 @@ function renderConfiguration(overrides) {
       `font-family: "${name}", sans-serif;`,
       `font-style: ${italic ? "italic" : "normal"};`,
       `font-weight: ${wght};`,
-      "font-kerning: normal;",
+      `font-kerning: ${kerning};`,
     ];
     if ("opsz" in otherAxes) declarations.push("font-optical-sizing: none;");
     if (Object.keys(otherAxes).length) declarations.push(`font-variation-settings: ${cssVariations(otherAxes)};`);
@@ -127,12 +127,14 @@ function applyFeatures() {
   const saved = featureOverrides.get(activeFace.family);
   const overrides = Object.fromEntries(activeFace.features
     .filter(({tag}) => saved.has(tag)).map(({tag}) => [tag, saved.get(tag)]));
+  const kerning = overrides.kern === false ? "none" : "normal";
+  textSamples.style.setProperty("--sample-kerning", kerning);
   textSamples.style.fontFeatureSettings = cssFeatures(overrides);
   const count = Object.keys(overrides).length;
   featureCount.textContent = count ? `· ${count} changed` : "";
   resetFeatures.disabled = !count;
   updateFeatureChecks();
-  renderConfiguration(overrides);
+  renderConfiguration(overrides, kerning);
 }
 
 function showFeatures() {
