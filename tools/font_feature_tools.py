@@ -156,6 +156,36 @@ def append_glyph(font, name, glyph, variations, advance, metric_source=None):
     font["maxp"].numGlyphs = len(font.getGlyphOrder())
 
 
+def sync_variable_advances(font, names):
+    """Match gvar advance deltas to HVAR for the supplied TrueType glyphs."""
+    hvar = font["HVAR"].table
+    store = hvar.VarStore
+    axis_tags = [axis.axisTag for axis in font["fvar"].axes]
+    supports = [
+        tuple(sorted((tag, (axis.StartCoord, axis.PeakCoord, axis.EndCoord))
+                     for tag, axis in zip(axis_tags, region.VarRegionAxis, strict=True) if axis.PeakCoord))
+        for region in store.VarRegionList.Region
+    ]
+    variations = font["gvar"].variations
+    for name in sorted(names, key=font.getGlyphID):
+        width_index = hvar.AdvWidthMap.mapping[name] if hvar.AdvWidthMap else font.getGlyphID(name)
+        deltas = {}
+        if width_index != NO_VARIATION_INDEX:
+            data = store.VarData[width_index >> 16]
+            for index, delta in zip(data.VarRegionIndex, data.Item[width_index & 0xFFFF], strict=True):
+                key = supports[index]
+                deltas[key] = deltas.get(key, 0) + delta
+        for key, points in expanded_variations(font, name).items():
+            deltas[key] = deltas.get(key, 0) - (points[-3][0] - points[-4][0])
+        if any(deltas.values()):
+            glyph = font["glyf"][name]
+            count = len(glyph.components) if glyph.isComposite() else len(getattr(glyph, "coordinates", ()))
+            variations[name].extend(
+                TupleVariation(dict(key), [(0, 0)] * (count + 1) + [(delta, 0), (0, 0), (0, 0)])
+                for key, delta in sorted(deltas.items()) if delta
+            )
+
+
 def compose(font, name, parts, advance, metric_source=None, sum_metrics=False):
     """Compose affine copies, retaining the sources' complete variation functions."""
     glyph = Glyph()

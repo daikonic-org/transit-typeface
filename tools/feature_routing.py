@@ -19,7 +19,7 @@ from code_outlines import refresh_bounds
 from code_syntax_build import SPREAD_SUFFIX, syntax_names
 from font_feature_tools import (
     TEMP_GLYPH_PREFIX, add_features, append_glyph, label_stylistic_set, layout_lookup_records, master_locations,
-    variation_value,
+    sync_variable_advances, variation_value,
 )
 from italic_returns import raw_outline
 from release_code import share_feature
@@ -493,6 +493,7 @@ def route_code_variants(font):
 
 def route_code(font, *, extended_operators=False):
     remove_positioning_aliases(font)
+    original_glyphs = set(font.getGlyphOrder())
     _, locations = master_locations(font)
     syntax_positions = position_syntax_parts(font, locations)
     tighten_colon_equal(font)
@@ -595,6 +596,8 @@ def route_code(font, *, extended_operators=False):
     for tag in ("GSUB", "GPOS"):
         font[tag].subset_feature_tags(features(font, tag).keys() - obsolete)
         font[tag].prune_lookups()
+    if extended_operators:
+        sync_variable_advances(font, set(font.getGlyphOrder()) - original_glyphs)
 
 
 def route_features(font, family, *, extended_operators=False):

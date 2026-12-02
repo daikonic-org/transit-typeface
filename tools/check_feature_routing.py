@@ -439,6 +439,18 @@ def check_fractions(engine, cell, font, glyphs, location):
             )
 
 
+def check_code_static(path):
+    engine = hb.Font(hb.Face(path.read_bytes()))
+    cell = shape(engine, " ", {})[0][2]
+    for text, flags, cells in (
+        ("123/345", {"frac": True}, 6), ("2 ⅜", {}, 2), ("2 ⅜", {COMPACTION: True}, 3),
+        ("n <<= 2", {}, 6), ("n <<= 2", {COMPACTION: True}, 7), ("x &&= y", {}, 6),
+        ("x >>= y", {}, 6), ("x ||> y", {}, 6), ("↞↠≡⅜‰", {}, 5),
+    ):
+        rows = shape(engine, text, flags)
+        assert sum(row[2] for row in rows) == cells * cell, (path, text, flags, rows)
+
+
 def check_code(source, candidate, *, require_extended=False):
     baseline = hb.Font(hb.Face(source.read_bytes()))
     engine = hb.Font(hb.Face(candidate.read_bytes()))

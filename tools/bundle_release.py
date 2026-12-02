@@ -321,6 +321,12 @@ def check():
         assert len({face["name"].getDebugName(6) for face in collection.fonts}) == len(collection.fonts)
         if settings.get("expected_static_faces"):
             assert len(collection.fonts) == settings["expected_static_faces"]
+        if key == "code" and settings.get("extended_operators"):
+            from check_feature_routing import check_code_static
+
+            for filename in record["static_files"]:
+                check_code_static(OUT / key / "TTF" / filename)
+                check_code_static(OUT / key / "OTF" / Path(filename).with_suffix(".otf"))
         for face, filename in zip(collection.fonts, record["static_files"]):
             original = TTFont(OUT / key / "TTF" / filename)
             otf = TTFont(OUT / key / "OTF" / Path(filename).with_suffix(".otf"))
