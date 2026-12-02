@@ -3,7 +3,7 @@
 from fontTools.pens.recordingPen import DecomposingRecordingPen
 from fontTools.pens.ttGlyphPen import TTGlyphPen
 
-from code_binary_ligatures import GAP_RATIOS, install_binary_drawings
+from code_binary_ligatures import GAP_RATIOS, binary_ligature_names, install_binary_drawings
 from code_boundary_spacing import identifier_glyphs
 from code_outlines import polygon
 from font_feature_tools import add_features, append_glyph, layout_lookup_records, master_locations
@@ -25,7 +25,7 @@ HASKELL_GREATER = "greater.haskell"
 SINGLE_PIPES = ("<|", "|>")
 PIPES = ("<|||", "|||>", "<||", "||>", *SINGLE_PIPES)
 RIGHT_SHIFTS = (">>>=", ">>=", ">>>")
-BORROW_SHIFT_SPACE = (">>>", ">>>=")
+BORROWS_PREFIX_SPACE = ("&&=", "<<=", ">>=", ">>>", ">>>=")
 LATE_OPERATORS = (*RIGHT_SHIFTS, ">=>")
 GAPS = {
     "<<=": (LEFT_SHIFT_GAP, SHIFT_EQUAL_GAP),
@@ -62,12 +62,12 @@ def reorder_substitutions(table, insertions):
     return remap
 
 
-def compact_ink_limit(glyphs, token):
+def compact_ink_limit(glyphs, token, binary):
     cell = glyphs["space"].width
-    if token in BORROW_SHIFT_SPACE:
-        # The existing double shift already uses part of each required
-        # flanking space. Give longer shifts at most that same overhang.
-        left, _, right, _ = raw_outline(glyphs, "greater_greater.liga").bounds
+    if token in BORROWS_PREFIX_SPACE:
+        # Keep the established overhang of the two-character operator
+        # into each required flank. Each added character gets one cell.
+        left, _, right, _ = raw_outline(glyphs, binary[token[:2]]).bounds
         return (len(token) - 2) * cell + right - left
     return (len(token) - 1 - .075) * cell
 
@@ -76,11 +76,12 @@ def compactable_drawings(font, names):
     """Check each compact drawing against the available ink span on every master."""
     _, locations = master_locations(font)
     masters = [font.getGlyphSet(location=location) for location in locations]
+    binary = binary_ligature_names(font)
     result = {}
     for token, name in names.items():
         for glyphs in masters:
             left, _, right, _ = raw_outline(glyphs, name).bounds
-            if right - left > compact_ink_limit(glyphs, token):
+            if right - left > compact_ink_limit(glyphs, token, binary):
                 break
         else:
             result[token] = name

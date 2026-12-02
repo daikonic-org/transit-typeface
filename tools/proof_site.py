@@ -36,7 +36,8 @@ EXTENDED_OPERATOR_EXAMPLE = """n << 2     n >> 2
 n<<2
 n>>2
 n <<= 2    n >>= 2    n >>> 2    n >>>= 2
-x &&= y    x ||= y    Foo<Bar<Baz<T>>>=x
+x &&= y    x ||= y    x ??= y
+Foo<Bar<Baz<T>>>=x
 n<<=2      n>>=2      n>>>2      n>>>=2
 
 length <$> Just "abc"

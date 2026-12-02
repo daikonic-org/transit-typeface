@@ -285,6 +285,7 @@ def check_binary_ligatures(engine, cell, font, glyphs, location):
 
 
 def check_extended_operators(engine, cell, font, glyphs, location, names, compactable):
+    binary = binary_ligature_names(font)
     greater = raw_outline(glyphs, "greater")
     haskell_greater = raw_outline(glyphs, HASKELL_GREATER)
     assert haskell_greater.bounds == greater.bounds, location
@@ -336,7 +337,7 @@ def check_extended_operators(engine, cell, font, glyphs, location, names, compac
                 if compact:
                     ligature, = [row for row in rows if row[0] == drawn]
                     assert ligature[2] == (len(token) - 1) * cell and abs(ligature[4] + cell / 2) <= 1
-                    margin = (ligature[2] - compact_ink_limit(glyphs, token)) / 2
+                    margin = (ligature[2] - compact_ink_limit(glyphs, token, binary)) / 2
                     assert left + ligature[4] >= margin - 2 and right + ligature[4] <= ligature[2] - margin + 2
         if token not in SINGLE_PIPES:
             for before, after in asymmetric:
@@ -351,6 +352,10 @@ def check_extended_operators(engine, cell, font, glyphs, location, names, compac
         rows = shape(engine, text, {})
         assert sum(row[0].startswith("greater.generic") for row in rows) == tall_pairs, (location, text, rows)
         assert all(row[0].partition(SPACED_SUFFIX)[0] not in names.values() for row in rows), (location, text, rows)
+
+    for text, saved in (("x &&= <<= y", 1), ("x <<= y >>= z", 2), ("x &&= y ||= z", 2)):
+        rows = shape(engine, text, {})
+        assert sum(row[2] for row in rows) == (len(text) - saved) * cell, (location, text, rows)
 
 
 def check_unicode_operators(engine, cell, font, glyphs, location):
@@ -454,7 +459,7 @@ def check_code(source, candidate):
     extended = extended_names(review)
     if set(extended.values()) & set(review.getGlyphOrder()):
         compactable = compactable_drawings(review, extended)
-        assert {"||=", ">>>", ">>>=", "<|", "|>", "<||", "||>"} <= compactable.keys()
+        assert {"&&=", "<<=", ">>=", "||=", ">>>", ">>>=", "<|", "|>", "<||", "||>"} <= compactable.keys()
     else:
         extended = {}
     for weight, width in product((350, 400, 500), (94, 97, 100, 104, 108)):
