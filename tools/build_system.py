@@ -29,6 +29,7 @@ from system_italic import designspace, make_italic, rebuild_ligatures
 from system_marks import reflected_mark_attachment
 from system_metrics import set_advances, set_vertical_metrics
 from system_proportions import FACTOR, enlarge_lowercase, set_ascender
+from system_tabular_grid import fit_tabular_grid
 from system_width import add_system_width
 
 
@@ -172,6 +173,8 @@ def main():
         upright, bases, accents = build(source)
     italic = make_italic(upright)
     add_system_width(upright)
+    for face in (upright, italic):
+        fit_tabular_grid(face)
     vertical = set_vertical_metrics(upright, italic)
     stem = FAMILY.replace(" ", "")
     pair_review = json.loads((ROOT / "recipes/system-pair-spacing.json").read_text())
