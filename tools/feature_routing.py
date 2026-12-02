@@ -10,7 +10,9 @@ from fontTools.ttLib.tables import otTables
 from fontTools.ttLib.tables._g_l_y_f import Glyph
 
 from code_compact_build import LOOSE_NAMES, SCOPE
-from code_gpos_lateral import add_positioning_alias, redirect_ligature_inputs, retire_lateral_drawings
+from code_gpos_lateral import (
+    add_positioning_alias, redirect_ligature_inputs, retire_lateral_drawings, split_advance,
+)
 from code_math import ARROWS, BIDIRECTIONAL_ARROWS, COMPARISONS
 from code_outlines import refresh_bounds
 from code_syntax_build import SPREAD_SUFFIX, syntax_names
@@ -28,6 +30,9 @@ LOOSE_EQUALITY = "cv03"
 RELAXED_OPERATORS = ("?.", "!.", "//", "||")
 POSITIONED_SYNTAX = ("..=", "..", ".=", "${", "$[")
 SYNTAX_PARTS = {"period": "period.range", "dollar": "dollar.interpolation"}
+SPACED_ASSIGNMENTS = (".=", ":=")
+COMPACT_SPACE = "space.operator.compact"
+RANGES = ("..", "..=")
 DOT_EQUAL_INSET = 90
 COLON_EQUAL_INSET = 48
 LANGUAGES = "languagesystem DFLT dflt; languagesystem latn dflt;"
@@ -161,7 +166,7 @@ def relaxed_operator_parts(font):
             )
     if pairs.keys() != wanted or any(len(parts) != 2 for parts in pairs.values()):
         raise ValueError("Missing positioned parts for the two-cell operators")
-    return tuple(zip(*pairs.values(), strict=True))
+    return tuple(pairs.values())
 
 
 def position_value(locations, offsets):
@@ -179,21 +184,50 @@ def position_value(locations, offsets):
     return f"<{scalar(xs)} {scalar(ys)} {scalar(advances)} 0>"
 
 
+def range_positions(glyphs, parts, positions, *, compact=False):
+    """Center the ink with equal gaps and retain an advance for each input."""
+    cell = glyphs["space"].width
+    width = cell * (2 if compact else len(parts))
+    gap = cell * (.15 if compact else .39)
+    bounds = [raw_outline(glyphs, part).bounds[::2] for part in parts]
+    ink_width = sum(right - left for left, right in bounds) + gap * (len(parts) - 1)
+    edge = (width - ink_width) / 2
+    cursor = 0
+    offsets = []
+    for (left, right), (_, y, _), part, advance in zip(
+        bounds, positions, parts, split_advance(otRound(width), len(parts)), strict=True
+    ):
+        offsets.append((edge - left - cursor, y, advance - glyphs[part].width))
+        cursor += advance
+        edge += right - left + gap
+    return offsets
+
+
 def position_syntax_parts(font):
     for donor, alias in SYNTAX_PARTS.items():
         add_positioning_alias(font, alias, donor)
+    range_dot, range_equal = SYNTAX_PARTS["period"], "equal"
+    for donor in (range_dot, range_equal):
+        add_positioning_alias(font, donor + COMPACT_SUFFIX, donor)
     _, locations = master_locations(font)
     masters = [font.getGlyphSet(location=location) for location in locations]
     names = syntax_names(font)
     replacements = {}
     rules = []
+
+    def position(parts, offsets):
+        return "pos " + " ".join(
+            f"{part}' {position_value(locations, offset)}"
+            for part, offset in zip(parts, zip(*offsets, strict=True), strict=True)
+        ) + ";"
+
     for token in POSITIONED_SYNTAX:
         for name in (names[token], names[token] + ".hairline"):
             if name not in font["glyf"]:
                 continue
             components = font["glyf"][name].components
             parts = tuple(SYNTAX_PARTS.get(part.glyphName, part.glyphName) for part in components)
-            offsets = []
+            offsets, compact_offsets = [], []
             for glyphs in masters:
                 compound, origin = glyphs[name]._getGlyphAndOffset()
                 cursor = 0
@@ -207,16 +241,46 @@ def position_syntax_parts(font):
                 if token == ".=":
                     (dot_x, dot_y, _), (equal_x, equal_y, _) = positions
                     positions = [(dot_x + DOT_EQUAL_INSET, dot_y, 0), (equal_x - DOT_EQUAL_INSET, equal_y, 0)]
+                if token == "..=":
+                    compact_offsets.append(range_positions(glyphs, parts, positions, compact=True))
+                if token in RANGES:
+                    positions = range_positions(glyphs, parts, positions)
                 offsets.append(positions)
-            rules.append("pos " + " ".join(
-                f"{part}' {position_value(locations, offset)}"
-                for part, offset in zip(parts, zip(*offsets, strict=True), strict=True)
-            ) + ";")
+            rules.append(position(parts, offsets))
+            if compact_offsets:
+                rules.append(position(tuple(part + COMPACT_SUFFIX for part in parts), compact_offsets))
             replacements[name] = parts
 
     redirect_ligature_inputs(font, replacements)
     retire_lateral_drawings(font, replacements, layout_closure=False)
     return "\n".join(rules)
+
+
+def contextual_compaction(font, pairs):
+    """Mark inputs for the existing compaction toggle without consuming characters."""
+    dot = SYNTAX_PARTS["period"]
+    choices = {
+        ".=": (dot, "equal"),
+        ":=": (syntax_names(font)[":="],),
+    }
+    spaced = [choices[token] for token in SPACED_ASSIGNMENTS] + list(pairs)
+    add_positioning_alias(font, COMPACT_SPACE, "space")
+    marks = ["lookup MarkOperatorSpace {",
+             f"sub space by {COMPACT_SPACE};", "} MarkOperatorSpace;",
+             f"lookup CompactRangeDot {{ sub {dot} by {dot + COMPACT_SUFFIX}; }} CompactRangeDot;",
+             f"lookup CompactRangeEqual {{ sub equal by equal{COMPACT_SUFFIX}; }} CompactRangeEqual;",
+             f"feature {COMPACTION} {{",
+             f"sub {dot}' lookup CompactRangeDot {dot}' lookup CompactRangeDot equal' lookup CompactRangeEqual;"]
+    for parts in spaced:
+        token = " ".join(part + "'" for part in parts)
+        # Consume each flank at most once and preserve deliberate alignment with multiple spaces.
+        padding = f"[space {COMPACT_SPACE}]"
+        marks.extend((
+            f"ignore sub {padding} space' {token} space', space' {token} space' {padding};",
+            f"sub space' lookup MarkOperatorSpace {token} space' lookup MarkOperatorSpace;",
+        ))
+    marks.append(f"}} {COMPACTION};")
+    return "\n".join(marks)
 
 
 def tighten_colon_equal(font):
@@ -228,8 +292,8 @@ def tighten_colon_equal(font):
     refresh_bounds(font, name)
 
 
-def relax_operator_spacing(font, intrinsic):
-    left, right = relaxed_operator_parts(font)
+def relax_operator_spacing(font, intrinsic, pairs):
+    left, right = zip(*pairs, strict=True)
     relaxed = set(left + right)
     lookups = font["GPOS"].table.LookupList.Lookup
     for index in intrinsic:
@@ -395,8 +459,13 @@ def route_code(font):
     set_lookups(face["liga"], set(face["liga"].LookupListIndex) | (operators - spread_inputs))
     set_lookups(face["calt"], set(face["calt"].LookupListIndex) - operators)
     set_lookups(face["ss08"], ())
+    pairs = relaxed_operator_parts(font)
     full_width, compact_substitutions = operator_advances(font)
-    add_features(font, f"{LANGUAGES} feature {COMPACTION} {{ {compact_substitutions} }} {COMPACTION};")
+    add_features(font, f"""
+        {LANGUAGES}
+        feature {COMPACTION} {{ {compact_substitutions} }} {COMPACTION};
+        {contextual_compaction(font, pairs)}
+    """)
     gates.update(dict.fromkeys(features(font, "GSUB")[COMPACTION].LookupListIndex,
                                (COMPACTION, ("calt", COMPACTION))))
     glyph_state(font, table, gates)
@@ -432,12 +501,17 @@ def route_code(font):
     # Logic uses the same optional delimiter fitting as the rest of Code.
     if "ss02" in pos:
         set_lookups(pos["ss02"], set(pos["ss02"].LookupListIndex) - optical)
-    relax_operator_spacing(font, intrinsic)
+    relax_operator_spacing(font, intrinsic, pairs)
+    _, locations = master_locations(font)
+    half_space = position_value(locations, (
+        (0, 0, -font.getGlyphSet(location=location)["space"].width / 2) for location in locations
+    ))
     add_features(font, f"""
         {LANGUAGES}
         feature liga {{
             {syntax_positions}
             {full_width}
+            pos {COMPACT_SPACE} {half_space};
         }} liga;
     """, variable=True)
     route_code_variants(font)
