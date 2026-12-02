@@ -1,6 +1,7 @@
 """Route approved glyphs and positioning through the Transit feature controls."""
 
 from collections import defaultdict
+from copy import deepcopy
 from itertools import groupby
 
 from fontTools.misc.roundTools import otRound
@@ -21,6 +22,9 @@ from release_code import share_feature
 
 
 COMPACTION = "ss09"
+COMPACT_SUFFIX = ".compact"
+LOGIC = "cv02"
+LOOSE_EQUALITY = "cv03"
 RELAXED_OPERATORS = ("?.", "!.", "//", "||")
 POSITIONED_SYNTAX = ("..=", "..", ".=", "${", "$[")
 SYNTAX_PARTS = {"period": "period.range", "dollar": "dollar.interpolation"}
@@ -331,19 +335,47 @@ def glyph_state(font, table, gates):
 
 
 def operator_advances(font):
-    """Center existing compact drawings in the full grid when liga is active."""
+    """Reuse the outlines, metrics and carets of the compact forms."""
     _, locations = master_locations(font)
     masters = [font.getGlyphSet(location=location) for location in locations]
-    full_width, compact = [], []
+    gdef = font["GDEF"].table
+    carets = gdef.LigCaretList
+    by_glyph = dict(zip(carets.Coverage.glyphs, carets.LigGlyph, strict=True))
+    full_width, substitutions = [], []
     for token, name in (*ARROWS.items(), *BIDIRECTIONAL_ARROWS.items(), *COMPARISONS.items(), *LOOSE_NAMES.items()):
         extra = [len(token) * glyphs["space"].width - glyphs[name].width for glyphs in masters]
         if not any(extra):
             continue
+        compact = name + COMPACT_SUFFIX
+        add_positioning_alias(font, compact, name)
+        gdef.GlyphClassDef.classDefs[compact] = gdef.GlyphClassDef.classDefs[name]
+        carets.Coverage.glyphs.append(compact)
+        carets.LigGlyph.append(deepcopy(by_glyph[name]))
+        substitutions.append(f"sub {name} by {compact};")
         full = position_value(locations, ((otRound(width / 2), 0, width) for width in extra))
-        reduced = position_value(locations, ((-otRound(width / 2), 0, -width) for width in extra))
         full_width.append(f"pos {name} {full};")
-        compact.append(f"pos {name} {reduced};")
-    return "\n".join(full_width), "\n".join(compact)
+    carets.LigGlyphCount = len(carets.LigGlyph)
+    return "\n".join(full_width), "\n".join(substitutions)
+
+
+def route_code_variants(font):
+    variants = (
+        ("ss02", LOGIC, "Logic", "!<>[]"),
+        ("ss06", LOOSE_EQUALITY, "Loose Equality", "=!"),
+    )
+    for source, tag, label, characters in variants:
+        share_feature(font, "GSUB", source, tag)
+        params = otTables.FeatureParamsCharacterVariants()
+        params.Format = 0
+        params.FeatUILabelNameID = font["name"].addName(label)
+        params.FeatUITooltipTextNameID = params.SampleTextNameID = params.FirstParamUILabelNameID = 0
+        params.NumNamedParameters = 0
+        params.Character = sorted(map(ord, characters))
+        params.CharCount = len(params.Character)
+        features(font, "GSUB")[tag].FeatureParams = params
+        positions = features(font, "GPOS").get(source)
+        if positions and positions.LookupListIndex:
+            share_feature(font, "GPOS", source, tag)
 
 
 def route_code(font):
@@ -358,11 +390,15 @@ def route_code(font):
     for flip, opt_in in (("ss04", "ss03"), ("ss07", "ss05")):
         if flip in face:
             set_lookups(face[flip], ())
-            gates.update(dict.fromkeys(face[opt_in].LookupListIndex, (flip, ("calt", flip, opt_in))))
+            gates.update(dict.fromkeys(face[opt_in].LookupListIndex, (flip, ("calt", flip))))
     operators = operator_lookups(font, table.LookupList.Lookup, face) - gates.keys()
     set_lookups(face["liga"], set(face["liga"].LookupListIndex) | (operators - spread_inputs))
     set_lookups(face["calt"], set(face["calt"].LookupListIndex) - operators)
     set_lookups(face["ss08"], ())
+    full_width, compact_substitutions = operator_advances(font)
+    add_features(font, f"{LANGUAGES} feature {COMPACTION} {{ {compact_substitutions} }} {COMPACTION};")
+    gates.update(dict.fromkeys(features(font, "GSUB")[COMPACTION].LookupListIndex,
+                               (COMPACTION, ("calt", COMPACTION))))
     glyph_state(font, table, gates)
     for tag, label in (("ss04", "Flip texture healing"), ("ss07", "Flip hairlining"),
                        (COMPACTION, "Self-aligning ligatures")):
@@ -375,10 +411,10 @@ def route_code(font):
     position_lookups = font["GPOS"].table.LookupList.Lookup
     spread = {index for index in intrinsic
               if any(name.startswith("period" + SPREAD_SUFFIX) for name in first_glyphs(position_lookups[index]))}
-    for tag, indices in ((COMPACTION, spread), ("liga", intrinsic - spread)):
-        share_feature(font, "GPOS", "ss08", tag)
-        set_lookups(features(font, "GPOS")[tag], indices)
-    set_lookups(pos["ss08"], ())
+    share_feature(font, "GPOS", "ss08", "liga")
+    set_lookups(features(font, "GPOS")["liga"], intrinsic - spread)
+    share_feature(font, "GPOS", "ss08", COMPACTION)
+    set_lookups(features(font, "GPOS")[COMPACTION], spread)
     # These positions are part of the lifetime drawing. Optical fitting
     # belongs to kern.
     keep_contextual = {index for index in pos["calt"].LookupListIndex
@@ -388,27 +424,27 @@ def route_code(font):
     optical = (set(pos["kern"].LookupListIndex) | set(pos["calt"].LookupListIndex)) - intrinsic - keep_contextual
     if "ss03" in pos:
         optical.update(pos["ss03"].LookupListIndex)
-        set_lookups(pos["ss03"], ())
     if "ss05" in pos:
         share_feature(font, "GPOS", "ss05", "ss07")
         keep_contextual.update(pos["ss05"].LookupListIndex)
-    set_lookups(pos["calt"], keep_contextual)
+    set_lookups(pos["calt"], keep_contextual | spread)
     set_lookups(pos["kern"], optical)
     # Logic uses the same optional delimiter fitting as the rest of Code.
     if "ss02" in pos:
         set_lookups(pos["ss02"], set(pos["ss02"].LookupListIndex) - optical)
     relax_operator_spacing(font, intrinsic)
-    full_width, compact_width = operator_advances(font)
     add_features(font, f"""
         {LANGUAGES}
         feature liga {{
             {syntax_positions}
             {full_width}
         }} liga;
-        feature {COMPACTION} {{
-            {compact_width}
-        }} {COMPACTION};
     """, variable=True)
+    route_code_variants(font)
+    obsolete = {"ss02", "ss03", "ss05", "ss06", "ss08"}
+    for tag in ("GSUB", "GPOS"):
+        font[tag].subset_feature_tags(features(font, tag).keys() - obsolete)
+        font[tag].prune_lookups()
 
 
 def route_features(font, family):

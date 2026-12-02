@@ -27,14 +27,15 @@ const faceCache = new Map();
 const featureOverrides = new Map();
 const configurationPresets = new Map();
 const primaryFeatures = {
-  code: ["liga", "ss09", "kern", "ss04", "ss07", "ss02", "ss06", "calt"],
+  code: ["liga", "ss09", "kern", "ss04", "ss07", "cv02", "cv03", "ss02", "ss06", "calt"],
   sans: ["liga", "dlig", "swsh", "cv01", "salt", "kern"],
   system: ["liga", "tnum", "kern"],
 };
-const reviewCodeLabels = {kern: "Optical spacing", liga: "Code ligatures"};
+const reviewCodeLabels = {kern: "Optical spacing", liga: "Code ligatures", calt: "Contextual features"};
 const directionalFeatures = {
   ss04: {label: "Texture healing", optIn: "ss03"},
   ss07: {label: "Hairlining", optIn: "ss05"},
+  ss09: {label: "Self-aligning ligatures"},
 };
 const params = new URLSearchParams(location.search);
 let groups = {};
@@ -143,7 +144,7 @@ function showFeatures() {
   const saved = featureOverrides.get(family);
   const routed = family === "code" && features.some(({tag}) => tag === "ss09");
   featureNote.textContent = routed
-    ? "Code ligatures use the full character grid. Self-aligning ligatures reduces selected operators by whole cells. Healing and hairlining follow Contextual alternates until you flip them."
+    ? "Contextual features sets the default for cell reductions, texture healing, and hairlining. Each can be flipped individually."
     : "Features apply where the font has a matching character or sequence.";
   const byTag = new Map(features.map(feature => [feature.tag, feature]));
   const primary = primaryFeatures[family];
@@ -159,7 +160,7 @@ function showFeatures() {
     const enabled = () => {
       if (!behavior) return value(tag);
       if (!routed) return !value(tag) && (value("calt") || value(behavior.optIn));
-      return value("calt") ? !value(tag) : value(tag) || value(behavior.optIn);
+      return value("calt") !== value(tag);
     };
     const label = document.createElement("label");
     const input = document.createElement("input");
@@ -183,9 +184,6 @@ function showFeatures() {
         setValue(tag, false);
         applyFeatures();
         return;
-      }
-      if (behavior && routed && !input.checked && !value("calt") && byTag.has(behavior.optIn)) {
-        setValue(behavior.optIn, false);
       }
       const baseline = Boolean(behavior) && (!routed || value("calt"));
       setValue(tag, input.checked !== baseline);

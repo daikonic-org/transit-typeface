@@ -69,7 +69,8 @@ def proof_features(font):
             if not record.Feature.LookupListIndex:
                 continue
             tag = record.FeatureTag
-            name_id = getattr(record.Feature.FeatureParams, "UINameID", None)
+            params = record.Feature.FeatureParams
+            name_id = getattr(params, "UINameID", None) or getattr(params, "FeatUILabelNameID", None)
             name = font["name"].getDebugName(name_id) if name_id is not None else None
             if name or tag not in features:
                 features[tag] = name or FEATURE_LABELS.get(tag, f"OpenType {tag}")

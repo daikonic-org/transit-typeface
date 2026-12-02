@@ -13,7 +13,10 @@ from check_code_rebuild import RECIPE_PATH, fixtures, shape
 from code_compact_build import LOOSE_NAMES
 from code_math import ARROWS, BIDIRECTIONAL_ARROWS, COMPARISONS
 from code_syntax_build import syntax_names
-from feature_routing import COMPACTION, POSITIONED_SYNTAX, RELAXED_OPERATORS, SYNTAX_PARTS, features, is_positioned_closer
+from feature_routing import (
+    COMPACT_SUFFIX, COMPACTION, LOGIC, LOOSE_EQUALITY, POSITIONED_SYNTAX, RELAXED_OPERATORS, SYNTAX_PARTS,
+    features, is_positioned_closer,
+)
 from font_feature_tools import TEMP_GLYPH_PREFIX
 from glyph_proof import inventory
 from italic_returns import raw_outline
@@ -27,7 +30,7 @@ def normalize_closers(rows, *, plain=False):
             # The released opt-out missed the positioned hairline aliases.
             if plain:
                 name = name.removesuffix(".hairline")
-        normalized.append([name, *data])
+        normalized.append([name.removesuffix(COMPACT_SUFFIX), *data])
     return normalized
 
 
@@ -136,22 +139,25 @@ def check_operator_widths(baseline, review, cell, location):
     for token, name in (*ARROWS.items(), *BIDIRECTIONAL_ARROWS.items(), *COMPARISONS.items(), *LOOSE_NAMES.items()):
         loose = token in LOOSE_NAMES and name == LOOSE_NAMES[token]
         compact_advance = shape(baseline, token, {"ss06": loose})[0][2]
-        for liga, compact, calt in product((False, True), repeat=3):
-            flags = {"liga": liga, COMPACTION: compact, "calt": calt, "ss06": loose, "kern": False}
+        for liga, flip, calt in product((False, True), repeat=3):
+            flags = {"liga": liga, COMPACTION: flip, "calt": calt, LOOSE_EQUALITY: loose, "kern": False}
             rows = shape(review, token, flags)
             if not liga:
                 assert len(rows) == len(token) and all(row[2:] == [cell, 0, 0, 0] for row in rows), (
                     token, location, flags, rows)
                 continue
+            compact = calt != flip
             advance = compact_advance if compact else len(token) * cell
             offset = (advance - compact_advance + 1) // 2
-            assert rows == [[name, 0, advance, 0, offset, 0]], (token, location, flags, rows)
+            expected = name + COMPACT_SUFFIX if compact and compact_advance != len(token) * cell else name
+            assert rows == [[expected, 0, advance, 0, offset, 0]], (token, location, flags, rows)
 
     for text in ("...rest", "f(a,...rest)", "f(a, ...rest)", "[...rest]", "f(... rest)", "wait... later"):
         expected = shape(baseline, text, {})
         reduced = sum(row[2] for row in expected)
-        for liga, compact, calt in product((False, True), repeat=3):
-            flags = {"liga": liga, COMPACTION: compact, "calt": calt}
+        for liga, flip, calt in product((False, True), repeat=3):
+            flags = {"liga": liga, COMPACTION: flip, "calt": calt}
+            compact = calt != flip
             rows = shape(review, text, flags)
             assert sum(row[2] for row in rows) == (reduced if liga and compact else len(text) * cell), (
                 text, location, flags, rows)
@@ -165,6 +171,8 @@ def check_code(source, candidate):
     with TTFont(source) as original, TTFont(candidate) as review:
         sanitize(review)
         tags = set(features(review, "GSUB")) | set(features(review, "GPOS"))
+        assert not tags & {"ss02", "ss03", "ss05", "ss06", "ss08"}
+        assert {LOGIC, LOOSE_EQUALITY, COMPACTION} <= tags
         syntax = syntax_names(original)
         retired = {syntax[token] + suffix for token in POSITIONED_SYNTAX for suffix in ("", ".hairline")}
         names = review.getGlyphOrder()
@@ -201,7 +209,7 @@ def check_code(source, candidate):
             if not any(token in text for token in ("::", *RELAXED_OPERATORS)) and not any(
                 row[0] in retired for row in expected
             ):
-                assert shape(engine, text, {COMPACTION: True}) == expected, (location, text)
+                assert normalize_closers(shape(engine, text, {})) == expected, (location, text)
         for tag, sample, has_style in toggles:
             for calt, flip, kern in product((False, True), repeat=3):
                 settings = {"calt": calt, tag: flip, "kern": kern}
@@ -215,9 +223,11 @@ def check_code(source, candidate):
             assert [row[:4] for row in spaced] == [row[:4] for row in neutral], (location, calt)
             assert any(row[4] for row in spaced), (location, calt, spaced)
             assert all(row[4] == 0 for row in neutral), (location, calt, neutral)
-        for text, flag, form in (("x === y", "ss06", "equal_equal_equal.liga.loose"),
-                                 ("a !p", "ss02", "logicalnot")):
-            assert any(row[0] == form for row in shape(engine, text, {flag: True})), (location, text, form)
+        for text, flag, form in (("x === y", LOOSE_EQUALITY, "equal_equal_equal.liga.loose"),
+                                 ("a !p", LOGIC, "logicalnot")):
+            for calt, enabled in product((False, True), repeat=2):
+                rows = normalize_closers(shape(engine, text, {"calt": calt, flag: enabled}))
+                assert any(row[0] == form for row in rows) == enabled, (location, text, form, calt, rows)
 
 
 def check_sans(source, candidate):
