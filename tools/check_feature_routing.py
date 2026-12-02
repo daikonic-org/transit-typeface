@@ -89,16 +89,46 @@ def check_positioned_syntax(engine, cell, source, review, names, location, hairl
             if rails and name + ".hairline" in source:
                 name += ".hairline"
             compound, origin = source[name]._getGlyphAndOffset()
+            shifts = []
             for i, (row, part) in enumerate(zip(rows, compound.components, strict=True)):
                 target = SYNTAX_PARTS.get(part.glyphName, part.glyphName) if active else part.glyphName
                 assert row[0] == target, (location, token, flags, row, target)
                 if active:
                     _, offset = review[target]._getGlyphAndOffset()
-                    assert abs(row[4] + offset + i * cell - part.x - origin) <= 1, (location, flags, token, row)
+                    shifts.append(row[4] + offset + i * cell - part.x - origin)
                     assert abs(row[5] - part.y) <= 1, (location, flags, token, row)
                 else:
                     assert row[4:] == [0, 0], (location, flags, token, row)
+            if active and token == ".=":
+                dot_right = raw_outline(review, rows[0][0]).bounds[2] + rows[0][4]
+                equal_left = raw_outline(review, rows[1][0]).bounds[0] + cell + rows[1][4]
+                assert shifts[0] > 0 and abs(sum(shifts)) <= 1, (location, flags, token, shifts)
+                assert 64 < equal_left - dot_right < 160, (location, flags, token, dot_right, equal_left)
+            else:
+                assert all(abs(shift) <= 1 for shift in shifts), (location, flags, token, shifts)
             assert rows == shape(engine, token, flags | {"kern": False}), (location, flags, token)
+
+
+def check_colon_equal(engine, cell, source, review, name, location):
+    original, original_origin = source[name]._getGlyphAndOffset()
+    compound, origin = review[name]._getGlyphAndOffset()
+    dots, equal = compound.components[:2], compound.components[2]
+    equal_left = equal.x + raw_outline(review, equal.glyphName).bounds[0]
+    dot_right = max(dot.x + raw_outline(review, dot.glyphName).bounds[2] for dot in dots)
+    assert 60 < equal_left - dot_right < 130, (location, dot_right, equal_left)
+    shifts = [origin + new.x - original_origin - old.x
+              for old, new in zip(original.components, compound.components, strict=True)]
+    assert shifts[0] == shifts[1] and shifts[0] > 0 and abs(shifts[0] + shifts[2]) <= 1, (location, shifts)
+    assert [(part.glyphName, part.y) for part in original.components] == [
+        (part.glyphName, part.y) for part in compound.components
+    ], location
+
+    for calt, flip, kern in product((False, True), repeat=3):
+        flags = {"calt": calt, OPERATORS: flip, "kern": kern}
+        expected = [[name, 0, 2 * cell, 0, 0, 0]] if calt != flip else [
+            ["colon", 0, cell, 0, 0, 0], ["equal", 1, cell, 0, 0, 0]
+        ]
+        assert shape(engine, ":=", flags) == expected, (location, flags)
 
 
 def check_code(source, candidate):
@@ -135,10 +165,11 @@ def check_code(source, candidate):
         engine.set_variations(location)
         cell = shape(engine, " ", {})[0][2]
         assert shape(engine, "->>|", {})[:1] == [[ARROWS["->>"], 0, 2 * cell, 0, 0, 0]]
+        source_glyphs = original.getGlyphSet(location=location)
         glyphs = review.getGlyphSet(location=location)
         check_two_cell_operators(engine, cell, glyphs, location)
-        check_positioned_syntax(engine, cell, original.getGlyphSet(location=location), glyphs, syntax, location,
-                                "ss07" in tags)
+        check_positioned_syntax(engine, cell, source_glyphs, glyphs, syntax, location, "ss07" in tags)
+        check_colon_equal(engine, cell, source_glyphs, glyphs, syntax[":="], location)
         check_nested_closers(baseline, engine, cell, {}, location)
         if "ss07" in tags:
             check_nested_closers(baseline, engine, cell, {"ss07": True}, location)

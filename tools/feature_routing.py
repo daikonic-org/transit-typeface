@@ -11,6 +11,7 @@ from fontTools.ttLib.tables._g_l_y_f import Glyph
 from code_compact_build import SCOPE
 from code_gpos_lateral import add_positioning_alias, redirect_ligature_inputs, retire_lateral_drawings
 from code_math import ARROWS, BIDIRECTIONAL_ARROWS, COMPARISONS
+from code_outlines import refresh_bounds
 from code_syntax_build import syntax_names
 from font_feature_tools import (
     TEMP_GLYPH_PREFIX, add_features, append_glyph, label_stylistic_set, layout_lookup_records, master_locations,
@@ -23,6 +24,8 @@ OPERATORS = "ss09"
 RELAXED_OPERATORS = ("?.", "!.", "//", "||")
 POSITIONED_SYNTAX = ("..=", "..", ".=", "${", "$[")
 SYNTAX_PARTS = {"period": "period.range", "dollar": "dollar.interpolation"}
+DOT_EQUAL_INSET = 90
+COLON_EQUAL_INSET = 48
 LANGUAGES = "languagesystem DFLT dflt; languagesystem latn dflt;"
 
 
@@ -197,6 +200,9 @@ def position_syntax_parts(font):
                     cursor += glyphs[target].width
                 if cursor != glyphs[name].width:
                     raise ValueError(f"{name} does not use one cell per input")
+                if token == ".=":
+                    (dot_x, dot_y), (equal_x, equal_y) = positions
+                    positions = [(dot_x + DOT_EQUAL_INSET, dot_y), (equal_x - DOT_EQUAL_INSET, equal_y)]
                 offsets.append(positions)
             rules.append("pos " + " ".join(
                 f"{part}' {position_value(locations, offset)}"
@@ -207,6 +213,15 @@ def position_syntax_parts(font):
     redirect_ligature_inputs(font, replacements)
     retire_lateral_drawings(font, replacements, layout_closure=False)
     return "\n".join(rules)
+
+
+def tighten_colon_equal(font):
+    name = syntax_names(font)[":="]
+    lower_dot, upper_dot, equal = font["glyf"][name].components
+    lower_dot.x += COLON_EQUAL_INSET
+    upper_dot.x += COLON_EQUAL_INSET
+    equal.x -= COLON_EQUAL_INSET
+    refresh_bounds(font, name)
 
 
 def relax_operator_spacing(font, intrinsic):
@@ -318,6 +333,7 @@ def glyph_state(font, table, gates):
 def route_code(font):
     remove_positioning_aliases(font)
     syntax_positions = position_syntax_parts(font)
+    tighten_colon_equal(font)
     table = font["GSUB"].table
     face = features(font, "GSUB")
     share_feature(font, "GSUB", "calt", OPERATORS)
