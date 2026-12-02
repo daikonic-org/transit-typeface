@@ -23,6 +23,7 @@ ENCODED = {FRACTION_SLASH: "fraction", "‰": "perthousand", **{char: f"uni{ord(
 PERMILLE_RING_SCALE = .57
 MIXED_WHOLE_PREFIX = f"{TEMP_GLYPH_PREFIX}mixedFraction."
 FITTED_SLASH = f"{TEMP_GLYPH_PREFIX}fraction.fitted"
+MAX_OPTICAL_ROW_DIGITS = 10
 
 
 def fraction_slash(glyphs, cell, height, miniature_zero):
@@ -86,6 +87,40 @@ def fraction_master(glyphs, cmap, height):
     return outlines, components
 
 
+def optical_row_rules(locations, cells, shoulder, position_value):
+    """Even the pitch within each row, anchored on the digit beside the slash."""
+    lookups = []
+    for row, direction in (("Numerators", 1), ("Denominators", -1)):
+        digits = f"@{row}"
+        label = "FitFraction" + row
+        slash = FITTED_SLASH
+        rules = [f"lookup {label} {{"]
+        for length in range(MAX_OPTICAL_ROW_DIGITS, 1, -1):
+            # The context must cover the whole row. A partial fit would
+            # leave an enlarged gap between the fitted and unfitted digits.
+            tail = " ".join((digits + "'", *[digits] * (length - 1)))
+            extra = f"{digits} {tail} {slash}" if direction > 0 else f"{slash} {tail} {digits}"
+            rules.append(f"ignore pos {extra};")
+            parts = []
+            distances = range(length - 1, -1, -1) if direction > 0 else range(length)
+            for distance in distances:
+                position = ""
+                if distance:
+                    # Cap the total inset so long rows don't build up
+                    # excessive padding at the outside of the fraction.
+                    cuts = (min(.20 * cell, (.42 * cell + shoulder / 2) / (length - 1)) for cell in cells)
+                    position = " " + position_value(
+                        locations, ((direction * (distance * cut - shoulder / 2), 0, 0) for cut in cuts)
+                    )
+                parts.append(digits + "'" + position)
+            row_text = " ".join(parts)
+            context = f"{row_text} {slash}" if direction > 0 else f"{slash} {row_text}"
+            rules.append(f"pos {context};")
+        rules.append(f"}} {label};")
+        lookups.extend(rules)
+    return "\n".join(lookups)
+
+
 def build_code_fractions(font):
     from feature_routing import COMPACTION, features, position_value
 
@@ -110,6 +145,7 @@ def build_code_fractions(font):
     add_positioning_alias(font, FITTED_SLASH, slash, advance=fitted_advance)
     numeral_fit = f"<{otRound(-shoulder / 2)} 0 {-shoulder} 0>"
     slash_fit = position_value(locations, (((fitted_advance - cell) / 2, 0, 0) for cell in cells))
+    optical_rows = optical_row_rules(locations, cells, shoulder, position_value)
 
     # WebKit may restore a space's nominal width. Borrow the same advance
     # from the preceding digit instead, leaving both outlines in place.
@@ -132,6 +168,7 @@ def build_code_fractions(font):
             pos @Numerators' {numeral_fit} {FITTED_SLASH} @Denominators;
             pos {FITTED_SLASH} {slash_fit};
             pos @Numerators {FITTED_SLASH} @Denominators' {numeral_fit};
+            {optical_rows}
         }} frac;
         feature numr {{ sub @FractionDigits by @Numerators; }} numr;
         feature dnom {{ sub @FractionDigits by @Denominators; }} dnom;

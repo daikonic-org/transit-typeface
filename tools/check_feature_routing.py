@@ -16,7 +16,9 @@ from code_extended_operators import (
     HASKELL_GREATER, PIPES, PIPE_BAR, PIPE_LEFT, PIPE_RIGHT, SINGLE_PIPES, WRAPPED,
     compact_ink_limit, compactable_drawings, extended_names,
 )
-from code_fractions import ENCODED as FRACTION_SYMBOLS, FITTED_SLASH, MIXED_WHOLE_PREFIX, PERMILLE_RING_SCALE
+from code_fractions import (
+    ENCODED as FRACTION_SYMBOLS, FITTED_SLASH, MAX_OPTICAL_ROW_DIGITS, MIXED_WHOLE_PREFIX, PERMILLE_RING_SCALE,
+)
 from code_gpos_compaction import carets_at
 from code_math import ARROWS, BIDIRECTIONAL_ARROWS, COMPARISONS
 from code_syntax_build import syntax_names
@@ -395,7 +397,8 @@ def check_fractions(engine, cell, font, glyphs, location):
                 _, (xx, xy, yx, yy, _, _) = part.getComponentInfo()
                 assert xx == yy and xy == yx == 0 and abs(abs(xx) - PERMILLE_RING_SCALE) < .0001
 
-    for numerator, denominator in (("1", "2"), ("12", "345"), ("1234567890", "9876543210"), ("1", "10")):
+    for numerator, denominator in (("1", "2"), ("12", "345"), ("123", "345"),
+                                   ("1234567890", "9876543210"), ("12345678901", "98765432109"), ("1", "10")):
         text = numerator + "/" + denominator
         plain = shape(engine, text, {})
         assert [row[0] for row in plain] == [cmap[ord(char)] for char in text], (location, text, plain)
@@ -411,6 +414,11 @@ def check_fractions(engine, cell, font, glyphs, location):
             idx = len(numerator)
             assert all(cut > 0 for cut in cuts[idx - 1:idx + 2]), (location, text, rows)
             assert not any(cuts[:idx - 1] + cuts[idx + 2:]), (location, text, rows)
+            for row in (rows[:idx], rows[idx + 1:]):
+                if 1 < len(row) <= MAX_OPTICAL_ROW_DIGITS:
+                    pitches = [first[2] + second[4] - first[4] for first, second in zip(row, row[1:])]
+                    assert max(pitches) - min(pitches) <= 2, (location, text, row)
+                    assert .79 * cell <= min(pitches) <= max(pitches) <= .97 * cell, (location, text, pitches)
     for tag in ("numr", "dnom"):
         glyph, = shape(engine, "1", {tag: True})
         assert glyph[0].endswith("." + tag) and glyph[2] == cell, (location, tag, glyph)
