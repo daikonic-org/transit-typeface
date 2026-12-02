@@ -229,7 +229,8 @@ class Panel:
                 bottom_ink,
                 align="center",
             )
-        note = f'LIGHT 300 / {"REGULAR 400" if self.key == "code" else "SEMIBOLD 600"} - V{c["version"]}'
+        weights = "BOOK 350 / MEDIUM 500" if self.key == "code" else "LIGHT 300 / SEMIBOLD 600"
+        note = f'{weights} - V{c["version"]}'
         if c.get("status") == "preview":
             note += " PREVIEW"
         self.text(note, 250, 615, 8.5, c["display"], bottom_ink, align="center")

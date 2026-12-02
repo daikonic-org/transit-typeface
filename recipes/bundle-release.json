@@ -1,6 +1,6 @@
 {
-  "version": "1.1.5",
-  "tag": "Transit-1.1.5",
+  "version": "1.2.0",
+  "tag": "Transit-1.2.0",
   "include_proof_site": true,
   "families": [
     "sans",
@@ -9,42 +9,34 @@
   ],
   "typography": {
     "sans": {
-      "version": "1.1.5",
+      "version": "1.2.0",
       "font": "releases/1.1.5/sans/VF/DaikonicTransitSans-VF.ttf",
       "italic_font": "releases/1.1.5/sans/VF/DaikonicTransitSans-Italic-VF.ttf",
       "expected_static_faces": 10,
-      "metadata_source": "releases/1.1.4/sans/VF"
+      "feature_source": "releases/1.1.5/sans/VF"
     },
     "system": {
-      "version": "1.1.5",
+      "version": "1.2.0",
       "font": "releases/1.1.5/system/VF/DaikonicTransitSystem-VF.ttf",
       "italic_font": "releases/1.1.5/system/VF/DaikonicTransitSystem-Italic-VF.ttf",
       "expected_static_faces": 90,
-      "metadata_source": "releases/1.1.4/system/VF"
+      "metadata_source": "releases/1.1.5/system/VF"
     },
     "code": {
-      "version": "1.1.5",
+      "version": "1.2.0",
       "font": "releases/1.1.5/code/VF/DaikonicTransitCode-VF.ttf",
       "italic_font": "releases/1.1.5/code/VF/DaikonicTransitCode-Italic-VF.ttf",
       "expected_static_faces": 18,
-      "rebuild_code": true,
-      "working_spacing": true,
-      "capital_spacing_source": "releases/1.1.1/code/VF",
-      "delimiter_revision": true,
-      "even_spread": true,
-      "capital_shape_spacing": true,
-      "narrow_boundary_spacing": true,
-      "fixed_narrow_grid": true,
-      "spacing_reference": "releases/1.1.4/code/VF"
+      "feature_source": "releases/1.1.5/code/VF",
+      "fixed_narrow_grid": true
     }
   },
   "notes": [
-    "- **Code spacing** draws eligible letter pairs together at identifier edges. It also fits round capitals beside open shapes and applies extra spacing to safe pairs that include a narrow letter.",
-    "- **Code capitals** get wider top and bottom bars on `I`. Texture healing widens `O` into available space on one or both sides, including the two-sided fit in `IOI`.",
-    "- **Code punctuation** aligns the diamonds in `?.` and `!.`. Both sequences still advance one cell.",
-    "- **Code Narrow** shares the 600-unit grid with Normal at every width setting from 94% to 100%. Wider settings retain their wider cells.",
-    "- **Sans and System** carry forward their 1.1.4 outlines and layout.",
-    "- All three families include upright and italic styles, print specimens, and a browser proof. [Interactive proof](https://daikonic-org.github.io/transit-typeface/).",
-    "- The fonts are licensed under the SIL Open Font License 1.1. Each archive contains the original Metropolitan Line notices and source attribution."
+    "- **Code ligatures** add `??`, `??=`, `?=`, `&&`, `||`, `<<` and `>>`. The logical-OR drawing requires a space on each side. Code also tightens ranges, assignments, scope separators and nested closing angles.",
+    "- **Cell reductions** follow `calt` and can be flipped with `ss09`. Eligible spaced operators save one cell when there is exactly one space on either side. `1..=5` keeps its source width. Spaced `1 ..= 5` fits the range operator into two cells.",
+    "- **OpenType controls** separate Code drawings (`liga`) from optical spacing (`kern`). Texture healing (`ss04`) and hairlining (`ss07`) flip individually against `calt`. Logic moves to `cv02` and Loose Equality to `cv03`. The redundant `ss03`, `ss05` and `ss08` switches are retired.",
+    "- **Sans** moves hooked `ai` and `li` to `dlig`, long `Q` to `swsh`, letter alternates to `salt` and the single-storey `a` to `cv01`. System carries forward its outlines and layout.",
+    "- Includes all three families in upright and italic, with editable sources and print and browser proofs. [Interactive proof](https://daikonic-org.github.io/transit-typeface/).",
+    "- Licensed under the SIL Open Font License 1.1, with the original Metropolitan Line notices included."
   ]
 }

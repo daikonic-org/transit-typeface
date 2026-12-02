@@ -15,10 +15,13 @@ from specimens import ROOT, DATA, Panel, specimen_families, weight_location
 from code_balance_study import bind
 from code_logic_shortcuts import COMMANDS, glyph_name
 from code_glyph_names import sequence_name
+from code_binary_ligatures import binary_ligature_names
 from code_compact_build import CONTEXT_PAIRS, DIRECT, LOOSE_NAMES
+from code_gpos_lateral import split_advance
 from code_hairline_study import MARKER
 from code_math import ARROWS, BIDIRECTIONAL_ARROWS, COMPARISONS
 from code_compact_operators import CELL, LOOSE_GLYPHS, SAVED_CELL_GLYPHS
+from feature_routing import COMPACT_SUFFIX, COMPACTION, LOGIC, LOOSE_EQUALITY, SPACED_SUFFIX
 
 OUT = ROOT / "specimens/features"
 ON = {"calt": True, "liga": True, "clig": True}
@@ -28,7 +31,7 @@ OFF = {"calt": False, "liga": False, "clig": False, "kern": False}
 FEATURES = {
     "sans": [
         ("standard", "Standard ligatures", "fi fl", {"liga": True}, {"liga": False}),
-        ("hooks", "Hooked combinations", "ai li", ON, OFF),
+        ("hooks", "Hooked combinations / dlig", "ai li", {"dlig": True}, {"dlig": False}),
     ],
     "system": [
         ("standard", "Standard ligatures", "fi fl", {"liga": True}, {"liga": False}),
@@ -51,23 +54,29 @@ FEATURES = {
         ),
         (
             "hairline-delimiters", "Delimiters", "|w| (x) [x] {x}  a | b",
-            {"ss05": True}, {"ss05": False, "ss07": True},
+            {"ss07": False}, {"ss07": True},
         ),
         (
             "hairline-scope", "Scope and generics", "path::item::<T>",
-            {"ss05": True}, {"ss05": False, "ss07": True},
+            {"ss07": False}, {"ss07": True},
         ),
         ("rust-inference", "Rust inference placeholders", "<'_> <_> <[_]>", ON, OFF),
         ("rust-turbofish", "Rust turbofish", "::<T> ::<_> ::<[_]>", ON, OFF),
         (
             "logic-not",
-            "Logical negation / ss02",
+            "Logical negation / cv02",
             "!p !!p != !== !.",
-            {**ON, "ss02": True},
-            {**ON, "ss02": False},
+            {**ON, LOGIC: True},
+            {**ON, LOGIC: False},
         ),
         ("arrows", "Arrows", "-> ->> => <- <<- <-> <=>", ON, OFF),
         ("comparisons", "Comparisons", "== === != !== <= >=", ON, OFF),
+        ("binary", "Binary operators / liga", "?? ??= ?= &&  x || y",
+         {"liga": True, COMPACTION: True}, {"liga": False, COMPACTION: True}),
+        ("shifts", "Bit shifts / liga", "n << 2   n >> 2",
+         {"liga": True, COMPACTION: True}, {"liga": False, COMPACTION: True}),
+        ("spaced-reductions", "Spaced cell reductions / ss09", "x := y  x ??= y  1 ..= 5",
+         {COMPACTION: False}, {COMPACTION: True}),
         ("scope", "Scope separator", "::", ON, OFF),
         ("access", "Optional / non-null access", "?. !.", ON, OFF),
         ("interpolation", "Interpolation / expansion", "${ $[ $(", ON, OFF),
@@ -79,13 +88,13 @@ FEATURES = {
         ("hashes", "Hash groups", "## ### #### ##### ######", ON, OFF),
         ("lifetimes", "Rust lifetime marker", "&'a <'a> 'static", ON, OFF),
         ("lifetime-literals", "Lifetimes / character literals", "&'a 'a' '_'", ON, OFF),
-        ("logic", "Logic / ss02", "<> []", {**ON, "ss02": True}, {**ON, "ss02": False}),
+        ("logic", "Logic / cv02", "<> []", {**ON, LOGIC: True}, {**ON, LOGIC: False}),
         (
             "logic-order",
-            "Empty nested Logic order / ss02",
+            "Empty nested Logic order / cv02",
             "[<>] <[]>",
-            {**ON, "ss02": True},
-            {**ON, "ss02": False},
+            {**ON, LOGIC: True},
+            {**ON, LOGIC: False},
         ),
         (
             "pipe-delimiters",
@@ -209,6 +218,7 @@ def code_comparison(font):
         ("TypeScript", (
             "const key = row?.id ?? row!.id;",
             "const all = [...items, ...tail];",
+            "const enabled = left && right;",
             "const check = (x: number) =>",
             "    x === 0 || x != 1;",
         )),
@@ -235,10 +245,6 @@ def code_comparison(font):
         features = {
             **(ON if enabled else OFF),
             "kern": enabled,
-            "ss03": enabled,
-            "ss04": not enabled,
-            "ss05": enabled,
-            "ss07": not enabled,
         }
         state = "Features on" if enabled else "Features off"
         body.append(
@@ -249,8 +255,8 @@ def code_comparison(font):
         for language, lines in examples:
             language_features = {
                 **features,
-                "ss02": enabled and language == "Logic",
-                "ss06": enabled and language == "TypeScript",
+                LOGIC: enabled and language == "Logic",
+                LOOSE_EQUALITY: enabled and language == "TypeScript",
             }
             names = set()
             body.append(
@@ -266,15 +272,15 @@ def code_comparison(font):
             y += 28
             glyphs[enabled, language] = names
 
+    binary = binary_ligature_names(font)
     required = {
         "Rust": (
-            COMPARISONS["!="], "bar.positioned", "slash.positioned",
-            DIRECT["::"], "less.generic.hairline", "bar.delimiterOpen.hairline", "l_l",
-            "m.texture.",
+            COMPARISONS["!="], binary["||"], "slash.positioned",
+            "less.generic.hairline", "bar.delimiterOpen.hairline", "l_l", "m.texture.",
         ),
         "TypeScript": (
             LOOSE_NAMES["!="], LOOSE_NAMES["==="], "question.positioned",
-            "exclam.positioned", ARROWS["=>"], "period.spread",
+            "exclam.positioned", ARROWS["=>"], "period.spread", binary["??"], binary["&&"],
         ),
         "Logic": (
             glyph_name(r"\forall"), glyph_name(r"\exists"),
@@ -285,6 +291,7 @@ def code_comparison(font):
     }
     for language, expected in required.items():
         shown = glyphs[True, language] - glyphs[False, language]
+        shown = {name.partition(SPACED_SUFFIX)[0].removesuffix(COMPACT_SUFFIX) for name in shown}
         for name in expected:
             if name.endswith(("positioned", ".", "spread")):
                 assert any(glyph.startswith(name) for glyph in shown), (language, name)
@@ -308,14 +315,30 @@ def current_name(font, name):
     return name if name in font.getGlyphOrder() else sequence_name(font.getBestCmap(), name)
 
 
+def routed_code_savings(names, compact_glyphs, loose_savings):
+    saved = 0
+    for name in names:
+        base, spaced, index = name.partition(SPACED_SUFFIX)
+        if spaced:
+            count, part = map(int, index.split("."))
+            saved += split_advance(CELL, count)[part]
+        elif base.startswith("period.spread") or base in ("period.range.compact", "equal.compact"):
+            saved += CELL // 3
+        elif (normal := base.removesuffix(COMPACT_SUFFIX)) != base:
+            saved += CELL * loose_savings.get(normal, int(normal in compact_glyphs))
+    return saved
+
+
 def expected_code_advance(font, text, names):
     loose_savings = {current_name(font, name): len(token) - 1
                      for token, name in LOOSE_GLYPHS.items()}
     for token, name in LOOSE_NAMES.items():
         loose_savings[current_name(font, name)] = len(token) - 1
-    saved_glyphs = {current_name(font, name) for name in SAVED_CELL_GLYPHS}
-    saved_glyphs.update((COMPARISONS[t] for t in ("<=", ">=", "===", "!==")))
-    saved_glyphs.update(name for token, name in (ARROWS | BIDIRECTIONAL_ARROWS).items() if len(token) == 3)
+    compact_glyphs = {COMPARISONS[t] for t in ("<=", ">=", "===", "!==")}
+    compact_glyphs.update(name for token, name in (ARROWS | BIDIRECTIONAL_ARROWS).items() if len(token) == 3)
+    if any(record.FeatureTag == COMPACTION for record in font["GSUB"].table.FeatureList.FeatureRecord):
+        return CELL * len(text) - routed_code_savings(names, compact_glyphs, loose_savings)
+    saved_glyphs = compact_glyphs | {current_name(font, name) for name in SAVED_CELL_GLYPHS}
     saved_glyphs.update(CONTEXT_PAIRS.values())
     saved_glyphs.add("period_period_period.liga.spread")
     # A compact pair remains two glyphs, each with a half-cell advance.

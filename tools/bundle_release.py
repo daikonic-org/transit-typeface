@@ -238,7 +238,7 @@ def check():
             assert variable["name"].getDebugName(16) == record["name"], filename
             assert variable["name"].getDebugName(5) == "Version " + record["version"], filename
             assert variable["head"].unitsPerEm == em, filename
-            if settings.get("metadata_source") or settings.get("rebuild_code"):
+            if any(settings.get(mode) for mode in ("feature_source", "metadata_source", "rebuild_code")):
                 from release_metadata import verify_release_metadata
 
                 verify_release_metadata(variable, record)
@@ -250,7 +250,12 @@ def check():
             check_repeated_stems(variable, path, key)
             if settings.get("sans_rebuild"):
                 check_sans_coverage(ROOT / settings["italic_font" if "-Italic" in filename else "font"], variable)
-            if settings.get("rebuild_code"):
+            if settings.get("feature_source"):
+                from check_feature_routing import check_code, check_sans
+
+                verify_routing = {"code": check_code, "sans": check_sans}[key]
+                verify_routing(ROOT / settings["feature_source"] / filename, path)
+            elif settings.get("rebuild_code"):
                 from release_code import verify_release
 
                 verify_release(
@@ -331,7 +336,7 @@ def check():
                 style = original["name"].getDebugName(17)
                 expected = 648 if "Wide" in style.split() else 600
                 assert face["hmtx"]["space"][0] == expected, (filename, style)
-            if settings.get("metadata_source") or settings.get("rebuild_code"):
+            if any(settings.get(mode) for mode in ("feature_source", "metadata_source", "rebuild_code")):
                 verify_release_metadata(original, record)
                 verify_release_metadata(otf, record)
             assert original["post"].italicAngle == otf["CFF "].cff.topDictIndex[0].ItalicAngle
@@ -351,7 +356,8 @@ def check():
         print(
             key, "TTC faces verified against individual TTFs and sanitized", flush=True
         )
-    if "code" in report["families"] and not RECIPE["typography"]["code"].get("rebuild_code"):
+    code = RECIPE["typography"].get("code", {})
+    if "code" in report["families"] and not any(code.get(mode) for mode in ("feature_source", "rebuild_code")):
         from code_texture_healing import verify as verify_texture_healing
 
         verify_texture_healing(

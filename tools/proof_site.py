@@ -103,7 +103,8 @@ def build_site(output, *, include_current_code=False, feature_review=False, rela
                 if feature_review and key in {"sans", "code"}:
                     from feature_routing import route_features
 
-                    route_features(font, key)
+                    if not RECIPE["typography"][key].get("feature_source"):
+                        route_features(font, key)
                     font_dir = output / "review-fonts"
                     font_dir.mkdir(exist_ok=True)
                     font.save(font_dir / source.name)
@@ -126,7 +127,7 @@ def build_site(output, *, include_current_code=False, feature_review=False, rela
                     "\n${name}  $[index]"
                     "\nx .= y|   x := y|   x:=y|   x  :=  y|"
                     "\n->>|  <<-|  ==|  ===|  <=|  >=|"
-                    if feature_review and key == "code" else ""
+                    if key == "code" and (feature_review or RECIPE["typography"][key].get("feature_source")) else ""
                 ),
                 "reviewFont": f"review-fonts/{source.name}" if feature_review and key in {"sans", "code"} else None,
             }, separators=(",", ":")) + "\n")

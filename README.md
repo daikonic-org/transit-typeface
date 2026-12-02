@@ -4,7 +4,7 @@ Three companion typefaces for text, interfaces and code. Daikonic Transit brings
 
 ![Daikonic Transit Sans, System and Code](specimens/Transit-Family.png)
 
-[Download Daikonic Transit 1.1.5](https://github.com/daikonic-org/transit-typeface/releases/tag/Transit-1.1.5) · [Open interactive proofs](https://daikonic-org.github.io/transit-typeface/) · [Browse specimens](specimens/)
+[Download Daikonic Transit 1.2.0](https://github.com/daikonic-org/transit-typeface/releases/tag/Transit-1.2.0) · [Open interactive proofs](https://daikonic-org.github.io/transit-typeface/) · [Browse specimens](specimens/)
 
 All three typefaces come in upright and italic.
 
@@ -16,10 +16,10 @@ A proportional font for identity, headings, signage and editorial text, and the 
 
 - Five named weights: **Light, Book, Regular, Medium and SemiBold**, available individually or through a variable weight range of 300–600.
 - Proportional spacing, kerning and accented-character positioning.
-- Standard `fi` and `fl` ligatures, plus custom `ai` and `li` combinations. A curved hook beneath the `i` and a separating band of whitespace connect the forms optically. The `ai` keeps ordinary spacing; `li` uses a matching stem gap.
+- Standard `fi` and `fl` ligatures under `liga`, with optional hooked `ai` and `li` under `dlig`. The long `Q` uses `swsh`, letter alternates use `salt`, and upright single-storey `a` uses `cv01`. A curved hook beneath the `i` and a separating band of whitespace connect the forms optically. The `ai` keeps ordinary spacing; `li` uses a matching stem gap.
 - Shared diamond details and the Transit arrow family.
 
-[Upright glyph proof](releases/1.1.5/specimens/Sans-Upright-Glyph-Proof.pdf) · [Italic glyph proof](releases/1.1.5/specimens/Sans-Italic-Glyph-Proof.pdf)
+[Upright glyph proof](releases/1.2.0/specimens/Sans-Upright-Glyph-Proof.pdf) · [Italic glyph proof](releases/1.2.0/specimens/Sans-Italic-Glyph-Proof.pdf)
 
 The samples below use the actual Book font, with the listed feature enabled or disabled.
 
@@ -27,7 +27,7 @@ The samples below use the actual Book font, with the listed feature enabled or d
 | Feature / input | On | Off |
 | --- | --- | --- |
 | Standard ligatures<br><code>fi fl</code> | <img src="specimens/features/sans-standard-on.svg" width="460" alt="Standard ligatures on: fi fl"> | <img src="specimens/features/sans-standard-off.svg" width="460" alt="Standard ligatures off: fi fl"> |
-| Hooked combinations<br><code>ai li</code> | <img src="specimens/features/sans-hooks-on.svg" width="460" alt="Hooked combinations on: ai li"> | <img src="specimens/features/sans-hooks-off.svg" width="460" alt="Hooked combinations off: ai li"> |
+| Hooked combinations / dlig<br><code>ai li</code> | <img src="specimens/features/sans-hooks-on.svg" width="460" alt="Hooked combinations / dlig on: ai li"> | <img src="specimens/features/sans-hooks-off.svg" width="460" alt="Hooked combinations / dlig off: ai li"> |
 <!-- /sans-features -->
 
 ## Daikonic Transit System
@@ -41,7 +41,7 @@ An interface font for application navigation, controls, dashboards and short pas
 - `fi` and `fl` ligatures. `ai` and `li` remain separate letters for interface text.
 - The shared diamond details and arrow family, with lowercase proportions and spacing tailored to the System design.
 
-[Upright glyph proof](releases/1.1.5/specimens/System-Upright-Glyph-Proof.pdf) · [Italic glyph proof](releases/1.1.5/specimens/System-Italic-Glyph-Proof.pdf)
+[Upright glyph proof](releases/1.2.0/specimens/System-Upright-Glyph-Proof.pdf) · [Italic glyph proof](releases/1.2.0/specimens/System-Italic-Glyph-Proof.pdf)
 
 <!-- system-features -->
 | Feature / input | On | Off |
@@ -55,7 +55,7 @@ An interface font for application navigation, controls, dashboards and short pas
 A monospace font with coding-friendly glyphs, ligatures and optically adjusted proportions and spacing for source editors, terminals and code examples. Derived from Daikonic Transit Sans, Code carries its Johnston-inspired character into a fixed-width design with reworked letters, numerals, punctuation and operators for programming and aligned text.
 
 - Three named weights: **Book, Regular and Medium**, with a variable weight range of 350–500. **Regular** is the default. The variable width range is 94–108%.
-- Fixed-width characters with [self-aligning ligatures](#self-aligning-ligatures) in upright Code.
+- Fixed-width characters with [self-aligning ligatures](#self-aligning-ligatures) in upright and italic Code.
 - Distinct `I`, `l` and `1` forms, a diamond-dotted zero, enlarged lowercase and diamond punctuation.
 - Heavier, inward-set parentheses, brackets and braces for legibility, using one weight step above the surrounding text. Contextual pipe delimiters receive the same treatment. Extended brace pinches help distinguish `{}` from `()`.
 - Class-based optical spacing within identifiers. At their edges, matching convex and concave shapes can move inward, as in `exit` and `window`. Ordinary characters stay on the same grid, with 600 units per cell at standard width.
@@ -63,11 +63,11 @@ A monospace font with coding-friendly glyphs, ligatures and optically adjusted p
 - A raised, full-width inline `_` aligned with the lowercase baseline for clearer `snake_case`, with a heavier stroke and gapless repeated underscores.
 - A wider hyphen and vertically balanced operators and punctuation for inline code.
 - A distinct two-storey `@` with an open, rounded wrap and contextual fitting for repeated `@` symbols.
-- Arrow, comparison, scope, access, interpolation, range, assignment, turnstile, hash-group and Rust-lifetime ligatures. Contextual alternates also provide taller generic delimiters and repeated-`@` fitting. Enable font ligatures (`calt` / `liga`) in your editor; the text itself is unchanged.
+- Code ligatures (`liga`) include arrows, comparisons, access operators, interpolation, ranges, assignments, hash groups and binary operators such as `??=`, `&&` and shifts. Optical spacing uses `kern`. Contextual features (`calt`) include matched generic delimiters and Rust lifetimes.
 - A left-hook bar for Rust lifetimes and labels (`&'a`, `<'a>`, `'static`). It extends over the next character and rises for taller letters and accents. The `&` moves slightly toward the marker. Contextual matching preserves character literals such as `'a'` and `'_'`.
 - **Paired stems** (`liga`) for `ff`, `tt` and `ll` in upright and italic. The stems stay on the grid, with longer crossbars or hooks to balance the gaps. The foot of `i` aligns with the lowercase baseline.
-- Optional **Logic (`ss02`)** enclosure ligatures for `<>` and `[]`. Matched mixed enclosures such as `<[T]>` and `[<T>]` use separate, tightly fitted glyphs with tall angles. Empty nested `[<>]` renders as box then diamond (`[]<>`). The reverse order applies to `<[]>`. Logic renders prefix `!` as `¬`, with the usual forms for inequality, optional access, postfix operators, macros and quoted bangs. Unicode `∀`, `∃` and `¬` are available directly. Off by default.
-- Rust inference forms `<'_>`, `<_>` and `<[_]>` use matched generic delimiters. Turbofish `::<...>` also establishes generic context; its colon pair is optically fitted and centered beside the tall opening angle. Incomplete `::<` keeps a short angle. The scope pair takes one cell, and the generic delimiters keep their ordinary advances.
+- Optional **Logic (`cv02`)** enclosure ligatures for `<>` and `[]`. Matched mixed enclosures such as `<[T]>` and `[<T>]` use separate, tightly fitted glyphs with tall angles. Empty nested `[<>]` renders as box then diamond (`[]<>`). The reverse order applies to `<[]>`. Logic renders prefix `!` as `¬`, with the usual forms for inequality, optional access, postfix operators, macros and quoted bangs. Unicode `∀`, `∃` and `¬` are available directly. Off by default.
+- Rust inference forms `<'_>`, `<_>` and `<[_]>` use matched generic delimiters. Turbofish `::<...>` also establishes generic context; its colon pair is optically fitted and centered beside the tall opening angle. Incomplete `::<` keeps a short angle. The scope pair and the generic delimiters keep their ordinary advances.
 - Glyphs drawn as ligatures provide caret positions where supported. Spacing-only sequences keep their separate characters, so editors can use the original text positions.
 
 Matched angle delimiters are tall, including empty and nested pairs such as `Vec<>T` and `Vec<Vec<>>`. An empty pair with a space on both sides, as in `a <> b`, uses short angles. Unmatched angles also stay short. Contextual matching supports up to 16 nesting levels and 60 non-mark glyphs per pair.
@@ -76,7 +76,9 @@ Adjacent opening or closing delimiters fit closer together in nested expressions
 
 The three dots in rest and spread expressions advance two cells. After a comma or opening delimiter, their spacing balances the gaps from the punctuation to the operand. A leading space lets the dots use a wider rhythm while keeping the space's advance.
 
-[Upright glyph proof](releases/1.1.5/specimens/Code-Upright-Glyph-Proof.pdf) · [Italic glyph proof](releases/1.1.5/specimens/Code-Italic-Glyph-Proof.pdf) · [Identifier spacing proof](releases/1.1.5/specimens/Code-Identifier-Spacing.pdf) · [Capital spacing proof](releases/1.1.5/specimens/Code-Capital-Spacing.pdf) · [Delimiter, arrow and lifetime proof](releases/1.1.5/specimens/Code-Delimiters.pdf) · [Rest and spread proof](releases/1.1.5/specimens/Code-Spread.pdf) · [Code width proof](releases/1.1.5/specimens/Code-Width.pdf)
+[Upright glyph proof](releases/1.2.0/specimens/Code-Upright-Glyph-Proof.pdf) · [Italic glyph proof](releases/1.2.0/specimens/Code-Italic-Glyph-Proof.pdf)
+
+Earlier Code studies include [identifier spacing](releases/1.1.5/specimens/Code-Identifier-Spacing.pdf) · [Capital spacing proof](releases/1.1.5/specimens/Code-Capital-Spacing.pdf) · [Delimiter, arrow and lifetime proof](releases/1.1.5/specimens/Code-Delimiters.pdf) · [Rest and spread proof](releases/1.1.5/specimens/Code-Spread.pdf) · [Code width proof](releases/1.1.5/specimens/Code-Width.pdf)
 
 ### Symbol shortcuts
 
@@ -102,9 +104,12 @@ On and Off show the same text rendered in Code Book, with contextual/ligature fe
 | Paired stems / liga<br><code>coffee letter bell</code> | <img src="specimens/features/code-paired-stems-on.svg" width="460" alt="Paired stems / liga on: coffee letter bell"> | <img src="specimens/features/code-paired-stems-off.svg" width="460" alt="Paired stems / liga off: coffee letter bell"> |
 | Rust inference placeholders<br><code>&lt;&#x27;_&gt; &lt;_&gt; &lt;[_]&gt;</code> | <img src="specimens/features/code-rust-inference-on.svg" width="460" alt="Rust inference placeholders on: &lt;&#x27;_&gt; &lt;_&gt; &lt;[_]&gt;"> | <img src="specimens/features/code-rust-inference-off.svg" width="460" alt="Rust inference placeholders off: &lt;&#x27;_&gt; &lt;_&gt; &lt;[_]&gt;"> |
 | Rust turbofish<br><code>::&lt;T&gt; ::&lt;_&gt; ::&lt;[_]&gt;</code> | <img src="specimens/features/code-rust-turbofish-on.svg" width="460" alt="Rust turbofish on: ::&lt;T&gt; ::&lt;_&gt; ::&lt;[_]&gt;"> | <img src="specimens/features/code-rust-turbofish-off.svg" width="460" alt="Rust turbofish off: ::&lt;T&gt; ::&lt;_&gt; ::&lt;[_]&gt;"> |
-| Logical negation / ss02<br><code>!p !!p != !== !.</code> | <img src="specimens/features/code-logic-not-on.svg" width="460" alt="Logical negation / ss02 on: !p !!p != !== !."> | <img src="specimens/features/code-logic-not-off.svg" width="460" alt="Logical negation / ss02 off: !p !!p != !== !."> |
+| Logical negation / cv02<br><code>!p !!p != !== !.</code> | <img src="specimens/features/code-logic-not-on.svg" width="460" alt="Logical negation / cv02 on: !p !!p != !== !."> | <img src="specimens/features/code-logic-not-off.svg" width="460" alt="Logical negation / cv02 off: !p !!p != !== !."> |
 | Arrows<br><code>-&gt; -&gt;&gt; =&gt; &lt;- &lt;&lt;- &lt;-&gt; &lt;=&gt;</code> | <img src="specimens/features/code-arrows-on.svg" width="460" alt="Arrows on: -&gt; -&gt;&gt; =&gt; &lt;- &lt;&lt;- &lt;-&gt; &lt;=&gt;"> | <img src="specimens/features/code-arrows-off.svg" width="460" alt="Arrows off: -&gt; -&gt;&gt; =&gt; &lt;- &lt;&lt;- &lt;-&gt; &lt;=&gt;"> |
 | Comparisons<br><code>== === != !== &lt;= &gt;=</code> | <img src="specimens/features/code-comparisons-on.svg" width="460" alt="Comparisons on: == === != !== &lt;= &gt;="> | <img src="specimens/features/code-comparisons-off.svg" width="460" alt="Comparisons off: == === != !== &lt;= &gt;="> |
+| Binary operators / liga<br><code>?? ??= ?= &amp;&amp;  x &#124;&#124; y</code> | <img src="specimens/features/code-binary-on.svg" width="460" alt="Binary operators / liga on: ?? ??= ?= &amp;&amp;  x &#124;&#124; y"> | <img src="specimens/features/code-binary-off.svg" width="460" alt="Binary operators / liga off: ?? ??= ?= &amp;&amp;  x &#124;&#124; y"> |
+| Bit shifts / liga<br><code>n &lt;&lt; 2   n &gt;&gt; 2</code> | <img src="specimens/features/code-shifts-on.svg" width="460" alt="Bit shifts / liga on: n &lt;&lt; 2   n &gt;&gt; 2"> | <img src="specimens/features/code-shifts-off.svg" width="460" alt="Bit shifts / liga off: n &lt;&lt; 2   n &gt;&gt; 2"> |
+| Spaced cell reductions / ss09<br><code>x := y  x ??= y  1 ..= 5</code> | <img src="specimens/features/code-spaced-reductions-on.svg" width="460" alt="Spaced cell reductions / ss09 on: x := y  x ??= y  1 ..= 5"> | <img src="specimens/features/code-spaced-reductions-off.svg" width="460" alt="Spaced cell reductions / ss09 off: x := y  x ??= y  1 ..= 5"> |
 | Scope separator<br><code>::</code> | <img src="specimens/features/code-scope-on.svg" width="460" alt="Scope separator on: ::"> | <img src="specimens/features/code-scope-off.svg" width="460" alt="Scope separator off: ::"> |
 | Optional / non-null access<br><code>?. !.</code> | <img src="specimens/features/code-access-on.svg" width="460" alt="Optional / non-null access on: ?. !."> | <img src="specimens/features/code-access-off.svg" width="460" alt="Optional / non-null access off: ?. !."> |
 | Interpolation / expansion<br><code>${ $[ $(</code> | <img src="specimens/features/code-interpolation-on.svg" width="460" alt="Interpolation / expansion on: ${ $[ $("> | <img src="specimens/features/code-interpolation-off.svg" width="460" alt="Interpolation / expansion off: ${ $[ $("> |
@@ -116,8 +121,8 @@ On and Off show the same text rendered in Code Book, with contextual/ligature fe
 | Hash groups<br><code>## ### #### ##### ######</code> | <img src="specimens/features/code-hashes-on.svg" width="460" alt="Hash groups on: ## ### #### ##### ######"> | <img src="specimens/features/code-hashes-off.svg" width="460" alt="Hash groups off: ## ### #### ##### ######"> |
 | Rust lifetime marker<br><code>&amp;&#x27;a &lt;&#x27;a&gt; &#x27;static</code> | <img src="specimens/features/code-lifetimes-on.svg" width="460" alt="Rust lifetime marker on: &amp;&#x27;a &lt;&#x27;a&gt; &#x27;static"> | <img src="specimens/features/code-lifetimes-off.svg" width="460" alt="Rust lifetime marker off: &amp;&#x27;a &lt;&#x27;a&gt; &#x27;static"> |
 | Lifetimes / character literals<br><code>&amp;&#x27;a &#x27;a&#x27; &#x27;_&#x27;</code> | <img src="specimens/features/code-lifetime-literals-on.svg" width="460" alt="Lifetimes / character literals on: &amp;&#x27;a &#x27;a&#x27; &#x27;_&#x27;"> | <img src="specimens/features/code-lifetime-literals-off.svg" width="460" alt="Lifetimes / character literals off: &amp;&#x27;a &#x27;a&#x27; &#x27;_&#x27;"> |
-| Logic / ss02<br><code>&lt;&gt; []</code> | <img src="specimens/features/code-logic-on.svg" width="460" alt="Logic / ss02 on: &lt;&gt; []"> | <img src="specimens/features/code-logic-off.svg" width="460" alt="Logic / ss02 off: &lt;&gt; []"> |
-| Empty nested Logic order / ss02<br><code>[&lt;&gt;] &lt;[]&gt;</code> | <img src="specimens/features/code-logic-order-on.svg" width="460" alt="Empty nested Logic order / ss02 on: [&lt;&gt;] &lt;[]&gt;"> | <img src="specimens/features/code-logic-order-off.svg" width="460" alt="Empty nested Logic order / ss02 off: [&lt;&gt;] &lt;[]&gt;"> |
+| Logic / cv02<br><code>&lt;&gt; []</code> | <img src="specimens/features/code-logic-on.svg" width="460" alt="Logic / cv02 on: &lt;&gt; []"> | <img src="specimens/features/code-logic-off.svg" width="460" alt="Logic / cv02 off: &lt;&gt; []"> |
+| Empty nested Logic order / cv02<br><code>[&lt;&gt;] &lt;[]&gt;</code> | <img src="specimens/features/code-logic-order-on.svg" width="460" alt="Empty nested Logic order / cv02 on: [&lt;&gt;] &lt;[]&gt;"> | <img src="specimens/features/code-logic-order-off.svg" width="460" alt="Empty nested Logic order / cv02 off: [&lt;&gt;] &lt;[]&gt;"> |
 | Contextual pipe delimiters<br><code>&#124;x&#124; map(&#124;x&#124; x) a &#124; b</code> | <img src="specimens/features/code-pipe-delimiters-on.svg" width="460" alt="Contextual pipe delimiters on: &#124;x&#124; map(&#124;x&#124; x) a &#124; b"> | <img src="specimens/features/code-pipe-delimiters-off.svg" width="460" alt="Contextual pipe delimiters off: &#124;x&#124; map(&#124;x&#124; x) a &#124; b"> |
 | Comparison / generic context<br><code>a &lt;&gt; b Vec&lt;&gt;T Vec&lt;Vec&lt;T&gt;&gt;</code> | <img src="specimens/features/code-generics-on.svg" width="460" alt="Comparison / generic context on: a &lt;&gt; b Vec&lt;&gt;T Vec&lt;Vec&lt;T&gt;&gt;"> | <img src="specimens/features/code-generics-off.svg" width="460" alt="Comparison / generic context off: a &lt;&gt; b Vec&lt;&gt;T Vec&lt;Vec&lt;T&gt;&gt;"> |
 | Contextual optical placement<br><code>string extra text</code> | <img src="specimens/features/code-optical-on.svg" width="460" alt="Contextual optical placement on: string extra text"> | <img src="specimens/features/code-optical-off.svg" width="460" alt="Contextual optical placement off: string extra text"> |
@@ -132,7 +137,7 @@ Round capitals fit into open shapes, and eligible pairs at identifier edges can 
 
 ### Texture healing
 
-Code uses standard, intermediate and wide forms of `M`, `O`, and `W` in upright and italic. Upright also has texture alternates for lowercase `m` and `w`. A wide `O` uses the space on both sides in `IOI`. All forms preserve the cell advance. Enable `ss04` to turn Texture healing off.
+Code uses standard, intermediate and wide forms of `M`, `O`, and `W` in upright and italic. Upright also has texture alternates for lowercase `m` and `w`. A wide `O` uses the space on both sides in `IOI`. All forms preserve the cell advance. `ss04` flips texture healing relative to `calt`.
 
 <!-- code-texture-healing -->
 | Feature / input | On | Off |
@@ -142,7 +147,7 @@ Code uses standard, intermediate and wide forms of `M`, `O`, and `W` in upright 
 
 ### Hairlining
 
-Upright Code adds 22-unit outer echoes to parentheses, brackets, braces, paired pipes and tall generic angles at normal width. Hairlining is on by default. Enable `ss07` to turn it off. Rust lifetime hooks are part of contextual alternates (`calt`).
+Upright Code adds 22-unit outer echoes to parentheses, brackets, braces, paired pipes and tall generic angles at normal width. Hairlining follows `calt` by default. `ss07` flips it. Rust lifetime hooks are part of contextual alternates (`calt`).
 
 <!-- code-hairlining -->
 | Feature / input | On | Off |
@@ -153,15 +158,19 @@ Upright Code adds 22-unit outer echoes to parentheses, brackets, braces, paired 
 
 ### Self-aligning ligatures
 
-Selected sequences in Code use fewer cells and pull following text left in the same shaped run. For example, in `parse::<Vec<T>>()`, `::` takes one cell and the tall `<` starts in the next cell. The text and character order stay the same. Editors and terminals that place text on a fixed grid may retain the original source columns.
+Self-aligning ligatures move following text inward in the same shaped run. They follow `calt` by default, and `ss09` flips their state while `liga` controls the drawings. Fixed-grid editors and terminals can retain the original source columns.
 
-| Advance | Ligatures |
+| Context | Advance |
 | --- | --- |
-| Two cells in rest and spread expressions | The three dots in `[...items]`, `f(x,...rest)`, and `f(x, ...rest)` |
-| One cell | `::`, `?.`, `!.`, `//`, logical <code>&#124;&#124;</code>, `<=`, `>=` |
-| Two cells | `->`, `<-`, `->>`, `<<-`, `=>`, `<->`, `<=>`, `==`, `!=`, `===`, `!==` |
+| `->>`, `<<-`, `<->`, `<=>`, `===` and `!==` | Two cells |
+| `<=` and `>=` | One cell |
+| Rest and spread dots in `[...items]` or `f(x, ...rest)` | Two cells for the three dots |
+| `1 ..= 5` | Two cells for `..=` |
+| `x := y`, `x ??= y`, `x && y`, <code>x &#124;&#124; y</code> and other eligible spaced operators | One cell saved across the operator and its flanking spaces |
 
-**Loose Equality** (`ss06`, off by default) gives `==`, `!=`, `===`, and `!==` one cell each. The first two draw with a tilde above the equals bars. In `!=`, the slash crosses the bars below the tilde.
+Spaced reductions require exactly one ASCII space on either side. Padded forms and `1..=5` keep their full source advances. The `||` ligature itself requires a space on each side.
+
+**Loose Equality** (`cv03`, off by default) selects alternate equality drawings. With Self-aligning ligatures active, `==`, `!=`, `===` and `!==` each use one cell. The first two draw with a tilde above the bars.
 
 ### Code example
 
@@ -177,7 +186,7 @@ Optical-size trials for Sans and Code add `opsz` 10–36 while preserving the ex
 
 ## Downloads and release packages
 
-Release 1.1.5 includes Sans, System and Code. Choose your format from the [release page](https://github.com/daikonic-org/transit-typeface/releases/tag/Transit-1.1.5).
+Release 1.2.0 includes Sans, System and Code. Choose your format from the [release page](https://github.com/daikonic-org/transit-typeface/releases/tag/Transit-1.2.0).
 
 | Package | Contents | Use |
 | --- | --- | --- |
@@ -231,4 +240,4 @@ Install the Code variable TTFs in Font Book to choose any width from 94% to 108%
 
 The Code TTC includes Book, Regular, and Medium in Narrow (94%), Normal (100%), and Wide (108%), with matching italics. Widths from 94% through 100% share a 600-unit cell. The cell grows above 100% and reaches 648 units at Wide. Choose **Daikonic Transit Code** in a font picker and select a style such as **Book Narrow** or **Regular Wide**. [WezTerm and Zed setup](docs/editor-setup.md)
 
-Choose the System variable TTFs to adjust width continuously, or use the TTC for named Narrow and Wide styles at each weight and optical size. [System width downloads](https://github.com/daikonic-org/transit-typeface/releases/tag/Transit-1.1.5)
+Choose the System variable TTFs to adjust width continuously, or use the TTC for named Narrow and Wide styles at each weight and optical size. [System width downloads](https://github.com/daikonic-org/transit-typeface/releases/tag/Transit-1.2.0)

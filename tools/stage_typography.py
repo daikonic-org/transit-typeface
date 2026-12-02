@@ -45,11 +45,15 @@ def stage(key, settings, scratch, code_build=None):
                 shift_intermediate_texture=settings.get("shift_intermediate_texture", False),
             ) as font:
                 font.save(destination / f"{stem}{suffix}-VF.ttf")
-    elif settings.get("metadata_source"):
+    elif source_dir := settings.get("feature_source") or settings.get("metadata_source"):
         destination.mkdir(parents=True, exist_ok=True)
         for suffix in ("", "-Italic"):
-            input_path = ROOT / settings["metadata_source"] / f"{stem}{suffix}-VF.ttf"
+            input_path = ROOT / source_dir / f"{stem}{suffix}-VF.ttf"
             with TTFont(input_path, recalcTimestamp=False) as font:
+                if settings.get("feature_source"):
+                    from feature_routing import route_features
+
+                    route_features(font, key)
                 stamp_release(font, key, settings["version"])
                 font.save(destination / f"{stem}{suffix}-VF.ttf")
     elif settings.get("approved_binary"):

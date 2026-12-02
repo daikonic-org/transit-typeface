@@ -1,15 +1,15 @@
 {
   "sources": {
     "sans": {
-      "font": "releases/1.1.5/sans/VF/DaikonicTransitSans-VF.ttf",
-      "sha256": "928a5454c72b2a4b5f59bd0ae13916808d32509ef46df6dcdd5a872a3b0a71e4",
+      "font": "releases/1.2.0/sans/VF/DaikonicTransitSans-VF.ttf",
+      "sha256": "47ac9a7f8152ef8c467650658c2fcc41ee12d089ec04e43335704999db72bcf5",
       "location": {
         "wght": 350
       }
     },
     "system": {
-      "font": "releases/1.1.5/system/VF/DaikonicTransitSystem-VF.ttf",
-      "sha256": "a1e1f5aa567006fa1a162293a4c6eedf732b3f6efb61f9c36cc220e422ad0f1c",
+      "font": "releases/1.2.0/system/VF/DaikonicTransitSystem-VF.ttf",
+      "sha256": "948e77f38e9a82b675571a52c4b98b33f0d0d2569c2d42209feba1032b70b3f7",
       "location": {
         "wght": 350,
         "opsz": 15.272720336914062,
@@ -17,8 +17,8 @@
       }
     },
     "code": {
-      "font": "releases/1.1.5/code/VF/DaikonicTransitCode-VF.ttf",
-      "sha256": "a8c9f4c5ea5927fdedac06802c67e11ab98f713aed9246f93ac8f14550ea3ce0",
+      "font": "releases/1.2.0/code/VF/DaikonicTransitCode-VF.ttf",
+      "sha256": "d447fe6b57009bccaed13850f692f7d8d6e5b908d0dc58d1ff3a3f73afcd0786",
       "location": {
         "wght": 350,
         "wdth": 100.0
@@ -90,15 +90,10 @@
     "sans-hooks": {
       "text": "ai li",
       "on_features": {
-        "calt": true,
-        "liga": true,
-        "clig": true
+        "dlig": true
       },
       "off_features": {
-        "calt": false,
-        "liga": false,
-        "clig": false,
-        "kern": false
+        "dlig": false
       },
       "on_shaping": [
         [
@@ -141,7 +136,7 @@
         ],
         [
           "l",
-          323,
+          315,
           0,
           0
         ],
@@ -934,10 +929,9 @@
     "code-hairline-delimiters": {
       "text": "|w| (x) [x] {x}  a | b",
       "on_features": {
-        "ss05": true
+        "ss07": false
       },
       "off_features": {
-        "ss05": false,
         "ss07": true
       },
       "on_shaping": [
@@ -1212,10 +1206,9 @@
     "code-hairline-scope": {
       "text": "path::item::<T>",
       "on_features": {
-        "ss05": true
+        "ss07": false
       },
       "off_features": {
-        "ss05": false,
         "ss07": true
       },
       "on_shaping": [
@@ -1244,15 +1237,15 @@
           0
         ],
         [
-          "colon.positioned148",
-          300,
-          -124,
+          "colon",
+          600,
+          44,
           0
         ],
         [
-          "colon_colon.liga",
-          300,
-          -176,
+          "colon",
+          600,
+          -44,
           0
         ],
         [
@@ -1274,27 +1267,27 @@
           0
         ],
         [
-          "m",
+          "m.texture.middle",
           600,
           0,
           0
         ],
         [
-          "colon.positioned148",
-          300,
-          -106,
+          "colon",
+          600,
+          44,
           0
         ],
         [
-          "colon_colon.liga",
-          300,
-          -158,
+          "colon",
+          600,
+          -95,
           0
         ],
         [
           "less.generic.hairline",
           600,
-          -18,
+          -44,
           0
         ],
         [
@@ -1336,15 +1329,15 @@
           0
         ],
         [
-          "colon.positioned148",
-          300,
-          -124,
+          "colon",
+          600,
+          44,
           0
         ],
         [
-          "colon_colon.liga",
-          300,
-          -176,
+          "colon",
+          600,
+          -44,
           0
         ],
         [
@@ -1366,27 +1359,27 @@
           0
         ],
         [
-          "m",
+          "m.texture.middle",
           600,
           0,
           0
         ],
         [
-          "colon.positioned148",
-          300,
-          -106,
+          "colon",
+          600,
+          44,
           0
         ],
         [
-          "colon_colon.liga",
-          300,
-          -158,
+          "colon",
+          600,
+          -53,
           0
         ],
         [
           "less.generic",
           600,
-          -18,
+          -44,
           0
         ],
         [
@@ -1604,21 +1597,21 @@
       },
       "on_shaping": [
         [
-          "colon.positioned148",
-          300,
-          -106,
+          "colon",
+          600,
+          44,
           0
         ],
         [
-          "colon_colon.liga",
-          300,
-          -158,
+          "colon",
+          600,
+          -95,
           0
         ],
         [
           "less.generic.hairline",
           600,
-          -18,
+          -44,
           0
         ],
         [
@@ -1640,21 +1633,21 @@
           0
         ],
         [
-          "colon.positioned148",
-          300,
-          -106,
+          "colon",
+          600,
+          44,
           0
         ],
         [
-          "colon_colon.liga",
-          300,
-          -158,
+          "colon",
+          600,
+          -95,
           0
         ],
         [
           "less.generic.hairline",
           600,
-          -18,
+          -44,
           0
         ],
         [
@@ -1676,21 +1669,21 @@
           0
         ],
         [
-          "colon.positioned148",
-          300,
-          -106,
+          "colon",
+          600,
+          44,
           0
         ],
         [
-          "colon_colon.liga",
-          300,
-          -158,
+          "colon",
+          600,
+          -95,
           0
         ],
         [
           "less.generic.hairline",
           600,
-          12,
+          -14,
           0
         ],
         [
@@ -1841,13 +1834,13 @@
         "calt": true,
         "liga": true,
         "clig": true,
-        "ss02": true
+        "cv02": true
       },
       "off_features": {
         "calt": true,
         "liga": true,
         "clig": true,
-        "ss02": false
+        "cv02": false
       },
       "on_shaping": [
         [
@@ -1905,7 +1898,7 @@
           0
         ],
         [
-          "exclam_equal_equal.liga",
+          "exclam_equal_equal.liga.compact",
           1200,
           0,
           0
@@ -1918,14 +1911,14 @@
         ],
         [
           "exclam.positioned150",
-          300,
-          -118,
+          600,
+          44,
           0
         ],
         [
           "period.positioned151",
-          300,
-          -181,
+          600,
+          -44,
           0
         ]
       ],
@@ -1985,7 +1978,7 @@
           0
         ],
         [
-          "exclam_equal_equal.liga",
+          "exclam_equal_equal.liga.compact",
           1200,
           0,
           0
@@ -1998,14 +1991,14 @@
         ],
         [
           "exclam.positioned150",
-          300,
-          -118,
+          600,
+          44,
           0
         ],
         [
           "period.positioned151",
-          300,
-          -181,
+          600,
+          -44,
           0
         ]
       ]
@@ -2037,7 +2030,7 @@
           0
         ],
         [
-          "hyphen_greater_greater.liga",
+          "hyphen_greater_greater.liga.compact",
           1200,
           0,
           0
@@ -2073,7 +2066,7 @@
           0
         ],
         [
-          "less_less_hyphen.liga",
+          "less_less_hyphen.liga.compact",
           1200,
           0,
           0
@@ -2085,7 +2078,7 @@
           0
         ],
         [
-          "less_hyphen_greater.liga",
+          "less_hyphen_greater.liga.compact",
           1200,
           0,
           0
@@ -2097,7 +2090,7 @@
           0
         ],
         [
-          "less_equal_greater.liga",
+          "less_equal_greater.liga.compact",
           1200,
           0,
           0
@@ -2277,7 +2270,7 @@
           0
         ],
         [
-          "equal_equal_equal.liga",
+          "equal_equal_equal.liga.compact",
           1200,
           0,
           0
@@ -2301,7 +2294,7 @@
           0
         ],
         [
-          "exclam_equal_equal.liga",
+          "exclam_equal_equal.liga.compact",
           1200,
           0,
           0
@@ -2313,7 +2306,7 @@
           0
         ],
         [
-          "less_equal.liga",
+          "less_equal.liga.compact",
           600,
           0,
           0
@@ -2325,7 +2318,7 @@
           0
         ],
         [
-          "greater_equal.liga",
+          "greater_equal.liga.compact",
           600,
           0,
           0
@@ -2448,6 +2441,673 @@
         ]
       ]
     },
+    "code-binary": {
+      "text": "?? ??= ?= &&  x || y",
+      "on_features": {
+        "liga": true,
+        "ss09": true
+      },
+      "off_features": {
+        "liga": false,
+        "ss09": true
+      },
+      "on_shaping": [
+        [
+          "question_question.liga",
+          1200,
+          0,
+          0
+        ],
+        [
+          "space",
+          600,
+          0,
+          0
+        ],
+        [
+          "question_question_equal.liga",
+          1800,
+          0,
+          0
+        ],
+        [
+          "space",
+          600,
+          0,
+          0
+        ],
+        [
+          "question_equal.liga",
+          1200,
+          0,
+          0
+        ],
+        [
+          "space",
+          600,
+          0,
+          0
+        ],
+        [
+          "ampersand_ampersand.liga",
+          1200,
+          0,
+          0
+        ],
+        [
+          "space",
+          600,
+          0,
+          0
+        ],
+        [
+          "space",
+          600,
+          0,
+          0
+        ],
+        [
+          "x",
+          600,
+          0,
+          0
+        ],
+        [
+          "space",
+          600,
+          0,
+          0
+        ],
+        [
+          "bar_bar.liga",
+          1200,
+          0,
+          0
+        ],
+        [
+          "space",
+          600,
+          0,
+          0
+        ],
+        [
+          "y",
+          600,
+          0,
+          0
+        ]
+      ],
+      "off_shaping": [
+        [
+          "question",
+          600,
+          0,
+          0
+        ],
+        [
+          "question",
+          600,
+          0,
+          0
+        ],
+        [
+          "space",
+          600,
+          0,
+          0
+        ],
+        [
+          "question",
+          600,
+          0,
+          0
+        ],
+        [
+          "question",
+          600,
+          0,
+          0
+        ],
+        [
+          "equal",
+          600,
+          0,
+          0
+        ],
+        [
+          "space",
+          600,
+          0,
+          0
+        ],
+        [
+          "question",
+          600,
+          0,
+          0
+        ],
+        [
+          "equal",
+          600,
+          0,
+          0
+        ],
+        [
+          "space",
+          600,
+          0,
+          0
+        ],
+        [
+          "ampersand",
+          600,
+          0,
+          0
+        ],
+        [
+          "ampersand",
+          600,
+          0,
+          0
+        ],
+        [
+          "space",
+          600,
+          0,
+          0
+        ],
+        [
+          "space",
+          600,
+          0,
+          0
+        ],
+        [
+          "x",
+          600,
+          0,
+          0
+        ],
+        [
+          "space",
+          600,
+          0,
+          0
+        ],
+        [
+          "bar",
+          600,
+          0,
+          0
+        ],
+        [
+          "bar",
+          600,
+          0,
+          0
+        ],
+        [
+          "space",
+          600,
+          0,
+          0
+        ],
+        [
+          "y",
+          600,
+          0,
+          0
+        ]
+      ]
+    },
+    "code-shifts": {
+      "text": "n << 2   n >> 2",
+      "on_features": {
+        "liga": true,
+        "ss09": true
+      },
+      "off_features": {
+        "liga": false,
+        "ss09": true
+      },
+      "on_shaping": [
+        [
+          "n",
+          600,
+          0,
+          0
+        ],
+        [
+          "space",
+          600,
+          0,
+          0
+        ],
+        [
+          "less_less.liga",
+          1200,
+          0,
+          0
+        ],
+        [
+          "space",
+          600,
+          0,
+          0
+        ],
+        [
+          "two",
+          600,
+          0,
+          0
+        ],
+        [
+          "space",
+          600,
+          0,
+          0
+        ],
+        [
+          "space",
+          600,
+          0,
+          0
+        ],
+        [
+          "space",
+          600,
+          0,
+          0
+        ],
+        [
+          "n",
+          600,
+          0,
+          0
+        ],
+        [
+          "space",
+          600,
+          0,
+          0
+        ],
+        [
+          "greater_greater.liga",
+          1200,
+          0,
+          0
+        ],
+        [
+          "space",
+          600,
+          0,
+          0
+        ],
+        [
+          "two",
+          600,
+          0,
+          0
+        ]
+      ],
+      "off_shaping": [
+        [
+          "n",
+          600,
+          0,
+          0
+        ],
+        [
+          "space",
+          600,
+          0,
+          0
+        ],
+        [
+          "less",
+          600,
+          0,
+          0
+        ],
+        [
+          "less",
+          600,
+          0,
+          0
+        ],
+        [
+          "space",
+          600,
+          0,
+          0
+        ],
+        [
+          "two",
+          600,
+          0,
+          0
+        ],
+        [
+          "space",
+          600,
+          0,
+          0
+        ],
+        [
+          "space",
+          600,
+          0,
+          0
+        ],
+        [
+          "space",
+          600,
+          0,
+          0
+        ],
+        [
+          "n",
+          600,
+          0,
+          0
+        ],
+        [
+          "space",
+          600,
+          0,
+          0
+        ],
+        [
+          "greater",
+          600,
+          0,
+          0
+        ],
+        [
+          "greater",
+          600,
+          0,
+          0
+        ],
+        [
+          "space",
+          600,
+          0,
+          0
+        ],
+        [
+          "two",
+          600,
+          0,
+          0
+        ]
+      ]
+    },
+    "code-spaced-reductions": {
+      "text": "x := y  x ??= y  1 ..= 5",
+      "on_features": {
+        "ss09": false
+      },
+      "off_features": {
+        "ss09": true
+      },
+      "on_shaping": [
+        [
+          "x",
+          600,
+          0,
+          0
+        ],
+        [
+          "space",
+          600,
+          0,
+          0
+        ],
+        [
+          "colon_equal.liga.spaced.1.0",
+          600,
+          -300,
+          0
+        ],
+        [
+          "space",
+          600,
+          0,
+          0
+        ],
+        [
+          "y",
+          600,
+          0,
+          0
+        ],
+        [
+          "space",
+          600,
+          0,
+          0
+        ],
+        [
+          "space",
+          600,
+          0,
+          0
+        ],
+        [
+          "x",
+          600,
+          0,
+          0
+        ],
+        [
+          "space",
+          600,
+          0,
+          0
+        ],
+        [
+          "question_question_equal.liga.spaced.1.0",
+          1200,
+          -300,
+          0
+        ],
+        [
+          "space",
+          600,
+          0,
+          0
+        ],
+        [
+          "y",
+          600,
+          0,
+          0
+        ],
+        [
+          "space",
+          600,
+          0,
+          0
+        ],
+        [
+          "space",
+          600,
+          0,
+          0
+        ],
+        [
+          "one",
+          600,
+          0,
+          0
+        ],
+        [
+          "space",
+          600,
+          0,
+          0
+        ],
+        [
+          "period.range.compact",
+          400,
+          -83,
+          245
+        ],
+        [
+          "period.range.compact",
+          400,
+          -245,
+          245
+        ],
+        [
+          "equal.compact",
+          400,
+          -262,
+          0
+        ],
+        [
+          "space",
+          600,
+          0,
+          0
+        ],
+        [
+          "five",
+          600,
+          0,
+          0
+        ]
+      ],
+      "off_shaping": [
+        [
+          "x",
+          600,
+          0,
+          0
+        ],
+        [
+          "space",
+          600,
+          0,
+          0
+        ],
+        [
+          "colon_equal.liga",
+          1200,
+          0,
+          0
+        ],
+        [
+          "space",
+          600,
+          0,
+          0
+        ],
+        [
+          "y",
+          600,
+          0,
+          0
+        ],
+        [
+          "space",
+          600,
+          0,
+          0
+        ],
+        [
+          "space",
+          600,
+          0,
+          0
+        ],
+        [
+          "x",
+          600,
+          0,
+          0
+        ],
+        [
+          "space",
+          600,
+          0,
+          0
+        ],
+        [
+          "question_question_equal.liga",
+          1800,
+          0,
+          0
+        ],
+        [
+          "space",
+          600,
+          0,
+          0
+        ],
+        [
+          "y",
+          600,
+          0,
+          0
+        ],
+        [
+          "space",
+          600,
+          0,
+          0
+        ],
+        [
+          "space",
+          600,
+          0,
+          0
+        ],
+        [
+          "one",
+          600,
+          0,
+          0
+        ],
+        [
+          "space",
+          600,
+          0,
+          0
+        ],
+        [
+          "period.range",
+          600,
+          73,
+          245
+        ],
+        [
+          "period.range",
+          600,
+          -145,
+          245
+        ],
+        [
+          "equal",
+          600,
+          -218,
+          0
+        ],
+        [
+          "space",
+          600,
+          0,
+          0
+        ],
+        [
+          "five",
+          600,
+          0,
+          0
+        ]
+      ]
+    },
     "code-scope": {
       "text": "::",
       "on_features": {
@@ -2463,15 +3123,15 @@
       },
       "on_shaping": [
         [
-          "colon.positioned148",
-          300,
-          -124,
+          "colon",
+          600,
+          44,
           0
         ],
         [
-          "colon_colon.liga",
-          300,
-          -176,
+          "colon",
+          600,
+          -44,
           0
         ]
       ],
@@ -2506,14 +3166,14 @@
       "on_shaping": [
         [
           "question.positioned155",
-          300,
-          -63,
+          600,
+          44,
           0
         ],
         [
           "period.positioned156",
-          300,
-          -135,
+          600,
+          -44,
           0
         ],
         [
@@ -2524,14 +3184,14 @@
         ],
         [
           "exclam.positioned150",
-          300,
-          -118,
+          600,
+          44,
           0
         ],
         [
           "period.positioned151",
-          300,
-          -181,
+          600,
+          -44,
           0
         ]
       ],
@@ -2583,9 +3243,15 @@
       },
       "on_shaping": [
         [
-          "dollar_braceleft.liga.hairline",
-          1200,
-          0,
+          "dollar.interpolation",
+          600,
+          35,
+          -38
+        ],
+        [
+          "braceleft.hairline",
+          600,
+          -35,
           0
         ],
         [
@@ -2595,9 +3261,15 @@
           0
         ],
         [
-          "dollar_bracketleft.liga.hairline",
-          1200,
-          0,
+          "dollar.interpolation",
+          600,
+          35,
+          -38
+        ],
+        [
+          "bracketleft.hairline",
+          600,
+          -35,
           0
         ],
         [
@@ -3003,9 +3675,33 @@
       },
       "on_shaping": [
         [
-          "period_period.liga",
-          1200,
+          "period.range",
+          600,
+          109,
+          245
+        ],
+        [
+          "period.range",
+          600,
+          -109,
+          245
+        ],
+        [
+          "space",
+          600,
           0,
+          0
+        ],
+        [
+          "period.range.spaced.2.0",
+          300,
+          -210,
+          245
+        ],
+        [
+          "equal.spaced.2.1",
+          300,
+          -90,
           0
         ],
         [
@@ -3015,21 +3711,21 @@
           0
         ],
         [
-          "period_equal.liga",
-          1200,
-          0,
-          0
-        ],
-        [
-          "space",
+          "period.range",
           600,
-          0,
-          0
+          73,
+          245
         ],
         [
-          "period_period_equal.liga",
-          1800,
-          0,
+          "period.range",
+          600,
+          -145,
+          245
+        ],
+        [
+          "equal",
+          600,
+          -218,
           0
         ]
       ],
@@ -3657,9 +4353,9 @@
           0
         ],
         [
-          "bar_equal.liga",
-          1200,
-          0,
+          "bar_equal.liga.spaced.1.0",
+          600,
+          -300,
           0
         ],
         [
@@ -4308,13 +5004,13 @@
         "calt": true,
         "liga": true,
         "clig": true,
-        "ss02": true
+        "cv02": true
       },
       "off_features": {
         "calt": true,
         "liga": true,
         "clig": true,
-        "ss02": false
+        "cv02": false
       },
       "on_shaping": [
         [
@@ -4375,13 +5071,13 @@
         "calt": true,
         "liga": true,
         "clig": true,
-        "ss02": true
+        "cv02": true
       },
       "off_features": {
         "calt": true,
         "liga": true,
         "clig": true,
-        "ss02": false
+        "cv02": false
       },
       "on_shaping": [
         [
@@ -4745,14 +5441,14 @@
           0
         ],
         [
-          "less",
-          600,
-          0,
+          "less.spaced.2.0",
+          300,
+          -300,
           0
         ],
         [
-          "greater",
-          600,
+          "greater.spaced.2.1",
+          300,
           0,
           0
         ],
@@ -4871,13 +5567,13 @@
           0
         ],
         [
-          "greater.generic.hairline.positioned15",
+          "greater.generic.hairline",
           600,
           30,
           0
         ],
         [
-          "greater.generic.hairline.positioned18",
+          "greater.generic.hairline",
           600,
           -30,
           0
@@ -5427,68 +6123,74 @@
     }
   },
   "files": {
-    "Code-Characters.svg": "bf0ea85759504e60247965ce3a80691ce9ba93140e268b2cd53ca30c080acbdb",
-    "code-Features.svg": "e4f21b10c2e5b29bd1b752cadcd7dd0b9b0328affe891abae53b01378cede0d2",
+    "Code-Characters.svg": "64a5bb0045d8815245421f19f6de3bcbe27d5560627261137935eccdb6c934ea",
+    "code-Features.svg": "4b6adb3b394369a49a3955337a1a4976c481c049be5f63c3d157bd0298ffa394",
     "code-access-off.svg": "dd784381fce24d81e25cb565a30f77c9e1f6e29651373c2962d006edda5622d4",
-    "code-access-on.svg": "3626261237553a514627dffd4a8366b1a870ca3d015e0fbc51272735096e0811",
+    "code-access-on.svg": "7ad969f493053ab2fa2df34a5225e1628b3513c47eef79c162af997875a2e8e5",
     "code-arrows-off.svg": "f7a1f110fcd297bda324ea0a1537812ee434fe3a495ff7127b956eb624d48e97",
-    "code-arrows-on.svg": "486703b69648b20ac6e976836681e22dc4a4f8ec857a0b56e7c837c8d772f1ac",
+    "code-arrows-on.svg": "557df97a0ee41584008ea1f4c4613d708af6ee798819cb5d23452c1af51ac79d",
     "code-assignment-off.svg": "547057ebaf7696384ea58df8a9a56457b79dac39ec17a62853e834c22cc92ca6",
-    "code-assignment-on.svg": "d6ac4f0795d320dd7d7054d189ec0f6441ec27e33dde8b6c4b744a9eac22e106",
+    "code-assignment-on.svg": "309c9b0dd31744beed831f2b6372a6990a8463603b8b49e5072f5a0b09a04843",
     "code-at-repeat-off.svg": "aca5052ca86e95b292e28a61baafebb7ce1d4b27c69584dd12bb517abee85c1f",
-    "code-at-repeat-on.svg": "3a69bcce90b62f7cff7afae2cf0372110f2a504126861dce59aafbf38b2c08e9",
-    "code-command-box.svg": "a6486497d1b612b04ee6c88afc8559f2b0ee819bf0d5197b30f224ba80c91315",
-    "code-command-diamond.svg": "4044a781b74f94e9c7cdfdbc17ddd24d90303b84ebc043530275416afcff3873",
-    "code-command-exists.svg": "d61508538cb1817d17c4611786a72cfa9ac74363221a4b9543bc63f0bf0c6f2c",
-    "code-command-forall.svg": "fcaae295726049423330f819a802e6966083ce7722a22ac9baa205ca6f16ac3a",
-    "code-command-not.svg": "4eabd243492184840602dc68718066ff0cb7be2df8d0388d9a78f350169feafa",
+    "code-at-repeat-on.svg": "b4e57610c78db225291f7e81072253e2040f3a0034b422e550f08d6e5f113b45",
+    "code-binary-off.svg": "0759251c82fdf91228e0c2e6801ecdf7922dfce3cf1ca6ab090700e0756197d6",
+    "code-binary-on.svg": "01f6835cf30a9ccbcb109806779f7e7f24613ace32a2e2fc12daf9be56aa18d5",
+    "code-command-box.svg": "56fae098d6dcb2562aa00659c1eca868f0ed5e72904b0b8b20469020c66d20bf",
+    "code-command-diamond.svg": "be8203bcaa2951abd7c8909b385262dc7c120d7a335fd40d239a88ceda1e10b8",
+    "code-command-exists.svg": "f85df7eff5796acc2e950909a4581037477a7e8a9505fcad15da927a19d64cd8",
+    "code-command-forall.svg": "10e0668cb4697edc16e588d25b5e73a13ac3de5d4cad54c2b510653d12ec29aa",
+    "code-command-not.svg": "2867212c37ed1b73a4775b53f4559dbf00b98ec4289d976ed71e39aeeab93fdd",
     "code-comparisons-off.svg": "1878bee37e56d6306e03bfdc22aafa1e4786b8bfa55ce7e05a7276282fe973b9",
-    "code-comparisons-on.svg": "f94a3223a41d4626013b0a6c78a9316a3c6fdd361588f089b4c82e4b2d22347e",
+    "code-comparisons-on.svg": "e2ce1ca50c8f7f53733f86ed4c9312e3ade9a9e18161a9a8ee76e317d40b9bd9",
     "code-ellipsis-off.svg": "35e3ee35595fa6c1a6f293b6186821dabbddf4c2fed82b99c96b6506a6edabb8",
-    "code-ellipsis-on.svg": "8d88495f488f7ab49c6637929544b2f931d8dfe7f1f98603ee1e03a277a7bf90",
+    "code-ellipsis-on.svg": "ec1bba6abaf8785eae17fac370994e4776ec2b288eec62065083683e9581c2b2",
     "code-generics-off.svg": "29b3ed3f9546b992c428313da7799794e82023914b76aad052db6c4d9a5b01d4",
-    "code-generics-on.svg": "6da6ce3c90049331e29d577e9ad7ec0eaae38f4dc468b66cdea92366ade9a30c",
-    "code-hairline-delimiters-off.svg": "3984520887c65c9e3e2f29fbc92a3bf7237fdf80ae5128f9ad857cb96a590c5c",
-    "code-hairline-delimiters-on.svg": "2b293cf90ce63f1970c1dca6a9ac305b162a59c66747b5430fc83d676ebb7166",
-    "code-hairline-scope-off.svg": "d2da29c2f05a9eac2adfb28f48d3edf9ce9d29fed582a095cfd0b552b09b1120",
-    "code-hairline-scope-on.svg": "d960eb02b25e2abbddc9d50b4009009d9abf0e2195ae770a2393fa2b136d59e8",
+    "code-generics-on.svg": "2dabaca473801a7d7f5aba34feb58f68037cdd4396c820060f91464d872be358",
+    "code-hairline-delimiters-off.svg": "7c85cb18fd086b389ef0b7c231e85d2eb7a2025b2cb1e755ade6c92e3daf1270",
+    "code-hairline-delimiters-on.svg": "7f592de2d2876e7ad7fe5d87790b74194eaf9ebdcf597df4232b4909e2e9807f",
+    "code-hairline-scope-off.svg": "35bff6ce755908f20a996273553ed65190b6eb938d2f66b4ee97f8d0f5ba2fc7",
+    "code-hairline-scope-on.svg": "44ccdf75c3efa43b50a4aa65439099d1e827cb0a6854015db99c91dd9c3d3690",
     "code-hashes-off.svg": "6fc7934901b514485c257c8860c643d6137dc78227dc1315b679d89078055f75",
-    "code-hashes-on.svg": "add904cab5b4feefd5bcbb53e2ba167b0546cf69d3657d26ff9a083d91f1d51d",
+    "code-hashes-on.svg": "1c810e26acf20b0e8f9f923ad8006a709b2e129975c2e588e0bc37c59d89d427",
     "code-interpolation-off.svg": "811334e3db1db752d05fc2b88469ba2d9be12d5992f6814ab05143810ba88597",
-    "code-interpolation-on.svg": "67adde3c6dd2e241a6c27b3893e4e3435da4476145432ef2b07fbb04b5f40e1f",
+    "code-interpolation-on.svg": "7d56861fb2da635d91c4cdfc477978d828b4ff77b00932ae4942e026fe857632",
     "code-lifetime-literals-off.svg": "bb7e201ad01554d66662125aea559782be6f05dc01d5bc986ae72c3859d927bc",
-    "code-lifetime-literals-on.svg": "6e5037732684c63c1939690829a5617fc6fd2be68c77106d6a16534c5e3ddd40",
+    "code-lifetime-literals-on.svg": "47fa0316573a4f15f64ef02c549ac3a3d4e44f66d28f705ea4e406b5ec44c38a",
     "code-lifetimes-off.svg": "1157cbaf4bedd694d59a3b94c0d02274bc23b363bde78eb800ec30b898c6f27a",
-    "code-lifetimes-on.svg": "bc55847cbbfb7a9a1d830a7af78a82073c069a991429227dd0053d3253b808bb",
-    "code-logic-not-off.svg": "3bdc137586455fac0f1d06d61448dc8fae66169cf49e6816858d8b63fc5410c6",
-    "code-logic-not-on.svg": "7cb8f8572c2e24d6e593ddcefd8e53239c8c86ecbc380b080ddcb8b4b0844051",
-    "code-logic-off.svg": "374bd289e0a788137bdf9a830d81f9691ec68b9f6c4c7198f66b61fc576c8161",
-    "code-logic-on.svg": "64dd74436e5457bd1d16755df1aa9aec218c11c6b1baeaa81bc2124a72aacdbc",
-    "code-logic-order-off.svg": "62c435e1e76dcea91bfce8c958235c779766ae87a807c5c77682cb4e3ddf5ae4",
-    "code-logic-order-on.svg": "949a6171fe88c7240afdee70b9fbb3e74e47259bb1202e11ba5a34c1e8d14b05",
+    "code-lifetimes-on.svg": "9bb4799b95d4218e81f92b88797f0b81fee58027e4c8855e5f76056258322b8a",
+    "code-logic-not-off.svg": "f72ee302d5f48769b8ae6f44e4d582886932bc3ad3da42d37acdeccb8c40e82e",
+    "code-logic-not-on.svg": "d491d5784e23cf1c9760629d27d414cf459ef007a8e88ed496d773038c50a983",
+    "code-logic-off.svg": "2d86b4d96e04246c351ec7b9aecdcc8a7e342b9fff7bfd4d973c97eaa450e944",
+    "code-logic-on.svg": "a7c561ff2270a8906a8aa960fe7b29a42fb237b9ac743e747444c2346202e43b",
+    "code-logic-order-off.svg": "141994f0b49f50956fe355149f45f9807a1380e51af216f4a9c5fd4d5317843f",
+    "code-logic-order-on.svg": "bff2bc188d53e83a0fa3c5276c213a4864716d148ab1f11e91841bf8d7983f0d",
     "code-nested-delimiters-off.svg": "da42daf90b196457ae571e963ed3a4467744deced7d45bb8bfd9f8ec7505e02b",
-    "code-nested-delimiters-on.svg": "643da37a6175bcb4147722c665431d346b3233c7b37d24668627c91973ad68b2",
+    "code-nested-delimiters-on.svg": "c7d20986f03564bb151fc6de4d86d22b69e3fd9d21a5f2c8f02b06caf8f9c18c",
     "code-optical-off.svg": "f70ac3b20ba3d1e8936a73ffd4d87edc66d8c23506012d9c6ca3eb1ca65c48de",
     "code-optical-on.svg": "6315291bc4d61b9573ab130f07b2c3692dbeb714b0055abf784064b12b8a21cf",
     "code-paired-stems-off.svg": "b5d5db1df4ff13c8c0da2dd7a1b5fd5f428e492069252a34df6442229edb6b05",
-    "code-paired-stems-on.svg": "e775b8fa84b912fc3ebf41d68af6fe78f3ed57a4153a5f9565eee00d6a45880b",
+    "code-paired-stems-on.svg": "4559a8afae18932d626882be487420bc34c493110484bbfd5fcc1d5d406a43ab",
     "code-pipe-delimiters-off.svg": "d42682f25ef2d8cd3b89cdea4997eca5e0e38550ad865563f36fc64956289488",
-    "code-pipe-delimiters-on.svg": "4fb59dd347700046f202d4b54902d214a091b6eaba5774705513c4847e5c77eb",
+    "code-pipe-delimiters-on.svg": "a4d02e5c5cd126d7eb750d13950036e04327bc5aa8fc9107186a01ad07f57756",
     "code-ranges-off.svg": "334454ae8f303efea5f7cbfa035da09fee2dcdab8febcea063dae6e14ae39378",
-    "code-ranges-on.svg": "3aa0d151416af6e9dbeb0adb166f339bfaaf482702920ed7352ca04ac24b6dca",
+    "code-ranges-on.svg": "0f3742263e87e9381a94bc3b2fe713482cff1595947fcd5090788956b0aa83da",
     "code-rust-inference-off.svg": "40d2730b3ea5036f87258aee93603e21e5c35a50f4097c8890f47fb72b61f0ca",
-    "code-rust-inference-on.svg": "5a91fa2c3f70d4f4271a252941403972347019d1d4f3293915c62f42bb99da5d",
+    "code-rust-inference-on.svg": "bf4648c8c63e5d69891f84abaa47848e2ece160740de5255e64f038ac500a1f6",
     "code-rust-turbofish-off.svg": "ddc7fc3996d026bd6323cbefa9a024c76adb7e7400b8a64baeab479354ab6a11",
-    "code-rust-turbofish-on.svg": "8c41fdbc5d8c56e0582a8a26bb9f9328724cacbe0610b99125e87a1082086e15",
+    "code-rust-turbofish-on.svg": "226e1fa025c994656bddfef6652462892ac80a43d1f0444d8ac45ec235daeaad",
     "code-scope-off.svg": "78ee4047e09be3c476c310550fd17bc25c312bc8aea21b540b174f5d1c5fade8",
-    "code-scope-on.svg": "4b113f0035bcee4648b31eb85ffce9b8a49b13718895963010848d9bfe8ada28",
+    "code-scope-on.svg": "14028b49b84401a469d63565839e1a7fc888c6c56043eab8a7c90bac098ad9ae",
+    "code-shifts-off.svg": "d4f01231aa717c11aac945e7dc6066db0f829d5da62ca84a453eaa7456fb9012",
+    "code-shifts-on.svg": "ba8f65c019c7b0669cc63b94763db9da8584f89b263f9f5a4a76f9b3224a07e1",
+    "code-spaced-reductions-off.svg": "45ceacc5e38faab7551a655a95cb91225dfebdee7230738bdce1eda8a119bf6f",
+    "code-spaced-reductions-on.svg": "4962d456f6e5f3264e727f330d24fab9218d20126349d492492ef9fa8ddcc2e1",
     "code-spread-off.svg": "7357a3e2d1c5f06ffd0871f1ddf32dc369d5aec126fcef52f8c7b67b80d52bbe",
-    "code-spread-on.svg": "365d12783dc74d11d0d5390422dbf0eca77cf9b16287fa498ccbb5f04acef11c",
+    "code-spread-on.svg": "0ec107b7748dfb5f084a69ddbba94c7250b232ffd72334fc793140d400f61c04",
     "code-texture-healing-off.svg": "f260b05a8662bd69f95d2e371d0086851df0ce60e1abee22b72e53579ef5d068",
-    "code-texture-healing-on.svg": "f01e19249a4ca9facb63ae380564da53ba2dc8cf57c55802672aa75de7400ea7",
-    "sans-Features.svg": "321f89b0666d9f1f5be7a3d4ef696f9139cd521cda7d2c0baa61c5c9a79c2952",
-    "sans-hooks-off.svg": "8871c3ff4764dda5bb012f5cace07877f987c78a99ecb964399c5f5fb7be3835",
-    "sans-hooks-on.svg": "25ac0b9a13030705d233368fc8867c3a5acf593fe9cc12fe230f8ca6cd5833f5",
+    "code-texture-healing-on.svg": "e6ecc1f498ca26538f5a280bd40689fa04400963d09e7b052ce19a5f31ccbb76",
+    "sans-Features.svg": "66efd413a48fa5f80b410b0a4833a1e0c75ba7ea2e02750f785cf6829f7966e2",
+    "sans-hooks-off.svg": "20570446c614a3ee689563d0c01a3360d977c553acd9e3f8e395b2dcf62f326e",
+    "sans-hooks-on.svg": "609409bc4e171fc9ca817cad72bcd160f82b98a0babc662c1a51c056700084a9",
     "sans-standard-off.svg": "c16b127853b32545d65b7f0d2d3098935e245ffecfd35fa63a2436a67ddfde5b",
     "sans-standard-on.svg": "089ea74e6d911c56a3a0b5c674718249caa32d54f3b82cea1d8b99c12ccd7bdb",
     "system-Features.svg": "27019b5eaede0d425be6c4d19c10bf8b704c533346d07fa7c89b998d81f1d98c",

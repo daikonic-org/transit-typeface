@@ -8,7 +8,7 @@ from pathlib import Path
 from fontTools.ttLib import TTFont
 import uharfbuzz as hb
 
-from bundle_release import ROOT, release_families, sanitize
+from bundle_release import RECIPE, ROOT, release_families, sanitize
 from check_code_rebuild import RECIPE_PATH, fixtures, shape
 from code_binary_ligatures import GAP_RATIOS, LEADING_AMPERSAND, binary_ligature_names
 from code_compact_build import LOOSE_NAMES
@@ -377,6 +377,8 @@ def main():
     families = release_families()
     for family, check in (("code", check_code), ("sans", check_sans)):
         source = ROOT / families[family]["font"]
+        if feature_source := RECIPE["typography"][family].get("feature_source"):
+            source = ROOT / feature_source / source.name
         for path in (source, source.with_name(families[family]["stem"] + "-Italic-VF.ttf")):
             check(path, args.fonts / path.name)
             print(f"{path.name} feature routing passed", flush=True)
