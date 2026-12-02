@@ -439,7 +439,7 @@ def check_fractions(engine, cell, font, glyphs, location):
             )
 
 
-def check_code(source, candidate):
+def check_code(source, candidate, *, require_extended=False):
     baseline = hb.Font(hb.Face(source.read_bytes()))
     engine = hb.Font(hb.Face(candidate.read_bytes()))
     with TTFont(source) as original, TTFont(candidate) as review:
@@ -465,7 +465,9 @@ def check_code(source, candidate):
 
     original, review = TTFont(source), TTFont(candidate)
     extended = extended_names(review)
-    if set(extended.values()) & set(review.getGlyphOrder()):
+    if require_extended or set(extended.values()) & set(review.getGlyphOrder()):
+        assert set(extended.values()) <= set(review.getGlyphOrder())
+        assert {"frac", "numr", "dnom"} <= tags
         compactable = compactable_drawings(review, extended)
         assert {"&&=", "<<=", ">>=", "||=", ">>>", ">>>=", "<|", "|>", "<||", "||>"} <= compactable.keys()
     else:
@@ -550,10 +552,12 @@ def main():
     families = release_families()
     for family, check in (("code", check_code), ("sans", check_sans)):
         source = ROOT / families[family]["font"]
-        if feature_source := RECIPE["typography"][family].get("feature_source"):
+        settings = RECIPE["typography"][family]
+        if feature_source := settings.get("feature_source"):
             source = ROOT / feature_source / source.name
         for path in (source, source.with_name(families[family]["stem"] + "-Italic-VF.ttf")):
-            check(path, args.fonts / path.name)
+            options = {"require_extended": settings.get("extended_operators", False)} if family == "code" else {}
+            check(path, args.fonts / path.name, **options)
             print(f"{path.name} feature routing passed", flush=True)
 
 

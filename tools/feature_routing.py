@@ -597,8 +597,8 @@ def route_code(font, *, extended_operators=False):
         font[tag].prune_lookups()
 
 
-def route_features(font, family):
+def route_features(font, family, *, extended_operators=False):
     if family == "code":
-        route_code(font)
+        route_code(font, extended_operators=extended_operators)
     elif family == "sans":
         route_sans(font)

@@ -53,7 +53,7 @@ def stage(key, settings, scratch, code_build=None):
                 if settings.get("feature_source"):
                     from feature_routing import route_features
 
-                    route_features(font, key)
+                    route_features(font, key, extended_operators=settings.get("extended_operators", False))
                 stamp_release(font, key, settings["version"])
                 font.save(destination / f"{stem}{suffix}-VF.ttf")
     elif settings.get("approved_binary"):

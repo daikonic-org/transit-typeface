@@ -142,6 +142,7 @@ def build_site(output, *, include_current_code=False, feature_review=False, rela
             directory.mkdir(parents=True, exist_ok=True)
             operator_review = key == "code" and extended_operators
             settings = RECIPE["typography"][key]
+            operator_samples = operator_review or (key == "code" and settings.get("extended_operators"))
             origin = ROOT / settings["feature_source"] / source.name if operator_review else source
             with TTFont(origin, recalcTimestamp=False) as font:
                 if feature_review and key in {"sans", "code"}:
@@ -164,7 +165,7 @@ def build_site(output, *, include_current_code=False, feature_review=False, rela
                 "groups": groups,
                 "comparison": comparison,
                 "features": features,
-                "example": (EXTENDED_OPERATOR_EXAMPLE + "\n\n" if operator_review else "")
+                "example": (EXTENDED_OPERATOR_EXAMPLE + "\n\n" if operator_samples else "")
                 + EXAMPLES[key] + (
                     "\n\npath::value  Vec::<T>  let x = a || b  // comment"
                     "\n1..5|   1..=5|   1 ..= 5|"

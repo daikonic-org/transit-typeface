@@ -22,6 +22,7 @@ from code_hairline_study import MARKER
 from code_math import ARROWS, BIDIRECTIONAL_ARROWS, COMPARISONS
 from code_compact_operators import CELL, LOOSE_GLYPHS, SAVED_CELL_GLYPHS
 from feature_routing import COMPACT_SUFFIX, COMPACTION, LOGIC, LOOSE_EQUALITY, SPACED_SUFFIX
+from code_fractions import FITTED_SLASH, MIXED_WHOLE_PREFIX
 
 OUT = ROOT / "specimens/features"
 ON = {"calt": True, "liga": True, "clig": True}
@@ -75,6 +76,16 @@ FEATURES = {
          {"liga": True, COMPACTION: True}, {"liga": False, COMPACTION: True}),
         ("shifts", "Bit shifts / liga", "n << 2   n >> 2",
          {"liga": True, COMPACTION: True}, {"liga": False, COMPACTION: True}),
+        ("shift-assignment", "Compound assignments / ss09", "x &&= y  n <<= 2  n >>= 2",
+         {COMPACTION: False}, {COMPACTION: True}),
+        ("haskell", "Haskell operators / liga", "f <$> x   f >=> g   k =<< m",
+         {"liga": True}, {"liga": False}),
+        ("fsharp", "F# pipelines / liga", "x |> f   f <| x   (x,y) ||> f",
+         {"liga": True}, {"liga": False}),
+        ("fractions", "Fractions / frac", "1/2    123/345    14‰",
+         {"frac": True}, {"frac": False}),
+        ("mixed-fractions", "Mixed numbers / ss09", "2 ⅜   12 ½",
+         {COMPACTION: False}, {COMPACTION: True}),
         ("spaced-reductions", "Spaced cell reductions / ss09", "x := y  x ??= y  1 ..= 5",
          {COMPACTION: False}, {COMPACTION: True}),
         ("scope", "Scope separator", "::", ON, OFF),
@@ -319,7 +330,9 @@ def routed_code_savings(names, compact_glyphs, loose_savings):
     saved = 0
     for name in names:
         base, spaced, index = name.partition(SPACED_SUFFIX)
-        if spaced:
+        if name == FITTED_SLASH or name.startswith(MIXED_WHOLE_PREFIX):
+            saved += CELL
+        elif spaced:
             count, part = map(int, index.split("."))
             saved += split_advance(CELL, count)[part]
         elif base.startswith("period.spread") or base in ("period.range.compact", "equal.compact"):

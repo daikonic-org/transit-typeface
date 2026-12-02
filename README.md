@@ -4,7 +4,7 @@ Three companion typefaces for text, interfaces and code. Daikonic Transit brings
 
 ![Daikonic Transit Sans, System and Code](specimens/Transit-Family.png)
 
-[Download Daikonic Transit 1.2.0](https://github.com/daikonic-org/transit-typeface/releases/tag/Transit-1.2.0) · [Open interactive proofs](https://daikonic-org.github.io/transit-typeface/) · [Browse specimens](specimens/)
+[Download Daikonic Transit 1.3.0](https://github.com/daikonic-org/transit-typeface/releases/tag/Transit-1.3.0) · [Open interactive proofs](https://daikonic-org.github.io/transit-typeface/) · [Browse specimens](specimens/)
 
 All three typefaces come in upright and italic.
 
@@ -19,7 +19,7 @@ A proportional font for identity, headings, signage and editorial text, and the 
 - Standard `fi` and `fl` ligatures under `liga`, with optional hooked `ai` and `li` under `dlig`. The long `Q` uses `swsh`, letter alternates use `salt`, and upright single-storey `a` uses `cv01`. A curved hook beneath the `i` and a separating band of whitespace connect the forms optically. The `ai` keeps ordinary spacing; `li` uses a matching stem gap.
 - Shared diamond details and the Transit arrow family.
 
-[Upright glyph proof](releases/1.2.0/specimens/Sans-Upright-Glyph-Proof.pdf) · [Italic glyph proof](releases/1.2.0/specimens/Sans-Italic-Glyph-Proof.pdf)
+[Upright glyph proof](releases/1.3.0/specimens/Sans-Upright-Glyph-Proof.pdf) · [Italic glyph proof](releases/1.3.0/specimens/Sans-Italic-Glyph-Proof.pdf)
 
 The samples below use the actual Book font, with the listed feature enabled or disabled.
 
@@ -41,7 +41,7 @@ An interface font for application navigation, controls, dashboards and short pas
 - `fi` and `fl` ligatures. `ai` and `li` remain separate letters for interface text.
 - The shared diamond details and arrow family, with lowercase proportions and spacing tailored to the System design.
 
-[Upright glyph proof](releases/1.2.0/specimens/System-Upright-Glyph-Proof.pdf) · [Italic glyph proof](releases/1.2.0/specimens/System-Italic-Glyph-Proof.pdf)
+[Upright glyph proof](releases/1.3.0/specimens/System-Upright-Glyph-Proof.pdf) · [Italic glyph proof](releases/1.3.0/specimens/System-Italic-Glyph-Proof.pdf)
 
 <!-- system-features -->
 | Feature / input | On | Off |
@@ -64,6 +64,8 @@ A monospace font with coding-friendly glyphs, ligatures and optically adjusted p
 - A wider hyphen and vertically balanced operators and punctuation for inline code.
 - A distinct two-storey `@` with an open, rounded wrap and contextual fitting for repeated `@` symbols.
 - Code ligatures (`liga`) include arrows, comparisons, access operators, interpolation, ranges, assignments, hash groups and binary operators such as `??=`, `&&` and shifts. Optical spacing uses `kern`. Contextual features (`calt`) include matched generic delimiters and Rust lifetimes.
+- Haskell operators such as `<$>`, `<*>` and `>=>`, and F# pipelines such as `|>`, `||>` and `|||>`, have dedicated ligatures. Code also includes directly encoded `↞ ↠ ≡ ≢ ≔ ∷ ⊢ ⊨ ◇ □`.
+- Optional fractions (`frac`) use miniature numerals. A typed fraction such as `123/345` uses one fewer cell. Precomposed fractions such as `⅜` and the permille sign `‰` each occupy one cell.
 - A left-hook bar for Rust lifetimes and labels (`&'a`, `<'a>`, `'static`). It extends over the next character and rises for taller letters and accents. The `&` moves slightly toward the marker. Contextual matching preserves character literals such as `'a'` and `'_'`.
 - **Paired stems** (`liga`) for `ff`, `tt` and `ll` in upright and italic. The stems stay on the grid, with longer crossbars or hooks to balance the gaps. The foot of `i` aligns with the lowercase baseline.
 - Optional **Logic (`cv02`)** enclosure ligatures for `<>` and `[]`. Matched mixed enclosures such as `<[T]>` and `[<T>]` use separate, tightly fitted glyphs with tall angles. Empty nested `[<>]` renders as box then diamond (`[]<>`). The reverse order applies to `<[]>`. Logic renders prefix `!` as `¬`, with the usual forms for inequality, optional access, postfix operators, macros and quoted bangs. Unicode `∀`, `∃` and `¬` are available directly. Off by default.
@@ -76,7 +78,7 @@ Adjacent opening or closing delimiters fit closer together in nested expressions
 
 The three dots in rest and spread expressions advance two cells. After a comma or opening delimiter, their spacing balances the gaps from the punctuation to the operand. A leading space lets the dots use a wider rhythm while keeping the space's advance.
 
-[Upright glyph proof](releases/1.2.0/specimens/Code-Upright-Glyph-Proof.pdf) · [Italic glyph proof](releases/1.2.0/specimens/Code-Italic-Glyph-Proof.pdf)
+[Upright glyph proof](releases/1.3.0/specimens/Code-Upright-Glyph-Proof.pdf) · [Italic glyph proof](releases/1.3.0/specimens/Code-Italic-Glyph-Proof.pdf)
 
 Earlier Code studies include [identifier spacing](releases/1.1.5/specimens/Code-Identifier-Spacing.pdf) · [Capital spacing proof](releases/1.1.5/specimens/Code-Capital-Spacing.pdf) · [Delimiter, arrow and lifetime proof](releases/1.1.5/specimens/Code-Delimiters.pdf) · [Rest and spread proof](releases/1.1.5/specimens/Code-Spread.pdf) · [Code width proof](releases/1.1.5/specimens/Code-Width.pdf)
 
@@ -109,6 +111,11 @@ On and Off show the same text rendered in Code Book, with contextual/ligature fe
 | Comparisons<br><code>== === != !== &lt;= &gt;=</code> | <img src="specimens/features/code-comparisons-on.svg" width="460" alt="Comparisons on: == === != !== &lt;= &gt;="> | <img src="specimens/features/code-comparisons-off.svg" width="460" alt="Comparisons off: == === != !== &lt;= &gt;="> |
 | Binary operators / liga<br><code>?? ??= ?= &amp;&amp;  x &#124;&#124; y</code> | <img src="specimens/features/code-binary-on.svg" width="460" alt="Binary operators / liga on: ?? ??= ?= &amp;&amp;  x &#124;&#124; y"> | <img src="specimens/features/code-binary-off.svg" width="460" alt="Binary operators / liga off: ?? ??= ?= &amp;&amp;  x &#124;&#124; y"> |
 | Bit shifts / liga<br><code>n &lt;&lt; 2   n &gt;&gt; 2</code> | <img src="specimens/features/code-shifts-on.svg" width="460" alt="Bit shifts / liga on: n &lt;&lt; 2   n &gt;&gt; 2"> | <img src="specimens/features/code-shifts-off.svg" width="460" alt="Bit shifts / liga off: n &lt;&lt; 2   n &gt;&gt; 2"> |
+| Compound assignments / ss09<br><code>x &amp;&amp;= y  n &lt;&lt;= 2  n &gt;&gt;= 2</code> | <img src="specimens/features/code-shift-assignment-on.svg" width="460" alt="Compound assignments / ss09 on: x &amp;&amp;= y  n &lt;&lt;= 2  n &gt;&gt;= 2"> | <img src="specimens/features/code-shift-assignment-off.svg" width="460" alt="Compound assignments / ss09 off: x &amp;&amp;= y  n &lt;&lt;= 2  n &gt;&gt;= 2"> |
+| Haskell operators / liga<br><code>f &lt;$&gt; x   f &gt;=&gt; g   k =&lt;&lt; m</code> | <img src="specimens/features/code-haskell-on.svg" width="460" alt="Haskell operators / liga on: f &lt;$&gt; x   f &gt;=&gt; g   k =&lt;&lt; m"> | <img src="specimens/features/code-haskell-off.svg" width="460" alt="Haskell operators / liga off: f &lt;$&gt; x   f &gt;=&gt; g   k =&lt;&lt; m"> |
+| F# pipelines / liga<br><code>x &#124;&gt; f   f &lt;&#124; x   (x,y) &#124;&#124;&gt; f</code> | <img src="specimens/features/code-fsharp-on.svg" width="460" alt="F# pipelines / liga on: x &#124;&gt; f   f &lt;&#124; x   (x,y) &#124;&#124;&gt; f"> | <img src="specimens/features/code-fsharp-off.svg" width="460" alt="F# pipelines / liga off: x &#124;&gt; f   f &lt;&#124; x   (x,y) &#124;&#124;&gt; f"> |
+| Fractions / frac<br><code>1/2    123/345    14‰</code> | <img src="specimens/features/code-fractions-on.svg" width="460" alt="Fractions / frac on: 1/2    123/345    14‰"> | <img src="specimens/features/code-fractions-off.svg" width="460" alt="Fractions / frac off: 1/2    123/345    14‰"> |
+| Mixed numbers / ss09<br><code>2 ⅜   12 ½</code> | <img src="specimens/features/code-mixed-fractions-on.svg" width="460" alt="Mixed numbers / ss09 on: 2 ⅜   12 ½"> | <img src="specimens/features/code-mixed-fractions-off.svg" width="460" alt="Mixed numbers / ss09 off: 2 ⅜   12 ½"> |
 | Spaced cell reductions / ss09<br><code>x := y  x ??= y  1 ..= 5</code> | <img src="specimens/features/code-spaced-reductions-on.svg" width="460" alt="Spaced cell reductions / ss09 on: x := y  x ??= y  1 ..= 5"> | <img src="specimens/features/code-spaced-reductions-off.svg" width="460" alt="Spaced cell reductions / ss09 off: x := y  x ??= y  1 ..= 5"> |
 | Scope separator<br><code>::</code> | <img src="specimens/features/code-scope-on.svg" width="460" alt="Scope separator on: ::"> | <img src="specimens/features/code-scope-off.svg" width="460" alt="Scope separator off: ::"> |
 | Optional / non-null access<br><code>?. !.</code> | <img src="specimens/features/code-access-on.svg" width="460" alt="Optional / non-null access on: ?. !."> | <img src="specimens/features/code-access-off.svg" width="460" alt="Optional / non-null access off: ?. !."> |
@@ -186,7 +193,7 @@ Optical-size trials for Sans and Code add `opsz` 10–36 while preserving the ex
 
 ## Downloads and release packages
 
-Release 1.2.0 includes Sans, System and Code. Choose your format from the [release page](https://github.com/daikonic-org/transit-typeface/releases/tag/Transit-1.2.0).
+Release 1.3.0 includes Sans, System and Code. Choose your format from the [release page](https://github.com/daikonic-org/transit-typeface/releases/tag/Transit-1.3.0).
 
 | Package | Contents | Use |
 | --- | --- | --- |
@@ -240,4 +247,4 @@ Install the Code variable TTFs in Font Book to choose any width from 94% to 108%
 
 The Code TTC includes Book, Regular, and Medium in Narrow (94%), Normal (100%), and Wide (108%), with matching italics. Widths from 94% through 100% share a 600-unit cell. The cell grows above 100% and reaches 648 units at Wide. Choose **Daikonic Transit Code** in a font picker and select a style such as **Book Narrow** or **Regular Wide**. [WezTerm and Zed setup](docs/editor-setup.md)
 
-Choose the System variable TTFs to adjust width continuously, or use the TTC for named Narrow and Wide styles at each weight and optical size. [System width downloads](https://github.com/daikonic-org/transit-typeface/releases/tag/Transit-1.2.0)
+Choose the System variable TTFs to adjust width continuously, or use the TTC for named Narrow and Wide styles at each weight and optical size. [System width downloads](https://github.com/daikonic-org/transit-typeface/releases/tag/Transit-1.3.0)

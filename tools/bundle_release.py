@@ -253,8 +253,11 @@ def check():
             if settings.get("feature_source"):
                 from check_feature_routing import check_code, check_sans
 
-                verify_routing = {"code": check_code, "sans": check_sans}[key]
-                verify_routing(ROOT / settings["feature_source"] / filename, path)
+                source_font = ROOT / settings["feature_source"] / filename
+                if key == "code":
+                    check_code(source_font, path, require_extended=settings.get("extended_operators", False))
+                elif key == "sans":
+                    check_sans(source_font, path)
             elif settings.get("rebuild_code"):
                 from release_code import verify_release
 

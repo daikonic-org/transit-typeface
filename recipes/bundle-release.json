@@ -1,6 +1,6 @@
 {
-  "version": "1.2.0",
-  "tag": "Transit-1.2.0",
+  "version": "1.3.0",
+  "tag": "Transit-1.3.0",
   "include_proof_site": true,
   "families": [
     "sans",
@@ -9,34 +9,35 @@
   ],
   "typography": {
     "sans": {
-      "version": "1.2.0",
+      "version": "1.3.0",
       "font": "releases/1.1.5/sans/VF/DaikonicTransitSans-VF.ttf",
       "italic_font": "releases/1.1.5/sans/VF/DaikonicTransitSans-Italic-VF.ttf",
       "expected_static_faces": 10,
       "feature_source": "releases/1.1.5/sans/VF"
     },
     "system": {
-      "version": "1.2.0",
-      "font": "releases/1.1.5/system/VF/DaikonicTransitSystem-VF.ttf",
-      "italic_font": "releases/1.1.5/system/VF/DaikonicTransitSystem-Italic-VF.ttf",
+      "version": "1.3.0",
+      "font": "releases/1.2.0/system/VF/DaikonicTransitSystem-VF.ttf",
+      "italic_font": "releases/1.2.0/system/VF/DaikonicTransitSystem-Italic-VF.ttf",
       "expected_static_faces": 90,
-      "metadata_source": "releases/1.1.5/system/VF"
+      "metadata_source": "releases/1.2.0/system/VF"
     },
     "code": {
-      "version": "1.2.0",
+      "version": "1.3.0",
       "font": "releases/1.1.5/code/VF/DaikonicTransitCode-VF.ttf",
       "italic_font": "releases/1.1.5/code/VF/DaikonicTransitCode-Italic-VF.ttf",
       "expected_static_faces": 18,
       "feature_source": "releases/1.1.5/code/VF",
-      "fixed_narrow_grid": true
+      "fixed_narrow_grid": true,
+      "extended_operators": true
     }
   },
   "notes": [
-    "- **Code ligatures** add `??`, `??=`, `?=`, `&&`, `||`, `<<` and `>>`. The logical-OR drawing requires a space on each side. Code also tightens ranges, assignments, scope separators and nested closing angles.",
-    "- **Cell reductions** follow `calt` and can be flipped with `ss09`. Eligible spaced operators save one cell when there is exactly one space on either side. `1..=5` keeps its source width. Spaced `1 ..= 5` fits the range operator into two cells.",
-    "- **OpenType controls** separate Code drawings (`liga`) from optical spacing (`kern`). Texture healing (`ss04`) and hairlining (`ss07`) flip individually against `calt`. Logic moves to `cv02` and Loose Equality to `cv03`. The redundant `ss03`, `ss05` and `ss08` switches are retired.",
-    "- **Sans** moves hooked `ai` and `li` to `dlig`, long `Q` to `swsh`, letter alternates to `salt` and the single-storey `a` to `cv01`. System carries forward its outlines and layout.",
-    "- Includes all three families in upright and italic, with editable sources and print and browser proofs. [Interactive proof](https://daikonic-org.github.io/transit-typeface/).",
+    "- **Code operators** add compound logical and shift assignments, unsigned right shifts, Haskell operators such as `<$>` and `>=>`, and F# pipelines such as `|>`, `||>` and `|||>`.",
+    "- **Self-aligning ligatures** save one cell for spaced compound assignments such as `&&=`, `<<=` and `>>=`. They retain the input text and keep nested generic closers distinct. Single F# pipes use one cell with self-aligning enabled.",
+    "- **Fractions** use the existing miniature numerals. Enable `frac` for slash fractions such as `123/345`, which use one fewer cell. A mixed number such as `2 ⅜` saves its separator cell with self-aligning enabled. Code includes one-cell precomposed fractions and a permille sign built from the percent ring and slash.",
+    "- **Unicode** adds one-cell double-headed arrows, equivalence and non-equivalence, assignment, proportion, turnstiles and Logic shapes.",
+    "- Sans, System and Code ship together in upright and italic. [Interactive proof](https://daikonic-org.github.io/transit-typeface/?family=code).",
     "- Licensed under the SIL Open Font License 1.1, with the original Metropolitan Line notices included."
   ]
 }
