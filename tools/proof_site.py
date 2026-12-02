@@ -11,6 +11,7 @@ from fontTools.ttLib import TTFont
 
 from bundle_release import LICENSE_FILES, RECIPE, ROOT, release_families, specimen_families
 from glyph_proof import collect_inline_proof, viewer_sections
+from release_metadata import stamp_release
 
 
 TOOLS = Path(__file__).resolve().parent
@@ -31,6 +32,19 @@ EXAMPLES = {
             "\n->  <-  <->  =>  <=>  ==  !=  ===  !=="
             "\n<>  []  [<>]  !p  ff  tt  ll",
 }
+EXTENDED_OPERATOR_EXAMPLE = """n <<= 2    n >>= 2    n >>> 2    n >>>= 2
+x &&= y    x ||= y    Foo<Bar<Baz<T>>>=x
+n<<=2      n>>=2      n>>>2      n>>>=2
+
+length <$> Just "abc"
+(,) <$> ma <*> mb
+parseA <|> parseB
+ma <&> f    k =<< ma    f >=> g
+
+value |> normalize    f <| value
+(x, y) ||> f          f <|| (x, y)
+(x, y, z) |||> f      f <||| (x, y, z)
+List<*>    A<$>    Vec<Vec<Vec<T>>>    map(|| x)"""
 
 # CSS and the Latin shaping engines used by the supported editors enable these by default.
 DEFAULT_FEATURES = {"calt", "ccmp", "clig", "kern", "liga", "locl", "mark", "mkmk", "rlig", "rvrn"}
@@ -80,7 +94,19 @@ def proof_features(font):
     ]
 
 
-def build_site(output, *, include_current_code=False, feature_review=False, related_proof=None):
+def name_operator_review(font, version):
+    family = "Daikonic Transit Code Operator Review"
+    for record in font["name"].names:
+        text = record.toUnicode()
+        renamed = text.replace("Daikonic Transit Code", family)
+        renamed = renamed.replace("DaikonicTransitCode", family.replace(" ", ""))
+        if renamed != text:
+            record.string = renamed.encode(record.getEncoding())
+    stamp_release(font, "code", version)
+
+
+def build_site(output, *, include_current_code=False, feature_review=False, related_proof=None,
+               extended_operators=False):
     assets = output / "assets"
     assets.mkdir(parents=True, exist_ok=True)
     copyfile(TOOLS / "proof_site.css", assets / "proof-site.css")
@@ -99,11 +125,17 @@ def build_site(output, *, include_current_code=False, feature_review=False, rela
         for variant, source in (("upright", upright), ("italic", italic)):
             directory = output / key / variant
             directory.mkdir(parents=True, exist_ok=True)
-            with TTFont(source, recalcTimestamp=False) as font:
+            operator_review = key == "code" and extended_operators
+            settings = RECIPE["typography"][key]
+            origin = ROOT / settings["feature_source"] / source.name if operator_review else source
+            with TTFont(origin, recalcTimestamp=False) as font:
                 if feature_review and key in {"sans", "code"}:
-                    from feature_routing import route_features
+                    from feature_routing import route_code, route_features
 
-                    if not RECIPE["typography"][key].get("feature_source"):
+                    if operator_review:
+                        route_code(font, extended_operators=True)
+                        name_operator_review(font, config["version"])
+                    elif not settings.get("feature_source"):
                         route_features(font, key)
                     font_dir = output / "review-fonts"
                     font_dir.mkdir(exist_ok=True)
@@ -117,7 +149,8 @@ def build_site(output, *, include_current_code=False, feature_review=False, rela
                 "groups": groups,
                 "comparison": comparison,
                 "features": features,
-                "example": EXAMPLES[key] + (
+                "example": (EXTENDED_OPERATOR_EXAMPLE + "\n\n" if operator_review else "")
+                + EXAMPLES[key] + (
                     "\n\npath::value  Vec::<T>  let x = a || b  // comment"
                     "\n1..5|   1..=5|   1 ..= 5|"
                     "\nx ?? y|   x ??= y|   x ?= y|   x && y|   x || y|   x << y|   x >> y|"
@@ -136,7 +169,9 @@ def build_site(output, *, include_current_code=False, feature_review=False, rela
         label = key.title()
         if key == "code" and include_current_code:
             label += " " + config["version"]
-        if feature_review and key in {"sans", "code"}:
+        if extended_operators and key == "code":
+            label += " · Operator review"
+        elif feature_review and key in {"sans", "code"}:
             label += " · Feature review"
         selected = " selected" if key == "system" else ""
         choices.append(f'<option value="{key}"{selected}>{escape(label)}</option>')
@@ -167,9 +202,13 @@ if __name__ == "__main__":
                          help="build the Sans and Code feature review proof")
     reviews.add_argument("--with-feature-review", action="store_true",
                          help="add the feature review beside the released proof")
+    reviews.add_argument("--extended-operators", action="store_true",
+                         help="build an interactive proof of the extended Code operators")
     args = parser.parse_args()
     build_site(
-        args.output, include_current_code=args.include_current_code, feature_review=args.feature_review,
+        args.output, include_current_code=args.include_current_code,
+        feature_review=args.feature_review or args.extended_operators,
+        extended_operators=args.extended_operators,
         related_proof=("feature-review/", "Feature review") if args.with_feature_review else None,
     )
     if args.with_feature_review:

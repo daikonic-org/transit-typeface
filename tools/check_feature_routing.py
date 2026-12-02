@@ -12,6 +12,7 @@ from bundle_release import RECIPE, ROOT, release_families, sanitize
 from check_code_rebuild import RECIPE_PATH, fixtures, shape
 from code_binary_ligatures import GAP_RATIOS, LEADING_AMPERSAND, binary_ligature_names
 from code_compact_build import LOOSE_NAMES
+from code_extended_operators import compactable_drawings, extended_names
 from code_gpos_compaction import carets_at
 from code_math import ARROWS, BIDIRECTIONAL_ARROWS, COMPARISONS
 from code_syntax_build import syntax_names
@@ -198,8 +199,10 @@ def check_spaced_range(engine, cell, glyphs, location):
         assert shape(engine, control, {}) == shape(engine, control, {COMPACTION: True}), (location, control)
 
 
-def check_spaced_operators(engine, cell, location):
+def check_spaced_operators(engine, cell, location, *, extended=()):
     for token in (*SPACED_ASSIGNMENTS, *RELAXED_OPERATORS, *SPACED_BINARY_OPERATORS):
+        if token in extended:
+            continue
         spaced = f"x {token} y"
         controls = (f"x{token}y", f"x {token}y", f"x{token} y", f"x  {token} y", f"x {token}  y",
                     f"x\u00a0{token} y", f"x\t{token} y")
@@ -276,6 +279,38 @@ def check_binary_ligatures(engine, cell, font, glyphs, location):
                 location, text, calt, rows)
 
 
+def check_extended_operators(engine, cell, font, glyphs, location, names, compactable):
+    carets = carets_at(font, location, names.values())
+    for token, name in names.items():
+        assert carets[name] == [cell * i for i in range(1, len(token))], (location, token)
+        left, _, right, _ = raw_outline(glyphs, name).bounds
+        assert abs(left + right - len(token) * cell) <= 4, (location, token, left, right)
+        for spaces in ("", " ", "  "):
+            text = f"x{spaces}{token}{spaces}y"
+            for liga, calt, flip in product((False, True), repeat=3):
+                flags = {"liga": liga, "calt": calt, COMPACTION: flip}
+                rows = shape(engine, text, flags)
+                compact = liga and calt != flip and spaces == " " and token in compactable
+                drawn = name + (SPACED_SUFFIX + "1.0" if compact else "")
+                assert sum(row[2] for row in rows) == (len(text) - compact) * cell, (location, text, flags, rows)
+                assert (drawn in {row[0] for row in rows}) == liga, (location, text, flags, rows)
+                if compact:
+                    ligature, = [row for row in rows if row[0] == drawn]
+                    assert ligature[2] == (len(token) - 1) * cell and abs(ligature[4] + cell / 2) <= 1
+                    assert left + ligature[4] > 0 and right + ligature[4] < ligature[2]
+        for text in (f"x {token}y", f"x{token} y", f"x  {token} y", f"x {token}  y"):
+            assert shape(engine, text, {}) == shape(engine, text, {COMPACTION: True}), (location, text)
+
+    for text, tall_pairs in (
+        ("Outer<List<*>>", 2), ("A<$>", 1), ("Foo<Bar<Baz<T>>>", 3),
+        ("Foo<Bar<T>>=x", 2), ("Foo<Bar<Baz<T>>>=x", 3), ("(): Foo<T>=>x", 1),
+        ("map(|| x)", 0), ("x <|||| y", 0), ("x ||||> y", 0), ("n>>>>2", 0),
+    ):
+        rows = shape(engine, text, {})
+        assert sum(row[0].startswith("greater.generic") for row in rows) == tall_pairs, (location, text, rows)
+        assert all(row[0].partition(SPACED_SUFFIX)[0] not in names.values() for row in rows), (location, text, rows)
+
+
 def check_code(source, candidate):
     baseline = hb.Font(hb.Face(source.read_bytes()))
     engine = hb.Font(hb.Face(candidate.read_bytes()))
@@ -301,6 +336,12 @@ def check_code(source, candidate):
         toggles.append(("ss07", "([x])", lambda name: name.endswith(".hairline")))
 
     original, review = TTFont(source), TTFont(candidate)
+    extended = extended_names(review)
+    if set(extended.values()) & set(review.getGlyphOrder()):
+        compactable = compactable_drawings(review, extended)
+        assert {"||=", ">>>", ">>>=", "<|", "|>", "<||", "||>"} <= compactable.keys()
+    else:
+        extended = {}
     for weight, width in product((350, 400, 500), (94, 97, 100, 104, 108)):
         location = {"wght": weight, "wdth": width}
         baseline.set_variations(location)
@@ -312,9 +353,11 @@ def check_code(source, candidate):
         check_positioned_syntax(engine, cell, source_glyphs, glyphs, syntax, location, "ss07" in tags)
         check_colon_equal(engine, cell, source_glyphs, glyphs, syntax[":="], location)
         check_operator_widths(baseline, engine, cell, location)
-        check_spaced_operators(engine, cell, location)
+        check_spaced_operators(engine, cell, location, extended=extended)
         check_spaced_range(engine, cell, glyphs, location)
         check_binary_ligatures(engine, cell, review, glyphs, location)
+        if extended:
+            check_extended_operators(engine, cell, review, glyphs, location, extended, compactable)
         check_nested_closers(baseline, engine, cell, {}, location)
         if "ss07" in tags:
             check_nested_closers(baseline, engine, cell, {"ss07": True}, location)

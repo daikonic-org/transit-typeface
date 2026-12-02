@@ -48,11 +48,18 @@ def shorten_ampersand_exit(font, locations, model, default):
                  font["hmtx"][donor][0], metric_source=donor)
 
 
-def placements(glyphs, token, parts):
+def placements(glyphs, token, parts, gaps=None):
     cell = glyphs["space"].width
     paths = [raw_outline(glyphs, part) for part in parts]
     bounds = [path.bounds for path in paths]
-    if token == "&&":
+    if gaps is not None:
+        origins = [0]
+        for left, right, gap in zip(paths[:-1], paths[1:], gaps, strict=True):
+            first, second = map(ink_extents, (left, right))
+            pitch = max((first[row][1] - second[row][0] for row in first.keys() & second.keys()),
+                        default=left.bounds[2] - right.bounds[0])
+            origins.append(origins[-1] + pitch + gap * cell)
+    elif token == "&&":
         first, second = map(ink_extents, paths)
         pitch = max(first[row][1] - second[row][0] for row in first.keys() & second.keys())
         origins = [0, pitch + .13 * cell]
@@ -109,20 +116,20 @@ def binary_ligature_names(font):
     return {token: "_".join(cmap[ord(char)] for char in token) + ".liga" for token in (*GAP_RATIOS, "&&")}
 
 
-def build_binary_ligatures(font, logical_or):
+def install_binary_drawings(font, names, gaps=None, *, components_by_token=None):
     locations, model, default = designspace(font)
-    shorten_ampersand_exit(font, locations, model, default)
     masters = [font.getGlyphSet(location=location) for location in locations]
     cells = [glyphs["space"].width for glyphs in masters]
     cmap = font.getBestCmap()
     metrics = syntax_names(font)
-    names = binary_ligature_names(font)
     carets = []
     for token, name in names.items():
-        parts = tuple(cmap[ord(char)] for char in token)
-        if token == "&&":
-            parts = LEADING_AMPERSAND, parts[1]
-        points = [placements(master, token, parts) for master in masters]
+        parts = (components_by_token or {}).get(token)
+        if parts is None:
+            parts = tuple(cmap[ord(char)] for char in token)
+        if token.startswith("&&"):
+            parts = (LEADING_AMPERSAND, *parts[1:])
+        points = [placements(master, token, parts, gaps[token] if gaps else None) for master in masters]
         glyph = components(zip(parts, points[default], strict=True))
         append_glyph(font, name, glyph, build_variations(model, points),
                      len(token) * cells[default], metric_source=metrics["#" * len(token)])
@@ -133,7 +140,15 @@ def build_binary_ligatures(font, logical_or):
 
     add_features(font, f"""
         languagesystem DFLT dflt; languagesystem latn dflt;
-        {substitution_rules(font, names, logical_or)}
         table GDEF {{ {' '.join(carets)} }} GDEF;
     """, variable=True)
+
+
+def build_binary_ligatures(font, logical_or):
+    locations, model, default = designspace(font)
+    shorten_ampersand_exit(font, locations, model, default)
+    names = binary_ligature_names(font)
+    install_binary_drawings(font, names)
+    add_features(font, "languagesystem DFLT dflt; languagesystem latn dflt;\n"
+                 + substitution_rules(font, names, logical_or))
     return names

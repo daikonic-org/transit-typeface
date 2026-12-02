@@ -265,7 +265,7 @@ def add_operator_alias(font, alias, donor):
         carets.LigGlyphCount = len(carets.LigGlyph)
 
 
-def contextual_compaction(font, pairs, locations, binary):
+def contextual_compaction(font, pairs, locations, binary, *, full_width_only=()):
     """Mark spaced operators for the existing compaction toggle."""
     dot = SYNTAX_PARTS["period"]
     names = syntax_names(font)
@@ -275,7 +275,8 @@ def contextual_compaction(font, pairs, locations, binary):
         *((names[token],) for token in SPACED_ASSIGNMENTS if token != ".="),
         *(parts for token, parts in pairs.items() if token not in binary),
         *((name,) for name in binary.values()),
-        *(tuple(cmap[ord(char)] for char in token) for token in SPACED_BINARY_OPERATORS if token not in binary),
+        *(tuple(cmap[ord(char)] for char in token) for token in SPACED_BINARY_OPERATORS
+          if token not in binary and token not in full_width_only),
     ]
     variants = {}
     positions = []
@@ -487,7 +488,7 @@ def route_code_variants(font):
             share_feature(font, "GPOS", source, tag)
 
 
-def route_code(font):
+def route_code(font, *, extended_operators=False):
     remove_positioning_aliases(font)
     _, locations = master_locations(font)
     syntax_positions = position_syntax_parts(font, locations)
@@ -508,7 +509,22 @@ def route_code(font):
     pairs = relaxed_operator_parts(font)
     full_width, compact_substitutions = operator_advances(font)
     binary = build_binary_ligatures(font, pairs["||"])
-    variants, compaction_rules, spaced_positions = contextual_compaction(font, pairs, locations, binary)
+    full_width_only = set()
+    if extended_operators:
+        from code_extended_operators import build_extended_operators
+
+        lookups = table.LookupList.Lookup
+        comparison, = [i for i in operators if "greater_equal.liga" in substitution_outputs(lookups, i)]
+        finish, = [i for i in face["calt"].LookupListIndex
+                   if {"less.generic", "greater.generic", "less", "greater"}
+                   <= set(substitution_outputs(lookups, i))]
+        extended, compactable, remap = build_extended_operators(font, comparison, finish)
+        gates = {remap[index]: gate for index, gate in gates.items()}
+        binary.update(compactable)
+        full_width_only = extended.keys() - compactable.keys()
+    variants, compaction_rules, spaced_positions = contextual_compaction(
+        font, pairs, locations, binary, full_width_only=full_width_only,
+    )
     add_features(font, f"""
         {LANGUAGES}
         feature {COMPACTION} {{ {compact_substitutions} }} {COMPACTION};
