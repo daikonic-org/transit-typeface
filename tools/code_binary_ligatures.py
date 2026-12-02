@@ -54,10 +54,14 @@ def placements(glyphs, token, parts, gaps=None):
     bounds = [path.bounds for path in paths]
     if gaps is not None:
         origins = [0]
-        for left, right, gap in zip(paths[:-1], paths[1:], gaps, strict=True):
-            first, second = map(ink_extents, (left, right))
-            pitch = max((first[row][1] - second[row][0] for row in first.keys() & second.keys()),
-                        default=left.bounds[2] - right.bounds[0])
+        for left_name, right_name, left, right, gap in zip(parts[:-1], parts[1:], paths[:-1], paths[1:],
+                                                          gaps, strict=True):
+            pitch = left.bounds[2] - right.bounds[0]
+            # Repeated chevrons use the same box-to-box fit as the double shift.
+            if left_name != right_name or left_name not in {"less", "greater"}:
+                first, second = map(ink_extents, (left, right))
+                pitch = max((first[row][1] - second[row][0] for row in first.keys() & second.keys()),
+                            default=pitch)
             origins.append(origins[-1] + pitch + gap * cell)
     elif token == "&&":
         first, second = map(ink_extents, paths)

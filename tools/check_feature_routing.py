@@ -12,7 +12,7 @@ from bundle_release import RECIPE, ROOT, release_families, sanitize
 from check_code_rebuild import RECIPE_PATH, fixtures, shape
 from code_binary_ligatures import GAP_RATIOS, LEADING_AMPERSAND, binary_ligature_names
 from code_compact_build import LOOSE_NAMES
-from code_extended_operators import compactable_drawings, extended_names
+from code_extended_operators import compact_ink_limit, compactable_drawings, extended_names
 from code_gpos_compaction import carets_at
 from code_math import ARROWS, BIDIRECTIONAL_ARROWS, COMPARISONS
 from code_syntax_build import syntax_names
@@ -285,6 +285,12 @@ def check_extended_operators(engine, cell, font, glyphs, location, names, compac
         assert carets[name] == [cell * i for i in range(1, len(token))], (location, token)
         left, _, right, _ = raw_outline(glyphs, name).bounds
         assert abs(left + right - len(token) * cell) <= 4, (location, token, left, right)
+        drawing, _ = glyphs[name]._getGlyphAndOffset()
+        for first, second in zip(drawing.components, drawing.components[1:]):
+            if first.glyphName == second.glyphName and first.glyphName in {"less", "greater"}:
+                reference, _ = glyphs[f"{first.glyphName}_{first.glyphName}.liga"]._getGlyphAndOffset()
+                left_chevron, right_chevron = reference.components
+                assert abs((second.x - first.x) - (right_chevron.x - left_chevron.x)) <= 2, (location, token)
         for spaces in ("", " ", "  "):
             text = f"x{spaces}{token}{spaces}y"
             for liga, calt, flip in product((False, True), repeat=3):
@@ -297,7 +303,8 @@ def check_extended_operators(engine, cell, font, glyphs, location, names, compac
                 if compact:
                     ligature, = [row for row in rows if row[0] == drawn]
                     assert ligature[2] == (len(token) - 1) * cell and abs(ligature[4] + cell / 2) <= 1
-                    assert left + ligature[4] > 0 and right + ligature[4] < ligature[2]
+                    margin = (ligature[2] - compact_ink_limit(glyphs, token)) / 2
+                    assert left + ligature[4] >= margin - 2 and right + ligature[4] <= ligature[2] - margin + 2
         for text in (f"x {token}y", f"x{token} y", f"x  {token} y", f"x {token}  y"):
             assert shape(engine, text, {}) == shape(engine, text, {COMPACTION: True}), (location, text)
 
