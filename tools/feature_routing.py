@@ -589,9 +589,11 @@ def route_code(font, *, extended_operators=False):
         font[tag].subset_feature_tags(features(font, tag).keys() - obsolete)
         font[tag].prune_lookups()
     if extended_operators:
+        from code_fractions import build_code_fractions
         from code_unicode_operators import build_unicode_operators
 
         build_unicode_operators(font)
+        build_code_fractions(font)
 
 
 def route_features(font, family):

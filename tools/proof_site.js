@@ -27,7 +27,7 @@ const faceCache = new Map();
 const featureOverrides = new Map();
 const configurationPresets = new Map();
 const primaryFeatures = {
-  code: ["liga", "ss09", "kern", "ss04", "ss07", "cv02", "cv03", "ss02", "ss06", "calt"],
+  code: ["liga", "ss09", "kern", "ss04", "ss07", "cv02", "cv03", "frac", "ss02", "ss06", "calt"],
   sans: ["liga", "dlig", "swsh", "cv01", "salt", "kern"],
   system: ["liga", "tnum", "kern"],
 };

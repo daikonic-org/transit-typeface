@@ -1,7 +1,7 @@
 """Check released shaping against the feature review faces across both axes."""
 
 from argparse import ArgumentParser
-from itertools import product
+from itertools import combinations, product
 import json
 from pathlib import Path
 
@@ -16,6 +16,7 @@ from code_extended_operators import (
     HASKELL_GREATER, PIPES, PIPE_BAR, PIPE_LEFT, PIPE_RIGHT, SINGLE_PIPES, WRAPPED,
     compact_ink_limit, compactable_drawings, extended_names,
 )
+from code_fractions import ENCODED as FRACTION_SYMBOLS, NUMERAL_ADVANCE, SLASH_ADVANCE
 from code_gpos_compaction import carets_at
 from code_math import ARROWS, BIDIRECTIONAL_ARROWS, COMPARISONS
 from code_syntax_build import syntax_names
@@ -28,7 +29,7 @@ from feature_routing import (
 from font_feature_tools import TEMP_GLYPH_PREFIX
 from glyph_proof import inventory
 from italic_returns import raw_outline
-from kern_clearance import ink_extents
+from kern_clearance import ink_extents, overlaps
 
 
 def normalize_closers(rows, *, plain=False):
@@ -370,6 +371,37 @@ def check_unicode_operators(engine, cell, font, glyphs, location):
         assert [row[0] for row in rows] == expected and all(row[2] == cell for row in rows), (location, flags, rows)
 
 
+def check_fractions(engine, cell, font, glyphs, location):
+    cmap = font.getBestCmap()
+    for char, name in FRACTION_SYMBOLS.items():
+        assert cmap[ord(char)] == name, (char, name)
+        left, _, right, _ = raw_outline(glyphs, name).bounds
+        assert 0 < left < right < cell, (location, char, left, right)
+        assert [(row[0], row[2]) for row in shape(engine, char, {})] == [(name, cell)], (location, char)
+        drawing, _ = glyphs[name]._getGlyphAndOffset()
+        parts = [raw_outline(glyphs, donor).transform(*matrix)
+                 for donor, matrix in (component.getComponentInfo() for component in getattr(drawing, "components", ()))]
+        assert not any(overlaps(first, second) for first, second in combinations(parts, 2)), (location, char)
+
+    for numerator, denominator in (("1", "2"), ("12", "345"), ("1234567890", "9876543210"), ("1", "10")):
+        text = numerator + "/" + denominator
+        plain = shape(engine, text, {})
+        assert [row[0] for row in plain] == [cmap[ord(char)] for char in text], (location, text, plain)
+        assert all(row[2] == cell for row in plain), (location, text, plain)
+        for slash in ("/", "⁄"):
+            rows = shape(engine, numerator + slash + denominator, {"frac": True})
+            expected = ([cmap[ord(char)] + ".numr" for char in numerator] + [FRACTION_SYMBOLS["⁄"]]
+                        + [cmap[ord(char)] + ".dnom" for char in denominator])
+            assert [row[0] for row in rows] == expected, (location, text, rows)
+            assert [row[1] for row in rows] == list(range(len(text))), (location, text, rows)
+            for name, _, advance, *_ in rows:
+                ratio = SLASH_ADVANCE if name == FRACTION_SYMBOLS["⁄"] else NUMERAL_ADVANCE
+                assert abs(advance - cell * ratio) <= 1, (location, text, name, advance)
+    for tag in ("numr", "dnom"):
+        glyph, = shape(engine, "1", {tag: True})
+        assert glyph[0].endswith("." + tag) and glyph[2] == cell, (location, tag, glyph)
+
+
 def check_code(source, candidate):
     baseline = hb.Font(hb.Face(source.read_bytes()))
     engine = hb.Font(hb.Face(candidate.read_bytes()))
@@ -418,6 +450,7 @@ def check_code(source, candidate):
         if extended:
             check_extended_operators(engine, cell, review, glyphs, location, extended, compactable)
             check_unicode_operators(engine, cell, review, glyphs, location)
+            check_fractions(engine, cell, review, glyphs, location)
         check_nested_closers(baseline, engine, cell, {}, location)
         if "ss07" in tags:
             check_nested_closers(baseline, engine, cell, {"ss07": True}, location)

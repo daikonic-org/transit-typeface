@@ -51,7 +51,10 @@ value|>normalize      f<|value
 List<*>    A<$>    Vec<Vec<Vec<T>>>    map(|| x)
 
 ↞ ↠    x ≡ y    x ≢ y    x ≔ f y
-f ∷ a → b    P ⊢ Q    P ⊨ Q    ◇p    □p"""
+f ∷ a → b    P ⊢ Q    P ⊨ Q    ◇p    □p
+
+1/2    12/345    123/456    2 3/8
+¼ ½ ¾ ⅓ ⅔ ⅛ ⅜ ⅝ ⅞ ⅒    14%    14‰"""
 
 # CSS and the Latin shaping engines used by the supported editors enable these by default.
 DEFAULT_FEATURES = {"calt", "ccmp", "clig", "kern", "liga", "locl", "mark", "mkmk", "rlig", "rvrn"}
@@ -63,11 +66,14 @@ FEATURE_LABELS = {
     "clig": "Contextual ligatures",
     "cv01": "Single-storey a",
     "dlig": "Discretionary ligatures",
+    "dnom": "Denominators",
+    "frac": "Fractions",
     "kern": "Kerning",
     "liga": "Standard ligatures",
     "locl": "Localized forms",
     "mark": "Mark positioning",
     "mkmk": "Mark-to-mark positioning",
+    "numr": "Numerators",
     "ordn": "Ordinals",
     "pnum": "Proportional figures",
     "rlig": "Required ligatures",

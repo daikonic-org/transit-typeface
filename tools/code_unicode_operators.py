@@ -127,11 +127,8 @@ def operator_master(glyphs, syntax):
     )
 
 
-def build_unicode_operators(font):
-    locations, model, default = designspace(font)
-    syntax = syntax_names(font)
-    outlines, compounds = zip(*(operator_master(font.getGlyphSet(location=location), syntax)
-                                for location in locations), strict=True)
+def install_operator_masters(font, masters, model, default, *, overlaps=()):
+    outlines, compounds = zip(*masters, strict=True)
     advance = font["hmtx"]["space"][0]
     for name, path in outlines[default].items():
         masters = []
@@ -146,12 +143,22 @@ def build_unicode_operators(font):
         for donor, transform in parts:
             pen.addComponent(donor, transform)
         glyph = pen.glyph()
-        if name in (SYMBOLS["↠"], SYMBOLS["≢"]):
+        if name in overlaps:
             glyph.components[0].flags |= OVERLAP_COMPOUND
         positions = [[matrix[4:] for _, matrix in source[name]] for source in compounds]
         append_glyph(font, name, glyph, build_variations(model, positions), advance, metric_source="space")
 
+
+def encode_operators(font, symbols):
     for table in font["cmap"].tables:
         if table.isUnicode() and table.format in (4, 12):
-            table.cmap.update({ord(char): name for char, name in SYMBOLS.items()})
+            table.cmap.update({ord(char): name for char, name in symbols.items()})
     font["OS/2"].recalcUnicodeRanges(font)
+
+
+def build_unicode_operators(font):
+    locations, model, default = designspace(font)
+    syntax = syntax_names(font)
+    masters = [operator_master(font.getGlyphSet(location=location), syntax) for location in locations]
+    install_operator_masters(font, masters, model, default, overlaps=(SYMBOLS["↠"], SYMBOLS["≢"]))
+    encode_operators(font, SYMBOLS)
