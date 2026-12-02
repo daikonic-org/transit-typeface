@@ -13,7 +13,7 @@ from check_code_rebuild import RECIPE_PATH, fixtures, shape
 from code_binary_ligatures import GAP_RATIOS, LEADING_AMPERSAND, binary_ligature_names
 from code_compact_build import LOOSE_NAMES
 from code_extended_operators import (
-    PIPES, PIPE_BAR, PIPE_LEFT, PIPE_RIGHT, SINGLE_PIPES,
+    HASKELL_GREATER, PIPES, PIPE_BAR, PIPE_LEFT, PIPE_RIGHT, SINGLE_PIPES, WRAPPED,
     compact_ink_limit, compactable_drawings, extended_names,
 )
 from code_gpos_compaction import carets_at
@@ -283,6 +283,11 @@ def check_binary_ligatures(engine, cell, font, glyphs, location):
 
 
 def check_extended_operators(engine, cell, font, glyphs, location, names, compactable):
+    greater = raw_outline(glyphs, "greater")
+    haskell_greater = raw_outline(glyphs, HASKELL_GREATER)
+    assert haskell_greater.bounds == greater.bounds, location
+    assert abs(haskell_greater.area - greater.area) < 1, location
+    assert all(contour.clockwise for contour in haskell_greater.contours), location
     bar_left, bar_bottom, bar_right, bar_top = raw_outline(glyphs, PIPE_BAR).bounds
     for direction, donor in ((PIPE_LEFT, "less"), (PIPE_RIGHT, "greater")):
         triangle = raw_outline(glyphs, direction)
@@ -301,6 +306,9 @@ def check_extended_operators(engine, cell, font, glyphs, location, names, compac
         left, _, right, _ = raw_outline(glyphs, name).bounds
         assert abs(left + right - len(token) * cell) <= 4, (location, token, left, right)
         drawing, _ = glyphs[name]._getGlyphAndOffset()
+        if token in (*WRAPPED, ">=>"):
+            donors = [part.glyphName for part in drawing.components]
+            assert donors.count(HASKELL_GREATER) == token.count(">"), (location, token, donors)
         if token in PIPES:
             parts = [part.glyphName for part in drawing.components]
             assert parts.count(PIPE_BAR) == len(token) - 2, (location, token, parts)

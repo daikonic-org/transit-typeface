@@ -21,6 +21,7 @@ PIPE_BAR = "bar.pipe"
 PIPE_RIGHT = "operator.pipeRight"
 PIPE_LEFT = "operator.pipeLeft"
 WRAPPED = ("<$>", "<*>", "<|>", "<&>")
+HASKELL_GREATER = "greater.haskell"
 SINGLE_PIPES = ("<|", "|>")
 PIPES = ("<|||", "|||>", "<||", "||>", *SINGLE_PIPES)
 RIGHT_SHIFTS = (">>>=", ">>=", ">>>")
@@ -129,10 +130,31 @@ def build_pipe_parts(font):
     return parts
 
 
+def haskell_parts(font):
+    """Match the right chevron's contour direction to the rest of the operator."""
+    locations, model, default = designspace(font)
+    masters = []
+    for location in locations:
+        glyphs = font.getGlyphSet(location=location)
+        outline = DecomposingRecordingPen(glyphs, reverseFlipped=True)
+        glyphs["greater"].draw(outline)
+        pen = TTGlyphPen(None)
+        outline.replay(pen)
+        masters.append(pen.glyph())
+    variations = build_variations(model, [glyph.coordinates for glyph in masters])
+    append_glyph(font, HASKELL_GREATER, masters[default], variations,
+                 font["hmtx"]["greater"][0], metric_source="greater")
+
+    cmap = font.getBestCmap()
+    return {token: tuple(HASKELL_GREATER if char == ">" else cmap[ord(char)] for char in token)
+            for token in (*WRAPPED, ">=>")}
+
+
 def build_extended_operators(font, comparison, finish):
     names = extended_names(font)
     cmap = font.getBestCmap()
-    install_binary_drawings(font, names, GAPS, components_by_token=build_pipe_parts(font))
+    parts = build_pipe_parts(font) | haskell_parts(font)
+    install_binary_drawings(font, names, GAPS, components_by_token=parts)
     table = font["GSUB"].table
     comparisons = table.LookupList.Lookup[comparison].SubTable[0].ligatures
     # Delay partial matches that would consume an angle from a longer token.
