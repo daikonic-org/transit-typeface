@@ -13,7 +13,8 @@ from check_code_rebuild import RECIPE_PATH, fixtures, shape
 from code_binary_ligatures import GAP_RATIOS, LEADING_AMPERSAND, binary_ligature_names
 from code_compact_build import LOOSE_NAMES
 from code_extended_operators import (
-    PIPES, PIPE_BAR, PIPE_LEFT, PIPE_RIGHT, SINGLE_PIPES, compact_ink_limit, compactable_drawings, extended_names,
+    PIPES, PIPE_BAR, PIPE_BAR_HEIGHT, PIPE_LEFT, PIPE_RIGHT, SINGLE_PIPES,
+    compact_ink_limit, compactable_drawings, extended_names,
 )
 from code_gpos_compaction import carets_at
 from code_math import ARROWS, BIDIRECTIONAL_ARROWS, COMPARISONS
@@ -282,11 +283,16 @@ def check_binary_ligatures(engine, cell, font, glyphs, location):
 
 
 def check_extended_operators(engine, cell, font, glyphs, location, names, compactable):
-    for direction in (PIPE_LEFT, PIPE_RIGHT):
+    _, bar_bottom, _, bar_top = raw_outline(glyphs, PIPE_BAR).bounds
+    for direction, donor in ((PIPE_LEFT, "less"), (PIPE_RIGHT, "greater")):
         triangle = raw_outline(glyphs, direction)
         assert {contour.clockwise for contour in triangle.contours} == {False, True}, (location, direction)
         assert len(list(triangle.contours)) == 2, (location, direction)
-        assert triangle.bounds[1::2] == raw_outline(glyphs, PIPE_BAR).bounds[1::2], (location, direction)
+        left, bottom, right, top = triangle.bounds
+        donor_left, donor_bottom, donor_right, donor_top = raw_outline(glyphs, donor).bounds
+        assert (bottom, top, right - left) == (donor_bottom, donor_top, donor_right - donor_left), (location, direction)
+        assert abs((bar_top - bar_bottom) - (top - bottom) * PIPE_BAR_HEIGHT) <= 2, (location, direction)
+        assert abs(bar_bottom + bar_top - bottom - top) <= 2, (location, direction)
     carets = carets_at(font, location, names.values())
     for token, name in names.items():
         assert carets[name] == [cell * i for i in range(1, len(token))], (location, token)

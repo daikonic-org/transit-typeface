@@ -1,7 +1,6 @@
 """Add shift assignments, functional operators and pipes to the Code proof."""
 
-from fontTools.pens.recordingPen import DecomposingRecordingPen, replayRecording
-from fontTools.pens.transformPen import TransformPen
+from fontTools.pens.recordingPen import DecomposingRecordingPen
 from fontTools.pens.ttGlyphPen import TTGlyphPen
 
 from code_binary_ligatures import GAP_RATIOS, install_binary_drawings
@@ -18,6 +17,8 @@ RIGHT_SHIFT_GAP, = GAP_RATIOS[">>"]
 SHIFT_EQUAL_GAP = .19
 EQUAL_GAP = .15
 PIPE_GAP = .20
+PIPE_BAR_HEIGHT = .70
+PIPE_BACK_WEIGHT = .80
 PIPE_BAR = "bar.pipe"
 PIPE_RIGHT = "operator.pipeRight"
 PIPE_LEFT = "operator.pipeLeft"
@@ -88,42 +89,29 @@ def compactable_drawings(font, names):
 
 
 def pipe_master(glyphs):
-    """Close the existing concave arrowhead with a bar of the normal stroke weight."""
-    arrow = DecomposingRecordingPen(glyphs)
-    glyphs["operator.arrowHead"].draw(arrow)
-    lower_cut, upper_cut = (index for index, (command, _) in enumerate(arrow.value) if command == "lineTo")
-    lower = arrow.value[:lower_cut]
-    counter = arrow.value[lower_cut:upper_cut]
-    upper = arrow.value[upper_cut + 1:-1]
-    inner_bottom, = counter[0][1]
-    lower_control, lower_tip = lower[-1][1]
-    upper_tip, = arrow.value[upper_cut][1]
-    upper_control = upper[0][1][0]
-    bar_left, bar_bottom, bar_right, bar_top = raw_outline(glyphs, "bar").bounds
-    stroke = bar_right - bar_left
-    axis = (bar_bottom + bar_top) / 2
-    back = inner_bottom[0] - stroke
-    bottom, top = (ordinate * 1.22 for ordinate in (lower_tip[1], upper_tip[1]))
+    """Close the ordinary less-than sign inside its existing outline bounds."""
+    angle = DecomposingRecordingPen(glyphs)
+    glyphs["less"].draw(angle)
+    bevel_top, outer_top, inner_top, tip, inner_bottom, outer_bottom, bevel_bottom = (
+        points[0] for command, points in angle.value if command in {"moveTo", "lineTo"}
+    )
+    bar_left, _, bar_right, _ = raw_outline(glyphs, "bar").bounds
+    inner_back = outer_top[0] - PIPE_BACK_WEIGHT * (bar_right - bar_left)
 
-    def tangent(tip, old_control):
-        dx = .14 * (back - tip[0])
-        return tip[0] + dx, tip[1] + dx * (tip[1] - old_control[1]) / (tip[0] - old_control[0])
+    def clip_inner_arm(end):
+        fraction = (inner_back - tip[0]) / (end[0] - tip[0])
+        return inner_back, tip[1] + fraction * (end[1] - tip[1])
 
+    outline = polygon((bevel_top, outer_top, outer_bottom, bevel_bottom))
+    outline.addPath(polygon((tip, clip_inner_arm(inner_bottom), clip_inner_arm(inner_top))))
     triangle = TTGlyphPen(None)
-    pen = TransformPen(triangle, (1, 0, 0, 1, 0, axis))
-    replayRecording(lower, pen)
-    pen.qCurveTo(tangent(lower_tip, lower_control), (back, bottom))
-    pen.lineTo((back, top))
-    pen.qCurveTo(tangent(upper_tip, upper_control), upper_tip)
-    replayRecording(upper, pen)
-    pen.closePath()
-    pen.moveTo(inner_bottom)
-    replayRecording(counter[1:], pen)
-    pen.closePath()
+    outline.draw(triangle)
 
     bar = TTGlyphPen(None)
-    polygon(((bar_left, axis + bottom), (bar_left, axis + top),
-             (bar_right, axis + top), (bar_right, axis + bottom))).draw(bar)
+    axis = (outer_top[1] + outer_bottom[1]) / 2
+    half_height = PIPE_BAR_HEIGHT * (outer_top[1] - outer_bottom[1]) / 2
+    bottom, top = axis - half_height, axis + half_height
+    polygon(((bar_left, bottom), (bar_left, top), (bar_right, top), (bar_right, bottom))).draw(bar)
     return triangle.glyph(), bar.glyph()
 
 
@@ -131,13 +119,13 @@ def build_pipe_parts(font):
     locations, model, default = designspace(font)
     heads, bars = zip(*(pipe_master(font.getGlyphSet(location=location)) for location in locations), strict=True)
     advance = font["hmtx"]["space"][0]
-    for name, masters in ((PIPE_RIGHT, heads), (PIPE_BAR, bars)):
+    for name, masters in ((PIPE_LEFT, heads), (PIPE_BAR, bars)):
         variations = build_variations(model, [glyph.coordinates for glyph in masters])
         append_glyph(font, name, masters[default], variations, advance, metric_source="space")
 
     mirror = TTGlyphPen(font.getGlyphSet())
-    mirror.addComponent(PIPE_RIGHT, (-1, 0, 0, 1, advance, 0))
-    append_glyph(font, PIPE_LEFT, mirror.glyph(), [], advance, metric_source="space")
+    mirror.addComponent(PIPE_LEFT, (-1, 0, 0, 1, advance, 0))
+    append_glyph(font, PIPE_RIGHT, mirror.glyph(), [], advance, metric_source="space")
     parts = {}
     for token in PIPES:
         bars = (PIPE_BAR,) * (len(token) - 2)
