@@ -1,9 +1,16 @@
 """Add shift assignments, functional operators and pipes to the Code proof."""
 
+from fontTools.pens.recordingPen import DecomposingRecordingPen, replayRecording
+from fontTools.pens.transformPen import TransformPen
+from fontTools.pens.ttGlyphPen import TTGlyphPen
+
 from code_binary_ligatures import GAP_RATIOS, install_binary_drawings
 from code_boundary_spacing import identifier_glyphs
-from font_feature_tools import add_features, compose, layout_lookup_records, master_locations
+from code_outlines import polygon
+from font_feature_tools import add_features, append_glyph, layout_lookup_records, master_locations
 from italic_returns import raw_outline
+from sans_baseline_trial import build_variations
+from system_italic import designspace
 
 
 LEFT_SHIFT_GAP, = GAP_RATIOS["<<"]
@@ -11,10 +18,12 @@ RIGHT_SHIFT_GAP, = GAP_RATIOS[">>"]
 SHIFT_EQUAL_GAP = .19
 EQUAL_GAP = .15
 PIPE_GAP = .20
-CHEVRON_PIPE_GAP = .075
 PIPE_BAR = "bar.pipe"
+PIPE_RIGHT = "operator.pipeRight"
+PIPE_LEFT = "operator.pipeLeft"
 WRAPPED = ("<$>", "<*>", "<|>", "<&>")
-PIPES = ("<|||", "|||>", "<||", "||>", "<|", "|>")
+SINGLE_PIPES = ("<|", "|>")
+PIPES = ("<|||", "|||>", "<||", "||>", *SINGLE_PIPES)
 RIGHT_SHIFTS = (">>>=", ">>=", ">>>")
 BORROW_SHIFT_SPACE = (">>>", ">>>=")
 LATE_OPERATORS = (*RIGHT_SHIFTS, ">=>")
@@ -28,8 +37,7 @@ GAPS = {
     **dict.fromkeys(WRAPPED, (.15, .15)),
     "=<<": (SHIFT_EQUAL_GAP, LEFT_SHIFT_GAP),
     ">=>": (EQUAL_GAP, EQUAL_GAP),
-    **{token: tuple(CHEVRON_PIPE_GAP if "<" in pair or ">" in pair else PIPE_GAP
-                    for pair in zip(token, token[1:])) for token in PIPES},
+    **{token: (PIPE_GAP,) * (len(token) - 2) for token in PIPES},
 }
 
 
@@ -79,18 +87,68 @@ def compactable_drawings(font, names):
     return result
 
 
+def pipe_master(glyphs):
+    """Close the existing concave arrowhead with a bar of the normal stroke weight."""
+    arrow = DecomposingRecordingPen(glyphs)
+    glyphs["operator.arrowHead"].draw(arrow)
+    lower_cut, upper_cut = (index for index, (command, _) in enumerate(arrow.value) if command == "lineTo")
+    lower = arrow.value[:lower_cut]
+    counter = arrow.value[lower_cut:upper_cut]
+    upper = arrow.value[upper_cut + 1:-1]
+    inner_bottom, = counter[0][1]
+    lower_control, lower_tip = lower[-1][1]
+    upper_tip, = arrow.value[upper_cut][1]
+    upper_control = upper[0][1][0]
+    bar_left, bar_bottom, bar_right, bar_top = raw_outline(glyphs, "bar").bounds
+    stroke = bar_right - bar_left
+    axis = (bar_bottom + bar_top) / 2
+    back = inner_bottom[0] - stroke
+    bottom, top = (ordinate * 1.22 for ordinate in (lower_tip[1], upper_tip[1]))
+
+    def tangent(tip, old_control):
+        dx = .14 * (back - tip[0])
+        return tip[0] + dx, tip[1] + dx * (tip[1] - old_control[1]) / (tip[0] - old_control[0])
+
+    triangle = TTGlyphPen(None)
+    pen = TransformPen(triangle, (1, 0, 0, 1, 0, axis))
+    replayRecording(lower, pen)
+    pen.qCurveTo(tangent(lower_tip, lower_control), (back, bottom))
+    pen.lineTo((back, top))
+    pen.qCurveTo(tangent(upper_tip, upper_control), upper_tip)
+    replayRecording(upper, pen)
+    pen.closePath()
+    pen.moveTo(inner_bottom)
+    replayRecording(counter[1:], pen)
+    pen.closePath()
+
+    bar = TTGlyphPen(None)
+    polygon(((bar_left, axis + bottom), (bar_left, axis + top),
+             (bar_right, axis + top), (bar_right, axis + bottom))).draw(bar)
+    return triangle.glyph(), bar.glyph()
+
+
+def build_pipe_parts(font):
+    locations, model, default = designspace(font)
+    heads, bars = zip(*(pipe_master(font.getGlyphSet(location=location)) for location in locations), strict=True)
+    advance = font["hmtx"]["space"][0]
+    for name, masters in ((PIPE_RIGHT, heads), (PIPE_BAR, bars)):
+        variations = build_variations(model, [glyph.coordinates for glyph in masters])
+        append_glyph(font, name, masters[default], variations, advance, metric_source="space")
+
+    mirror = TTGlyphPen(font.getGlyphSet())
+    mirror.addComponent(PIPE_RIGHT, (-1, 0, 0, 1, advance, 0))
+    append_glyph(font, PIPE_LEFT, mirror.glyph(), [], advance, metric_source="space")
+    parts = {}
+    for token in PIPES:
+        bars = (PIPE_BAR,) * (len(token) - 2)
+        parts[token] = (PIPE_LEFT, *bars) if token[0] == "<" else (*bars, PIPE_RIGHT)
+    return parts
+
+
 def build_extended_operators(font, comparison, finish):
     names = extended_names(font)
     cmap = font.getBestCmap()
-    bar = cmap[ord("|")]
-    # A short, full-weight bar fits into the mouth of the existing chevron.
-    _, bottom, _, top = raw_outline(font.getGlyphSet(), bar).bounds
-    bar_scale = .20
-    compose(font, PIPE_BAR, [(bar, 1, bar_scale, 0, (1 - bar_scale) * (bottom + top) / 2)],
-            font["hmtx"][bar][0], metric_source=bar)
-    pipe_parts = {token: tuple(PIPE_BAR if char == "|" else cmap[ord(char)] for char in token)
-                  for token in PIPES}
-    install_binary_drawings(font, names, GAPS, components_by_token=pipe_parts)
+    install_binary_drawings(font, names, GAPS, components_by_token=build_pipe_parts(font))
     table = font["GSUB"].table
     comparisons = table.LookupList.Lookup[comparison].SubTable[0].ligatures
     # Delay partial matches that would consume an angle from a longer token.

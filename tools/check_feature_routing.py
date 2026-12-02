@@ -12,7 +12,9 @@ from bundle_release import RECIPE, ROOT, release_families, sanitize
 from check_code_rebuild import RECIPE_PATH, fixtures, shape
 from code_binary_ligatures import GAP_RATIOS, LEADING_AMPERSAND, binary_ligature_names
 from code_compact_build import LOOSE_NAMES
-from code_extended_operators import compact_ink_limit, compactable_drawings, extended_names
+from code_extended_operators import (
+    PIPES, PIPE_BAR, PIPE_LEFT, PIPE_RIGHT, SINGLE_PIPES, compact_ink_limit, compactable_drawings, extended_names,
+)
 from code_gpos_compaction import carets_at
 from code_math import ARROWS, BIDIRECTIONAL_ARROWS, COMPARISONS
 from code_syntax_build import syntax_names
@@ -280,23 +282,36 @@ def check_binary_ligatures(engine, cell, font, glyphs, location):
 
 
 def check_extended_operators(engine, cell, font, glyphs, location, names, compactable):
+    for direction in (PIPE_LEFT, PIPE_RIGHT):
+        triangle = raw_outline(glyphs, direction)
+        assert {contour.clockwise for contour in triangle.contours} == {False, True}, (location, direction)
+        assert len(list(triangle.contours)) == 2, (location, direction)
+        assert triangle.bounds[1::2] == raw_outline(glyphs, PIPE_BAR).bounds[1::2], (location, direction)
     carets = carets_at(font, location, names.values())
     for token, name in names.items():
         assert carets[name] == [cell * i for i in range(1, len(token))], (location, token)
         left, _, right, _ = raw_outline(glyphs, name).bounds
         assert abs(left + right - len(token) * cell) <= 4, (location, token, left, right)
         drawing, _ = glyphs[name]._getGlyphAndOffset()
+        if token in PIPES:
+            parts = [part.glyphName for part in drawing.components]
+            assert parts.count(PIPE_BAR) == len(token) - 2, (location, token, parts)
+            assert (parts[0] == PIPE_LEFT if token[0] == "<" else parts[-1] == PIPE_RIGHT), (location, token)
         for first, second in zip(drawing.components, drawing.components[1:]):
             if first.glyphName == second.glyphName and first.glyphName in {"less", "greater"}:
                 reference, _ = glyphs[f"{first.glyphName}_{first.glyphName}.liga"]._getGlyphAndOffset()
                 left_chevron, right_chevron = reference.components
                 assert abs((second.x - first.x) - (right_chevron.x - left_chevron.x)) <= 2, (location, token)
-        for spaces in ("", " ", "  "):
-            text = f"x{spaces}{token}{spaces}y"
+        samples = (("", ""), (" ", " "), ("  ", "  "))
+        asymmetric = (("", " "), (" ", ""), (" ", "  "), ("  ", " "))
+        for before, after in samples + (asymmetric if token in SINGLE_PIPES else ()):
+            text = f"x{before}{token}{after}y"
             for liga, calt, flip in product((False, True), repeat=3):
                 flags = {"liga": liga, "calt": calt, COMPACTION: flip}
                 rows = shape(engine, text, flags)
-                compact = liga and calt != flip and spaces == " " and token in compactable
+                compact = liga and calt != flip and token in compactable and (
+                    token in SINGLE_PIPES or before == after == " "
+                )
                 drawn = name + (SPACED_SUFFIX + "1.0" if compact else "")
                 assert sum(row[2] for row in rows) == (len(text) - compact) * cell, (location, text, flags, rows)
                 assert (drawn in {row[0] for row in rows}) == liga, (location, text, flags, rows)
@@ -305,8 +320,10 @@ def check_extended_operators(engine, cell, font, glyphs, location, names, compac
                     assert ligature[2] == (len(token) - 1) * cell and abs(ligature[4] + cell / 2) <= 1
                     margin = (ligature[2] - compact_ink_limit(glyphs, token)) / 2
                     assert left + ligature[4] >= margin - 2 and right + ligature[4] <= ligature[2] - margin + 2
-        for text in (f"x {token}y", f"x{token} y", f"x  {token} y", f"x {token}  y"):
-            assert shape(engine, text, {}) == shape(engine, text, {COMPACTION: True}), (location, text)
+        if token not in SINGLE_PIPES:
+            for before, after in asymmetric:
+                text = f"x{before}{token}{after}y"
+                assert shape(engine, text, {}) == shape(engine, text, {COMPACTION: True}), (location, text)
 
     for text, tall_pairs in (
         ("Outer<List<*>>", 2), ("A<$>", 1), ("Foo<Bar<Baz<T>>>", 3),

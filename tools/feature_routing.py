@@ -265,8 +265,8 @@ def add_operator_alias(font, alias, donor):
         carets.LigGlyphCount = len(carets.LigGlyph)
 
 
-def contextual_compaction(font, pairs, locations, binary, *, full_width_only=()):
-    """Mark spaced operators for the existing compaction toggle."""
+def contextual_compaction(font, pairs, locations, binary, *, full_width_only=(), any_spacing=()):
+    """Mark operators for the existing compaction toggle."""
     dot = SYNTAX_PARTS["period"]
     names = syntax_names(font)
     cmap = font.getBestCmap()
@@ -304,7 +304,7 @@ def contextual_compaction(font, pairs, locations, binary, *, full_width_only=())
             positions.append(f"pos {alias} {position_value(locations, values)};")
         variants[parts] = tuple(placed)
 
-    endings = " ".join(sorted({parts[-1] for parts in variants.values()}))
+    endings = " ".join(sorted({placed[-1] for parts, placed in variants.items() if parts not in any_spacing}))
     marks.extend((f"@CompactedOperatorEnds = [{endings}];", f"feature {COMPACTION} {{"))
     # A run of spaces may be aligning source columns. Only borrow single flanks.
     range_token = f"{dot}' {dot}' equal'"
@@ -317,6 +317,9 @@ def contextual_compaction(font, pairs, locations, binary, *, full_width_only=())
         token = " ".join(part + "'" for part in parts)
         selected = " ".join(f"{part}' lookup {selectors[alias]}"
                             for part, alias in zip(parts, placed, strict=True))
+        if parts in any_spacing:
+            marks.append(f"sub {selected};")
+            continue
         # The previous operator already used the shared space.
         marks.extend((
             f"ignore sub space space {token} space, space {token} space space, "
@@ -510,8 +513,9 @@ def route_code(font, *, extended_operators=False):
     full_width, compact_substitutions = operator_advances(font)
     binary = build_binary_ligatures(font, pairs["||"])
     full_width_only = set()
+    any_spacing = set()
     if extended_operators:
-        from code_extended_operators import build_extended_operators
+        from code_extended_operators import SINGLE_PIPES, build_extended_operators
 
         lookups = table.LookupList.Lookup
         comparison, = [i for i in operators if "greater_equal.liga" in substitution_outputs(lookups, i)]
@@ -522,8 +526,9 @@ def route_code(font, *, extended_operators=False):
         gates = {remap[index]: gate for index, gate in gates.items()}
         binary.update(compactable)
         full_width_only = extended.keys() - compactable.keys()
+        any_spacing = {(compactable[token],) for token in SINGLE_PIPES}
     variants, compaction_rules, spaced_positions = contextual_compaction(
-        font, pairs, locations, binary, full_width_only=full_width_only,
+        font, pairs, locations, binary, full_width_only=full_width_only, any_spacing=any_spacing,
     )
     add_features(font, f"""
         {LANGUAGES}

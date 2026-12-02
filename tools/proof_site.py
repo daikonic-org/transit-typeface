@@ -45,6 +45,7 @@ parseA <|> parseB
 ma <&> f    k =<< ma    f >=> g
 
 value |> normalize    f <| value
+value|>normalize      f<|value
 (x, y) ||> f          f <|| (x, y)
 (x, y, z) |||> f      f <||| (x, y, z)
 List<*>    A<$>    Vec<Vec<Vec<T>>>    map(|| x)"""
