@@ -17,8 +17,6 @@ RIGHT_SHIFT_GAP, = GAP_RATIOS[">>"]
 SHIFT_EQUAL_GAP = .19
 EQUAL_GAP = .15
 PIPE_GAP = .20
-PIPE_BAR_HEIGHT = .70
-PIPE_BACK_WEIGHT = .80
 PIPE_BAR = "bar.pipe"
 PIPE_RIGHT = "operator.pipeRight"
 PIPE_LEFT = "operator.pipeLeft"
@@ -96,7 +94,7 @@ def pipe_master(glyphs):
         points[0] for command, points in angle.value if command in {"moveTo", "lineTo"}
     )
     bar_left, _, bar_right, _ = raw_outline(glyphs, "bar").bounds
-    inner_back = outer_top[0] - PIPE_BACK_WEIGHT * (bar_right - bar_left)
+    inner_back = outer_top[0] - (bar_right - bar_left)
 
     def clip_inner_arm(end):
         fraction = (inner_back - tip[0]) / (end[0] - tip[0])
@@ -108,9 +106,7 @@ def pipe_master(glyphs):
     outline.draw(triangle)
 
     bar = TTGlyphPen(None)
-    axis = (outer_top[1] + outer_bottom[1]) / 2
-    half_height = PIPE_BAR_HEIGHT * (outer_top[1] - outer_bottom[1]) / 2
-    bottom, top = axis - half_height, axis + half_height
+    bottom, top = outer_bottom[1], outer_top[1]
     polygon(((bar_left, bottom), (bar_left, top), (bar_right, top), (bar_right, bottom))).draw(bar)
     return triangle.glyph(), bar.glyph()
 
