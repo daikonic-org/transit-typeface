@@ -19,6 +19,7 @@ from code_extended_operators import (
 from code_gpos_compaction import carets_at
 from code_math import ARROWS, BIDIRECTIONAL_ARROWS, COMPARISONS
 from code_syntax_build import syntax_names
+from code_unicode_operators import SYMBOLS as UNICODE_OPERATORS
 from feature_routing import (
     COMPACT_SUFFIX, COMPACTION, LOGIC, LOOSE_EQUALITY, POSITIONED_SYNTAX, RANGES, RELAXED_OPERATORS,
     SPACED_ASSIGNMENTS, SPACED_BINARY_OPERATORS, SPACED_SUFFIX, SYNTAX_PARTS,
@@ -351,6 +352,24 @@ def check_extended_operators(engine, cell, font, glyphs, location, names, compac
         assert all(row[0].partition(SPACED_SUFFIX)[0] not in names.values() for row in rows), (location, text, rows)
 
 
+def check_unicode_operators(engine, cell, font, glyphs, location):
+    cmap = font.getBestCmap()
+    classes = font["GDEF"].table.GlyphClassDef.classDefs
+    for char, name in UNICODE_OPERATORS.items():
+        assert cmap[ord(char)] == name and classes[name] == 1, (char, name)
+        left, _, right, _ = raw_outline(glyphs, name).bounds
+        assert 0 < left < right < cell, (location, char, left, right)
+        if char in "◇□":
+            contours = list(raw_outline(glyphs, name).contours)
+            assert len(contours) == 2 and contours[0].clockwise != contours[1].clockwise, (location, char)
+
+    expected = list(UNICODE_OPERATORS.values())
+    for flags in ({}, {"liga": False, "calt": False, COMPACTION: False},
+                  {LOGIC: True, LOOSE_EQUALITY: True, COMPACTION: True}):
+        rows = shape(engine, "".join(UNICODE_OPERATORS), flags)
+        assert [row[0] for row in rows] == expected and all(row[2] == cell for row in rows), (location, flags, rows)
+
+
 def check_code(source, candidate):
     baseline = hb.Font(hb.Face(source.read_bytes()))
     engine = hb.Font(hb.Face(candidate.read_bytes()))
@@ -398,6 +417,7 @@ def check_code(source, candidate):
         check_binary_ligatures(engine, cell, review, glyphs, location)
         if extended:
             check_extended_operators(engine, cell, review, glyphs, location, extended, compactable)
+            check_unicode_operators(engine, cell, review, glyphs, location)
         check_nested_closers(baseline, engine, cell, {}, location)
         if "ss07" in tags:
             check_nested_closers(baseline, engine, cell, {"ss07": True}, location)

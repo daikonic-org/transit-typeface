@@ -48,7 +48,10 @@ value |> normalize    f <| value
 value|>normalize      f<|value
 (x, y) ||> f          f <|| (x, y)
 (x, y, z) |||> f      f <||| (x, y, z)
-List<*>    A<$>    Vec<Vec<Vec<T>>>    map(|| x)"""
+List<*>    A<$>    Vec<Vec<Vec<T>>>    map(|| x)
+
+↞ ↠    x ≡ y    x ≢ y    x ≔ f y
+f ∷ a → b    P ⊢ Q    P ⊨ Q    ◇p    □p"""
 
 # CSS and the Latin shaping engines used by the supported editors enable these by default.
 DEFAULT_FEATURES = {"calt", "ccmp", "clig", "kern", "liga", "locl", "mark", "mkmk", "rlig", "rvrn"}

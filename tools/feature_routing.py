@@ -588,6 +588,10 @@ def route_code(font, *, extended_operators=False):
     for tag in ("GSUB", "GPOS"):
         font[tag].subset_feature_tags(features(font, tag).keys() - obsolete)
         font[tag].prune_lookups()
+    if extended_operators:
+        from code_unicode_operators import build_unicode_operators
+
+        build_unicode_operators(font)
 
 
 def route_features(font, family):
