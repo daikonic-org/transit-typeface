@@ -27,14 +27,14 @@ const faceCache = new Map();
 const featureOverrides = new Map();
 const configurationPresets = new Map();
 const primaryFeatures = {
-  code: ["kern", "ss09", "ss04", "ss07", "ss02", "ss06", "liga", "calt"],
+  code: ["liga", "ss09", "kern", "ss04", "ss07", "ss02", "ss06", "calt"],
   sans: ["liga", "dlig", "swsh", "cv01", "salt", "kern"],
   system: ["liga", "tnum", "kern"],
 };
+const reviewCodeLabels = {kern: "Optical spacing", liga: "Code ligatures"};
 const directionalFeatures = {
   ss04: {label: "Texture healing", optIn: "ss03"},
   ss07: {label: "Hairlining", optIn: "ss05"},
-  ss09: {label: "Operator shaping"},
 };
 const params = new URLSearchParams(location.search);
 let groups = {};
@@ -143,7 +143,7 @@ function showFeatures() {
   const saved = featureOverrides.get(family);
   const routed = family === "code" && features.some(({tag}) => tag === "ss09");
   featureNote.textContent = routed
-    ? "Operator shaping, healing, and hairlining follow Contextual alternates until you flip them."
+    ? "Code ligatures use the full character grid. Self-aligning ligatures reduces selected operators by whole cells. Healing and hairlining follow Contextual alternates until you flip them."
     : "Features apply where the font has a matching character or sequence.";
   const byTag = new Map(features.map(feature => [feature.tag, feature]));
   const primary = primaryFeatures[family];
@@ -168,8 +168,9 @@ function showFeatures() {
     inputs.push([input, enabled]);
     const description = document.createElement("span");
     const explicit = family === "code" && ["ss03", "ss05"].includes(tag);
-    description.textContent = (routed && tag === "kern")
-      ? "Optical spacing" : behavior?.label ?? (explicit ? "Explicit " + feature.label.toLowerCase() : feature.label);
+    const reviewLabel = routed ? reviewCodeLabels[tag] : undefined;
+    description.textContent = reviewLabel ?? behavior?.label
+      ?? (explicit ? "Explicit " + feature.label.toLowerCase() : feature.label);
     const detail = document.createElement("small");
     const defaultOn = feature.default !== Boolean(behavior);
     detail.textContent = [tag, behavior && (routed ? "flip" : "inverse"), defaultOn ? "on by default" : "off by default"]

@@ -66,6 +66,8 @@ def proof_features(font):
         if table not in font or font[table].table.FeatureList is None:
             continue
         for record in font[table].table.FeatureList.FeatureRecord:
+            if not record.Feature.LookupListIndex:
+                continue
             tag = record.FeatureTag
             name_id = getattr(record.Feature.FeatureParams, "UINameID", None)
             name = font["name"].getDebugName(name_id) if name_id is not None else None
@@ -116,7 +118,7 @@ def build_site(output, *, include_current_code=False, feature_review=False, rela
                 "example": EXAMPLES[key] + (
                     "\n\npath::value  Vec::<T>  let x = a || b  // comment"
                     "\nx .= y  x := y  1..5  1..=5  ${name}  $[index]"
-                    "\n->>|  <<-|  ==|"
+                    "\n->>|  <<-|  ==|  ===|  <=|  >=|"
                     if feature_review and key == "code" else ""
                 ),
                 "reviewFont": f"review-fonts/{source.name}" if feature_review and key in {"sans", "code"} else None,

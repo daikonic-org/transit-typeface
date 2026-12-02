@@ -10,9 +10,10 @@ import uharfbuzz as hb
 
 from bundle_release import ROOT, release_families, sanitize
 from check_code_rebuild import RECIPE_PATH, fixtures, shape
-from code_math import ARROWS
+from code_compact_build import LOOSE_NAMES
+from code_math import ARROWS, BIDIRECTIONAL_ARROWS, COMPARISONS
 from code_syntax_build import syntax_names
-from feature_routing import OPERATORS, POSITIONED_SYNTAX, RELAXED_OPERATORS, SYNTAX_PARTS, features, is_positioned_closer
+from feature_routing import COMPACTION, POSITIONED_SYNTAX, RELAXED_OPERATORS, SYNTAX_PARTS, features, is_positioned_closer
 from font_feature_tools import TEMP_GLYPH_PREFIX
 from glyph_proof import inventory
 from italic_returns import raw_outline
@@ -48,8 +49,8 @@ def check_nested_closers(baseline, engine, cell, flags, location):
 
 
 def check_two_cell_operators(engine, cell, glyphs, location):
-    for calt, flip, kern in product((False, True), repeat=3):
-        flags = {"calt": calt, OPERATORS: flip, "kern": kern}
+    for liga, compact, kern in product((False, True), repeat=3):
+        flags = {"liga": liga, COMPACTION: compact, "kern": kern}
         spaced = shape(engine, "::", flags)
         assert [(row[0], row[1], row[2]) for row in spaced] == [("colon", 0, cell), ("colon", 1, cell)]
         assert (spaced[0][4] > 0) == kern and abs(spaced[1][4] + spaced[0][4]) <= 1, (location, flags, spaced)
@@ -57,7 +58,7 @@ def check_two_cell_operators(engine, cell, glyphs, location):
             pair = shape(engine, text, flags)[start:start + 2]
             assert [row[1] for row in pair] == list(range(start, start + 2)), (location, flags, text, pair)
             assert [row[2] for row in pair] == [cell, cell], (location, flags, text, pair)
-            assert (pair[0][4] > 0) == (kern and calt != flip), (location, flags, text, pair)
+            assert (pair[0][4] > 0) == (kern and liga), (location, flags, text, pair)
             assert abs(pair[1][4] + pair[0][4]) <= 1, (location, flags, text, pair)
 
     for text in (":::", "::::<T>", "https://example", "map(||x)"):
@@ -65,7 +66,7 @@ def check_two_cell_operators(engine, cell, glyphs, location):
         assert not any(".positioned" in row[0] for row in rows), (location, text, rows)
         assert not any(row[4] for row in rows if row[0] == "colon"), (location, text, rows)
 
-    for flags in ({}, {"ss07": True}, {OPERATORS: True}):
+    for flags in ({}, {"ss07": True}, {COMPACTION: True}):
         rows = shape(engine, "Vec::<T>", flags)[3:6]
         assert [row[0].removesuffix(".hairline") for row in rows] == ["colon", "colon", "less.generic"]
         assert [row[2] for row in rows] == [cell] * 3, (location, flags, rows)
@@ -79,11 +80,11 @@ def check_two_cell_operators(engine, cell, glyphs, location):
 
 def check_positioned_syntax(engine, cell, source, review, names, location, hairlining):
     for token in POSITIONED_SYNTAX:
-        for calt, flip, hairline_flip in product((False, True), repeat=3):
-            flags = {"calt": calt, OPERATORS: flip, "ss07": hairline_flip}
+        for liga, calt, hairline_flip in product((False, True), repeat=3):
+            flags = {"liga": liga, "calt": calt, "ss07": hairline_flip}
             rows = shape(engine, token, flags)
             assert [row[1:3] for row in rows] == [[i, cell] for i in range(len(token))]
-            active = calt != flip
+            active = liga
             rails = hairlining and calt != hairline_flip
             name = names[token]
             if rails and name + ".hairline" in source:
@@ -123,12 +124,39 @@ def check_colon_equal(engine, cell, source, review, name, location):
         (part.glyphName, part.y) for part in compound.components
     ], location
 
-    for calt, flip, kern in product((False, True), repeat=3):
-        flags = {"calt": calt, OPERATORS: flip, "kern": kern}
-        expected = [[name, 0, 2 * cell, 0, 0, 0]] if calt != flip else [
+    for liga, compact, kern in product((False, True), repeat=3):
+        flags = {"liga": liga, COMPACTION: compact, "kern": kern}
+        expected = [[name, 0, 2 * cell, 0, 0, 0]] if liga else [
             ["colon", 0, cell, 0, 0, 0], ["equal", 1, cell, 0, 0, 0]
         ]
         assert shape(engine, ":=", flags) == expected, (location, flags)
+
+
+def check_operator_widths(baseline, review, cell, location):
+    for token, name in (*ARROWS.items(), *BIDIRECTIONAL_ARROWS.items(), *COMPARISONS.items(), *LOOSE_NAMES.items()):
+        loose = token in LOOSE_NAMES and name == LOOSE_NAMES[token]
+        compact_advance = shape(baseline, token, {"ss06": loose})[0][2]
+        for liga, compact, calt in product((False, True), repeat=3):
+            flags = {"liga": liga, COMPACTION: compact, "calt": calt, "ss06": loose, "kern": False}
+            rows = shape(review, token, flags)
+            if not liga:
+                assert len(rows) == len(token) and all(row[2:] == [cell, 0, 0, 0] for row in rows), (
+                    token, location, flags, rows)
+                continue
+            advance = compact_advance if compact else len(token) * cell
+            offset = (advance - compact_advance + 1) // 2
+            assert rows == [[name, 0, advance, 0, offset, 0]], (token, location, flags, rows)
+
+    for text in ("...rest", "f(a,...rest)", "f(a, ...rest)", "[...rest]", "f(... rest)", "wait... later"):
+        expected = shape(baseline, text, {})
+        reduced = sum(row[2] for row in expected)
+        for liga, compact, calt in product((False, True), repeat=3):
+            flags = {"liga": liga, COMPACTION: compact, "calt": calt}
+            rows = shape(review, text, flags)
+            assert sum(row[2] for row in rows) == (reduced if liga and compact else len(text) * cell), (
+                text, location, flags, rows)
+            if liga and compact and calt:
+                assert rows == expected, (text, location, flags, rows, expected)
 
 
 def check_code(source, candidate):
@@ -144,17 +172,12 @@ def check_code(source, candidate):
         assert "colon_colon.liga" not in names
         assert not any(is_positioned_closer(name) or name.startswith(("anglePair", "colon.positioned"))
                        for name in names)
-        assert {"temp.anglePair.0.tallRight", "temp.route.greater.pending"} <= set(names)
+        assert "temp.anglePair.0.tallRight" in names
         assert not any(name.startswith(TEMP_GLYPH_PREFIX) for _, rows in inventory(review) for name, _ in rows)
     recipe = json.loads(RECIPE_PATH.read_text())
     default_samples = {case["text"] for case in fixtures(tags, recipe)}
     default_samples.update(("namespace window", "HTTPServer ParseResponse", "f(a,...rest)", "Vec<T>::new()"))
-    advances = {"=>": 2, "->>": 2, "<<-": 2, "<->": 2, "<=>": 2, "===": 2, "!==": 2,
-                "<=": 1, ">=": 1, "...rest": 6}
-    toggles = [
-        ("ss04", "IOI", lambda name: ".texture." in name),
-        (OPERATORS, "a=>b::obj?.field", lambda name: name == "equal_greater.liga"),
-    ]
+    toggles = [("ss04", "IOI", lambda name: ".texture." in name)]
     if "ss07" in tags:
         toggles.append(("ss07", "([x])", lambda name: name.endswith(".hairline")))
 
@@ -164,12 +187,12 @@ def check_code(source, candidate):
         baseline.set_variations(location)
         engine.set_variations(location)
         cell = shape(engine, " ", {})[0][2]
-        assert shape(engine, "->>|", {})[:1] == [[ARROWS["->>"], 0, 2 * cell, 0, 0, 0]]
         source_glyphs = original.getGlyphSet(location=location)
         glyphs = review.getGlyphSet(location=location)
         check_two_cell_operators(engine, cell, glyphs, location)
         check_positioned_syntax(engine, cell, source_glyphs, glyphs, syntax, location, "ss07" in tags)
         check_colon_equal(engine, cell, source_glyphs, glyphs, syntax[":="], location)
+        check_operator_widths(baseline, engine, cell, location)
         check_nested_closers(baseline, engine, cell, {}, location)
         if "ss07" in tags:
             check_nested_closers(baseline, engine, cell, {"ss07": True}, location)
@@ -178,17 +201,13 @@ def check_code(source, candidate):
             if not any(token in text for token in ("::", *RELAXED_OPERATORS)) and not any(
                 row[0] in retired for row in expected
             ):
-                assert shape(engine, text, {}) == expected, (location, text)
+                assert shape(engine, text, {COMPACTION: True}) == expected, (location, text)
         for tag, sample, has_style in toggles:
             for calt, flip, kern in product((False, True), repeat=3):
                 settings = {"calt": calt, tag: flip, "kern": kern}
                 rows = shape(engine, sample, settings)
                 assert any(has_style(row[0]) for row in rows) == (calt != flip), (location, settings, rows)
                 assert all(not row[0].startswith(TEMP_GLYPH_PREFIX) for row in rows), (location, settings, rows)
-        for calt, kern in product((False, True), repeat=2):
-            for text, count in advances.items():
-                rows = shape(engine, text, {"calt": calt, OPERATORS: not calt, "kern": kern})
-                assert sum(row[2] for row in rows) == count * cell, (location, calt, kern, text, rows)
         for calt in (False, True):
             text = "namespace window"
             spaced = shape(engine, text, {"calt": calt, "kern": True})

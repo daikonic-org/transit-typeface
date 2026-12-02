@@ -8,11 +8,11 @@ from fontTools.otlLib.builder import buildLookup, buildSinglePos, buildSingleSub
 from fontTools.ttLib.tables import otTables
 from fontTools.ttLib.tables._g_l_y_f import Glyph
 
-from code_compact_build import SCOPE
+from code_compact_build import LOOSE_NAMES, SCOPE
 from code_gpos_lateral import add_positioning_alias, redirect_ligature_inputs, retire_lateral_drawings
 from code_math import ARROWS, BIDIRECTIONAL_ARROWS, COMPARISONS
 from code_outlines import refresh_bounds
-from code_syntax_build import syntax_names
+from code_syntax_build import SPREAD_SUFFIX, syntax_names
 from font_feature_tools import (
     TEMP_GLYPH_PREFIX, add_features, append_glyph, label_stylistic_set, layout_lookup_records, master_locations,
 )
@@ -20,7 +20,7 @@ from italic_returns import raw_outline
 from release_code import share_feature
 
 
-OPERATORS = "ss09"
+COMPACTION = "ss09"
 RELAXED_OPERATORS = ("?.", "!.", "//", "||")
 POSITIONED_SYNTAX = ("..=", "..", ".=", "${", "$[")
 SYNTAX_PARTS = {"period": "period.range", "dollar": "dollar.interpolation"}
@@ -171,8 +171,8 @@ def position_value(locations, offsets):
             entries.append(f"{axes}:{value}")
         return "(" + " ".join(entries) + ")"
 
-    xs, ys = zip(*offsets, strict=True)
-    return f"<{scalar(xs)} {scalar(ys)} 0 0>"
+    xs, ys, advances = zip(*offsets, strict=True)
+    return f"<{scalar(xs)} {scalar(ys)} {scalar(advances)} 0>"
 
 
 def position_syntax_parts(font):
@@ -196,13 +196,13 @@ def position_syntax_parts(font):
                 positions = []
                 for part, target in zip(compound.components, parts, strict=True):
                     _, target_origin = glyphs[target]._getGlyphAndOffset()
-                    positions.append((origin + part.x - cursor - target_origin, part.y))
+                    positions.append((origin + part.x - cursor - target_origin, part.y, 0))
                     cursor += glyphs[target].width
                 if cursor != glyphs[name].width:
                     raise ValueError(f"{name} does not use one cell per input")
                 if token == ".=":
-                    (dot_x, dot_y), (equal_x, equal_y) = positions
-                    positions = [(dot_x + DOT_EQUAL_INSET, dot_y), (equal_x - DOT_EQUAL_INSET, equal_y)]
+                    (dot_x, dot_y, _), (equal_x, equal_y, _) = positions
+                    positions = [(dot_x + DOT_EQUAL_INSET, dot_y, 0), (equal_x - DOT_EQUAL_INSET, equal_y, 0)]
                 offsets.append(positions)
             rules.append("pos " + " ".join(
                 f"{part}' {position_value(locations, offset)}"
@@ -245,7 +245,7 @@ def relax_operator_spacing(font, intrinsic):
     _, locations = master_locations(font)
 
     def placement(amounts):
-        return position_value(locations, ((amount, 0) for amount in amounts))
+        return position_value(locations, ((amount, 0, 0) for amount in amounts))
 
     shifts = [44 * location["wdth"] / 100 for location in locations]
     inward, outward = placement(shifts), placement(-shift for shift in shifts)
@@ -330,30 +330,55 @@ def glyph_state(font, table, gates):
     table.LookupList.LookupCount = len(ordered)
 
 
+def operator_advances(font):
+    """Center existing compact drawings in the full grid when liga is active."""
+    _, locations = master_locations(font)
+    masters = [font.getGlyphSet(location=location) for location in locations]
+    full_width, compact = [], []
+    for token, name in (*ARROWS.items(), *BIDIRECTIONAL_ARROWS.items(), *COMPARISONS.items(), *LOOSE_NAMES.items()):
+        extra = [len(token) * glyphs["space"].width - glyphs[name].width for glyphs in masters]
+        if not any(extra):
+            continue
+        full = position_value(locations, ((otRound(width / 2), 0, width) for width in extra))
+        reduced = position_value(locations, ((-otRound(width / 2), 0, -width) for width in extra))
+        full_width.append(f"pos {name} {full};")
+        compact.append(f"pos {name} {reduced};")
+    return "\n".join(full_width), "\n".join(compact)
+
+
 def route_code(font):
     remove_positioning_aliases(font)
     syntax_positions = position_syntax_parts(font)
     tighten_colon_equal(font)
     table = font["GSUB"].table
     face = features(font, "GSUB")
-    share_feature(font, "GSUB", "calt", OPERATORS)
-    set_lookups(features(font, "GSUB")[OPERATORS], ())
+    spread_inputs = set(face["ss08"].LookupListIndex)
+    share_feature(font, "GSUB", "ss08", COMPACTION)
     gates = {}
     for flip, opt_in in (("ss04", "ss03"), ("ss07", "ss05")):
         if flip in face:
             set_lookups(face[flip], ())
             gates.update(dict.fromkeys(face[opt_in].LookupListIndex, (flip, ("calt", flip, opt_in))))
-    operator_indices = operator_lookups(font, table.LookupList.Lookup, face) - gates.keys()
-    gates.update(dict.fromkeys(operator_indices, (OPERATORS, ("calt", OPERATORS))))
+    operators = operator_lookups(font, table.LookupList.Lookup, face) - gates.keys()
+    set_lookups(face["liga"], set(face["liga"].LookupListIndex) | (operators - spread_inputs))
+    set_lookups(face["calt"], set(face["calt"].LookupListIndex) - operators)
+    set_lookups(face["ss08"], ())
     glyph_state(font, table, gates)
     for tag, label in (("ss04", "Flip texture healing"), ("ss07", "Flip hairlining"),
-                       (OPERATORS, "Flip operator shaping")):
+                       (COMPACTION, "Self-aligning ligatures")):
         if tag in features(font, "GSUB"):
             label_stylistic_set(font, tag, label)
 
     pos = features(font, "GPOS")
     intrinsic = set(pos["ss08"].LookupListIndex)
-    share_feature(font, "GPOS", "ss08", OPERATORS)
+    # The spread lookups are the only advance reductions in this group.
+    position_lookups = font["GPOS"].table.LookupList.Lookup
+    spread = {index for index in intrinsic
+              if any(name.startswith("period" + SPREAD_SUFFIX) for name in first_glyphs(position_lookups[index]))}
+    for tag, indices in ((COMPACTION, spread), ("liga", intrinsic - spread)):
+        share_feature(font, "GPOS", "ss08", tag)
+        set_lookups(features(font, "GPOS")[tag], indices)
+    set_lookups(pos["ss08"], ())
     # These positions are part of the lifetime drawing. Optical fitting
     # belongs to kern.
     keep_contextual = {index for index in pos["calt"].LookupListIndex
@@ -367,20 +392,23 @@ def route_code(font):
     if "ss05" in pos:
         share_feature(font, "GPOS", "ss05", "ss07")
         keep_contextual.update(pos["ss05"].LookupListIndex)
-    set_lookups(pos["calt"], keep_contextual | intrinsic)
+    set_lookups(pos["calt"], keep_contextual)
     set_lookups(pos["kern"], optical)
     # Logic uses the same optional delimiter fitting as the rest of Code.
     if "ss02" in pos:
         set_lookups(pos["ss02"], set(pos["ss02"].LookupListIndex) - optical)
+    relax_operator_spacing(font, intrinsic)
+    full_width, compact_width = operator_advances(font)
     add_features(font, f"""
         {LANGUAGES}
-        lookup PositionSyntaxParts {{
+        feature liga {{
             {syntax_positions}
-        }} PositionSyntaxParts;
-        feature calt {{ lookup PositionSyntaxParts; }} calt;
-        feature {OPERATORS} {{ lookup PositionSyntaxParts; }} {OPERATORS};
+            {full_width}
+        }} liga;
+        feature {COMPACTION} {{
+            {compact_width}
+        }} {COMPACTION};
     """, variable=True)
-    relax_operator_spacing(font, intrinsic)
 
 
 def route_features(font, family):
