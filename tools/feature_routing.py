@@ -537,11 +537,6 @@ def route_code(font, *, extended_operators=False):
     """)
     gates.update(dict.fromkeys(features(font, "GSUB")[COMPACTION].LookupListIndex,
                                (COMPACTION, ("calt", COMPACTION), "liga")))
-    glyph_state(font, table, gates)
-    for tag, label in (("ss04", "Flip texture healing"), ("ss07", "Flip hairlining"),
-                       (COMPACTION, "Self-aligning ligatures")):
-        if tag in features(font, "GSUB"):
-            label_stylistic_set(font, tag, label)
 
     pos = features(font, "GPOS")
     intrinsic = set(pos["ss08"].LookupListIndex)
@@ -583,17 +578,23 @@ def route_code(font, *, extended_operators=False):
             {spaced_positions}
         }} liga;
     """, variable=True)
-    route_code_variants(font)
-    obsolete = {"ss02", "ss03", "ss05", "ss06", "ss08"}
-    for tag in ("GSUB", "GPOS"):
-        font[tag].subset_feature_tags(features(font, tag).keys() - obsolete)
-        font[tag].prune_lookups()
     if extended_operators:
         from code_fractions import build_code_fractions
         from code_unicode_operators import build_unicode_operators
 
         build_unicode_operators(font)
-        build_code_fractions(font)
+        mixed_fractions = build_code_fractions(font)
+        gates.update(dict.fromkeys(mixed_fractions, (COMPACTION, ("calt", COMPACTION))))
+    glyph_state(font, table, gates)
+    for tag, label in (("ss04", "Flip texture healing"), ("ss07", "Flip hairlining"),
+                       (COMPACTION, "Self-aligning ligatures")):
+        if tag in features(font, "GSUB"):
+            label_stylistic_set(font, tag, label)
+    route_code_variants(font)
+    obsolete = {"ss02", "ss03", "ss05", "ss06", "ss08"}
+    for tag in ("GSUB", "GPOS"):
+        font[tag].subset_feature_tags(features(font, tag).keys() - obsolete)
+        font[tag].prune_lookups()
 
 
 def route_features(font, family):

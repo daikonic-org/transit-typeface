@@ -5,10 +5,11 @@ from unicodedata import normalize
 
 from fontTools.misc.roundTools import otRound
 
-from code_math import fit_box, translated
+from code_gpos_lateral import add_positioning_alias
+from code_math import translated
 from code_outlines import polygon
 from code_unicode_operators import encode_operators, install_operator_masters
-from font_feature_tools import add_features
+from font_feature_tools import TEMP_GLYPH_PREFIX, add_features
 from italic_returns import raw_outline
 from system_italic import designspace
 
@@ -19,9 +20,9 @@ SUBSCRIPT = "₀₁₂₃₄₅₆₇₈₉"
 FRACTION_SLASH = "⁄"
 VULGAR = {char: normalize("NFKD", char).split(FRACTION_SLASH) for char in "¼½¾⅐⅑⅒⅓⅔⅕⅖⅗⅘⅙⅚⅛⅜⅝⅞↉"}
 ENCODED = {FRACTION_SLASH: "fraction", "‰": "perthousand", **{char: f"uni{ord(char):04X}" for char in VULGAR}}
-PERMILLE_RING = "perthousand.ring"
-NUMERAL_ADVANCE = .66
-SLASH_ADVANCE = .40
+PERMILLE_RING_SCALE = .57
+MIXED_WHOLE_PREFIX = f"{TEMP_GLYPH_PREFIX}mixedFraction."
+FITTED_SLASH = f"{TEMP_GLYPH_PREFIX}fraction.fitted"
 
 
 def fraction_slash(glyphs, cell, height, miniature_zero):
@@ -54,22 +55,15 @@ def fit_miniatures(glyphs, names, center, cell):
 
 
 def permille(glyphs, cell):
-    outer, counter = sorted(raw_outline(glyphs, "percent.ring").contours, key=lambda path: -path.area)
-    lo, bottom, hi, top = outer.bounds
-    inner_lo, inner_bottom, inner_hi, inner_top = counter.bounds
-    width = .275 * cell
-    height = width * (top - bottom) / (hi - lo)
-    ring = fit_box(outer, width, height, 0, 0)
-    counter_width = max(width * .36, width - ((hi - lo) - (inner_hi - inner_lo)))
-    counter_height = max(height * .36, height - ((top - bottom) - (inner_top - inner_bottom)))
-    ring.addPath(fit_box(counter, counter_width, counter_height, 0, 0))
     percent, origin = glyphs["percent"]._getGlyphAndOffset()
     upper, lower, slash = percent.components
-    parts = (
-        translated(PERMILLE_RING, .21 * cell, upper.y), translated(PERMILLE_RING, .49 * cell, lower.y),
-        translated(PERMILLE_RING, .81 * cell, lower.y), translated(slash.glyphName, origin + slash.x, slash.y),
+    scale = PERMILLE_RING_SCALE
+    return (
+        (upper.glyphName, (scale, 0, 0, scale, otRound(.21 * cell), upper.y)),
+        (lower.glyphName, (-scale, 0, 0, -scale, otRound(.49 * cell), lower.y)),
+        (lower.glyphName, (-scale, 0, 0, -scale, otRound(.81 * cell), lower.y)),
+        translated(slash.glyphName, origin + slash.x, slash.y),
     )
-    return ring, parts
 
 
 def fraction_master(glyphs, cmap, height):
@@ -77,9 +71,8 @@ def fraction_master(glyphs, cmap, height):
     upper = {digit: cmap[ord(char)] for digit, char in zip(DIGITS, SUPERSCRIPT, strict=True)}
     lower = {digit: cmap[ord(char)] for digit, char in zip(DIGITS, SUBSCRIPT, strict=True)}
     slash = fraction_slash(glyphs, cell, height, upper["0"])
-    ring, permille_parts = permille(glyphs, cell)
-    outlines = {ENCODED[FRACTION_SLASH]: slash, PERMILLE_RING: ring}
-    components = {ENCODED["‰"]: permille_parts}
+    outlines = {ENCODED[FRACTION_SLASH]: slash}
+    components = {ENCODED["‰"]: permille(glyphs, cell)}
     rise = height - raw_outline(glyphs, upper["1"]).bounds[3]
     lift = -raw_outline(glyphs, lower["1"]).bounds[1]
     for digit in DIGITS:
@@ -94,7 +87,7 @@ def fraction_master(glyphs, cmap, height):
 
 
 def build_code_fractions(font):
-    from feature_routing import position_value
+    from feature_routing import COMPACTION, features, position_value
 
     locations, model, default = designspace(font)
     cmap = font.getBestCmap()
@@ -103,28 +96,49 @@ def build_code_fractions(font):
     install_operator_masters(font, [fraction_master(glyphs, cmap, height) for glyphs in masters], model, default)
     encode_operators(font, ENCODED)
 
-    ordinary = " ".join(cmap[ord(char)] for char in DIGITS)
-    numerator = " ".join(name + ".numr" for name in ordinary.split())
-    denominator = " ".join(name + ".dnom" for name in ordinary.split())
+    digits = [cmap[ord(char)] for char in DIGITS]
+    ordinary = " ".join(digits)
+    numerator = " ".join(name + ".numr" for name in digits)
+    denominator = " ".join(name + ".dnom" for name in digits)
+    vulgar = " ".join(ENCODED[char] for char in VULGAR)
     slash = ENCODED[FRACTION_SLASH]
+    cells = [otRound(glyphs["space"].width) for glyphs in masters]
+    shoulder = cells[default] // 4
+    # The slash adds back exactly what the two neighboring digits give up.
+    # Keeping all three adjustments integral keeps the sum exact as the cell varies.
+    fitted_advance = 2 * shoulder
+    add_positioning_alias(font, FITTED_SLASH, slash, advance=fitted_advance)
+    numeral_fit = f"<{otRound(-shoulder / 2)} 0 {-shoulder} 0>"
+    slash_fit = position_value(locations, (((fitted_advance - cell) / 2, 0, 0) for cell in cells))
 
-    def compact(ratio):
-        advances = [(ratio - 1) * glyphs["space"].width for glyphs in masters]
-        return position_value(locations, ((advance / 2, 0, advance) for advance in advances))
-
+    # WebKit may restore a space's nominal width. Borrow the same advance
+    # from the preceding digit instead, leaving both outlines in place.
+    mixed_whole = [MIXED_WHOLE_PREFIX + name for name in digits]
+    for alias, name in zip(mixed_whole, digits, strict=True):
+        add_positioning_alias(font, alias, name, advance=0)
+    existing = set(features(font, "GSUB")[COMPACTION].LookupListIndex)
     add_features(font, f"""
         languagesystem DFLT dflt;
         languagesystem latn dflt;
         @FractionDigits = [{ordinary}];
         @Numerators = [{numerator}];
         @Denominators = [{denominator}];
+        @VulgarFractions = [{vulgar}];
+        @MixedWholeDigits = [{' '.join(mixed_whole)}];
         feature frac {{
-            sub @FractionDigits slash' @FractionDigits by {slash};
-            rsub @FractionDigits' [{slash} @Numerators] by @Numerators;
-            sub [{slash} @Denominators] @FractionDigits' by @Denominators;
-            pos [@Numerators @Denominators] {compact(NUMERAL_ADVANCE)};
-            pos @Numerators {slash}' {compact(SLASH_ADVANCE)} @Denominators;
+            sub @FractionDigits [slash {slash}]' @FractionDigits by {FITTED_SLASH};
+            rsub @FractionDigits' [{FITTED_SLASH} @Numerators] by @Numerators;
+            sub [{FITTED_SLASH} @Denominators] @FractionDigits' by @Denominators;
+            pos @Numerators' {numeral_fit} {FITTED_SLASH} @Denominators;
+            pos {FITTED_SLASH} {slash_fit};
+            pos @Numerators {FITTED_SLASH} @Denominators' {numeral_fit};
         }} frac;
         feature numr {{ sub @FractionDigits by @Numerators; }} numr;
         feature dnom {{ sub @FractionDigits by @Denominators; }} dnom;
+        feature {COMPACTION} {{
+            lookup MixedFractionSeparator {{
+                sub @FractionDigits' space [@VulgarFractions @Numerators] by @MixedWholeDigits;
+            }} MixedFractionSeparator;
+        }} {COMPACTION};
     """, variable=True)
+    return set(features(font, "GSUB")[COMPACTION].LookupListIndex) - existing

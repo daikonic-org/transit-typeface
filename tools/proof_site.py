@@ -53,7 +53,8 @@ List<*>    A<$>    Vec<Vec<Vec<T>>>    map(|| x)
 ↞ ↠    x ≡ y    x ≢ y    x ≔ f y
 f ∷ a → b    P ⊢ Q    P ⊨ Q    ◇p    □p
 
-1/2    12/345    123/456    2 3/8
+1/2    12/345    123/456
+2 ⅜    2⅜    12 ½    2 3/8
 ¼ ½ ¾ ⅓ ⅔ ⅛ ⅜ ⅝ ⅞ ⅒    14%    14‰"""
 
 # CSS and the Latin shaping engines used by the supported editors enable these by default.

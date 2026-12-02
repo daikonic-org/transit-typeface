@@ -16,7 +16,7 @@ from code_extended_operators import (
     HASKELL_GREATER, PIPES, PIPE_BAR, PIPE_LEFT, PIPE_RIGHT, SINGLE_PIPES, WRAPPED,
     compact_ink_limit, compactable_drawings, extended_names,
 )
-from code_fractions import ENCODED as FRACTION_SYMBOLS, NUMERAL_ADVANCE, SLASH_ADVANCE
+from code_fractions import ENCODED as FRACTION_SYMBOLS, FITTED_SLASH, MIXED_WHOLE_PREFIX, PERMILLE_RING_SCALE
 from code_gpos_compaction import carets_at
 from code_math import ARROWS, BIDIRECTIONAL_ARROWS, COMPARISONS
 from code_syntax_build import syntax_names
@@ -382,6 +382,13 @@ def check_fractions(engine, cell, font, glyphs, location):
         parts = [raw_outline(glyphs, donor).transform(*matrix)
                  for donor, matrix in (component.getComponentInfo() for component in getattr(drawing, "components", ()))]
         assert not any(overlaps(first, second) for first, second in combinations(parts, 2)), (location, char)
+        if char == "‰":
+            percent, _ = glyphs["percent"]._getGlyphAndOffset()
+            upper, lower, slash = (component.glyphName for component in percent.components)
+            assert [part.glyphName for part in drawing.components] == [upper, lower, lower, slash]
+            for part in drawing.components[:3]:
+                _, (xx, xy, yx, yy, _, _) = part.getComponentInfo()
+                assert xx == yy and xy == yx == 0 and abs(abs(xx) - PERMILLE_RING_SCALE) < .0001
 
     for numerator, denominator in (("1", "2"), ("12", "345"), ("1234567890", "9876543210"), ("1", "10")):
         text = numerator + "/" + denominator
@@ -390,16 +397,33 @@ def check_fractions(engine, cell, font, glyphs, location):
         assert all(row[2] == cell for row in plain), (location, text, plain)
         for slash in ("/", "⁄"):
             rows = shape(engine, numerator + slash + denominator, {"frac": True})
-            expected = ([cmap[ord(char)] + ".numr" for char in numerator] + [FRACTION_SYMBOLS["⁄"]]
+            expected = ([cmap[ord(char)] + ".numr" for char in numerator] + [FITTED_SLASH]
                         + [cmap[ord(char)] + ".dnom" for char in denominator])
             assert [row[0] for row in rows] == expected, (location, text, rows)
             assert [row[1] for row in rows] == list(range(len(text))), (location, text, rows)
-            for name, _, advance, *_ in rows:
-                ratio = SLASH_ADVANCE if name == FRACTION_SYMBOLS["⁄"] else NUMERAL_ADVANCE
-                assert abs(advance - cell * ratio) <= 1, (location, text, name, advance)
+            assert sum(row[2] for row in rows) == cell * (len(text) - 1), (location, text, rows)
+            cuts = [cell - row[2] for row in rows]
+            idx = len(numerator)
+            assert all(cut > 0 for cut in cuts[idx - 1:idx + 2]), (location, text, rows)
+            assert not any(cuts[:idx - 1] + cuts[idx + 2:]), (location, text, rows)
     for tag in ("numr", "dnom"):
         glyph, = shape(engine, "1", {tag: True})
         assert glyph[0].endswith("." + tag) and glyph[2] == cell, (location, tag, glyph)
+    for text, frac, matches in (("2 ⅜", False, True), ("2⅜", False, False), ("12 ½", True, True),
+                                ("2 3/8", True, True),
+                                ("2 3⁄8", True, True), ("2 3/8", False, False),
+                                ("2  ⅜", True, False), ("2\u00a0⅜", True, False), ("a ⅜", True, False),
+                                ("½ ⅜", True, False)):
+        for calt, flip, liga in product((False, True), repeat=3):
+            flags = {"frac": frac, "calt": calt, COMPACTION: flip, "liga": liga}
+            rows = shape(engine, text + "Z", flags)
+            expected = matches and calt != flip
+            reference = shape(engine, text + "Z", flags | {COMPACTION: calt})
+            assert [row[1] for row in rows] == list(range(len(text) + 1)), (location, text, rows)
+            assert sum(row[2] for row in reference) - sum(row[2] for row in rows) == cell * expected
+            assert sum(row[0].startswith(MIXED_WHOLE_PREFIX) and row[2] == 0 for row in rows) == expected, (
+                flags, text, rows,
+            )
 
 
 def check_code(source, candidate):

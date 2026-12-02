@@ -167,10 +167,13 @@ def retire_lateral_drawings(font, replaced_names, *, layout_closure=True, keep=(
     assert removed.isdisjoint(font.getGlyphOrder())
 
 
-def add_positioning_alias(font, alias, donor):
+def add_positioning_alias(font, alias, donor, *, advance=None):
     pen = TTGlyphPen(font.getGlyphSet())
     pen.addComponent(donor, (1, 0, 0, 1, 0, 0))
-    append_glyph(font, alias, pen.glyph(), [], font["hmtx"][donor][0], metric_source=donor)
+    if advance is None:
+        append_glyph(font, alias, pen.glyph(), [], font["hmtx"][donor][0], metric_source=donor)
+    else:
+        append_glyph(font, alias, pen.glyph(), [], advance)
 
 
 def add_lateral_positioning(font, recipe, feature):
