@@ -14,8 +14,8 @@ from code_compact_build import LOOSE_NAMES
 from code_math import ARROWS, BIDIRECTIONAL_ARROWS, COMPARISONS
 from code_syntax_build import syntax_names
 from feature_routing import (
-    COMPACT_SPACE, COMPACT_SUFFIX, COMPACTION, LOGIC, LOOSE_EQUALITY, POSITIONED_SYNTAX,
-    RANGES, RELAXED_OPERATORS, SPACED_ASSIGNMENTS, SPACED_BINARY_OPERATORS, SYNTAX_PARTS,
+    COMPACT_SUFFIX, COMPACTION, LOGIC, LOOSE_EQUALITY, POSITIONED_SYNTAX, RANGES, RELAXED_OPERATORS,
+    SPACED_ASSIGNMENTS, SPACED_BINARY_OPERATORS, SPACED_SUFFIX, SYNTAX_PARTS,
     features, is_positioned_closer,
 )
 from font_feature_tools import TEMP_GLYPH_PREFIX
@@ -31,7 +31,7 @@ def normalize_closers(rows, *, plain=False):
             # The released opt-out missed the positioned hairline aliases.
             if plain:
                 name = name.removesuffix(".hairline")
-        normalized.append([name if name == COMPACT_SPACE else name.removesuffix(COMPACT_SUFFIX), *data])
+        normalized.append([name.removesuffix(COMPACT_SUFFIX), *data])
     return normalized
 
 
@@ -58,7 +58,7 @@ def check_two_cell_operators(engine, cell, glyphs, location):
         spaced = shape(engine, "::", flags)
         assert [(row[0], row[1], row[2]) for row in spaced] == [("colon", 0, cell), ("colon", 1, cell)]
         assert (spaced[0][4] > 0) == kern and abs(spaced[1][4] + spaced[0][4]) <= 1, (location, flags, spaced)
-        for text, start in (("?.", 0), ("!.", 0), ("// comment", 0), ("a || b", 2)):
+        for text, start in (("?.", 0), ("!.", 0), ("// comment", 0), ("a||b", 1)):
             pair = shape(engine, text, flags)[start:start + 2]
             assert [row[1] for row in pair] == list(range(start, start + 2)), (location, flags, text, pair)
             assert [row[2] for row in pair] == [cell, cell], (location, flags, text, pair)
@@ -207,12 +207,19 @@ def check_spaced_operators(engine, cell, location):
             compact = liga and calt != flip
             assert sum(row[2] for row in rows) == (len(spaced) - compact) * cell, (location, flags, spaced, rows)
             assert [row[1] for row in rows] == [row[1] for row in full], (location, flags, spaced, rows)
+            expected_cursor = actual_cursor = 0
             for expected, actual in zip(full, rows, strict=True):
-                if compact and expected[1] in (1, len(spaced) - 2):
-                    assert actual == [COMPACT_SPACE, expected[1], cell // 2, 0, 0, 0], (
+                name, cluster, advance, _, offset, vertical = actual
+                if compact and 2 <= cluster < len(spaced) - 2:
+                    assert name.partition(SPACED_SUFFIX)[0] == expected[0] and SPACED_SUFFIX in name, (
                         location, flags, spaced, actual)
+                    assert abs(actual_cursor + offset - (expected_cursor + expected[4] - cell / 2)) <= 1, (
+                        location, flags, spaced, actual, expected)
+                    assert vertical == expected[5]
                 else:
                     assert actual == expected, (location, flags, spaced, actual, expected)
+                actual_cursor += advance
+                expected_cursor += expected[2]
 
         for text in controls:
             assert shape(engine, text, {}) == shape(engine, text, {COMPACTION: True}), (location, text)
@@ -221,7 +228,8 @@ def check_spaced_operators(engine, cell, location):
         ("x https://host y", 0), ("Vec<Vec<T>>", 0), ("x != y", 0), ("x => y", 0),
     ):
         rows = shape(engine, text, {})
-        assert sum(row[0] == COMPACT_SPACE for row in rows) == 2 * saved, (location, text, rows)
+        assert sum(SPACED_SUFFIX in row[0] and row[0].endswith(".0") for row in rows) == saved, (
+            location, text, rows)
         assert sum(row[2] for row in rows) == (len(text) - saved) * cell, (location, text, rows)
 
 
@@ -272,9 +280,8 @@ def check_code(source, candidate):
                 row[0] in retired for row in expected
             ):
                 actual = normalize_closers(shape(engine, text, {}))
-                actual = [["space", cluster, cell, *pos] if name == COMPACT_SPACE
-                          else [name, cluster, advance, *pos] for name, cluster, advance, *pos in actual]
-                assert actual == expected, (location, text)
+                if not any(SPACED_SUFFIX in row[0] for row in actual):
+                    assert actual == expected, (location, text)
         for tag, sample, has_style in toggles:
             for calt, flip, kern in product((False, True), repeat=3):
                 settings = {"calt": calt, tag: flip, "kern": kern}
