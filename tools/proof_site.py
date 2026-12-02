@@ -15,48 +15,58 @@ from release_metadata import stamp_release
 
 
 TOOLS = Path(__file__).resolve().parent
-EXAMPLES = {
-    "sans": "Wayfinding\nG H K W X a q g  ai li  fi fl  QU  ← →",
-    "system": "Legend\nfi fl    111   248   888\nWag  ← →",
-    "code": "fn trim_width<'a>(input: &'a str) -> Vec<&'a str> {\n"
-            "    input.split_whitespace().collect::<Vec<_>>()\n}"
-            "\n\nexit  hexit  window  windows  sweep"
-            "\nstring  other  last  clash  fall  staffing"
-            "\nimi  imx  xmi  xmx  iwi  .w.  minimum"
-            "\n\nHTTPServer  ParseResponse  Read  Key  Index  fileI"
-            "\nFMF  JWF  WiW  MMM  WWW"
-            "\nDAIKONIC  IOI  KON  NOON  ItemID"
-            "\nobj?.field  ref!.value"
-            "\n\nVec<>T  a <> b  Vec<Vec<>>  f((x))"
-            "\n([{x}])  [[...items]]  f(x,...rest)  f(x, ...rest)"
-            "\n->  <-  <->  =>  <=>  ==  !=  ===  !=="
-            "\n<>  []  [<>]  !p  ff  tt  ll",
+SAMPLE_SCENARIOS = {
+    "sans": (
+        ("wayfinding", "Wayfinding", "Northbound platform →\nMarket Street · Exit 2\n← Tickets and information"),
+        ("headlines", "Headlines", "RUNE STUDIO\nA Field Guide to the City\nThe Long Way Home"),
+        ("editorial", "Editorial text", "At first light, the market opens onto the square. "
+         "By noon the cafés are full, and the quickest way across town is still on foot."),
+        ("alternates", "Ligatures and alternates", "rail link · mail line · office floor\nQUAY · quiet · wagon\nG H K W X a g q"),
+    ),
+    "system": (
+        ("controls", "Interface controls", "Context Menu\nOpen in New Window\nRename…\nMove to Trash"),
+        ("dashboard", "Dashboard and tabular figures", "Departures\n08:11    111\n12:48    248\n18:00    888"),
+        ("settings", "Settings and helper text", "Display\nText size · 14 px\n"
+         "Adjust the size of labels and messages throughout the app."),
+        ("notifications", "Notifications", "Upload complete\n3 files are ready to share.\nOpen folder"),
+    ),
+    "code": (
+        ("rust", "Rust", "fn trim_width<'a>(input: &'a str) -> Vec<&'a str> {\n"
+         "    input.split_whitespace().collect::<Vec<_>>()\n}"),
+        ("typescript", "TypeScript", "function first<T>(items: readonly T[]): T | undefined {\n"
+         "    const [head, ...rest] = items;\n    return head ?? rest.at(0);\n}\n"
+         'const title = entry?.name ?? "Untitled";'),
+        ("operators", "Operators and assignments", "a -> b   a ->> b   a => b   a <-> b\n"
+         "x == y   x === y   x != y   x !== y   x <= y   x >= y\n"
+         "x := y   x .= y   x ??= y   x && y   x || y\n"
+         "n << 2   n >> 2   n<<2   n>>2\n1..5   1..=5   1 ..= 5"),
+        ("delimiters", "Generics and delimiters", "Vec<>T   a <> b   Vec<Vec<T>>   Vec::<T>::new()\n"
+         "Foo<Bar<Baz<T>>>=x   fn trim_width<'a>(input: &'a str)\n"
+         "([{x}])   [[...items]]   f(x,...rest)   f(x, ...rest)\n"
+         "path::value   ${name}   $[index]   map(|x| x)"),
+        ("identifiers", "Identifiers and texture healing", "exit  hexit  window  windows  sweep\n"
+         "string  other  last  clash  staffing\nimi  imx  xmi  xmx  iwi  .w.  minimum\n"
+         "HTTPServer  ParseResponse  Read  Key  Index  fileI\nFMF  JWF  WiW  MMM  WWW\n"
+         "DAIKONIC  IOI  KON  NOON  ItemID\nobj?.field  ref!.value"),
+        ("logic", "Logic and symbol shortcuts", "!p   !q   p != q   p !== q\n<>   []   [<>]   <[]>\n"
+         "∀x   ∃y   ¬p\n\\forall   \\exists   \\not   \\box   \\diamond"),
+    ),
 }
-EXTENDED_OPERATOR_EXAMPLE = """n << 2     n >> 2
-n<<2
-n>>2
-n <<= 2    n >>= 2    n >>> 2    n >>>= 2
-x &&= y    x ||= y    x ??= y
-Foo<Bar<Baz<T>>>=x
-n<<=2      n>>=2      n>>>2      n>>>=2
-
-length <$> Just "abc"
-(,) <$> ma <*> mb
-parseA <|> parseB
-ma <&> f    k =<< ma    f >=> g
-
-value |> normalize    f <| value
-value|>normalize      f<|value
-(x, y) ||> f          f <|| (x, y)
-(x, y, z) |||> f      f <||| (x, y, z)
-List<*>    A<$>    Vec<Vec<Vec<T>>>    map(|| x)
-
-↞ ↠    x ≡ y    x ≢ y    x ≔ f y
-f ∷ a → b    P ⊢ Q    P ⊨ Q    ◇p    □p
-
-1/2    12/345    123/345    123/456
-2 ⅜    2⅜    12 ½    2 3/8
-¼ ½ ¾ ⅓ ⅔ ⅛ ⅜ ⅝ ⅞ ⅒    14%    14‰"""
+OPERATOR_SCENARIOS = (
+    ("assignments", "Compound assignments", "x &&= y    x ||= y    x ??= y\n"
+     "n <<= 2    n >>= 2    n >>> 2    n >>>= 2\nx&&=y      n<<=2      n>>=2      n>>>=2"),
+    ("haskell", "Haskell operators", 'length <$> Just "abc"\n(,) <$> ma <*> mb\n'
+     "parseA <|> parseB\nma <&> f    k =<< ma    f >=> g"),
+    ("fsharp", "F# pipelines", "value |> normalize    f <| value\nvalue|>normalize      f<|value\n"
+     "(x, y) ||> f          f <|| (x, y)\n(x, y, z) |||> f      f <||| (x, y, z)"),
+    ("fractions", "Fractions and Unicode symbols", "2 ⅜    2⅜    12 ½    2 3/8\n"
+     "1/2    12/345    123/345    123/456\n¼ ½ ¾ ⅓ ⅔ ⅛ ⅜ ⅝ ⅞ ⅒    14%    14‰\n"
+     "↞ ↠    x ≡ y    x ≢ y    x ≔ f y\nf ∷ a → b    P ⊢ Q    P ⊨ Q    ◇p    □p"),
+)
+SAMPLE_PICKER = """      <div class="control sample-scenario" hidden>
+        <label for="sample-scenario">Scenario</label>
+        <select id="sample-scenario"></select>
+      </div>"""
 
 # CSS and the Latin shaping engines used by the supported editors enable these by default.
 DEFAULT_FEATURES = {"calt", "ccmp", "clig", "kern", "liga", "locl", "mark", "mkmk", "rlig", "rvrn"}
@@ -137,12 +147,15 @@ def build_site(output, *, include_current_code=False, feature_review=False, rela
     for key, config in families.items():
         upright = ROOT / config["font"]
         italic = upright.with_name(config["stem"] + "-Italic-VF.ttf")
+        operator_review = key == "code" and extended_operators
+        settings = RECIPE["typography"][key]
+        scenarios = SAMPLE_SCENARIOS[key]
+        if operator_review or (key == "code" and settings.get("extended_operators")):
+            scenarios += OPERATOR_SCENARIOS
+        samples = [{"id": name, "label": label, "text": text} for name, label, text in scenarios]
         for variant, source in (("upright", upright), ("italic", italic)):
             directory = output / key / variant
             directory.mkdir(parents=True, exist_ok=True)
-            operator_review = key == "code" and extended_operators
-            settings = RECIPE["typography"][key]
-            operator_samples = operator_review or (key == "code" and settings.get("extended_operators"))
             origin = ROOT / settings["feature_source"] / source.name if operator_review else source
             with TTFont(origin, recalcTimestamp=False) as font:
                 if feature_review and key in {"sans", "code"}:
@@ -165,19 +178,8 @@ def build_site(output, *, include_current_code=False, feature_review=False, rela
                 "groups": groups,
                 "comparison": comparison,
                 "features": features,
-                "example": (EXTENDED_OPERATOR_EXAMPLE + "\n\n" if operator_samples else "")
-                + EXAMPLES[key] + (
-                    "\n\npath::value  Vec::<T>  let x = a || b  // comment"
-                    "\n1..5|   1..=5|   1 ..= 5|"
-                    "\nx ?? y|   x ??= y|   x ?= y|   x && y|   x || y|   x << y|   x >> y|"
-                    "\nx??y   x??=y   x?=y   x&&y"
-                    "\nn<<2"
-                    "\nn>>2   Vec<Vec<T>>"
-                    "\n${name}  $[index]"
-                    "\nx .= y|   x := y|   x:=y|   x  :=  y|"
-                    "\n->>|  <<-|  ==|  ===|  <=|  >=|"
-                    if key == "code" and (feature_review or RECIPE["typography"][key].get("feature_source")) else ""
-                ),
+                "samples": samples,
+                "example": samples[0]["text"],
                 "reviewFont": f"review-fonts/{source.name}" if feature_review and key in {"sans", "code"} else None,
             }, separators=(",", ":")) + "\n")
     choices = []
@@ -204,7 +206,8 @@ def build_site(output, *, include_current_code=False, feature_review=False, rela
     (output / "index.html").write_text(template.substitute(
         choices="".join(choices), version=escape(RECIPE["version"]), tag=escape(RECIPE["tag"]),
         proof_link=proof_link,
-        **viewer_sections(proof_controls=(TOOLS / "proof_site_controls.html").read_text().rstrip()),
+        **viewer_sections(sample_picker=SAMPLE_PICKER,
+                          proof_controls=(TOOLS / "proof_site_controls.html").read_text().rstrip()),
     ))
 
 

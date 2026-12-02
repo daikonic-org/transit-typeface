@@ -331,11 +331,11 @@ def json_for_script(value):
     return json.dumps(value).replace("<", "\\u003c")
 
 
-def viewer_sections(sample="Legend", *, proof_controls=""):
+def viewer_sections(sample="Legend", *, sample_picker="", proof_controls=""):
     return {
         "base_style": Template((TEMPLATES / "glyph_proof_base.css").read_text()).substitute(width=WIDTH),
         "sample_controls": Template((TEMPLATES / "glyph_proof_sample.html").read_text().rstrip()).substitute(
-            sample=escape(sample), proof_controls=proof_controls,
+            sample=escape(sample), sample_picker=sample_picker, proof_controls=proof_controls,
         ),
     }
 

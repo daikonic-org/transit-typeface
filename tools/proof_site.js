@@ -2,6 +2,7 @@ const faceFamily = document.querySelector("#proof-family");
 const italicToggle = document.querySelector("#proof-italic");
 const faceStatus = document.querySelector("#face-status");
 const proofSample = document.querySelector("#sample-text");
+const samplePicker = document.querySelector("#sample-scenario");
 const proofMode = document.querySelector("#proof-mode");
 const groupPicker = document.querySelector("#proof-group");
 const glyphPicker = document.querySelector("#proof-glyph");
@@ -24,6 +25,7 @@ const configurationNote = document.querySelector("#configuration-note");
 const reviewFont = document.querySelector("#review-font");
 const copyStatus = document.querySelector("#copy-status");
 const faceCache = new Map();
+const sampleDrafts = new Map();
 const featureOverrides = new Map();
 const configurationPresets = new Map();
 const primaryFeatures = {
@@ -44,10 +46,9 @@ let comparison;
 let activeFace;
 let configurationKey;
 let lastCopied = "";
-let editedSample = false;
+let sampleScenarios = [];
 let selectedFace;
 
-proofSample.addEventListener("input", () => { editedSample = true; });
 if (Array.from(faceFamily.options).some(option => option.value === params.get("family"))) {
   faceFamily.value = params.get("family");
 }
@@ -224,6 +225,24 @@ function updateGlyphs() {
   renderProof();
 }
 
+function reflectSample() {
+  if (samplePicker) {
+    samplePicker.value = sampleScenarios.find(({text}) => text === proofSample.value)?.id ?? "";
+  }
+}
+
+function showSamples(data, family) {
+  sampleScenarios = data.samples ?? [];
+  proofSample.value = sampleDrafts.get(family) ?? sampleScenarios[0]?.text ?? data.example;
+  if (!samplePicker) return;
+
+  const custom = new Option("Custom text", "");
+  custom.disabled = true;
+  samplePicker.replaceChildren(...sampleScenarios.map(({id, label}) => new Option(label, id)), custom);
+  samplePicker.closest(".sample-scenario").hidden = !sampleScenarios.length;
+  reflectSample();
+}
+
 async function selectFace() {
   const family = faceFamily.value;
   const italic = italicToggle.checked;
@@ -242,7 +261,7 @@ async function selectFace() {
     activeFace = {...face, name: data.comparison.family, features: data.features, reviewFont: data.reviewFont};
     reviewFont.hidden = !data.reviewFont;
     if (data.reviewFont) reviewFont.href = data.reviewFont;
-    if (!editedSample) proofSample.value = data.example;
+    showSamples(data, family);
     document.querySelector("#print-face").textContent = data.comparison.family + (italic ? " Italic" : "");
     comparison?.dispose();
     gallery.replaceChildren();
@@ -267,6 +286,17 @@ async function selectFace() {
   }
 }
 
+proofSample.addEventListener("input", () => {
+  sampleDrafts.set(activeFace.family, proofSample.value);
+  reflectSample();
+});
+samplePicker?.addEventListener("change", () => {
+  const preset = sampleScenarios.find(({id}) => id === samplePicker.value);
+  if (!preset) return;
+  proofSample.value = preset.text;
+  proofSample.scrollTop = 0;
+  proofSample.dispatchEvent(new Event("input", {bubbles: true}));
+});
 faceFamily.addEventListener("change", selectFace);
 italicToggle.addEventListener("change", selectFace);
 resetFeatures.addEventListener("click", () => {

@@ -71,6 +71,7 @@ input[type="checkbox"] { accent-color: var(--brand); }
 .sample-group h2 { color: var(--brand); }
 .text-sample { border-color: var(--subtle); }
 .text-sample-label { color: var(--quiet); font-weight: 400; }
+.sample-scenario select { min-width: 0; max-width: 100%; }
 #sample-text { background: var(--raised); }
 .proof-controls { display: grid; gap: 0.55rem; margin-top: 0.75rem; }
 .proof-panel {
