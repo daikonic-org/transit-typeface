@@ -118,7 +118,9 @@ def build_site(output, *, include_current_code=False, feature_review=False, rela
                 "features": features,
                 "example": EXAMPLES[key] + (
                     "\n\npath::value  Vec::<T>  let x = a || b  // comment"
-                    "\n1..5  1..=5  ${name}  $[index]"
+                    "\n1..5|   1..=5|   1 ..= 5|"
+                    "\nx ?? y|   x ??= y|   x && y|   x || y|   x << y|   x >> y|"
+                    "\n${name}  $[index]"
                     "\nx .= y|   x := y|   x:=y|   x  :=  y|"
                     "\n->>|  <<-|  ==|  ===|  <=|  >=|"
                     if feature_review and key == "code" else ""

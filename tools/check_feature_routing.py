@@ -15,7 +15,8 @@ from code_math import ARROWS, BIDIRECTIONAL_ARROWS, COMPARISONS
 from code_syntax_build import syntax_names
 from feature_routing import (
     COMPACT_SPACE, COMPACT_SUFFIX, COMPACTION, LOGIC, LOOSE_EQUALITY, POSITIONED_SYNTAX,
-    RANGES, RELAXED_OPERATORS, SPACED_ASSIGNMENTS, SYNTAX_PARTS, features, is_positioned_closer,
+    RANGES, RELAXED_OPERATORS, SPACED_ASSIGNMENTS, SPACED_BINARY_OPERATORS, SYNTAX_PARTS,
+    features, is_positioned_closer,
 )
 from font_feature_tools import TEMP_GLYPH_PREFIX
 from glyph_proof import inventory
@@ -86,11 +87,7 @@ def check_positioned_syntax(engine, cell, source, review, names, location, hairl
         for liga, calt, flip, hairline_flip in product((False, True), repeat=4):
             flags = {"liga": liga, "calt": calt, COMPACTION: flip, "ss07": hairline_flip}
             rows = shape(engine, token, flags)
-            compact = liga and token == "..=" and calt != flip
-            assert [row[1] for row in rows] == list(range(len(token)))
-            assert sum(row[2] for row in rows) == (2 if compact else len(token)) * cell
-            if not compact:
-                assert all(row[2] == cell for row in rows)
+            assert [row[1:3] for row in rows] == [[i, cell] for i in range(len(token))]
             active = liga
             rails = hairlining and calt != hairline_flip
             name = names[token]
@@ -100,8 +97,7 @@ def check_positioned_syntax(engine, cell, source, review, names, location, hairl
             shifts = []
             for i, (row, part) in enumerate(zip(rows, compound.components, strict=True)):
                 target = SYNTAX_PARTS.get(part.glyphName, part.glyphName) if active else part.glyphName
-                expected = target + COMPACT_SUFFIX if compact else target
-                assert row[0] == expected, (location, token, flags, row, expected)
+                assert row[0] == target, (location, token, flags, row, target)
                 if active:
                     _, offset = review[target]._getGlyphAndOffset()
                     shifts.append(row[4] + offset + i * cell - part.x - origin)
@@ -114,17 +110,7 @@ def check_positioned_syntax(engine, cell, source, review, names, location, hairl
                 assert shifts[0] > 0 and abs(sum(shifts)) <= 1, (location, flags, token, shifts)
                 assert 64 < equal_left - dot_right < 160, (location, flags, token, dot_right, equal_left)
             elif active and token in RANGES:
-                boxes = []
-                cursor = 0
-                for glyph, _, advance, _, dx, _ in rows:
-                    left, _, right, _ = raw_outline(review, glyph).bounds
-                    boxes.append((cursor + dx + left, cursor + dx + right))
-                    cursor += advance
-                gap = cell * (.15 if compact else .39)
-                assert abs(boxes[0][0] + boxes[-1][1] - cursor) <= 2, (location, flags, token, boxes)
-                assert all(abs(right[0] - left[1] - gap) <= 2
-                           for left, right in zip(boxes[:-1], boxes[1:], strict=True)), (
-                               location, flags, token, boxes)
+                check_range_geometry(review, rows, 0.39 * cell, (location, flags, token))
             else:
                 assert all(abs(shift) <= 1 for shift in shifts), (location, flags, token, shifts)
             assert rows == shape(engine, token, flags | {"kern": False}), (location, flags, token)
@@ -182,8 +168,35 @@ def check_operator_widths(baseline, review, cell, location):
                 assert rows == expected, (text, location, flags, rows, expected)
 
 
+def check_range_geometry(glyphs, rows, gap, context):
+    boxes = []
+    cursor = 0
+    for glyph, _, advance, _, dx, _ in rows:
+        left, _, right, _ = raw_outline(glyphs, glyph).bounds
+        boxes.append((cursor + dx + left, cursor + dx + right))
+        cursor += advance
+    assert abs(boxes[0][0] + boxes[-1][1] - cursor) <= 2, (context, boxes)
+    assert all(abs(right[0] - left[1] - gap) <= 2
+               for left, right in zip(boxes[:-1], boxes[1:], strict=True)), (context, boxes)
+
+
+def check_spaced_range(engine, cell, glyphs, location):
+    spaced = "1 ..= 5"
+    for liga, calt, flip in product((False, True), repeat=3):
+        flags = {"liga": liga, "calt": calt, COMPACTION: flip}
+        rows = shape(engine, spaced, flags)
+        compact = liga and calt != flip
+        assert [row[1] for row in rows] == list(range(len(spaced))), (location, flags, rows)
+        assert sum(row[2] for row in rows) == (len(spaced) - compact) * cell, (location, flags, rows)
+        assert rows[1][2] == rows[-2][2] == cell, (location, flags, rows)
+        if liga:
+            check_range_geometry(glyphs, rows[2:5], cell * (0.15 if compact else 0.39), (location, flags, spaced))
+    for control in ("1..=5", "1 ..=5", "1..= 5", "1  ..= 5", "1 ..=  5"):
+        assert shape(engine, control, {}) == shape(engine, control, {COMPACTION: True}), (location, control)
+
+
 def check_spaced_operators(engine, cell, location):
-    for token in (*SPACED_ASSIGNMENTS, *RELAXED_OPERATORS):
+    for token in (*SPACED_ASSIGNMENTS, *RELAXED_OPERATORS, *SPACED_BINARY_OPERATORS):
         spaced = f"x {token} y"
         controls = (f"x{token}y", f"x {token}y", f"x{token} y", f"x  {token} y", f"x {token}  y",
                     f"x\u00a0{token} y", f"x\t{token} y")
@@ -203,7 +216,10 @@ def check_spaced_operators(engine, cell, location):
 
         for text in controls:
             assert shape(engine, text, {}) == shape(engine, text, {COMPACTION: True}), (location, text)
-    for text, saved in (("x := .= y", 1), ("x := y .= z", 2), ("x https://host y", 0)):
+    for text, saved in (
+        ("x := .= y", 1), ("x && ?? y", 1), ("x := y .= z", 2), ("x << y >> z", 2),
+        ("x https://host y", 0), ("Vec<Vec<T>>", 0), ("x != y", 0), ("x => y", 0),
+    ):
         rows = shape(engine, text, {})
         assert sum(row[0] == COMPACT_SPACE for row in rows) == 2 * saved, (location, text, rows)
         assert sum(row[2] for row in rows) == (len(text) - saved) * cell, (location, text, rows)
@@ -246,6 +262,7 @@ def check_code(source, candidate):
         check_colon_equal(engine, cell, source_glyphs, glyphs, syntax[":="], location)
         check_operator_widths(baseline, engine, cell, location)
         check_spaced_operators(engine, cell, location)
+        check_spaced_range(engine, cell, glyphs, location)
         check_nested_closers(baseline, engine, cell, {}, location)
         if "ss07" in tags:
             check_nested_closers(baseline, engine, cell, {"ss07": True}, location)
@@ -255,10 +272,8 @@ def check_code(source, candidate):
                 row[0] in retired for row in expected
             ):
                 actual = normalize_closers(shape(engine, text, {}))
-                if any(f" {token} " in text for token in SPACED_ASSIGNMENTS):
-                    actual = [["space", cluster, cell, *pos] if name == COMPACT_SPACE
-                              else [name, cluster, advance, *pos]
-                              for name, cluster, advance, *pos in actual]
+                actual = [["space", cluster, cell, *pos] if name == COMPACT_SPACE
+                          else [name, cluster, advance, *pos] for name, cluster, advance, *pos in actual]
                 assert actual == expected, (location, text)
         for tag, sample, has_style in toggles:
             for calt, flip, kern in product((False, True), repeat=3):

@@ -30,7 +30,11 @@ LOOSE_EQUALITY = "cv03"
 RELAXED_OPERATORS = ("?.", "!.", "//", "||")
 POSITIONED_SYNTAX = ("..=", "..", ".=", "${", "$[")
 SYNTAX_PARTS = {"period": "period.range", "dollar": "dollar.interpolation"}
-SPACED_ASSIGNMENTS = (".=", ":=")
+SPACED_ASSIGNMENTS = (".=", ":=", "|=")
+SPACED_BINARY_OPERATORS = (
+    "??", "??=", "&&", "<<", ">>", "**", "++", "--", "%%", "+=", "-=", "*=", "/=", "%=", "&=", "^=",
+    "~=", "=~", "!~", "<>", "<|", "|>", "::",
+)
 COMPACT_SPACE = "space.operator.compact"
 RANGES = ("..", "..=")
 DOT_EQUAL_INSET = 90
@@ -257,24 +261,29 @@ def position_syntax_parts(font):
 
 
 def contextual_compaction(font, pairs):
-    """Mark inputs for the existing compaction toggle without consuming characters."""
+    """Mark spaced operators for the existing compaction toggle."""
     dot = SYNTAX_PARTS["period"]
-    choices = {
-        ".=": (dot, "equal"),
-        ":=": (syntax_names(font)[":="],),
-    }
-    spaced = [choices[token] for token in SPACED_ASSIGNMENTS] + list(pairs)
+    names = syntax_names(font)
+    cmap = font.getBestCmap()
+    spaced = [(dot, "equal"), *((names[token],) for token in SPACED_ASSIGNMENTS if token != ".="),
+              *pairs, *(tuple(cmap[ord(char)] for char in token) for token in SPACED_BINARY_OPERATORS)]
     add_positioning_alias(font, COMPACT_SPACE, "space")
-    marks = ["lookup MarkOperatorSpace {",
-             f"sub space by {COMPACT_SPACE};", "} MarkOperatorSpace;",
-             f"lookup CompactRangeDot {{ sub {dot} by {dot + COMPACT_SUFFIX}; }} CompactRangeDot;",
-             f"lookup CompactRangeEqual {{ sub equal by equal{COMPACT_SUFFIX}; }} CompactRangeEqual;",
-             f"feature {COMPACTION} {{",
-             f"sub {dot}' lookup CompactRangeDot {dot}' lookup CompactRangeDot equal' lookup CompactRangeEqual;"]
+    marks = [
+        f"lookup MarkOperatorSpace {{ sub space by {COMPACT_SPACE}; }} MarkOperatorSpace;",
+        f"lookup CompactRangeDot {{ sub {dot} by {dot + COMPACT_SUFFIX}; }} CompactRangeDot;",
+        f"lookup CompactRangeEqual {{ sub equal by equal{COMPACT_SUFFIX}; }} CompactRangeEqual;",
+        f"feature {COMPACTION} {{",
+    ]
+    # A run of spaces may be aligning source columns. Only borrow single flanks.
+    padding = f"[space {COMPACT_SPACE}]"
+    range_token = f"{dot}' {dot}' equal'"
+    marks.extend((
+        f"ignore sub {padding} space {range_token} space, space {range_token} space {padding};",
+        f"sub space {dot}' lookup CompactRangeDot {dot}' lookup CompactRangeDot "
+        "equal' lookup CompactRangeEqual space;",
+    ))
     for parts in spaced:
         token = " ".join(part + "'" for part in parts)
-        # Consume each flank at most once and preserve deliberate alignment with multiple spaces.
-        padding = f"[space {COMPACT_SPACE}]"
         marks.extend((
             f"ignore sub {padding} space' {token} space', space' {token} space' {padding};",
             f"sub space' lookup MarkOperatorSpace {token} space' lookup MarkOperatorSpace;",
@@ -341,7 +350,7 @@ def relax_operator_spacing(font, intrinsic, pairs):
 
 
 def glyph_state(font, table, gates):
-    """Flip a lookup block relative to calt, with explicit opt-ins for older configs."""
+    """Flip a lookup block relative to calt, optionally requiring another feature."""
     original = table.LookupList.Lookup
     owners = defaultdict(set)
     for record in table.FeatureList.FeatureRecord:
@@ -370,7 +379,7 @@ def glyph_state(font, table, gates):
                 remap[index] = emit(original[index], owners[index])
             continue
 
-        flip, enabled = gate
+        flip, enabled, *required = gate
         names = sorted(set.union(*(first_glyphs(original[index]) for index in indices)))
         for name in names:
             if name not in aliases:
@@ -379,12 +388,17 @@ def glyph_state(font, table, gates):
                     append_glyph(font, alias, Glyph(), [], 0)
         # A blocked glyph cannot match a lookup in this block. Restore the
         # source glyph before any unrelated substitution or positioning runs.
-        substitute({name: aliases[name][0] for name in names}, ("calt",))
+        to_pending = {name: aliases[name][0] for name in names}
+        from_pending = {aliases[name][0]: name for name in names}
+        substitute(to_pending, ("calt",))
         substitute({aliases[name][0]: aliases[name][1] for name in names}, (flip,))
-        substitute({aliases[name][0]: name for name in names}, enabled)
+        substitute(from_pending, enabled)
+        if required:
+            substitute(to_pending, enabled)
+            substitute(from_pending, required)
         for index in indices:
             remap[index] = emit(original[index], enabled)
-        substitute({aliases[name][1]: name for name in names}, enabled)
+        substitute({alias: name for name in names for alias in aliases[name]}, enabled)
 
     for index, lookup in enumerate(original):
         if index not in remap:
@@ -467,7 +481,7 @@ def route_code(font):
         {contextual_compaction(font, pairs)}
     """)
     gates.update(dict.fromkeys(features(font, "GSUB")[COMPACTION].LookupListIndex,
-                               (COMPACTION, ("calt", COMPACTION))))
+                               (COMPACTION, ("calt", COMPACTION), "liga")))
     glyph_state(font, table, gates)
     for tag, label in (("ss04", "Flip texture healing"), ("ss07", "Flip hairlining"),
                        (COMPACTION, "Self-aligning ligatures")):
