@@ -236,6 +236,17 @@ def compose(font, name, parts, advance, metric_source=None, sum_metrics=False):
             font["HVAR"].table.AdvWidthMap.mapping[name] = outer << 16
 
 
+def variation_value(locations, values):
+    rounded = tuple(map(otRound, values))
+    if len(set(rounded)) == 1:
+        return str(rounded[0])
+    entries = []
+    for location, value in zip(locations, rounded, strict=True):
+        axes = ",".join(f"{tag}={coordinate:g}" for tag, coordinate in location.items())
+        entries.append(f"{axes}:{value}")
+    return "(" + " ".join(entries) + ")"
+
+
 def master_locations(font):
     triples = {
         a.axisTag: (a.minValue, a.defaultValue, a.maxValue) for a in font["fvar"].axes

@@ -9,6 +9,7 @@ from fontTools.otlLib.builder import buildLookup, buildSinglePos, buildSingleSub
 from fontTools.ttLib.tables import otTables
 from fontTools.ttLib.tables._g_l_y_f import Glyph
 
+from code_binary_ligatures import build_binary_ligatures
 from code_compact_build import LOOSE_NAMES, SCOPE
 from code_gpos_lateral import (
     add_positioning_alias, redirect_ligature_inputs, retire_lateral_drawings, split_advance,
@@ -18,6 +19,7 @@ from code_outlines import refresh_bounds
 from code_syntax_build import SPREAD_SUFFIX, syntax_names
 from font_feature_tools import (
     TEMP_GLYPH_PREFIX, add_features, append_glyph, label_stylistic_set, layout_lookup_records, master_locations,
+    variation_value,
 )
 from italic_returns import raw_outline
 from release_code import share_feature
@@ -32,7 +34,7 @@ POSITIONED_SYNTAX = ("..=", "..", ".=", "${", "$[")
 SYNTAX_PARTS = {"period": "period.range", "dollar": "dollar.interpolation"}
 SPACED_ASSIGNMENTS = (".=", ":=", "|=")
 SPACED_BINARY_OPERATORS = (
-    "??", "??=", "&&", "<<", ">>", "**", "++", "--", "%%", "+=", "-=", "*=", "/=", "%=", "&=", "^=",
+    "??", "??=", "?=", "&&", "<<", ">>", "**", "++", "--", "%%", "+=", "-=", "*=", "/=", "%=", "&=", "^=",
     "~=", "=~", "!~", "<>", "<|", "|>", "::",
 )
 SPACED_SUFFIX = ".spaced."
@@ -154,7 +156,7 @@ def remove_positioning_aliases(font):
 def relaxed_operator_parts(font):
     """Read the two positioned glyphs from the existing syntax substitutions."""
     cmap = font.getBestCmap()
-    wanted = {tuple(cmap[ord(char)] for char in token) for token in RELAXED_OPERATORS}
+    wanted = {tuple(cmap[ord(char)] for char in token): token for token in RELAXED_OPERATORS}
     lookups = font["GSUB"].table.LookupList.Lookup
     pairs = {}
     for lookup in lookups:
@@ -168,24 +170,15 @@ def relaxed_operator_parts(font):
                 subtables(lookups[record.LookupListIndex])[0].mapping[glyphs[record.SequenceIndex]]
                 for record in sorted(sub.SubstLookupRecord, key=lambda record: record.SequenceIndex)
             )
-    if pairs.keys() != wanted or any(len(parts) != 2 for parts in pairs.values()):
+    if pairs.keys() != wanted.keys() or any(len(parts) != 2 for parts in pairs.values()):
         raise ValueError("Missing positioned parts for the two-cell operators")
-    return tuple(pairs.values())
+    return {wanted[inputs]: parts for inputs, parts in pairs.items()}
 
 
 def position_value(locations, offsets):
-    def scalar(values):
-        rounded = tuple(map(otRound, values))
-        if len(set(rounded)) == 1:
-            return str(rounded[0])
-        entries = []
-        for location, value in zip(locations, rounded, strict=True):
-            axes = ",".join(f"{tag}={coordinate:g}" for tag, coordinate in location.items())
-            entries.append(f"{axes}:{value}")
-        return "(" + " ".join(entries) + ")"
-
     xs, ys, advances = zip(*offsets, strict=True)
-    return f"<{scalar(xs)} {scalar(ys)} {scalar(advances)} 0>"
+    values = (variation_value(locations, axis) for axis in (xs, ys, advances))
+    return "<" + " ".join(values) + " 0>"
 
 
 def range_positions(glyphs, parts, positions, *, compact=False):
@@ -272,13 +265,18 @@ def add_operator_alias(font, alias, donor):
         carets.LigGlyphCount = len(carets.LigGlyph)
 
 
-def contextual_compaction(font, pairs, locations):
+def contextual_compaction(font, pairs, locations, binary):
     """Mark spaced operators for the existing compaction toggle."""
     dot = SYNTAX_PARTS["period"]
     names = syntax_names(font)
     cmap = font.getBestCmap()
-    spaced = [(dot, "equal"), *((names[token],) for token in SPACED_ASSIGNMENTS if token != ".="),
-              *pairs, *(tuple(cmap[ord(char)] for char in token) for token in SPACED_BINARY_OPERATORS)]
+    spaced = [
+        (dot, "equal"),
+        *((names[token],) for token in SPACED_ASSIGNMENTS if token != ".="),
+        *(parts for token, parts in pairs.items() if token not in binary),
+        *((name,) for name in binary.values()),
+        *(tuple(cmap[ord(char)] for char in token) for token in SPACED_BINARY_OPERATORS if token not in binary),
+    ]
     variants = {}
     positions = []
     marks = ["lookup CompactRangeDot {",
@@ -338,10 +336,11 @@ def tighten_colon_equal(font):
 
 
 def relax_operator_spacing(font, intrinsic, pairs, variants):
-    left, right = zip(*pairs, strict=True)
-    shifted_left, shifted_right = zip(*(variants[pair] for pair in pairs), strict=True)
+    remaining = [parts for parts in pairs.values() if parts in variants]
+    left, right = zip(*pairs.values(), strict=True)
+    shifted_left, shifted_right = zip(*(variants[pair] for pair in remaining), strict=True)
     scope_left, scope_right = variants[("colon", "colon")]
-    relaxed = set(left + right)
+    relaxed = {part for pair in pairs.values() for part in pair}
     lookups = font["GPOS"].table.LookupList.Lookup
     for index in intrinsic:
         lookup = lookups[index]
@@ -508,7 +507,8 @@ def route_code(font):
     set_lookups(face["ss08"], ())
     pairs = relaxed_operator_parts(font)
     full_width, compact_substitutions = operator_advances(font)
-    variants, compaction_rules, spaced_positions = contextual_compaction(font, pairs, locations)
+    binary = build_binary_ligatures(font, pairs["||"])
+    variants, compaction_rules, spaced_positions = contextual_compaction(font, pairs, locations, binary)
     add_features(font, f"""
         {LANGUAGES}
         feature {COMPACTION} {{ {compact_substitutions} }} {COMPACTION};

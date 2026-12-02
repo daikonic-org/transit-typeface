@@ -10,7 +10,9 @@ import uharfbuzz as hb
 
 from bundle_release import ROOT, release_families, sanitize
 from check_code_rebuild import RECIPE_PATH, fixtures, shape
+from code_binary_ligatures import GAP_RATIOS, LEADING_AMPERSAND, binary_ligature_names
 from code_compact_build import LOOSE_NAMES
+from code_gpos_compaction import carets_at
 from code_math import ARROWS, BIDIRECTIONAL_ARROWS, COMPARISONS
 from code_syntax_build import syntax_names
 from feature_routing import (
@@ -21,6 +23,7 @@ from feature_routing import (
 from font_feature_tools import TEMP_GLYPH_PREFIX
 from glyph_proof import inventory
 from italic_returns import raw_outline
+from kern_clearance import ink_extents
 
 
 def normalize_closers(rows, *, plain=False):
@@ -233,6 +236,46 @@ def check_spaced_operators(engine, cell, location):
         assert sum(row[2] for row in rows) == (len(text) - saved) * cell, (location, text, rows)
 
 
+def check_binary_ligatures(engine, cell, font, glyphs, location):
+    names = binary_ligature_names(font)
+    carets = carets_at(font, location, names.values())
+    for token, name in names.items():
+        compound, origin = glyphs[name]._getGlyphAndOffset()
+        assert carets[name] == [cell * i for i in range(1, len(token))], (location, token)
+        assert len(compound.components) == len(token), (location, token)
+        left, _, right, _ = raw_outline(glyphs, name).bounds
+        assert abs(left + right - len(token) * cell) <= 3, (location, token, left, right)
+        paths = [raw_outline(glyphs, part.glyphName).transform(translateX=part.x + origin, translateY=part.y)
+                 for part in compound.components]
+        if token == "&&":
+            assert compound.components[0].glyphName == LEADING_AMPERSAND
+            first, second = map(ink_extents, paths)
+            gap = min(second[row][0] - first[row][1] for row in first.keys() & second.keys())
+            assert abs(gap - .13 * cell) < 7, (location, token, gap)
+        else:
+            for before, after, gap in zip(paths[:-1], paths[1:], GAP_RATIOS[token], strict=True):
+                assert abs((after.bounds[0] - before.bounds[2]) - gap * cell) <= 4, (location, token)
+
+        samples = [f"x {token} y", f"x  {token}  y"]
+        if token != "||":
+            samples.extend((token, f"x{token}y"))
+        for text in samples:
+            for liga, calt, flip in product((False, True), repeat=3):
+                flags = {"liga": liga, "calt": calt, COMPACTION: flip}
+                rows = shape(engine, text, flags)
+                compact = liga and calt != flip and text == f"x {token} y"
+                assert sum(row[2] for row in rows) == (len(text) - compact) * cell, (location, text, flags, rows)
+                assert any(row[0].partition(SPACED_SUFFIX)[0] == name for row in rows) == liga, (
+                    location, text, flags, rows)
+
+    for text in ("||", "x||y", "x|| y", "x ||y", "map(|| x)", "a&&&b", "a???b",
+                 "a<<<b", "a>>>b", "Vec<Vec<T>>", "Vec<Vec<Vec<T>>>", "x->>y", "x<<-y"):
+        for calt in (False, True):
+            rows = shape(engine, text, {"calt": calt})
+            assert all(row[0].partition(SPACED_SUFFIX)[0] not in names.values() for row in rows), (
+                location, text, calt, rows)
+
+
 def check_code(source, candidate):
     baseline = hb.Font(hb.Face(source.read_bytes()))
     engine = hb.Font(hb.Face(candidate.read_bytes()))
@@ -271,6 +314,7 @@ def check_code(source, candidate):
         check_operator_widths(baseline, engine, cell, location)
         check_spaced_operators(engine, cell, location)
         check_spaced_range(engine, cell, glyphs, location)
+        check_binary_ligatures(engine, cell, review, glyphs, location)
         check_nested_closers(baseline, engine, cell, {}, location)
         if "ss07" in tags:
             check_nested_closers(baseline, engine, cell, {"ss07": True}, location)

@@ -1,0 +1,139 @@
+"""Build the Code review's binary ligatures from its existing operator outlines."""
+
+from copy import deepcopy
+
+from fontTools.misc.roundTools import otRound
+from fontTools.ttLib.tables._g_l_y_f import GlyphCoordinates
+
+from code_boundary_spacing import identifier_glyphs
+from code_syntax_build import syntax_names
+from font_feature_tools import add_features, append_glyph, variation_value
+from italic_returns import raw_outline
+from kern_clearance import ink_extents
+from sans_baseline_trial import build_variations, components
+from system_italic import designspace
+
+
+GAP_RATIOS = {"??": (.23,), "??=": (.23, .18), "?=": (.18,), "<<": (.09,), ">>": (.09,), "||": (.43,)}
+LEADING_AMPERSAND = "ampersand.andLead"
+
+
+def shorten_ampersand_exit(font, locations, model, default):
+    """Shorten the diagonal exit along its sides and keep the bevel level."""
+    donor = "ampersand"
+    glyph = deepcopy(font["glyf"][donor])
+    end = glyph.endPtsOfContours[0]
+    center = (glyph.xMin + glyph.xMax) / 2
+    bevel, = [
+        i for i, (x, y) in enumerate(glyph.coordinates[:end + 1])
+        if x > center and glyph.coordinates[(i + 1) % (end + 1)][0] > center
+        and abs(y) < 20 and y == glyph.coordinates[(i + 1) % (end + 1)][1]
+        and glyph.flags[i] & glyph.flags[(i + 1) % (end + 1)] & 1
+    ]
+    edges = ((bevel, (bevel - 1) % (end + 1)), ((bevel + 1) % (end + 1), (bevel + 2) % (end + 1)))
+    outlines = []
+    for location in locations:
+        glyphs = font.getGlyphSet(location=location)
+        master, origin = glyphs[donor]._getGlyphAndOffset()
+        coords = GlyphCoordinates(master.coordinates)
+        coords.translate((origin, 0))
+        rise = .06 * glyphs["space"].width
+        for tip, shoulder in edges:
+            x, y = coords[tip]
+            inside_x, inside_y = coords[shoulder]
+            coords[tip] = otRound(x + (inside_x - x) * rise / (inside_y - y)), otRound(y + rise)
+        outlines.append(coords)
+    glyph.coordinates = outlines[default]
+    append_glyph(font, LEADING_AMPERSAND, glyph, build_variations(model, outlines),
+                 font["hmtx"][donor][0], metric_source=donor)
+
+
+def placements(glyphs, token, parts):
+    cell = glyphs["space"].width
+    paths = [raw_outline(glyphs, part) for part in parts]
+    bounds = [path.bounds for path in paths]
+    if token == "&&":
+        first, second = map(ink_extents, paths)
+        pitch = max(first[row][1] - second[row][0] for row in first.keys() & second.keys())
+        origins = [0, pitch + .13 * cell]
+    else:
+        origins = [0]
+        for left, right, gap in zip(bounds[:-1], bounds[1:], GAP_RATIOS[token], strict=True):
+            origins.append(origins[-1] + left[2] - right[0] + gap * cell)
+    left = min(origin + box[0] for origin, box in zip(origins, bounds, strict=True))
+    right = max(origin + box[2] for origin, box in zip(origins, bounds, strict=True))
+    center = (len(token) * cell - left - right) / 2
+    return [(otRound(origin + center), 0) for origin in origins]
+
+
+def substitution_rules(font, names, logical_or):
+    operands = " ".join(sorted(identifier_glyphs(font, contextual=True)))
+    cmap = font.getBestCmap()
+    inputs = {token: tuple(cmap[ord(char)] for char in token) for token in names}
+    bar = cmap[ord("|")]
+    inputs["||"] = tuple(f"[{bar} {positioned}]" for positioned in logical_or)
+    names_by_token = {token: f"BinaryOperator{i}" for i, token in enumerate(names)}
+    lookups = [f"lookup {names_by_token[token]} {{ sub {' '.join(inputs[token])} by {name}; }} {names_by_token[token]};"
+               for token, name in names.items()]
+
+    def context(token):
+        first, *rest = inputs[token]
+        return f"{first}' lookup {names_by_token[token]} {' '.join(rest)}"
+
+    shifts = []
+    for token in ("<<", ">>"):
+        char = inputs[token][0]
+        shifts.extend((
+            f"ignore sub {char} {char}' {char}, {char}' {char} {char};",
+            f"sub {context(token)} @BinaryOperand;",
+            # End-of-type closers stay literal even with contextual features disabled.
+            f"ignore sub @BinaryOperand {char}' {char};",
+            f"sub {context(token)};",
+        ))
+    return "\n".join((
+        f"@BinaryOperand = [{operands}];",
+        *lookups,
+        "feature liga {",
+        "ignore sub question question' question, question' question question, question question' equal;",
+        *(f"sub {context(token)};" for token in ("??=", "??", "?=")),
+        "ignore sub ampersand ampersand' ampersand, ampersand' ampersand ampersand;",
+        f"sub {context('&&')};",
+        f"sub space {context('||')} space;",
+        *shifts,
+        "} liga;",
+    ))
+
+
+def binary_ligature_names(font):
+    cmap = font.getBestCmap()
+    return {token: "_".join(cmap[ord(char)] for char in token) + ".liga" for token in (*GAP_RATIOS, "&&")}
+
+
+def build_binary_ligatures(font, logical_or):
+    locations, model, default = designspace(font)
+    shorten_ampersand_exit(font, locations, model, default)
+    masters = [font.getGlyphSet(location=location) for location in locations]
+    cells = [glyphs["space"].width for glyphs in masters]
+    cmap = font.getBestCmap()
+    metrics = syntax_names(font)
+    names = binary_ligature_names(font)
+    carets = []
+    for token, name in names.items():
+        parts = tuple(cmap[ord(char)] for char in token)
+        if token == "&&":
+            parts = LEADING_AMPERSAND, parts[1]
+        points = [placements(master, token, parts) for master in masters]
+        glyph = components(zip(parts, points[default], strict=True))
+        append_glyph(font, name, glyph, build_variations(model, points),
+                     len(token) * cells[default], metric_source=metrics["#" * len(token)])
+        font["GDEF"].table.GlyphClassDef.classDefs[name] = 2
+        stops = " ".join(variation_value(locations, (i * cell for cell in cells))
+                         for i in range(1, len(token)))
+        carets.append(f"LigatureCaretByPos {name} {stops};")
+
+    add_features(font, f"""
+        languagesystem DFLT dflt; languagesystem latn dflt;
+        {substitution_rules(font, names, logical_or)}
+        table GDEF {{ {' '.join(carets)} }} GDEF;
+    """, variable=True)
+    return names

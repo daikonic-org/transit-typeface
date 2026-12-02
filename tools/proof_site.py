@@ -119,7 +119,10 @@ def build_site(output, *, include_current_code=False, feature_review=False, rela
                 "example": EXAMPLES[key] + (
                     "\n\npath::value  Vec::<T>  let x = a || b  // comment"
                     "\n1..5|   1..=5|   1 ..= 5|"
-                    "\nx ?? y|   x ??= y|   x && y|   x || y|   x << y|   x >> y|"
+                    "\nx ?? y|   x ??= y|   x ?= y|   x && y|   x || y|   x << y|   x >> y|"
+                    "\nx??y   x??=y   x?=y   x&&y"
+                    "\nn<<2"
+                    "\nn>>2   Vec<Vec<T>>"
                     "\n${name}  $[index]"
                     "\nx .= y|   x := y|   x:=y|   x  :=  y|"
                     "\n->>|  <<-|  ==|  ===|  <=|  >=|"
