@@ -78,6 +78,11 @@ X_HEIGHT_SCENARIO = (
     "x:x  x::x  x·x  x ∷ x  x;x\n(item) [item] {item} |item|\n"
     "Vec::<T>  Vec<Vec<T>>\nMAX(A)  Vec<T>\nitem: string;\na + b = c",
 )
+MATH_SCENARIO = (
+    "arithmetic-alignment", "Arithmetic and parentheses",
+    "2 + 2 = 4   N <= 64\n6 × 4 ÷ 2   8 − 3 = 5\n"
+    "(1.5)  [0]  ((a))\n(n + 1) × 4\nx × x   a + b   u8 + 2",
+)
 SAMPLE_PICKER = """      <div class="control sample-scenario" hidden>
         <label for="sample-scenario">Scenario</label>
         <select id="sample-scenario"></select>
@@ -179,6 +184,8 @@ def build_site(output, *, include_current_code=False, feature_review=False, rela
             scenarios += (BOUNDARY_SCENARIO,)
         if key == "code" and settings.get("x_height_alignment") and not operator_review:
             scenarios += (X_HEIGHT_SCENARIO,)
+        if key == "code" and settings.get("math_shape") and not operator_review:
+            scenarios += (MATH_SCENARIO,)
         samples = [{"id": name, "label": label, "text": text} for name, label, text in scenarios]
         for variant, source in (("upright", upright), ("italic", italic)):
             directory = output / key / variant

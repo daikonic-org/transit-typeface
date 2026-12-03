@@ -2,7 +2,7 @@
 
 from argparse import ArgumentParser
 from copy import deepcopy
-from itertools import pairwise
+from itertools import pairwise, product
 from math import hypot
 from pathlib import Path
 
@@ -11,6 +11,8 @@ from fontTools.ttLib import TTFont
 from fontTools.ttLib.tables._g_l_y_f import GlyphCoordinates
 
 from code_case_positioning import align_lining_figures, ink_bounds
+from check_code_rebuild import shape
+import uharfbuzz as hb
 from code_delimiter_revision import draw
 from code_outlines import component_users, refresh_bounds
 from code_weight_width_trial import name_trial, sanitize
@@ -121,14 +123,46 @@ def edit_drawings(font, *, heavier_multiply=False):
         dependents = set(component_users(font, dependents)) - updated
 
 
+def apply_math_review(font, *, heavier_multiply=False):
+    align_lining_figures(font)
+    edit_drawings(font, heavier_multiply=heavier_multiply)
+
+
+def verify_math_review(source, candidate):
+    """Verify release geometry and that figure contexts only move positioned ink."""
+    with TTFont(source) as prior, TTFont(candidate) as font:
+        apply_math_review(prior, heavier_multiply=True)
+        for tag in ("cmap", "glyf", "gvar", "hmtx", "HVAR", "fvar", "STAT", "GSUB", "GDEF", "GPOS"):
+            assert prior.getTableData(tag) == font.getTableData(tag), (candidate, tag)
+
+    before, after = (hb.Font(hb.Face(p.read_bytes())) for p in (source, candidate))
+    raised = {"2 + 2 = 4": 2, "N <= 64": 1, "6 × 4 ÷ 2": 2, "a[0]": 2,
+              "(1.5)": 2, "Vec<4>": 2, "[0]": 2}
+    controls = ("a + b", "[x1]", "2 + u8", "x4.5 + 2", "Vec::<4>", "x::x", "string const")
+    for weight, width in product((350, 400, 500), (94, 100, 108)):
+        for engine in (before, after):
+            engine.set_variations({"wght": weight, "wdth": width})
+        for text, count in raised.items():
+            old, new = (shape(engine, text, {}) for engine in (before, after))
+            assert [r[:-1] for r in old] == [r[:-1] for r in new], (candidate, text)
+            changes = [(a[-1], b[-1]) for a, b in zip(old, new, strict=True) if a[-1] != b[-1]]
+            assert len(changes) == count and all(y == 38 and x in (-32, -47) for x, y in changes), (
+                candidate, text, changes,
+            )
+        for text in controls:
+            assert shape(before, text, {}) == shape(after, text, {}), (candidate, text)
+        for text in (*raised, *controls):
+            flags = {"case": True}
+            assert shape(before, text, flags) == shape(after, text, flags), (candidate, text, flags)
+
+
 def build(source, output, *, heavier_multiply=False):
     family = "Daikonic Transit Code Multiply Review" if heavier_multiply else FAMILY
     output.mkdir(parents=True, exist_ok=True)
     for suffix in ("-VF.ttf", "-Italic-VF.ttf"):
         path = source / ("DaikonicTransitCode" + suffix)
         with TTFont(path, recalcTimestamp=False) as font:
-            align_lining_figures(font)
-            edit_drawings(font, heavier_multiply=heavier_multiply)
+            apply_math_review(font, heavier_multiply=heavier_multiply)
             stem = family.replace(" ", "")
             for instance in font["fvar"].instances:
                 for record in font["name"].names:

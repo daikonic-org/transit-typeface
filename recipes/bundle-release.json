@@ -1,6 +1,6 @@
 {
-  "version": "1.4.2",
-  "tag": "Transit-1.4.2",
+  "version": "1.4.3",
+  "tag": "Transit-1.4.3",
   "include_proof_site": true,
   "families": [
     "sans",
@@ -11,36 +11,37 @@
     "sans": {
       "version": "1.3.0",
       "previous": "1.3.0",
-      "font": "releases/1.4.1/sans/VF/DaikonicTransitSans-VF.ttf",
-      "italic_font": "releases/1.4.1/sans/VF/DaikonicTransitSans-Italic-VF.ttf",
+      "font": "releases/1.4.2/sans/VF/DaikonicTransitSans-VF.ttf",
+      "italic_font": "releases/1.4.2/sans/VF/DaikonicTransitSans-Italic-VF.ttf",
       "expected_static_faces": 10,
       "reuse": true,
       "feature_source": "releases/1.1.5/sans/VF"
     },
     "system": {
       "version": "1.4.0",
-      "font": "releases/1.4.1/system/VF/DaikonicTransitSystem-VF.ttf",
-      "italic_font": "releases/1.4.1/system/VF/DaikonicTransitSystem-Italic-VF.ttf",
+      "font": "releases/1.4.2/system/VF/DaikonicTransitSystem-VF.ttf",
+      "italic_font": "releases/1.4.2/system/VF/DaikonicTransitSystem-Italic-VF.ttf",
       "expected_static_faces": 90,
       "previous": "1.4.0",
       "reuse": true
     },
     "code": {
-      "version": "1.4.2",
-      "font": "releases/1.4.1/code/VF/DaikonicTransitCode-VF.ttf",
-      "italic_font": "releases/1.4.1/code/VF/DaikonicTransitCode-Italic-VF.ttf",
+      "version": "1.4.3",
+      "font": "releases/1.4.2/code/VF/DaikonicTransitCode-VF.ttf",
+      "italic_font": "releases/1.4.2/code/VF/DaikonicTransitCode-Italic-VF.ttf",
       "expected_static_faces": 18,
       "feature_source": "releases/1.1.5/code/VF",
       "fixed_narrow_grid": true,
       "extended_operators": true,
       "case_positioning": true,
       "boundary_spacing": "releases/1.4.0/code/VF",
-      "x_height_alignment": true
+      "x_height_alignment": true,
+      "math_shape": true
     }
   },
   "notes": [
-    "- **Transit Code** centers `:`, `::`, `·`, `∷`, and delimiters on the x-height midpoint by default. The semicolon’s upper dot aligns with the colon.",
-    "- Simple uppercase enclosures still rise to the cap midpoint. Enable OpenType `case` to apply cap alignment across the selected run.",
+    "- **Transit Code** treats full-size figures like capitals when centering operators and paired delimiters. Try `2 + 2 = 4`, `N <= 64`, `[0]`, and `(1.5)`.",
+    "- Parentheses curl farther inward, with matching hairlines. The `+` and `×` have longer arms, the diagonals of `×` gain weight, and the dots of `÷` sit farther apart.",
     "- Includes Sans 1.3.0 and System 1.4.0, with upright and italic faces for all three families. [Interactive proof](https://daikonic-org.github.io/transit-typeface/?family=code).",
     "- Licensed under the SIL Open Font License 1.1, with the original Metropolitan Line notices included."
   ]
