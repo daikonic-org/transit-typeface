@@ -68,6 +68,11 @@ CASE_SCENARIO = (
     "a + b = c    A + B = C\na == b       A == B\n2 + 2 = 4    MAX + Buffer\n"
     "foo(a)       MAX(A)\nVec<T>       Vec<Vec<T>>\nVec::<T>     Vec<&'a str>",
 )
+BOUNDARY_SCENARIO = (
+    "boundary-spacing", "Identifier boundaries",
+    "string  const  stencil  list\nitem  exit  visit  transit\nst  it  (st)  [it]\n"
+    "write  listen  assist  mistake\nconst item = list[i];\nreturn string?.trim();",
+)
 SAMPLE_PICKER = """      <div class="control sample-scenario" hidden>
         <label for="sample-scenario">Scenario</label>
         <select id="sample-scenario"></select>
@@ -165,6 +170,8 @@ def build_site(output, *, include_current_code=False, feature_review=False, rela
             scenarios += OPERATOR_SCENARIOS
         if key == "code" and settings.get("case_positioning") and not operator_review:
             scenarios += (CASE_SCENARIO,)
+        if key == "code" and settings.get("boundary_spacing") and not operator_review:
+            scenarios += (BOUNDARY_SCENARIO,)
         samples = [{"id": name, "label": label, "text": text} for name, label, text in scenarios]
         for variant, source in (("upright", upright), ("italic", italic)):
             directory = output / key / variant

@@ -557,33 +557,43 @@ def check_sans(source, candidate):
             assert names("ai li", {"cv01": True, "dlig": True}) == "a.ss01 i space l_i".split()
 
 
+def check_selected_code(source, candidate, settings):
+    if settings.get("case_positioning"):
+        with TTFont(candidate) as font:
+            case_positioned = "case" in features(font, "GPOS")
+            operator_review = font["name"].getDebugName(16).endswith("Operator Review")
+        if case_positioned:
+            label = "italic_font" if "-Italic" in candidate.name else "font"
+            reference = ROOT / settings[label]
+            if settings.get("boundary_spacing"):
+                from code_boundary_trial import verify_boundary_spacing
+
+                verify_boundary_spacing(reference, candidate)
+            else:
+                from code_case_positioning import verify_case_positioning
+
+                verify_case_positioning(reference, candidate)
+            return
+        assert operator_review, candidate
+    check_code(source, candidate, require_extended=settings.get("extended_operators", False))
+
+
 def main():
     parser = ArgumentParser(description=__doc__)
     parser.add_argument("fonts", type=Path, help="review-fonts directory produced by the proof builder")
     args = parser.parse_args()
     families = release_families()
-    for family, check in (("code", check_code), ("sans", check_sans)):
+    for family in ("code", "sans"):
         source = ROOT / families[family]["font"]
         settings = RECIPE["typography"][family]
         if feature_source := settings.get("feature_source"):
             source = ROOT / feature_source / source.name
         for path in (source, source.with_name(families[family]["stem"] + "-Italic-VF.ttf")):
-            options = {"require_extended": settings.get("extended_operators", False)} if family == "code" else {}
             candidate = args.fonts / path.name
-            if settings.get("case_positioning"):
-                from code_case_positioning import verify_case_positioning
-
-                with TTFont(candidate) as font:
-                    case_positioned = "case" in features(font, "GPOS")
-                if case_positioned:
-                    reference = ROOT / settings["italic_font" if "-Italic" in path.name else "font"]
-                    verify_case_positioning(reference, candidate)
-                else:
-                    with TTFont(candidate) as font:
-                        assert font["name"].getDebugName(16).endswith("Operator Review"), candidate
-                    check(path, candidate, **options)
+            if family == "code":
+                check_selected_code(path, candidate, settings)
             else:
-                check(path, candidate, **options)
+                check_sans(path, candidate)
             print(f"{path.name} feature routing passed", flush=True)
 
 

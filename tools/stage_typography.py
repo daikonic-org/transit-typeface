@@ -48,19 +48,24 @@ def stage(key, settings, scratch, code_build=None):
     elif settings.get("reuse"):
         assert settings["previous"] == settings["version"]
         shutil.copytree(source.parent.parent, folder, dirs_exist_ok=True)
-    elif source_dir := settings.get("feature_source") or settings.get("metadata_source"):
+    elif source_dir := (settings.get("boundary_spacing") or settings.get("feature_source")
+                        or settings.get("metadata_source")):
         destination.mkdir(parents=True, exist_ok=True)
         for suffix in ("", "-Italic"):
             input_path = ROOT / source_dir / f"{stem}{suffix}-VF.ttf"
             with TTFont(input_path, recalcTimestamp=False) as font:
-                if settings.get("feature_source"):
+                if settings.get("boundary_spacing"):
+                    from code_boundary_trial import apply_boundary_spacing
+
+                    apply_boundary_spacing(font)
+                elif settings.get("feature_source"):
                     from feature_routing import route_features
 
                     route_features(font, key, extended_operators=settings.get("extended_operators", False))
-                if settings.get("case_positioning"):
-                    from code_case_positioning import add_case_positioning
+                    if settings.get("case_positioning"):
+                        from code_case_positioning import add_case_positioning
 
-                    add_case_positioning(font)
+                        add_case_positioning(font)
                 if settings.get("tabular_grid"):
                     from system_tabular_grid import fit_tabular_grid
 

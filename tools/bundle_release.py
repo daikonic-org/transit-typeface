@@ -255,16 +255,11 @@ def check():
             if settings.get("sans_rebuild"):
                 check_sans_coverage(ROOT / settings["italic_font" if "-Italic" in filename else "font"], variable)
             if settings.get("feature_source"):
-                from check_feature_routing import check_code, check_sans
+                from check_feature_routing import check_sans, check_selected_code
 
                 source_font = ROOT / settings["feature_source"] / filename
-                if settings.get("case_positioning"):
-                    from code_case_positioning import verify_case_positioning
-
-                    reference = ROOT / settings["italic_font" if "-Italic" in filename else "font"]
-                    verify_case_positioning(reference, path)
-                elif key == "code":
-                    check_code(source_font, path, require_extended=settings.get("extended_operators", False))
+                if key == "code":
+                    check_selected_code(source_font, path, settings)
                 elif key == "sans":
                     check_sans(source_font, path)
             elif settings.get("rebuild_code"):
