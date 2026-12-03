@@ -29,7 +29,7 @@ def split_boundary_shift(start, end):
     return (start // 2, end // 2) if start and end else (start, end)
 
 
-def add_inward_boundary_spacing(font, label, groups, amount, *, blocked=(), contextual=False):
+def add_inward_boundary_spacing(font, label, groups, amount, *, blocked=(), contextual=False, feature="calt"):
     """Shift the exposed glyph in each eligible identifier-edge pair."""
     continued = " ".join(sorted(identifier_glyphs(font, contextual=contextual)))
     edges = " ".join(sorted({glyph for pair in groups for group in pair for glyph in group}))
@@ -46,10 +46,10 @@ def add_inward_boundary_spacing(font, label, groups, amount, *, blocked=(), cont
     add_features(font, "\n".join([
         "languagesystem DFLT dflt;", "languagesystem latn dflt;",
         f"@{label}Continue = [{continued}];", f"@{label}Edge = [{edges}];",
-        "feature calt {",
+        f"feature {feature} {{",
         f"lookup {label}Start {{", *start, f"}} {label}Start;",
         f"lookup {label}End {{", *end, f"}} {label}End;",
-        "} calt;",
+        f"}} {feature};",
     ]))
 
 
