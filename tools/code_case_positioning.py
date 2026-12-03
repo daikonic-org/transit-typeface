@@ -1,4 +1,4 @@
-"""Build a positioning-only review of Code's mixed-case and uppercase alignment."""
+"""Build Code alignment reviews for mixed case, capitals, and text punctuation."""
 
 from argparse import ArgumentParser
 from itertools import product
@@ -13,10 +13,12 @@ from check_code_rebuild import shape
 from code_binary_ligatures import binary_ligature_names
 from code_compact_build import LOOSE_NAMES
 from code_extended_operators import extended_names
+from code_logic_sequences import SEQUENCES
 from code_math import ARROWS, BIDIRECTIONAL_ARROWS, COMPARISONS
+from code_outlines import refresh_bounds
 from code_syntax_build import syntax_names
 from code_weight_width_trial import name_trial
-from feature_routing import LANGUAGES
+from feature_routing import LANGUAGES, features, set_lookups
 from font_feature_tools import add_features
 from specimens import ROOT, specimen_families
 
@@ -47,7 +49,7 @@ def variants(glyph_names, bases, *, excluded=()):
     }
 
 
-def feature_text(font):
+def feature_text(font, *, x_height=False):
     glyphs = font.getGlyphOrder()
     cmap = font.getBestCmap()
     pairs = {name for pair in PAIRS for name in pair}
@@ -60,11 +62,28 @@ def feature_text(font):
         cmap[ord(char)] for char in "+−=<>*×÷≤≥≠~^¬←→↔⇐⇒⇔↞↠≡≢≔∷⊢⊨" if ord(char) in cmap
     } | {"period.range"}
 
+    proportion = cmap.get(ord("∷"))
+    if x_height and proportion:
+        operators.remove(proportion)
+    enclosures = pairs | {"bar"}
+    if x_height:
+        enclosures.update((
+            "less_greater.liga", "bracketleft_bracketright.liga",
+            *(name for name, _ in SEQUENCES.values()),
+            *(cmap[ord(char)] for char in "◇□" if ord(char) in cmap),
+        ))
+    else:
+        enclosures.add("colon")
     groups = {
-        "CodeAxisOps": variants(glyphs, operators, excluded=pairs),
+        "CodeAxisOps": variants(glyphs, operators, excluded=enclosures if x_height else pairs),
         "CodeAxisHyphen": variants(glyphs, {"hyphen"}),
-        "CodeAxisEnclosures": variants(glyphs, pairs | {"bar", "colon"}),
+        "CodeAxisEnclosures": variants(glyphs, enclosures),
     }
+    if x_height:
+        groups["CodeAxisColon"] = variants(glyphs, {"colon"})
+        if proportion:
+            groups["CodeAxisColon"].add(proportion)
+        groups["CodeAxisMiddleDot"] = {cmap[ord("·")]}
     classes = dict(groups)
     classes["CodeAxisCap"] = variants(glyphs, {
         name for cp, name in cmap.items() if chr(cp).isupper()
@@ -84,16 +103,22 @@ def feature_text(font):
     height = font["OS/2"].sxHeight
     cap = otRound(font["OS/2"].sCapHeight / 2)
     source_axis = midpoint(font, "minus")
-    # Keep brackets optically above math in mixed-case text. The hyphen
-    # already has a text-specific position close to half the x-height.
+    # The hyphen has its own text-specific center. Math retains its
+    # optical lift while text punctuation and enclosures use the midpoint.
     low_operator = otRound(.53 * height)
-    low_delimiter = otRound(.565 * height)
+    low_delimiter = otRound(height / 2 if x_height else .565 * height)
     hyphen = midpoint(font, "hyphen")
     lowering = {"CodeAxisOps": low_operator - source_axis,
                 "CodeAxisEnclosures": low_delimiter - source_axis}
     raising = {"CodeAxisOps": cap - low_operator,
                "CodeAxisHyphen": cap - hyphen,
                "CodeAxisEnclosures": cap - low_delimiter}
+
+    if x_height:
+        middle = otRound(height / 2)
+        for group, name in (("CodeAxisColon", "colon"), ("CodeAxisMiddleDot", cmap[ord("·")])):
+            lowering[group] = middle - midpoint(font, name)
+            raising[group] = cap - middle
 
     contexts = []
     for group in ("CodeAxisOps", "CodeAxisHyphen", "CodeAxisBar"):
@@ -180,8 +205,12 @@ def feature_text(font):
     ])
 
 
-def add_case_positioning(font):
-    add_features(font, feature_text(font))
+def add_case_positioning(font, *, x_height=False, replace=False):
+    if replace:
+        current = features(font, "GPOS")
+        for tag in (REQUIRED, "case"):
+            set_lookups(current[tag], ())
+    add_features(font, feature_text(font, x_height=x_height))
     layout = font["GPOS"].table
     required = next(i for i, record in enumerate(layout.FeatureList.FeatureRecord)
                     if record.FeatureTag == REQUIRED)
@@ -189,12 +218,24 @@ def add_case_positioning(font):
         for lang in [script.Script.DefaultLangSys, *(r.LangSys for r in script.Script.LangSysRecord)]:
             if lang is None:
                 continue
+            if replace and lang.ReqFeatureIndex == required:
+                continue
             if lang.ReqFeatureIndex != 0xFFFF:
                 raise ValueError(f"Existing required GPOS feature in {script.ScriptTag}")
             lang.ReqFeatureIndex = required
             lang.FeatureIndex.remove(required)
             lang.FeatureCount = len(lang.FeatureIndex)
 
+
+def align_x_height(font):
+    """Center delimiters and text punctuation on half the lowercase height."""
+    add_case_positioning(font, x_height=True, replace=True)
+    height = font["OS/2"].sxHeight
+    movement = otRound(height / 2) - midpoint(font, "colon")
+    semicolon = font["glyf"]["semicolon"]
+    upper, = (part for part in semicolon.components if part.glyphName == "diamond.punctuation")
+    upper.y += movement
+    refresh_bounds(font, "semicolon")
 
 
 def verify_case_positioning(source, candidate):
@@ -233,26 +274,32 @@ def verify_case_positioning(source, candidate):
                 assert actual == offsets, (candidate, sample, flags, case, actual)
 
 
-def build(font):
-    add_case_positioning(font)
+def build(font, *, x_height=False):
+    if x_height:
+        align_x_height(font)
+    else:
+        add_case_positioning(font)
     prior = font["name"].getDebugName(16).replace(" ", "")
-    replacement = FAMILY.replace(" ", "")
+    family = "Daikonic Transit Code X Height Review" if x_height else FAMILY
+    replacement = family.replace(" ", "")
     for instance in font["fvar"].instances:
         for record in font["name"].names:
             if record.nameID == instance.postscriptNameID:
                 record.string = record.toUnicode().replace(prior, replacement)
-    return name_trial(font, FAMILY, variable=True)
+    return name_trial(font, family, variable=True)
 
 
 def main():
     parser = ArgumentParser(description=__doc__)
     parser.add_argument("output", type=Path)
     parser.add_argument("--source-dir", type=Path, default=(ROOT / specimen_families()["code"]["font"]).parent)
+    parser.add_argument("--x-height", action="store_true",
+                        help="center enclosures and text punctuation in a face with case positioning")
     args = parser.parse_args()
     args.output.mkdir(parents=True, exist_ok=True)
     for suffix in ("-VF.ttf", "-Italic-VF.ttf"):
         font = TTFont(args.source_dir / ("DaikonicTransitCode" + suffix))
-        name = build(font)
+        name = build(font, x_height=args.x_height)
         font.save(args.output / (name + ".ttf"))
 
 
