@@ -53,7 +53,7 @@ def variants(glyph_names, bases, *, excluded=()):
     }
 
 
-def feature_text(font, *, x_height=False):
+def feature_text(font, *, x_height=False, lining_figures=False):
     glyphs = font.getGlyphOrder()
     cmap = font.getBestCmap()
     pairs = {name for pair in PAIRS for name in pair}
@@ -92,8 +92,15 @@ def feature_text(font, *, x_height=False):
     classes["CodeAxisCap"] = variants(glyphs, {
         name for cp, name in cmap.items() if chr(cp).isupper()
     })
-    cap_body = classes["CodeAxisCap"] | {cmap[ord(c)] for c in "0123456789_"}
+    figures = {cmap[ord(c)] for c in "0123456789"}
+    if lining_figures:
+        classes["CodeAxisCap"].update(figures)
+    cap_body = classes["CodeAxisCap"] | figures | {cmap[ord("_")]}
     classes["CodeAxisCapBody"] = cap_body
+    continuation = "@CodeAxisCapBody "
+    if lining_figures:
+        classes["CodeAxisFigureBody"] = cap_body | {cmap[ord(".")]}
+        continuation = "@CodeAxisFigureBody "
     classes["CodeAxisLower"] = variants(glyphs, {
         name for cp, name in cmap.items() if chr(cp).islower() or chr(cp).istitle()
     })
@@ -149,7 +156,7 @@ def feature_text(font, *, x_height=False):
         left_edges = sorted({left.removeprefix("@CodeAxisCap ") for left, _, _, _ in rules})
         right_edges = sorted({right.removesuffix("@CodeAxisCap") for _, _, right, _ in rules})
         for letters in range(1, 7):
-            body = "@CodeAxisCapBody " * letters
+            body = continuation * letters
             guards.extend(("@CodeAxisLower " + body + edge, group, "") for edge in left_edges)
             guards.extend(("", group, edge + body + "@CodeAxisLower") for edge in right_edges)
         contexts.append(("Operator" + group.removeprefix("CodeAxis"), guards, rules))
@@ -162,6 +169,8 @@ def feature_text(font, *, x_height=False):
         rules = []
         for letters in range(1, 13):
             body = "@CodeAxisCap " + "@CodeAxisCapBody " * (letters - 1)
+            if lining_figures and letters > 2:
+                body = "@CodeAxisCap " + continuation * (letters - 2) + "@CodeAxisCapBody "
             rules.extend((
                 ("", start, f" {body}@{end}", raising["CodeAxisEnclosures"]),
                 (f"@{start} {body}", end, "", raising["CodeAxisEnclosures"]),
@@ -209,12 +218,12 @@ def feature_text(font, *, x_height=False):
     ])
 
 
-def add_case_positioning(font, *, x_height=False, replace=False):
+def add_case_positioning(font, *, x_height=False, lining_figures=False, replace=False):
     if replace:
         current = features(font, "GPOS")
         for tag in (REQUIRED, "case"):
             set_lookups(current[tag], ())
-    add_features(font, feature_text(font, x_height=x_height))
+    add_features(font, feature_text(font, x_height=x_height, lining_figures=lining_figures))
     layout = font["GPOS"].table
     required = next(i for i, record in enumerate(layout.FeatureList.FeatureRecord)
                     if record.FeatureTag == REQUIRED)
@@ -320,13 +329,22 @@ def verify_x_height_alignment(source, candidate):
                 assert shape(before, control, {}) == shape(after, control, {}), (candidate, control)
 
 
-def build(font, *, x_height=False):
-    if x_height:
+def align_lining_figures(font):
+    """Let full-size digits trigger the cap-height GPOS contexts."""
+    add_case_positioning(font, x_height=True, lining_figures=True, replace=True)
+
+
+def build(font, *, x_height=False, lining_figures=False):
+    if lining_figures:
+        align_lining_figures(font)
+        family = "Daikonic Transit Code Figure Alignment Review"
+    elif x_height:
         align_x_height(font)
+        family = "Daikonic Transit Code X Height Review"
     else:
         add_case_positioning(font)
+        family = FAMILY
     prior = font["name"].getDebugName(16).replace(" ", "")
-    family = "Daikonic Transit Code X Height Review" if x_height else FAMILY
     replacement = family.replace(" ", "")
     for instance in font["fvar"].instances:
         for record in font["name"].names:
@@ -339,13 +357,16 @@ def main():
     parser = ArgumentParser(description=__doc__)
     parser.add_argument("output", type=Path)
     parser.add_argument("--source-dir", type=Path, default=(ROOT / specimen_families()["code"]["font"]).parent)
-    parser.add_argument("--x-height", action="store_true",
+    review = parser.add_mutually_exclusive_group()
+    review.add_argument("--x-height", action="store_true",
                         help="center enclosures and text punctuation in a face with case positioning")
+    review.add_argument("--lining-figures", action="store_true",
+                        help="include full-size figures in cap-height contexts")
     args = parser.parse_args()
     args.output.mkdir(parents=True, exist_ok=True)
     for suffix in ("-VF.ttf", "-Italic-VF.ttf"):
         font = TTFont(args.source_dir / ("DaikonicTransitCode" + suffix))
-        name = build(font, x_height=args.x_height)
+        name = build(font, x_height=args.x_height, lining_figures=args.lining_figures)
         font.save(args.output / (name + ".ttf"))
 
 
