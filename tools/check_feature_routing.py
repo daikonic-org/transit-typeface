@@ -569,7 +569,21 @@ def main():
             source = ROOT / feature_source / source.name
         for path in (source, source.with_name(families[family]["stem"] + "-Italic-VF.ttf")):
             options = {"require_extended": settings.get("extended_operators", False)} if family == "code" else {}
-            check(path, args.fonts / path.name, **options)
+            candidate = args.fonts / path.name
+            if settings.get("case_positioning"):
+                from code_case_positioning import verify_case_positioning
+
+                with TTFont(candidate) as font:
+                    case_positioned = "case" in features(font, "GPOS")
+                if case_positioned:
+                    reference = ROOT / settings["italic_font" if "-Italic" in path.name else "font"]
+                    verify_case_positioning(reference, candidate)
+                else:
+                    with TTFont(candidate) as font:
+                        assert font["name"].getDebugName(16).endswith("Operator Review"), candidate
+                    check(path, candidate, **options)
+            else:
+                check(path, candidate, **options)
             print(f"{path.name} feature routing passed", flush=True)
 
 

@@ -63,6 +63,11 @@ OPERATOR_SCENARIOS = (
      "1/2    12/345    123/345    123/456\n¼ ½ ¾ ⅓ ⅔ ⅛ ⅜ ⅝ ⅞ ⅒    14%    14‰\n"
      "↞ ↠    x ≡ y    x ≢ y    x ≔ f y\nf ∷ a → b    P ⊢ Q    P ⊨ Q    ◇p    □p"),
 )
+CASE_SCENARIO = (
+    "case", "Vertical alignment",
+    "a + b = c    A + B = C\na == b       A == B\n2 + 2 = 4    MAX + Buffer\n"
+    "foo(a)       MAX(A)\nVec<T>       Vec<Vec<T>>\nVec::<T>     Vec<&'a str>",
+)
 SAMPLE_PICKER = """      <div class="control sample-scenario" hidden>
         <label for="sample-scenario">Scenario</label>
         <select id="sample-scenario"></select>
@@ -73,7 +78,7 @@ DEFAULT_FEATURES = {"calt", "ccmp", "clig", "kern", "liga", "locl", "mark", "mkm
 FEATURE_LABELS = {
     "aalt": "Access alternates",
     "calt": "Contextual alternates",
-    "case": "Case-sensitive forms",
+    "case": "Cap-height alignment",
     "ccmp": "Glyph composition",
     "clig": "Contextual ligatures",
     "cv01": "Single-storey a",
@@ -104,8 +109,14 @@ def proof_features(font):
     for table in ("GSUB", "GPOS"):
         if table not in font or font[table].table.FeatureList is None:
             continue
-        for record in font[table].table.FeatureList.FeatureRecord:
-            if not record.Feature.LookupListIndex:
+        layout = font[table].table
+        optional = {
+            index for script in layout.ScriptList.ScriptRecord
+            for lang in (script.Script.DefaultLangSys, *(record.LangSys for record in script.Script.LangSysRecord))
+            if lang is not None for index in lang.FeatureIndex
+        }
+        for index, record in enumerate(layout.FeatureList.FeatureRecord):
+            if index not in optional or not record.Feature.LookupListIndex:
                 continue
             tag = record.FeatureTag
             params = record.Feature.FeatureParams
@@ -152,6 +163,8 @@ def build_site(output, *, include_current_code=False, feature_review=False, rela
         scenarios = SAMPLE_SCENARIOS[key]
         if operator_review or (key == "code" and settings.get("extended_operators")):
             scenarios += OPERATOR_SCENARIOS
+        if key == "code" and settings.get("case_positioning") and not operator_review:
+            scenarios += (CASE_SCENARIO,)
         samples = [{"id": name, "label": label, "text": text} for name, label, text in scenarios]
         for variant, source in (("upright", upright), ("italic", italic)):
             directory = output / key / variant

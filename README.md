@@ -4,7 +4,7 @@ Three companion typefaces for text, interfaces and code. Daikonic Transit brings
 
 ![Daikonic Transit Sans, System and Code](specimens/Transit-Family.png)
 
-[Download Daikonic Transit 1.3.0](https://github.com/daikonic-org/transit-typeface/releases/tag/Transit-1.3.0) · [Open interactive proofs](https://daikonic-org.github.io/transit-typeface/) · [Browse specimens](specimens/)
+[Download Daikonic Transit 1.4.0](https://github.com/daikonic-org/transit-typeface/releases/tag/Transit-1.4.0) · [Open interactive proofs](https://daikonic-org.github.io/transit-typeface/) · [Browse specimens](specimens/)
 
 All three typefaces come in upright and italic.
 
@@ -19,7 +19,7 @@ A proportional font for identity, headings, signage and editorial text, and the 
 - Standard `fi` and `fl` ligatures under `liga`, with optional hooked `ai` and `li` under `dlig`. The long `Q` uses `swsh`, letter alternates use `salt`, and upright single-storey `a` uses `cv01`. A curved hook beneath the `i` and a separating band of whitespace connect the forms optically. The `ai` keeps ordinary spacing; `li` uses a matching stem gap.
 - Shared diamond details and the Transit arrow family.
 
-[Upright glyph proof](releases/1.3.0/specimens/Sans-Upright-Glyph-Proof.pdf) · [Italic glyph proof](releases/1.3.0/specimens/Sans-Italic-Glyph-Proof.pdf)
+[Upright glyph proof](releases/1.4.0/specimens/Sans-Upright-Glyph-Proof.pdf) · [Italic glyph proof](releases/1.4.0/specimens/Sans-Italic-Glyph-Proof.pdf)
 
 The samples below use the actual Book font, with the listed feature enabled or disabled.
 
@@ -37,17 +37,17 @@ An interface font for application navigation, controls, dashboards and short pas
 - Five named weights: **Light, Book, Regular, Medium and SemiBold**, with a variable weight range of 300–600.
 - An independent **optical-size axis** with Caption, Text and Display presets for small labels, running text and larger interface type.
 - A **width axis from 94% to 108%** with Narrow, standard and Wide presets. Width compensation keeps stroke weights close as the letters change width.
-- Proportional figures for running text and optional **tabular figures** for aligned values, tables and clocks (`pnum` / `tnum`). The tabular `1` uses Sans’s original drawing, centered in the same-width cells as the other tabular digits.
+- Proportional figures for running text and optional **tabular figures** for aligned values, tables and clocks (`pnum` / `tnum`). Tabular digits share a tighter grid, with narrower separators for clocks. The tabular `1` uses Sans’s original drawing, centered in its cell.
 - `fi` and `fl` ligatures. `ai` and `li` remain separate letters for interface text.
 - The shared diamond details and arrow family, with lowercase proportions and spacing tailored to the System design.
 
-[Upright glyph proof](releases/1.3.0/specimens/System-Upright-Glyph-Proof.pdf) · [Italic glyph proof](releases/1.3.0/specimens/System-Italic-Glyph-Proof.pdf)
+[Upright glyph proof](releases/1.4.0/specimens/System-Upright-Glyph-Proof.pdf) · [Italic glyph proof](releases/1.4.0/specimens/System-Italic-Glyph-Proof.pdf)
 
 <!-- system-features -->
 | Feature / input | On | Off |
 | --- | --- | --- |
 | Standard ligatures<br><code>fi fl</code> | <img src="specimens/features/system-standard-on.svg" width="460" alt="Standard ligatures on: fi fl"> | <img src="specimens/features/system-standard-off.svg" width="460" alt="Standard ligatures off: fi fl"> |
-| Tabular figures<br><code>111  248  000</code> | <img src="specimens/features/system-tabular-on.svg" width="460" alt="Tabular figures on: 111  248  000"> | <img src="specimens/features/system-tabular-off.svg" width="460" alt="Tabular figures off: 111  248  000"> |
+| Tabular figures<br><code>11:11  08:48  248</code> | <img src="specimens/features/system-tabular-on.svg" width="460" alt="Tabular figures on: 11:11  08:48  248"> | <img src="specimens/features/system-tabular-off.svg" width="460" alt="Tabular figures off: 11:11  08:48  248"> |
 <!-- /system-features -->
 
 ## Daikonic Transit Code
@@ -61,7 +61,7 @@ A monospace font with coding-friendly glyphs, ligatures and optically adjusted p
 - Class-based optical spacing within identifiers. At their edges, matching convex and concave shapes can move inward, as in `exit` and `window`. Ordinary characters stay on the same grid, with 600 units per cell at standard width.
 - Variable accent attachment and stacking (`mark` / `mkmk`), zero-width combining marks, and consistent precomposed and decomposed accented forms.
 - A raised, full-width inline `_` aligned with the lowercase baseline for clearer `snake_case`, with a heavier stroke and gapless repeated underscores.
-- A wider hyphen and vertically balanced operators and punctuation for inline code.
+- A wider hyphen and contextual vertical alignment for operators and delimiters. Mixed-case and numeric expressions use the lower alignment. Operators between capitals and simple uppercase enclosures rise to the cap midpoint. Enable `case` to use cap alignment across a run.
 - A distinct two-storey `@` with an open, rounded wrap and contextual fitting for repeated `@` symbols.
 - Code ligatures (`liga`) include arrows, comparisons, access operators, interpolation, ranges, assignments, hash groups and binary operators such as `??=`, `&&` and shifts. Optical spacing uses `kern`. Contextual features (`calt`) include matched generic delimiters and Rust lifetimes.
 - Haskell operators such as `<$>`, `<*>` and `>=>`, and F# pipelines such as `|>`, `||>` and `|||>`, have dedicated ligatures. Code also includes directly encoded `↞ ↠ ≡ ≢ ≔ ∷ ⊢ ⊨ ◇ □`.
@@ -78,7 +78,7 @@ Adjacent opening or closing delimiters fit closer together in nested expressions
 
 The three dots in rest and spread expressions advance two cells. After a comma or opening delimiter, their spacing balances the gaps from the punctuation to the operand. A leading space lets the dots use a wider rhythm while keeping the space's advance.
 
-[Upright glyph proof](releases/1.3.0/specimens/Code-Upright-Glyph-Proof.pdf) · [Italic glyph proof](releases/1.3.0/specimens/Code-Italic-Glyph-Proof.pdf)
+[Upright glyph proof](releases/1.4.0/specimens/Code-Upright-Glyph-Proof.pdf) · [Italic glyph proof](releases/1.4.0/specimens/Code-Italic-Glyph-Proof.pdf)
 
 Earlier Code studies include [identifier spacing](releases/1.1.5/specimens/Code-Identifier-Spacing.pdf) · [Capital spacing proof](releases/1.1.5/specimens/Code-Capital-Spacing.pdf) · [Delimiter, arrow and lifetime proof](releases/1.1.5/specimens/Code-Delimiters.pdf) · [Rest and spread proof](releases/1.1.5/specimens/Code-Spread.pdf) · [Code width proof](releases/1.1.5/specimens/Code-Width.pdf)
 
@@ -103,6 +103,7 @@ On and Off show the same text rendered in Code Book, with contextual/ligature fe
 <!-- code-features -->
 | Feature / input | On | Off |
 | --- | --- | --- |
+| Cap-height alignment / case<br><code>a + b  A + B  (a)  (A)</code> | <img src="specimens/features/code-case-on.svg" width="460" alt="Cap-height alignment / case on: a + b  A + B  (a)  (A)"> | <img src="specimens/features/code-case-off.svg" width="460" alt="Cap-height alignment / case off: a + b  A + B  (a)  (A)"> |
 | Paired stems / liga<br><code>coffee letter bell</code> | <img src="specimens/features/code-paired-stems-on.svg" width="460" alt="Paired stems / liga on: coffee letter bell"> | <img src="specimens/features/code-paired-stems-off.svg" width="460" alt="Paired stems / liga off: coffee letter bell"> |
 | Rust inference placeholders<br><code>&lt;&#x27;_&gt; &lt;_&gt; &lt;[_]&gt;</code> | <img src="specimens/features/code-rust-inference-on.svg" width="460" alt="Rust inference placeholders on: &lt;&#x27;_&gt; &lt;_&gt; &lt;[_]&gt;"> | <img src="specimens/features/code-rust-inference-off.svg" width="460" alt="Rust inference placeholders off: &lt;&#x27;_&gt; &lt;_&gt; &lt;[_]&gt;"> |
 | Rust turbofish<br><code>::&lt;T&gt; ::&lt;_&gt; ::&lt;[_]&gt;</code> | <img src="specimens/features/code-rust-turbofish-on.svg" width="460" alt="Rust turbofish on: ::&lt;T&gt; ::&lt;_&gt; ::&lt;[_]&gt;"> | <img src="specimens/features/code-rust-turbofish-off.svg" width="460" alt="Rust turbofish off: ::&lt;T&gt; ::&lt;_&gt; ::&lt;[_]&gt;"> |
@@ -193,7 +194,7 @@ Optical-size trials for Sans and Code add `opsz` 10–36 while preserving the ex
 
 ## Downloads and release packages
 
-Release 1.3.0 includes Sans, System and Code. Choose your format from the [release page](https://github.com/daikonic-org/transit-typeface/releases/tag/Transit-1.3.0).
+Release 1.4.0 includes Sans, System and Code. Choose your format from the [release page](https://github.com/daikonic-org/transit-typeface/releases/tag/Transit-1.4.0).
 
 | Package | Contents | Use |
 | --- | --- | --- |
@@ -247,4 +248,4 @@ Install the Code variable TTFs in Font Book to choose any width from 94% to 108%
 
 The Code TTC includes Book, Regular, and Medium in Narrow (94%), Normal (100%), and Wide (108%), with matching italics. Widths from 94% through 100% share a 600-unit cell. The cell grows above 100% and reaches 648 units at Wide. Choose **Daikonic Transit Code** in a font picker and select a style such as **Book Narrow** or **Regular Wide**. [WezTerm and Zed setup](docs/editor-setup.md)
 
-Choose the System variable TTFs to adjust width continuously, or use the TTC for named Narrow and Wide styles at each weight and optical size. [System width downloads](https://github.com/daikonic-org/transit-typeface/releases/tag/Transit-1.3.0)
+Choose the System variable TTFs to adjust width continuously, or use the TTC for named Narrow and Wide styles at each weight and optical size. [System width downloads](https://github.com/daikonic-org/transit-typeface/releases/tag/Transit-1.4.0)

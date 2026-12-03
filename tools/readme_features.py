@@ -39,12 +39,16 @@ FEATURES = {
         (
             "tabular",
             "Tabular figures",
-            "111  248  000",
+            "11:11  08:48  248",
             {"tnum": True},
             {"tnum": False},
         ),
     ],
     "code": [
+        (
+            "case", "Cap-height alignment / case", "a + b  A + B  (a)  (A)",
+            {"case": True}, {"case": False},
+        ),
         (
             "paired-stems", "Paired stems / liga", "coffee letter bell",
             {"liga": True}, {"liga": False},

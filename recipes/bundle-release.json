@@ -1,6 +1,6 @@
 {
-  "version": "1.3.0",
-  "tag": "Transit-1.3.0",
+  "version": "1.4.0",
+  "tag": "Transit-1.4.0",
   "include_proof_site": true,
   "families": [
     "sans",
@@ -10,34 +10,36 @@
   "typography": {
     "sans": {
       "version": "1.3.0",
-      "font": "releases/1.1.5/sans/VF/DaikonicTransitSans-VF.ttf",
-      "italic_font": "releases/1.1.5/sans/VF/DaikonicTransitSans-Italic-VF.ttf",
+      "previous": "1.3.0",
+      "font": "releases/1.3.0/sans/VF/DaikonicTransitSans-VF.ttf",
+      "italic_font": "releases/1.3.0/sans/VF/DaikonicTransitSans-Italic-VF.ttf",
       "expected_static_faces": 10,
+      "reuse": true,
       "feature_source": "releases/1.1.5/sans/VF"
     },
     "system": {
-      "version": "1.3.0",
-      "font": "releases/1.2.0/system/VF/DaikonicTransitSystem-VF.ttf",
-      "italic_font": "releases/1.2.0/system/VF/DaikonicTransitSystem-Italic-VF.ttf",
+      "version": "1.4.0",
+      "font": "releases/1.3.0/system/VF/DaikonicTransitSystem-VF.ttf",
+      "italic_font": "releases/1.3.0/system/VF/DaikonicTransitSystem-Italic-VF.ttf",
       "expected_static_faces": 90,
-      "metadata_source": "releases/1.2.0/system/VF"
+      "metadata_source": "releases/1.3.0/system/VF",
+      "tabular_grid": true
     },
     "code": {
-      "version": "1.3.0",
-      "font": "releases/1.1.5/code/VF/DaikonicTransitCode-VF.ttf",
-      "italic_font": "releases/1.1.5/code/VF/DaikonicTransitCode-Italic-VF.ttf",
+      "version": "1.4.0",
+      "font": "releases/1.3.0/code/VF/DaikonicTransitCode-VF.ttf",
+      "italic_font": "releases/1.3.0/code/VF/DaikonicTransitCode-Italic-VF.ttf",
       "expected_static_faces": 18,
       "feature_source": "releases/1.1.5/code/VF",
       "fixed_narrow_grid": true,
-      "extended_operators": true
+      "extended_operators": true,
+      "case_positioning": true
     }
   },
   "notes": [
-    "- **Code operators** add compound logical and shift assignments, unsigned right shifts, Haskell operators such as `<$>` and `>=>`, and F# pipelines such as `|>`, `||>` and `|||>`.",
-    "- **Self-aligning ligatures** save one cell for spaced compound assignments such as `&&=`, `<<=` and `>>=`. They retain the input text and keep nested generic closers distinct. Single F# pipes use one cell with self-aligning enabled.",
-    "- **Fractions** use the existing miniature numerals. Enable `frac` for slash fractions such as `123/345`, which use one fewer cell. A mixed number such as `2 ⅜` saves its separator cell with self-aligning enabled. Code includes one-cell precomposed fractions and a permille sign built from the percent ring and slash.",
-    "- **Unicode** adds one-cell double-headed arrows, equivalence and non-equivalence, assignment, proportion, turnstiles and Logic shapes.",
-    "- Sans, System and Code ship together in upright and italic. [Interactive proof](https://daikonic-org.github.io/transit-typeface/?family=code).",
+    "- **Transit Code** places operators lower in mixed-case and numeric expressions and raises them between capitals. Simple uppercase enclosures rise together. Enable OpenType `case` to use cap alignment across the selected run.",
+    "- **Transit System** uses a tighter grid for tabular figures, with narrower separators for clocks and numeric columns. Turn on OpenType `tnum` to use it.",
+    "- Upright and italic faces ship together for Sans, System and Code. [Interactive proof](https://daikonic-org.github.io/transit-typeface/?family=code).",
     "- Licensed under the SIL Open Font License 1.1, with the original Metropolitan Line notices included."
   ]
 }

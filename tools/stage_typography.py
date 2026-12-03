@@ -45,6 +45,9 @@ def stage(key, settings, scratch, code_build=None):
                 shift_intermediate_texture=settings.get("shift_intermediate_texture", False),
             ) as font:
                 font.save(destination / f"{stem}{suffix}-VF.ttf")
+    elif settings.get("reuse"):
+        assert settings["previous"] == settings["version"]
+        shutil.copytree(source.parent.parent, folder, dirs_exist_ok=True)
     elif source_dir := settings.get("feature_source") or settings.get("metadata_source"):
         destination.mkdir(parents=True, exist_ok=True)
         for suffix in ("", "-Italic"):
@@ -54,6 +57,14 @@ def stage(key, settings, scratch, code_build=None):
                     from feature_routing import route_features
 
                     route_features(font, key, extended_operators=settings.get("extended_operators", False))
+                if settings.get("case_positioning"):
+                    from code_case_positioning import add_case_positioning
+
+                    add_case_positioning(font)
+                if settings.get("tabular_grid"):
+                    from system_tabular_grid import fit_tabular_grid
+
+                    fit_tabular_grid(font)
                 stamp_release(font, key, settings["version"])
                 font.save(destination / f"{stem}{suffix}-VF.ttf")
     elif settings.get("approved_binary"):
@@ -63,9 +74,6 @@ def stage(key, settings, scratch, code_build=None):
             with TTFont(path) as font:
                 assert font["name"].getDebugName(16) == config["name"]
                 assert font["name"].getDebugName(5) == "Version " + settings["version"]
-    elif settings.get("reuse"):
-        assert settings["previous"] == settings["version"]
-        shutil.copytree(source.parent.parent, folder, dirs_exist_ok=True)
     elif settings.get("sans_rebuild"):
         from build_sans_italic import build_fonts
 

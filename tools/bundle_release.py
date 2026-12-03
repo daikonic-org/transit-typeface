@@ -244,7 +244,11 @@ def check():
                 verify_release_metadata(variable, record)
             if settings.get("metadata_source"):
                 with TTFont(ROOT / settings["metadata_source"] / filename) as prior_face:
-                    for tag in ("cmap", "glyf", "gvar", "hmtx", "GSUB", "GPOS", "GDEF", "fvar", "STAT"):
+                    if settings.get("tabular_grid"):
+                        from system_tabular_grid import fit_tabular_grid
+
+                        fit_tabular_grid(prior_face)
+                    for tag in ("cmap", "glyf", "gvar", "hmtx", "GSUB", "GPOS", "GDEF", "fvar", "STAT", "HVAR"):
                         assert prior_face.getTableData(tag) == variable.getTableData(tag), (filename, tag)
             sanitize(variable)
             check_repeated_stems(variable, path, key)
@@ -254,7 +258,12 @@ def check():
                 from check_feature_routing import check_code, check_sans
 
                 source_font = ROOT / settings["feature_source"] / filename
-                if key == "code":
+                if settings.get("case_positioning"):
+                    from code_case_positioning import verify_case_positioning
+
+                    reference = ROOT / settings["italic_font" if "-Italic" in filename else "font"]
+                    verify_case_positioning(reference, path)
+                elif key == "code":
                     check_code(source_font, path, require_extended=settings.get("extended_operators", False))
                 elif key == "sans":
                     check_sans(source_font, path)

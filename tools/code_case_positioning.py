@@ -7,7 +7,9 @@ from pathlib import Path
 from fontTools.misc.roundTools import otRound
 from fontTools.pens.boundsPen import BoundsPen
 from fontTools.ttLib import TTFont
+import uharfbuzz as hb
 
+from check_code_rebuild import shape
 from code_binary_ligatures import binary_ligature_names
 from code_compact_build import LOOSE_NAMES
 from code_extended_operators import extended_names
@@ -178,7 +180,7 @@ def feature_text(font):
     ])
 
 
-def build(font):
+def add_case_positioning(font):
     add_features(font, feature_text(font))
     layout = font["GPOS"].table
     required = next(i for i, record in enumerate(layout.FeatureList.FeatureRecord)
@@ -193,6 +195,46 @@ def build(font):
             lang.FeatureIndex.remove(required)
             lang.FeatureCount = len(lang.FeatureIndex)
 
+
+
+def verify_case_positioning(source, candidate):
+    """Verify the release uses the approved position-only transform."""
+    with TTFont(source) as prior, TTFont(candidate) as font:
+        height, cap_height = prior["OS/2"].sxHeight, prior["OS/2"].sCapHeight
+        mixed_operator = otRound(.53 * height) - midpoint(prior, "minus")
+        mixed_delimiter = otRound(.565 * height) - midpoint(prior, "minus")
+        caps = otRound(cap_height / 2) - midpoint(prior, "minus")
+        add_case_positioning(prior)
+        for tag in ("cmap", "glyf", "gvar", "hmtx", "HVAR", "fvar", "STAT", "GSUB", "GDEF", "GPOS"):
+            assert prior.getTableData(tag) == font.getTableData(tag), (candidate, tag)
+    engines = [hb.Font(hb.Face(path.read_bytes())) for path in (source, candidate)]
+    samples = (
+        ("a=b", (0, mixed_operator, 0), (0, caps, 0), {"calt": False, "kern": False, "liga": False}),
+        ("A=B", (0, caps, 0), (0, caps, 0), {}),
+        ("A===B", (0, caps, 0), (0, caps, 0), {}),
+        ("2+2", (0, mixed_operator, 0), (0, caps, 0), {}),
+        ("(a)", (mixed_delimiter, 0, mixed_delimiter), (caps, 0, caps), {}),
+        ("(A)", (caps, 0, caps), (caps, 0, caps), {}),
+        ("Vec<T>", (0, 0, 0, caps, 0, caps), (0, 0, 0, caps, 0, caps), {}),
+        ("A+Bit", (0, mixed_operator, 0, 0, 0), (0, caps, 0, 0, 0), {}),
+        ("aAB+B", (0, 0, 0, mixed_operator, 0), (0, 0, 0, caps, 0), {}),
+        ("((A))", (mixed_delimiter, mixed_delimiter, 0, mixed_delimiter, mixed_delimiter),
+         (caps, caps, 0, caps, caps), {}),
+    )
+    for weight, width in product((350, 400, 500), (94, 100, 108)):
+        for engine in engines:
+            engine.set_variations({"wght": weight, "wdth": width})
+        for sample, automatic, explicit, flags in samples:
+            baseline = shape(engines[0], sample, flags)
+            for case, offsets in ((False, automatic), (True, explicit)):
+                result = shape(engines[1], sample, flags | {"case": case})
+                assert [row[:-1] for row in result] == [row[:-1] for row in baseline], (candidate, sample, flags)
+                actual = tuple(new[-1] - old[-1] for old, new in zip(baseline, result, strict=True))
+                assert actual == offsets, (candidate, sample, flags, case, actual)
+
+
+def build(font):
+    add_case_positioning(font)
     prior = font["name"].getDebugName(16).replace(" ", "")
     replacement = FAMILY.replace(" ", "")
     for instance in font["fvar"].instances:
