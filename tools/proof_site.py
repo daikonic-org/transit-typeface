@@ -73,6 +73,11 @@ BOUNDARY_SCENARIO = (
     "string  const  stencil  list\nitem  exit  visit  transit\nst  it  (st)  [it]\n"
     "write  listen  assist  mistake\nconst item = list[i];\nreturn string?.trim();",
 )
+X_HEIGHT_SCENARIO = (
+    "x-height-alignment", "Punctuation and delimiters",
+    "x:x  x::x  x·x  x ∷ x  x;x\n(item) [item] {item} |item|\n"
+    "Vec::<T>  Vec<Vec<T>>\nMAX(A)  Vec<T>\nitem: string;\na + b = c",
+)
 SAMPLE_PICKER = """      <div class="control sample-scenario" hidden>
         <label for="sample-scenario">Scenario</label>
         <select id="sample-scenario"></select>
@@ -172,6 +177,8 @@ def build_site(output, *, include_current_code=False, feature_review=False, rela
             scenarios += (CASE_SCENARIO,)
         if key == "code" and settings.get("boundary_spacing") and not operator_review:
             scenarios += (BOUNDARY_SCENARIO,)
+        if key == "code" and settings.get("x_height_alignment") and not operator_review:
+            scenarios += (X_HEIGHT_SCENARIO,)
         samples = [{"id": name, "label": label, "text": text} for name, label, text in scenarios]
         for variant, source in (("upright", upright), ("italic", italic)):
             directory = output / key / variant

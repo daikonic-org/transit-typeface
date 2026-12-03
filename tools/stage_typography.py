@@ -48,13 +48,18 @@ def stage(key, settings, scratch, code_build=None):
     elif settings.get("reuse"):
         assert settings["previous"] == settings["version"]
         shutil.copytree(source.parent.parent, folder, dirs_exist_ok=True)
-    elif source_dir := (settings.get("boundary_spacing") or settings.get("feature_source")
+    elif source_dir := (source.parent if settings.get("x_height_alignment") else
+                        settings.get("boundary_spacing") or settings.get("feature_source")
                         or settings.get("metadata_source")):
         destination.mkdir(parents=True, exist_ok=True)
         for suffix in ("", "-Italic"):
             input_path = ROOT / source_dir / f"{stem}{suffix}-VF.ttf"
             with TTFont(input_path, recalcTimestamp=False) as font:
-                if settings.get("boundary_spacing"):
+                if settings.get("x_height_alignment"):
+                    from code_case_positioning import align_x_height
+
+                    align_x_height(font)
+                elif settings.get("boundary_spacing"):
                     from code_boundary_trial import apply_boundary_spacing
 
                     apply_boundary_spacing(font)

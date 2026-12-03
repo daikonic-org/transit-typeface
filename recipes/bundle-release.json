@@ -1,6 +1,6 @@
 {
-  "version": "1.4.1",
-  "tag": "Transit-1.4.1",
+  "version": "1.4.2",
+  "tag": "Transit-1.4.2",
   "include_proof_site": true,
   "families": [
     "sans",
@@ -11,36 +11,37 @@
     "sans": {
       "version": "1.3.0",
       "previous": "1.3.0",
-      "font": "releases/1.4.0/sans/VF/DaikonicTransitSans-VF.ttf",
-      "italic_font": "releases/1.4.0/sans/VF/DaikonicTransitSans-Italic-VF.ttf",
+      "font": "releases/1.4.1/sans/VF/DaikonicTransitSans-VF.ttf",
+      "italic_font": "releases/1.4.1/sans/VF/DaikonicTransitSans-Italic-VF.ttf",
       "expected_static_faces": 10,
       "reuse": true,
       "feature_source": "releases/1.1.5/sans/VF"
     },
     "system": {
       "version": "1.4.0",
-      "font": "releases/1.4.0/system/VF/DaikonicTransitSystem-VF.ttf",
-      "italic_font": "releases/1.4.0/system/VF/DaikonicTransitSystem-Italic-VF.ttf",
+      "font": "releases/1.4.1/system/VF/DaikonicTransitSystem-VF.ttf",
+      "italic_font": "releases/1.4.1/system/VF/DaikonicTransitSystem-Italic-VF.ttf",
       "expected_static_faces": 90,
       "previous": "1.4.0",
       "reuse": true
     },
     "code": {
-      "version": "1.4.1",
-      "font": "releases/1.4.0/code/VF/DaikonicTransitCode-VF.ttf",
-      "italic_font": "releases/1.4.0/code/VF/DaikonicTransitCode-Italic-VF.ttf",
+      "version": "1.4.2",
+      "font": "releases/1.4.1/code/VF/DaikonicTransitCode-VF.ttf",
+      "italic_font": "releases/1.4.1/code/VF/DaikonicTransitCode-Italic-VF.ttf",
       "expected_static_faces": 18,
       "feature_source": "releases/1.1.5/code/VF",
       "fixed_narrow_grid": true,
       "extended_operators": true,
       "case_positioning": true,
-      "boundary_spacing": "releases/1.4.0/code/VF"
+      "boundary_spacing": "releases/1.4.0/code/VF",
+      "x_height_alignment": true
     }
   },
   "notes": [
-    "- **Transit Code** fits the first and last letter pairs of an identifier. A width pass moves exposed narrow or stem pairs inward, then complementary contours can move a little closer. Compare `string`, `const`, `item`, and `exit` in the Identifier boundaries scenario.",
-    "- The adjustment uses OpenType `kern` in upright and italic. Cell advances and caret positions are preserved.",
-    "- Includes Sans 1.3.0 and System 1.4.0. [Interactive proof](https://daikonic-org.github.io/transit-typeface/?family=code).",
+    "- **Transit Code** centers `:`, `::`, `·`, `∷`, and delimiters on the x-height midpoint by default. The semicolon’s upper dot aligns with the colon.",
+    "- Simple uppercase enclosures still rise to the cap midpoint. Enable OpenType `case` to apply cap alignment across the selected run.",
+    "- Includes Sans 1.3.0 and System 1.4.0, with upright and italic faces for all three families. [Interactive proof](https://daikonic-org.github.io/transit-typeface/?family=code).",
     "- Licensed under the SIL Open Font License 1.1, with the original Metropolitan Line notices included."
   ]
 }

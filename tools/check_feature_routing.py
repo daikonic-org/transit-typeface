@@ -565,7 +565,11 @@ def check_selected_code(source, candidate, settings):
         if case_positioned:
             label = "italic_font" if "-Italic" in candidate.name else "font"
             reference = ROOT / settings[label]
-            if settings.get("boundary_spacing"):
+            if settings.get("x_height_alignment"):
+                from code_case_positioning import verify_x_height_alignment
+
+                verify_x_height_alignment(reference, candidate)
+            elif settings.get("boundary_spacing"):
                 from code_boundary_trial import verify_boundary_spacing
 
                 verify_boundary_spacing(reference, candidate)

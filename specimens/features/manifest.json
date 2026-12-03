@@ -1,14 +1,14 @@
 {
   "sources": {
     "sans": {
-      "font": "releases/1.4.1/sans/VF/DaikonicTransitSans-VF.ttf",
+      "font": "releases/1.4.2/sans/VF/DaikonicTransitSans-VF.ttf",
       "sha256": "836b1a99f6c617d67ccafb47b4d9d4e6a0918f2566aeb9c2607942ef28aef741",
       "location": {
         "wght": 350
       }
     },
     "system": {
-      "font": "releases/1.4.1/system/VF/DaikonicTransitSystem-VF.ttf",
+      "font": "releases/1.4.2/system/VF/DaikonicTransitSystem-VF.ttf",
       "sha256": "079267b55657cb8e4d07a273d0e58bf08a4fbce2d564e8092a71d3064fb7b856",
       "location": {
         "wght": 350,
@@ -17,8 +17,8 @@
       }
     },
     "code": {
-      "font": "releases/1.4.1/code/VF/DaikonicTransitCode-VF.ttf",
-      "sha256": "cff09c00940c15b15db771729cb244f5b0e15cfb224e193e2eca408a8c052e37",
+      "font": "releases/1.4.2/code/VF/DaikonicTransitCode-VF.ttf",
+      "sha256": "bc71ec53e48cb55568c6f2475d2d97f71c1af960e236c896d029a2d03626c9b2",
       "location": {
         "wght": 350,
         "wdth": 100.0
@@ -657,7 +657,7 @@
           "parenleft.hairline",
           600,
           0,
-          -14
+          -47
         ],
         [
           "a",
@@ -669,7 +669,7 @@
           "parenright.hairline",
           600,
           0,
-          -14
+          -47
         ],
         [
           "space",
@@ -1264,7 +1264,7 @@
           "bar.delimiterOpen.hairline",
           600,
           0,
-          -14
+          -47
         ],
         [
           "w",
@@ -1276,7 +1276,7 @@
           "bar.delimiterClose.hairline",
           600,
           0,
-          -14
+          -47
         ],
         [
           "space",
@@ -1288,7 +1288,7 @@
           "parenleft.hairline",
           600,
           0,
-          -14
+          -47
         ],
         [
           "x",
@@ -1300,7 +1300,7 @@
           "parenright.hairline",
           600,
           0,
-          -14
+          -47
         ],
         [
           "space",
@@ -1312,7 +1312,7 @@
           "bracketleft.hairline",
           600,
           0,
-          -14
+          -47
         ],
         [
           "x",
@@ -1324,7 +1324,7 @@
           "bracketright.hairline",
           600,
           0,
-          -14
+          -47
         ],
         [
           "space",
@@ -1336,7 +1336,7 @@
           "braceleft.hairline",
           600,
           0,
-          -14
+          -47
         ],
         [
           "x",
@@ -1348,7 +1348,7 @@
           "braceright.hairline",
           600,
           0,
-          -14
+          -47
         ],
         [
           "space",
@@ -1378,7 +1378,7 @@
           "bar",
           600,
           0,
-          -14
+          -47
         ],
         [
           "space",
@@ -1398,7 +1398,7 @@
           "bar.delimiterOpen",
           600,
           0,
-          -14
+          -47
         ],
         [
           "w",
@@ -1410,7 +1410,7 @@
           "bar.delimiterClose",
           600,
           0,
-          -14
+          -47
         ],
         [
           "space",
@@ -1422,7 +1422,7 @@
           "parenleft",
           600,
           0,
-          -14
+          -47
         ],
         [
           "x",
@@ -1434,7 +1434,7 @@
           "parenright",
           600,
           0,
-          -14
+          -47
         ],
         [
           "space",
@@ -1446,7 +1446,7 @@
           "bracketleft",
           600,
           0,
-          -14
+          -47
         ],
         [
           "x",
@@ -1458,7 +1458,7 @@
           "bracketright",
           600,
           0,
-          -14
+          -47
         ],
         [
           "space",
@@ -1470,7 +1470,7 @@
           "braceleft",
           600,
           0,
-          -14
+          -47
         ],
         [
           "x",
@@ -1482,7 +1482,7 @@
           "braceright",
           600,
           0,
-          -14
+          -47
         ],
         [
           "space",
@@ -1512,7 +1512,7 @@
           "bar",
           600,
           0,
-          -14
+          -47
         ],
         [
           "space",
@@ -1565,13 +1565,13 @@
           "colon",
           600,
           44,
-          -14
+          -47
         ],
         [
           "colon",
           600,
           -44,
-          -14
+          -47
         ],
         [
           "i",
@@ -1601,19 +1601,19 @@
           "colon",
           600,
           44,
-          -14
+          -47
         ],
         [
           "colon",
           600,
           -95,
-          -14
+          -47
         ],
         [
           "less.generic.hairline",
           600,
           -44,
-          -14
+          -47
         ],
         [
           "T",
@@ -1625,7 +1625,7 @@
           "greater.generic.hairline",
           600,
           0,
-          -14
+          -47
         ]
       ],
       "off_shaping": [
@@ -1657,13 +1657,13 @@
           "colon",
           600,
           44,
-          -14
+          -47
         ],
         [
           "colon",
           600,
           -44,
-          -14
+          -47
         ],
         [
           "i",
@@ -1693,19 +1693,19 @@
           "colon",
           600,
           44,
-          -14
+          -47
         ],
         [
           "colon",
           600,
           -53,
-          -14
+          -47
         ],
         [
           "less.generic",
           600,
           -44,
-          -14
+          -47
         ],
         [
           "T",
@@ -1717,7 +1717,7 @@
           "greater.generic",
           600,
           0,
-          -14
+          -47
         ]
       ]
     },
@@ -1739,7 +1739,7 @@
           "less.generic.hairline",
           600,
           0,
-          -14
+          -47
         ],
         [
           "quotesingle.lifetime",
@@ -1757,7 +1757,7 @@
           "greater.generic.hairline",
           600,
           0,
-          -14
+          -47
         ],
         [
           "space",
@@ -1769,7 +1769,7 @@
           "less.generic.hairline",
           600,
           0,
-          -14
+          -47
         ],
         [
           "underscore",
@@ -1781,7 +1781,7 @@
           "greater.generic.hairline",
           600,
           0,
-          -14
+          -47
         ],
         [
           "space",
@@ -1793,13 +1793,13 @@
           "less.generic.hairline",
           600,
           30,
-          -14
+          -47
         ],
         [
           "bracketleft.hairline",
           600,
           -30,
-          -14
+          -47
         ],
         [
           "underscore",
@@ -1811,13 +1811,13 @@
           "bracketright.hairline",
           600,
           30,
-          -14
+          -47
         ],
         [
           "greater.generic.hairline",
           600,
           -30,
-          -14
+          -47
         ]
       ],
       "off_shaping": [
@@ -1885,7 +1885,7 @@
           "bracketleft",
           600,
           0,
-          -14
+          -47
         ],
         [
           "underscore",
@@ -1897,7 +1897,7 @@
           "bracketright",
           600,
           0,
-          -14
+          -47
         ],
         [
           "greater",
@@ -1925,19 +1925,19 @@
           "colon",
           600,
           44,
-          -14
+          -47
         ],
         [
           "colon",
           600,
           -95,
-          -14
+          -47
         ],
         [
           "less.generic.hairline",
           600,
           -44,
-          -14
+          -47
         ],
         [
           "T",
@@ -1949,7 +1949,7 @@
           "greater.generic.hairline",
           600,
           0,
-          -14
+          -47
         ],
         [
           "space",
@@ -1961,19 +1961,19 @@
           "colon",
           600,
           44,
-          -14
+          -47
         ],
         [
           "colon",
           600,
           -95,
-          -14
+          -47
         ],
         [
           "less.generic.hairline",
           600,
           -44,
-          -14
+          -47
         ],
         [
           "underscore",
@@ -1985,7 +1985,7 @@
           "greater.generic.hairline",
           600,
           0,
-          -14
+          -47
         ],
         [
           "space",
@@ -1997,25 +1997,25 @@
           "colon",
           600,
           44,
-          -14
+          -47
         ],
         [
           "colon",
           600,
           -95,
-          -14
+          -47
         ],
         [
           "less.generic.hairline",
           600,
           -14,
-          -14
+          -47
         ],
         [
           "bracketleft.hairline",
           600,
           -30,
-          -14
+          -47
         ],
         [
           "underscore",
@@ -2027,13 +2027,13 @@
           "bracketright.hairline",
           600,
           30,
-          -14
+          -47
         ],
         [
           "greater.generic.hairline",
           600,
           -30,
-          -14
+          -47
         ]
       ],
       "off_shaping": [
@@ -2041,13 +2041,13 @@
           "colon",
           600,
           0,
-          -14
+          -47
         ],
         [
           "colon",
           600,
           0,
-          -14
+          -47
         ],
         [
           "less",
@@ -2077,13 +2077,13 @@
           "colon",
           600,
           0,
-          -14
+          -47
         ],
         [
           "colon",
           600,
           0,
-          -14
+          -47
         ],
         [
           "less",
@@ -2113,13 +2113,13 @@
           "colon",
           600,
           0,
-          -14
+          -47
         ],
         [
           "colon",
           600,
           0,
-          -14
+          -47
         ],
         [
           "less",
@@ -2131,7 +2131,7 @@
           "bracketleft",
           600,
           0,
-          -14
+          -47
         ],
         [
           "underscore",
@@ -2143,7 +2143,7 @@
           "bracketright",
           600,
           0,
-          -14
+          -47
         ],
         [
           "greater",
@@ -2963,13 +2963,13 @@
           "bar",
           600,
           0,
-          -14
+          -47
         ],
         [
           "bar",
           600,
           0,
-          -14
+          -47
         ],
         [
           "space",
@@ -3562,7 +3562,7 @@
           "less.generic.hairline",
           600,
           0,
-          -14
+          -47
         ],
         [
           "dollar",
@@ -3574,7 +3574,7 @@
           "greater.generic.hairline",
           600,
           0,
-          -14
+          -47
         ],
         [
           "space",
@@ -3819,7 +3819,7 @@
           "parenleft.hairline",
           600,
           0,
-          -14
+          -47
         ],
         [
           "x",
@@ -3843,7 +3843,7 @@
           "parenright.hairline",
           600,
           0,
-          -14
+          -47
         ],
         [
           "space",
@@ -3887,7 +3887,7 @@
           "bar",
           600,
           0,
-          -14
+          -47
         ],
         [
           "greater",
@@ -3941,13 +3941,13 @@
           "less.generic.hairline",
           600,
           0,
-          -14
+          -47
         ],
         [
           "bar",
           600,
           0,
-          -14
+          -47
         ],
         [
           "space",
@@ -3983,7 +3983,7 @@
           "parenleft.hairline",
           600,
           0,
-          -14
+          -47
         ],
         [
           "x",
@@ -4007,7 +4007,7 @@
           "parenright.hairline",
           600,
           0,
-          -14
+          -47
         ],
         [
           "space",
@@ -4019,19 +4019,19 @@
           "bar",
           600,
           0,
-          -14
+          -47
         ],
         [
           "bar",
           600,
           0,
-          -14
+          -47
         ],
         [
           "greater.generic.hairline",
           600,
           0,
-          -14
+          -47
         ],
         [
           "space",
@@ -4728,13 +4728,13 @@
           "colon",
           600,
           44,
-          -14
+          -47
         ],
         [
           "colon",
           600,
           -44,
-          -14
+          -47
         ]
       ],
       "off_shaping": [
@@ -4742,13 +4742,13 @@
           "colon",
           600,
           0,
-          -14
+          -47
         ],
         [
           "colon",
           600,
           0,
-          -14
+          -47
         ]
       ]
     },
@@ -4854,7 +4854,7 @@
           "braceleft.hairline",
           600,
           -35,
-          -14
+          -47
         ],
         [
           "space",
@@ -4872,7 +4872,7 @@
           "bracketleft.hairline",
           600,
           -35,
-          -14
+          -47
         ],
         [
           "space",
@@ -4890,7 +4890,7 @@
           "parenleft.hairline",
           600,
           -35,
-          -14
+          -47
         ]
       ],
       "off_shaping": [
@@ -4904,7 +4904,7 @@
           "braceleft",
           600,
           0,
-          -14
+          -47
         ],
         [
           "space",
@@ -4922,7 +4922,7 @@
           "bracketleft",
           600,
           0,
-          -14
+          -47
         ],
         [
           "space",
@@ -4940,7 +4940,7 @@
           "parenleft",
           600,
           0,
-          -14
+          -47
         ]
       ]
     },
@@ -4962,13 +4962,13 @@
           "parenleft.hairline",
           600,
           30,
-          -14
+          -47
         ],
         [
           "parenleft.hairline",
           600,
           -30,
-          -14
+          -47
         ],
         [
           "x",
@@ -4980,13 +4980,13 @@
           "parenright.hairline",
           600,
           30,
-          -14
+          -47
         ],
         [
           "parenright.hairline",
           600,
           -30,
-          -14
+          -47
         ],
         [
           "space",
@@ -4998,13 +4998,13 @@
           "bracketleft.hairline",
           600,
           30,
-          -14
+          -47
         ],
         [
           "bracketleft.hairline",
           600,
           -30,
-          -14
+          -47
         ],
         [
           "x",
@@ -5016,13 +5016,13 @@
           "bracketright.hairline",
           600,
           30,
-          -14
+          -47
         ],
         [
           "bracketright.hairline",
           600,
           -30,
-          -14
+          -47
         ],
         [
           "space",
@@ -5034,13 +5034,13 @@
           "braceleft.hairline",
           600,
           30,
-          -14
+          -47
         ],
         [
           "braceleft.hairline",
           600,
           -30,
-          -14
+          -47
         ],
         [
           "x",
@@ -5052,13 +5052,13 @@
           "braceright.hairline",
           600,
           30,
-          -14
+          -47
         ],
         [
           "braceright.hairline",
           600,
           -30,
-          -14
+          -47
         ],
         [
           "space",
@@ -5070,19 +5070,19 @@
           "parenleft.hairline",
           600,
           60,
-          -14
+          -47
         ],
         [
           "bracketleft.hairline",
           600,
           0,
-          -14
+          -47
         ],
         [
           "braceleft.hairline",
           600,
           -60,
-          -14
+          -47
         ],
         [
           "x",
@@ -5094,19 +5094,19 @@
           "braceright.hairline",
           600,
           60,
-          -14
+          -47
         ],
         [
           "bracketright.hairline",
           600,
           0,
-          -14
+          -47
         ],
         [
           "parenright.hairline",
           600,
           -60,
-          -14
+          -47
         ]
       ],
       "off_shaping": [
@@ -5114,13 +5114,13 @@
           "parenleft",
           600,
           0,
-          -14
+          -47
         ],
         [
           "parenleft",
           600,
           0,
-          -14
+          -47
         ],
         [
           "x",
@@ -5132,13 +5132,13 @@
           "parenright",
           600,
           0,
-          -14
+          -47
         ],
         [
           "parenright",
           600,
           0,
-          -14
+          -47
         ],
         [
           "space",
@@ -5150,13 +5150,13 @@
           "bracketleft",
           600,
           0,
-          -14
+          -47
         ],
         [
           "bracketleft",
           600,
           0,
-          -14
+          -47
         ],
         [
           "x",
@@ -5168,13 +5168,13 @@
           "bracketright",
           600,
           0,
-          -14
+          -47
         ],
         [
           "bracketright",
           600,
           0,
-          -14
+          -47
         ],
         [
           "space",
@@ -5186,13 +5186,13 @@
           "braceleft",
           600,
           0,
-          -14
+          -47
         ],
         [
           "braceleft",
           600,
           0,
-          -14
+          -47
         ],
         [
           "x",
@@ -5204,13 +5204,13 @@
           "braceright",
           600,
           0,
-          -14
+          -47
         ],
         [
           "braceright",
           600,
           0,
-          -14
+          -47
         ],
         [
           "space",
@@ -5222,19 +5222,19 @@
           "parenleft",
           600,
           0,
-          -14
+          -47
         ],
         [
           "bracketleft",
           600,
           0,
-          -14
+          -47
         ],
         [
           "braceleft",
           600,
           0,
-          -14
+          -47
         ],
         [
           "x",
@@ -5246,19 +5246,19 @@
           "braceright",
           600,
           0,
-          -14
+          -47
         ],
         [
           "bracketright",
           600,
           0,
-          -14
+          -47
         ],
         [
           "parenright",
           600,
           0,
-          -14
+          -47
         ]
       ]
     },
@@ -5460,7 +5460,7 @@
           "bracketleft.hairline",
           600,
           0,
-          -14
+          -47
         ],
         [
           "period.spread1",
@@ -5514,7 +5514,7 @@
           "bracketright.hairline",
           600,
           0,
-          -14
+          -47
         ],
         [
           "space",
@@ -5538,7 +5538,7 @@
           "parenleft.hairline",
           600,
           0,
-          -14
+          -47
         ],
         [
           "x",
@@ -5598,7 +5598,7 @@
           "parenright.hairline",
           600,
           0,
-          -14
+          -47
         ],
         [
           "space",
@@ -5622,7 +5622,7 @@
           "parenleft.hairline",
           600,
           0,
-          -14
+          -47
         ],
         [
           "x",
@@ -5688,7 +5688,7 @@
           "parenright.hairline",
           600,
           0,
-          -14
+          -47
         ]
       ],
       "off_shaping": [
@@ -5696,7 +5696,7 @@
           "bracketleft",
           600,
           0,
-          -14
+          -47
         ],
         [
           "period",
@@ -5750,7 +5750,7 @@
           "bracketright",
           600,
           0,
-          -14
+          -47
         ],
         [
           "space",
@@ -5774,7 +5774,7 @@
           "parenleft",
           600,
           0,
-          -14
+          -47
         ],
         [
           "x",
@@ -5834,7 +5834,7 @@
           "parenright",
           600,
           0,
-          -14
+          -47
         ],
         [
           "space",
@@ -5858,7 +5858,7 @@
           "parenleft",
           600,
           0,
-          -14
+          -47
         ],
         [
           "x",
@@ -5924,7 +5924,7 @@
           "parenright",
           600,
           0,
-          -14
+          -47
         ]
       ]
     },
@@ -5978,7 +5978,7 @@
           "colon",
           600,
           0,
-          -14
+          -47
         ],
         [
           "equal",
@@ -5996,7 +5996,7 @@
           "bar",
           600,
           0,
-          -14
+          -47
         ],
         [
           "equal",
@@ -6014,7 +6014,7 @@
           "bar",
           600,
           0,
-          -14
+          -47
         ],
         [
           "hyphen",
@@ -6282,7 +6282,7 @@
           "less.generic.hairline",
           600,
           0,
-          -14
+          -47
         ],
         [
           "quotesingle.lifetime",
@@ -6300,7 +6300,7 @@
           "greater.generic.hairline",
           600,
           0,
-          -14
+          -47
         ],
         [
           "space",
@@ -6619,7 +6619,7 @@
           "less_greater.liga",
           1200,
           0,
-          0
+          -47
         ],
         [
           "space",
@@ -6631,7 +6631,7 @@
           "bracketleft_bracketright.liga",
           1200,
           0,
-          0
+          -47
         ]
       ],
       "off_shaping": [
@@ -6639,13 +6639,13 @@
           "less.generic.hairline",
           600,
           0,
-          -14
+          -47
         ],
         [
           "greater.generic.hairline",
           600,
           0,
-          -14
+          -47
         ],
         [
           "space",
@@ -6657,13 +6657,13 @@
           "bracketleft.hairline",
           600,
           0,
-          -14
+          -47
         ],
         [
           "bracketright.hairline",
           600,
           0,
-          -14
+          -47
         ]
       ]
     },
@@ -6686,7 +6686,7 @@
           "code.logicBoxDiamond",
           2400,
           0,
-          0
+          -47
         ],
         [
           "space",
@@ -6698,7 +6698,7 @@
           "code.logicDiamondBox",
           2400,
           0,
-          0
+          -47
         ]
       ],
       "off_shaping": [
@@ -6706,25 +6706,25 @@
           "bracketleft.hairline",
           600,
           30,
-          -14
+          -47
         ],
         [
           "less.generic.hairline",
           600,
           -30,
-          -14
+          -47
         ],
         [
           "greater.generic.hairline",
           600,
           30,
-          -14
+          -47
         ],
         [
           "bracketright.hairline",
           600,
           -30,
-          -14
+          -47
         ],
         [
           "space",
@@ -6736,25 +6736,25 @@
           "less.generic.hairline",
           600,
           30,
-          -14
+          -47
         ],
         [
           "bracketleft.hairline",
           600,
           -30,
-          -14
+          -47
         ],
         [
           "bracketright.hairline",
           600,
           30,
-          -14
+          -47
         ],
         [
           "greater.generic.hairline",
           600,
           -30,
-          -14
+          -47
         ]
       ]
     },
@@ -6776,7 +6776,7 @@
           "bar.delimiterOpen.hairline",
           600,
           0,
-          -14
+          -47
         ],
         [
           "x",
@@ -6788,7 +6788,7 @@
           "bar.delimiterClose.hairline",
           600,
           0,
-          -14
+          -47
         ],
         [
           "space",
@@ -6818,13 +6818,13 @@
           "parenleft.hairline",
           600,
           0,
-          -14
+          -47
         ],
         [
           "bar.delimiterOpen.hairline",
           600,
           0,
-          -14
+          -47
         ],
         [
           "x",
@@ -6836,7 +6836,7 @@
           "bar.delimiterClose.hairline",
           600,
           0,
-          -14
+          -47
         ],
         [
           "space",
@@ -6854,7 +6854,7 @@
           "parenright.hairline",
           600,
           0,
-          -14
+          -47
         ],
         [
           "space",
@@ -6878,7 +6878,7 @@
           "bar",
           600,
           0,
-          -14
+          -47
         ],
         [
           "space",
@@ -6898,7 +6898,7 @@
           "bar",
           600,
           0,
-          -14
+          -47
         ],
         [
           "x",
@@ -6910,7 +6910,7 @@
           "bar",
           600,
           0,
-          -14
+          -47
         ],
         [
           "space",
@@ -6940,13 +6940,13 @@
           "parenleft",
           600,
           0,
-          -14
+          -47
         ],
         [
           "bar",
           600,
           0,
-          -14
+          -47
         ],
         [
           "x",
@@ -6958,7 +6958,7 @@
           "bar",
           600,
           0,
-          -14
+          -47
         ],
         [
           "space",
@@ -6976,7 +6976,7 @@
           "parenright",
           600,
           0,
-          -14
+          -47
         ],
         [
           "space",
@@ -7000,7 +7000,7 @@
           "bar",
           600,
           0,
-          -14
+          -47
         ],
         [
           "space",
@@ -7094,13 +7094,13 @@
           "less.generic.hairline",
           600,
           0,
-          -14
+          -47
         ],
         [
           "greater.generic.hairline",
           600,
           0,
-          -14
+          -47
         ],
         [
           "T",
@@ -7136,7 +7136,7 @@
           "less.generic.hairline",
           600,
           0,
-          -14
+          -47
         ],
         [
           "V",
@@ -7160,7 +7160,7 @@
           "less.generic.hairline",
           600,
           0,
-          -14
+          -47
         ],
         [
           "T",
@@ -7172,13 +7172,13 @@
           "greater.generic.hairline",
           600,
           30,
-          -14
+          -47
         ],
         [
           "greater.generic.hairline",
           600,
           -30,
-          -14
+          -47
         ]
       ],
       "off_shaping": [
@@ -7725,19 +7725,19 @@
     }
   },
   "files": {
-    "Code-Characters.svg": "2300bcaddec63f7630c6dc2d95410cf1ccc55c26dfcd62c3b4505e82e2a48574",
-    "code-Features.svg": "121872e6c9a745aff9ff0e9869df084baa0ae9279d8c6b8df69d6a83874d41ad",
+    "Code-Characters.svg": "a584f2c76321b51176f6efaf0ecb7b200e81fd2a25b05ec3e3e0b1a8a3f7bd3c",
+    "code-Features.svg": "0e09c05bfb10d6d924fa28d0033875251ae74442336b9c4ece11d385a8b19f52",
     "code-access-off.svg": "dd784381fce24d81e25cb565a30f77c9e1f6e29651373c2962d006edda5622d4",
     "code-access-on.svg": "7ad969f493053ab2fa2df34a5225e1628b3513c47eef79c162af997875a2e8e5",
     "code-arrows-off.svg": "690f1c2d80ae4384beea382e7b563c35c08eb5c66c31e13c40057e19a3ad5a11",
     "code-arrows-on.svg": "af3aa30b45cff793e256b0810a6f44a546d9f4d50e2cc79049429ed03d503f5a",
-    "code-assignment-off.svg": "ec98b771f18db68e8e809c3b2452342a2cdcd2f207d514d4b04cf4544c31b269",
+    "code-assignment-off.svg": "e5bcac6647504419389ad5fcffdc2c236c2caeafa345ffdbf975661dc6d9d6ed",
     "code-assignment-on.svg": "ecc6bbee7348ba029b7618846ff8ce855ce5b4aba5f0a8095773d9d3c87c3851",
     "code-at-repeat-off.svg": "aca5052ca86e95b292e28a61baafebb7ce1d4b27c69584dd12bb517abee85c1f",
     "code-at-repeat-on.svg": "b4e57610c78db225291f7e81072253e2040f3a0034b422e550f08d6e5f113b45",
-    "code-binary-off.svg": "91b42569b970ea4b7253f3d7d40a277359262285991d0f848f00bef5bd0bdfab",
+    "code-binary-off.svg": "3f0d9fc59c656bf4cd86ea07d50c0cb3f382078b9eecb4a20ed1331e01950315",
     "code-binary-on.svg": "78e7486d886a0e28f7416d51f69f8ea57aee2802101e1a38b4fc61732c61c7b5",
-    "code-case-off.svg": "f1dd328067c46a98869bbc50b1e59030ca6a3d1718355630e859282ac99e8067",
+    "code-case-off.svg": "8c43731ed33a4426d53edf96bcd0a0667347374c6b8a461409855e7e94d201f3",
     "code-case-on.svg": "d81785f3967023c534960501ed70ddb5b84367d55472a69878f85c2b5087d781",
     "code-command-box.svg": "56fae098d6dcb2562aa00659c1eca868f0ed5e72904b0b8b20469020c66d20bf",
     "code-command-diamond.svg": "be8203bcaa2951abd7c8909b385262dc7c120d7a335fd40d239a88ceda1e10b8",
@@ -7750,56 +7750,56 @@
     "code-ellipsis-on.svg": "ec1bba6abaf8785eae17fac370994e4776ec2b288eec62065083683e9581c2b2",
     "code-fractions-off.svg": "d62c589ff441a1b4b63dd3f5dee011d5a355e469ae00f0ee179d5efaa633ccba",
     "code-fractions-on.svg": "aa37a0f98b26dcda8ed3fd04c16006b220a2ea88be4a4326d81626f6df41d13d",
-    "code-fsharp-off.svg": "3513da3bb3b23e8a8ba34a9d885675999a857efd07415798efd87042f6d1ca28",
-    "code-fsharp-on.svg": "ee4cf2b74d560497c713eeb96a0aef92a90a259c0a07f9e6aa1351eb010798bf",
+    "code-fsharp-off.svg": "6c5c80bd98cad00841c38da4c9cf5aa52bb158e8632a1ea2effbf937ecbf5921",
+    "code-fsharp-on.svg": "197213224ef63d59958b2ba82647a45cd6291da9a5ec4e0a968250f3034a84bb",
     "code-generics-off.svg": "469924f88cd6605ed4b006d107a9e085404bab6dd80d602b6f555e386ab58907",
-    "code-generics-on.svg": "9f05833bdde674845309958dc7713831423614fa44accee5f3a1025e38cf6b0c",
-    "code-hairline-delimiters-off.svg": "09988794d1db0d2c8e21a93272156006fc48de0e5679cf5807ec1e7abd171440",
-    "code-hairline-delimiters-on.svg": "4cb79e53eb55140f628e23973b8f31ab4f5decaf300fa0772cc51ade6c95f763",
-    "code-hairline-scope-off.svg": "d683764621da76e2a3760ce1fd0d8f91e5527f82337e0140ac54213e20cf068c",
-    "code-hairline-scope-on.svg": "cc91ca54f514bd39514b744013c81f981f62e383641f7fd927bb1853c459001f",
+    "code-generics-on.svg": "1e5b88d7020e5fa67e4b109015059b0bdfd59b9bd24ec22c103ea148a4ce6f0c",
+    "code-hairline-delimiters-off.svg": "ba21652ae1528d3956b4f8b7ced6682962b8a2dc2a769b3d182fc27c288e6e82",
+    "code-hairline-delimiters-on.svg": "2ba5eb9418eb0ce59ac73efea80d1b1a4a51a02569847f4895d9dfb0ecee8259",
+    "code-hairline-scope-off.svg": "e1c60d14359564e7aecfc01e77bedd704b2bd4e62e3ea0b0ffb40b239a00d102",
+    "code-hairline-scope-on.svg": "daf307bc178a61fcd65c1d1285588fd6aa14baf4f7ac4d80501dfc75c6e94d33",
     "code-hashes-off.svg": "6fc7934901b514485c257c8860c643d6137dc78227dc1315b679d89078055f75",
     "code-hashes-on.svg": "1c810e26acf20b0e8f9f923ad8006a709b2e129975c2e588e0bc37c59d89d427",
-    "code-haskell-off.svg": "9e27de73167a07ffbd16a5e5ec17bbc8af07d762ee9ebdf863cc9cd339143e4d",
+    "code-haskell-off.svg": "717f27223b5d9554f0108a8fbef44dd9eb28085981218aa4e42c86385c170f88",
     "code-haskell-on.svg": "c915258f51f4c86d188d3b5a6582adfa97029c6102dfb17fcc67f511b853425b",
-    "code-interpolation-off.svg": "f4fde10c5f8a8db9a0a4a7425f821b22d517e27eeebb99c04698b34e4be75942",
-    "code-interpolation-on.svg": "db5b4a4a4d44059496d8094a495ba4722e93be5df29ba26a1c6ac758a8650db5",
+    "code-interpolation-off.svg": "82d497aa985d906339497ceea6cc6e5bc568fa57c7479adf8031951daa4b2996",
+    "code-interpolation-on.svg": "e90412660a8073c96e92aa257cca7e9b492fd4ae3b966c90de54d33d1ac2311d",
     "code-lifetime-literals-off.svg": "bb7e201ad01554d66662125aea559782be6f05dc01d5bc986ae72c3859d927bc",
     "code-lifetime-literals-on.svg": "47fa0316573a4f15f64ef02c549ac3a3d4e44f66d28f705ea4e406b5ec44c38a",
     "code-lifetimes-off.svg": "297b67acf26f8a655eab117b1e489922a3e375254d6ba20cb9578e65856db8e4",
-    "code-lifetimes-on.svg": "3d9b2e41a42d70445905decb0c39999fa12474d64aed571dc6d3473143303eb3",
+    "code-lifetimes-on.svg": "e7a1aeef47b22cb13fc74b959643b0664a5c46760daa4c2c6dcd285d17a18f58",
     "code-logic-not-off.svg": "5b00516257fde180b406211e3036488f60d9cc0e97d5c5288c60b7b141623a6a",
     "code-logic-not-on.svg": "c2bbad4f6ed7a0606c192ad1594240826d52688f064c6a09b3ba87b2f1f2c817",
-    "code-logic-off.svg": "b8851da705ed564e3e1cf60b4e8c79c7b4619a9e1adcee18a2d758fb2a55bff4",
-    "code-logic-on.svg": "a7c561ff2270a8906a8aa960fe7b29a42fb237b9ac743e747444c2346202e43b",
-    "code-logic-order-off.svg": "6486213b1a937df3adc73d342b8a3cd5e7b34ab97701ce96a47bbaa4e44c51d7",
-    "code-logic-order-on.svg": "bff2bc188d53e83a0fa3c5276c213a4864716d148ab1f11e91841bf8d7983f0d",
+    "code-logic-off.svg": "edc32a7cda4c3d27ffcd8cd9398adb10ccc9e4112132569de46267bc885ac23a",
+    "code-logic-on.svg": "d7fe40a977e2ab2342d86ad6bc001b45258df9c4c09c60a53c8c559daaf354c9",
+    "code-logic-order-off.svg": "6bee5a1a81c6f56c4b94128d2701020df7efbb98d3bea63483bbf46efc0879ef",
+    "code-logic-order-on.svg": "de836207a6faa656bcfdd3a26870c6e68d5e647c12a124cf736a69bb05799646",
     "code-mixed-fractions-off.svg": "840f2cea8819eeb686382321e82e27bb336c04ab6bb2351e467e6ff0c83e80b4",
     "code-mixed-fractions-on.svg": "adae418b94249058d679e9990b96bba246aed3af36f57c2a80c575705c754004",
-    "code-nested-delimiters-off.svg": "3737a72c14ecaec55d9eb839a028f044e79ac1f4156a078ff44bdf5b2c918093",
-    "code-nested-delimiters-on.svg": "32d924d970e30c10206a3cedd90583389607712f686754f85b5fd72eeca31495",
+    "code-nested-delimiters-off.svg": "dda3179084cc4b6ccddb1fd985264432fe31356ea7cd2c92f9dcfc2e9237fbcc",
+    "code-nested-delimiters-on.svg": "4cbc988952e85c6e313bd716ed5a45528e082884f5653bf313c0a0d40afddb18",
     "code-optical-off.svg": "f70ac3b20ba3d1e8936a73ffd4d87edc66d8c23506012d9c6ca3eb1ca65c48de",
     "code-optical-on.svg": "d69fe353d740020b3555e1cc366d07bd3b7f1b4fe4a54d696b84d394bdf2f222",
     "code-paired-stems-off.svg": "ae0d7efa82a43e77bdf7602ee2728243fe889f483b08e4182a9a4a375ffa8f1f",
     "code-paired-stems-on.svg": "09746581cad268656128de9230cf83ad3a72a15c5034f8b5a93a99f17bc6b46d",
-    "code-pipe-delimiters-off.svg": "b7dfdc7ceac73709e9c86bef570a23cf0c3500a687332c95f0e8a6e1394f4676",
-    "code-pipe-delimiters-on.svg": "ee4deaa11082a2d27cb690fb18aaadcfc51c8fee68b86d4e3242afeedab998dc",
+    "code-pipe-delimiters-off.svg": "df1ee7ca435465cba1db371640313a3931d9c494d86735283d4d8fd468e06110",
+    "code-pipe-delimiters-on.svg": "3601fccb6913e782d45dd98c615a9847df200e1856b2010c68cef7cf4375184e",
     "code-ranges-off.svg": "51803f8051072ffe5ba16ff7d294af0548ddf44c812a92e96331d94516a447f0",
     "code-ranges-on.svg": "51050a52f57496d2d201f989840eb188c8c48967e2c089c36be17a7dc12e1e87",
-    "code-rust-inference-off.svg": "db5e01445c372f177132ebca6d2ae4e099aa94d6c8543b120e685e66446ccb36",
-    "code-rust-inference-on.svg": "8dd8ddb27526dcf81664eed68a198d8c776138c38b7cdb3d6d214d50279da84d",
-    "code-rust-turbofish-off.svg": "4d6ee50d4edcd71e47590893200bec94b08eaf23cdfa1f47c25fe6630f3d15c9",
-    "code-rust-turbofish-on.svg": "6d4e02c9cbce8a201732f834d5c6d4f7fc8087fdb100cc6549f421c4113a3080",
-    "code-scope-off.svg": "b88a1f8b3f641b962cfe95e05c6b6a4cab943595de59539a4df32c4143db1d59",
-    "code-scope-on.svg": "a06953e1f648d5c454946f3f4248759dcaa701295d0d90d4c7aaa4d89e736fb0",
+    "code-rust-inference-off.svg": "b4350f4a0d67def7e3427a1bdfd61c3328d5f6d8f32592f9ea69787aec987c9c",
+    "code-rust-inference-on.svg": "9b088fc2302bf2bcf43eb61fa8d50d43f62bc57c73f7949217a9e87244ada6c9",
+    "code-rust-turbofish-off.svg": "d9ec6021447002ab296d83b37e8edb82a2013292815b1bce0ab090d5ac40526d",
+    "code-rust-turbofish-on.svg": "942a86243c77a0545dd39d39689e4ec6ca82891db083ac771794642fbb9caf86",
+    "code-scope-off.svg": "cc3d80e43ff232dc5c164bffbffa33214ad2c72dd7b35577974cb169ffca7e07",
+    "code-scope-on.svg": "d82937b2f6c7c74fcb37fe97c69c9a57b9dadf7b97596a5bb4aee5dc33ba755f",
     "code-shift-assignment-off.svg": "86148423f133e39f23be00325353b5e5d8a7cd7e58fa4d49ff62c09ea76d2284",
     "code-shift-assignment-on.svg": "b280d88f7fd5ce67de23c32e2b4dce75aad6690226bb48944fe63797cc97bf6c",
     "code-shifts-off.svg": "466ddfe5e3aa733a46963c0e385b70637d01a42cbf47b5ee42699edde9224e6a",
     "code-shifts-on.svg": "b59072a13bae01f6ffe88c2e95cb634a1e733b32f5e38edd280eca95fa1d7a62",
     "code-spaced-reductions-off.svg": "1f895ecefb272f694cfeb5f98e4072f8aa287f9f59cc31e44ab09e173977946c",
     "code-spaced-reductions-on.svg": "430797918c42d4b2f9f413c156a3bf1538fcd5e59795bb31f509b78fbaaff643",
-    "code-spread-off.svg": "dca52c32295b35a7408a30176b8ed5ef35ddc39be968850c9a21582550125a8a",
-    "code-spread-on.svg": "fdc2e0ae0c64de9c19d1e5d5e47d15991341cb502b53739e4e7bb7cf14c746ef",
+    "code-spread-off.svg": "d333234d79faad27e1a96d6e8374685da73a28ee5db1d621cd4488ae786b491b",
+    "code-spread-on.svg": "89a6333cabb4d3c31d511db0741f1efd6c4e41bd5598f89c6b50c1319e14015d",
     "code-texture-healing-off.svg": "160cebe5cad50ca652bc17e4aaa17f8c58dfc43c44ec7769ce7fd355ed47412a",
     "code-texture-healing-on.svg": "e6ecc1f498ca26538f5a280bd40689fa04400963d09e7b052ce19a5f31ccbb76",
     "sans-Features.svg": "66efd413a48fa5f80b410b0a4833a1e0c75ba7ea2e02750f785cf6829f7966e2",

@@ -34,11 +34,15 @@ PAIRS = (
 )
 
 
-def midpoint(font, name):
-    glyphs = font.getGlyphSet()
+def ink_bounds(glyphs, name):
     pen = BoundsPen(glyphs)
     glyphs[name].draw(pen)
-    return otRound((pen.bounds[1] + pen.bounds[3]) / 2)
+    return pen.bounds
+
+
+def midpoint(font, name):
+    _, bottom, _, top = ink_bounds(font.getGlyphSet(), name)
+    return otRound((bottom + top) / 2)
 
 
 def variants(glyph_names, bases, *, excluded=()):
@@ -272,6 +276,48 @@ def verify_case_positioning(source, candidate):
                 assert [row[:-1] for row in result] == [row[:-1] for row in baseline], (candidate, sample, flags)
                 actual = tuple(new[-1] - old[-1] for old, new in zip(baseline, result, strict=True))
                 assert actual == offsets, (candidate, sample, flags, case, actual)
+
+
+def verify_x_height_alignment(source, candidate):
+    """Check the release delta and shape centered punctuation at the axis limits."""
+    with TTFont(source) as original, TTFont(candidate) as font:
+        align_x_height(original)
+        for tag in ("cmap", "glyf", "gvar", "hmtx", "HVAR", "fvar", "STAT", "GSUB", "GDEF", "GPOS"):
+            assert original.getTableData(tag) == font.getTableData(tag), (candidate, tag)
+        before, after = (hb.Font(hb.Face(path.read_bytes())) for path in (source, candidate))
+        x_height = font["OS/2"].sxHeight / 2
+        cap = font["OS/2"].sCapHeight / 2
+        samples = (
+            ("x:x  x::x  x·x  x ∷ x", {}, False),
+            ("x :: y", {"ss09": False}, False),
+            ("(x) [x] {x} |x|", {}, False),
+            ("(x) [x] {x} |x|", {"ss07": True}, False),
+            ("Vec::<T> Vec<Vec<T>>", {}, False),
+            ("<> [] [<>] <[]> ◇ □", {"cv02": True}, False),
+            ("MAX(A) Vec<T>", {}, True),
+        )
+        for weight, width in product((350, 400, 500), (94, 100, 108)):
+            location = {"wght": weight, "wdth": width}
+            glyphs = font.getGlyphSet(location=location)
+            for engine in (before, after):
+                engine.set_variations(location)
+            for sample, settings, automatic_cap in samples:
+                for explicit in (False, True):
+                    flags = settings | {"case": explicit}
+                    old, new = (shape(engine, sample, flags) for engine in (before, after))
+                    assert [row[:-1] for row in old] == [row[:-1] for row in new], (candidate, sample, flags)
+                    center = cap if explicit or automatic_cap else x_height
+                    for name, cluster, _, _, _, y in new:
+                        if not sample[cluster].isalnum() and (box := ink_bounds(glyphs, name)):
+                            assert abs((box[1] + box[3]) / 2 + y - center) <= 1, (
+                                candidate, sample, flags, location, name,
+                            )
+            colon_y = shape(after, ":", {})[0][-1]
+            semi_box = ink_bounds(glyphs, "semicolon")
+            assert abs(semi_box[3] - ink_bounds(glyphs, "colon")[3] - colon_y) <= 1
+            assert semi_box[1] == ink_bounds(glyphs, "comma")[1]
+            for control in ("string const", "a + b = c", "x := y", "x?.y"):
+                assert shape(before, control, {}) == shape(after, control, {}), (candidate, control)
 
 
 def build(font, *, x_height=False):
