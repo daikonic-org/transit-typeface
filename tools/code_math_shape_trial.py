@@ -2,13 +2,15 @@
 
 from argparse import ArgumentParser
 from copy import deepcopy
+from itertools import pairwise
+from math import hypot
 from pathlib import Path
 
 from fontTools.misc.roundTools import otRound
 from fontTools.ttLib import TTFont
 from fontTools.ttLib.tables._g_l_y_f import GlyphCoordinates
 
-from code_case_positioning import align_lining_figures
+from code_case_positioning import align_lining_figures, ink_bounds
 from code_delimiter_revision import draw
 from code_outlines import component_users, refresh_bounds
 from code_weight_width_trial import name_trial, sanitize
@@ -24,6 +26,7 @@ PAREN_CURL = 58
 PLUS_REACH = 16
 PLUS_RISE = 8
 MULTIPLY_REACH = 13
+MULTIPLY_WEIGHT_GAIN = .16
 DIVISION_DOT_SPREAD = 24
 
 
@@ -58,7 +61,27 @@ def extend_multiply(points, width_scale):
     )
 
 
-def edit_drawings(font):
+def expand_multiply(points, amount):
+    """Move the diagonal edges outward while leaving the terminal cuts horizontal."""
+    points = tuple(points)
+
+    def cross(ax, ay, bx, by):
+        return ax * by - ay * bx
+
+    edges = list(pairwise((*points, points[0])))
+    area = sum(cross(*start, *end) for start, end in edges)
+    outward = amount / 2 if area < 0 else -amount / 2
+    lines = []
+    for (x, y), (next_x, next_y) in edges:
+        dx, dy = next_x - x, next_y - y
+        offset = outward / hypot(dx, dy) if dy else 0
+        lines.append((x - dy * offset, y + dx * offset, dx, dy))
+    for (x, y, dx, dy), (x2, y2, dx2, dy2) in pairwise((lines[-1], *lines)):
+        ratio = cross(x2 - x, y2 - y, dx2, dy2) / cross(dx, dy, dx2, dy2)
+        yield x + dx * ratio, y + dy * ratio
+
+
+def edit_drawings(font, *, heavier_multiply=False):
     locations, model, default = designspace(font)
     masters = [font.getGlyphSet(location=location) for location in locations]
     edits = {"plus": extend_plus, "multiply": extend_multiply,
@@ -70,11 +93,13 @@ def edit_drawings(font):
             "parenright.rail": lambda points, width: round_parenthesis(points, width, -1),
         })
     for name, transform in edits.items():
-        coordinates = [
-            GlyphCoordinates((otRound(x), otRound(y)) for x, y in
-                             transform(draw(gs, name).coordinates, gs["space"].width / 600))
-            for gs in masters
-        ]
+        coordinates = []
+        for gs in masters:
+            points = transform(draw(gs, name).coordinates, gs["space"].width / 600)
+            if heavier_multiply and name == "multiply":
+                _, bottom, _, top = ink_bounds(gs, "minus")
+                points = expand_multiply(points, MULTIPLY_WEIGHT_GAIN * (top - bottom))
+            coordinates.append(GlyphCoordinates((otRound(x), otRound(y)) for x, y in points))
         glyph = deepcopy(font["glyf"][name])
         glyph.coordinates = coordinates[default]
         metrics = expanded_variations(font, name)
@@ -96,19 +121,20 @@ def edit_drawings(font):
         dependents = set(component_users(font, dependents)) - updated
 
 
-def build(source, output):
+def build(source, output, *, heavier_multiply=False):
+    family = "Daikonic Transit Code Multiply Review" if heavier_multiply else FAMILY
     output.mkdir(parents=True, exist_ok=True)
     for suffix in ("-VF.ttf", "-Italic-VF.ttf"):
         path = source / ("DaikonicTransitCode" + suffix)
         with TTFont(path, recalcTimestamp=False) as font:
             align_lining_figures(font)
-            edit_drawings(font)
-            stem = FAMILY.replace(" ", "")
+            edit_drawings(font, heavier_multiply=heavier_multiply)
+            stem = family.replace(" ", "")
             for instance in font["fvar"].instances:
                 for record in font["name"].names:
                     if record.nameID == instance.postscriptNameID:
                         record.string = record.toUnicode().replace("DaikonicTransitCode", stem, 1)
-            target = output / (name_trial(font, FAMILY, variable=True) + ".ttf")
+            target = output / (name_trial(font, family, variable=True) + ".ttf")
             font.save(target)
             sanitize(target)
             print(target, flush=True)
@@ -118,5 +144,6 @@ if __name__ == "__main__":
     parser = ArgumentParser(description=__doc__)
     parser.add_argument("output", type=Path)
     parser.add_argument("--source", type=Path, default=SOURCE)
+    parser.add_argument("--heavier-multiply", action="store_true", help="add weight to the diagonal strokes of ×")
     args = parser.parse_args()
-    build(args.source, args.output)
+    build(args.source, args.output, heavier_multiply=args.heavier_multiply)
