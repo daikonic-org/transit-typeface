@@ -281,6 +281,10 @@ def proof_instances(font, coordinates):
             labels = [parts[0] for parts in split]
     weights = [(f"{label} {weight:g}", font.getGlyphSet(location=item.coordinates | location), weight)
                for label, (weight, item) in zip(labels, selected)]
+    minimum = next(axis.minValue for axis in font["fvar"].axes if axis.axisTag == "wght")
+    if minimum < weights[0][2]:
+        weights.insert(0, (f"Weight {minimum:g}",
+                           font.getGlyphSet(location=location | {"wght": minimum}), minimum))
     return location, weights
 
 
@@ -313,6 +317,8 @@ def axis_comparison(font, display, location, weights, rows):
             stops = {weight: label for label, _, weight in weights}
             stops.setdefault(low, f"{low:g}")
             stops.setdefault(high, f"{high:g}")
+        elif tag == "XHGT" and low < 540 < high:
+            stops[540] = "Taller 540"
         axes[tag] = {
             "label": font["name"].getDebugName(axis.axisNameID) or tag,
             "min": low, "max": high, "value": location.get(tag, default),

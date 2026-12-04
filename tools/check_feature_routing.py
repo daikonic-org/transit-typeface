@@ -533,9 +533,13 @@ def check_code(source, candidate, *, require_extended=False):
                 assert any(row[0] == form for row in rows) == enabled, (location, text, form, calt, rows)
 
 
-def check_sans(source, candidate):
+def check_sans(source, candidate, *, extend_light=False):
     with TTFont(source) as baseline, TTFont(candidate) as font:
         sanitize(font)
+        if extend_light:
+            from extend_light_weight import extend_light_weight
+
+            extend_light_weight(baseline)
         for tag in ("glyf", "gvar", "hmtx", "cmap", "GPOS", "GDEF", "fvar"):
             assert font.getTableData(tag) == baseline.getTableData(tag), (candidate, tag)
         upright = not bool(font["OS/2"].fsSelection & 1)
@@ -565,7 +569,11 @@ def check_selected_code(source, candidate, settings):
         if case_positioned:
             label = "italic_font" if "-Italic" in candidate.name else "font"
             reference = ROOT / settings[label]
-            if settings.get("math_shape"):
+            if settings.get("x_height_axis"):
+                from code_x_height_trial import verify
+
+                verify(reference, candidate)
+            elif settings.get("math_shape"):
                 from code_math_shape_trial import verify_math_review
 
                 verify_math_review(reference, candidate)
@@ -601,7 +609,7 @@ def main():
             if family == "code":
                 check_selected_code(path, candidate, settings)
             else:
-                check_sans(path, candidate)
+                check_sans(path, candidate, extend_light=settings.get("extend_light_weight", False))
             print(f"{path.name} feature routing passed", flush=True)
 
 

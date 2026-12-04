@@ -53,7 +53,7 @@ def variants(glyph_names, bases, *, excluded=()):
     }
 
 
-def feature_text(font, *, x_height=False, lining_figures=False):
+def feature_text(font, *, x_height=False, lining_figures=False, height_axis=None):
     glyphs = font.getGlyphOrder()
     cmap = font.getBestCmap()
     pairs = {name for pair in PAIRS for name in pair}
@@ -186,8 +186,19 @@ def feature_text(font, *, x_height=False, lining_figures=False):
         ]
         contexts.append((f"Enclosure{i}", guards, rules))
 
-    def adjustment(delta):
-        return f"<0 {delta} 0 0>"
+    def adjustment(delta, group, slope):
+        value = delta
+        if height_axis is not None and group != "CodeAxisHyphen":
+            ratio = .53 if group == "CodeAxisOps" else .5
+            reference = otRound(ratio * height)
+            locations = (height_axis.minValue, height_axis.defaultValue, height_axis.maxValue)
+            samples = [
+                f"{height_axis.axisTag}={location:g}:"
+                f"{delta + slope * (otRound(ratio * location) - reference)}"
+                for location in locations
+            ]
+            value = "(" + " ".join(samples) + ")"
+        return f"<0 {value} 0 0>"
 
     def contexts_for(label, direction):
         result = []
@@ -196,7 +207,7 @@ def feature_text(font, *, x_height=False, lining_figures=False):
             result.append(f"lookup {lookup} {{")
             result.extend(f"ignore pos {left}@{group}'{right};" for left, group, right in guards)
             result.extend(
-                f"pos {left}@{group}' {adjustment(direction * delta)}{right};"
+                f"pos {left}@{group}' {adjustment(direction * delta, group, -direction)}{right};"
                 for left, group, right, delta in rules
             )
             result.append(f"}} {lookup};")
@@ -206,11 +217,11 @@ def feature_text(font, *, x_height=False, lining_figures=False):
         LANGUAGES,
         *(f"@{name} = [{' '.join(sorted(coverage))}];" for name, coverage in classes.items()),
         f"feature {REQUIRED} {{",
-        *(f"pos @{group} {adjustment(delta)};" for group, delta in lowering.items()),
+        *(f"pos @{group} {adjustment(delta, group, 1)};" for group, delta in lowering.items()),
         *contexts_for("Auto", 1),
         f"}} {REQUIRED};",
         "feature case {",
-        *(f"pos @{group} {adjustment(delta)};" for group, delta in raising.items()),
+        *(f"pos @{group} {adjustment(delta, group, -1)};" for group, delta in raising.items()),
         # case levels the entire run. Cancel the inferred lift wherever the
         # always-on lookup already provided it.
         *contexts_for("Explicit", -1),
@@ -218,12 +229,14 @@ def feature_text(font, *, x_height=False, lining_figures=False):
     ])
 
 
-def add_case_positioning(font, *, x_height=False, lining_figures=False, replace=False):
+def add_case_positioning(font, *, x_height=False, lining_figures=False, replace=False,
+                         height_axis=None):
     if replace:
         current = features(font, "GPOS")
         for tag in (REQUIRED, "case"):
             set_lookups(current[tag], ())
-    add_features(font, feature_text(font, x_height=x_height, lining_figures=lining_figures))
+    add_features(font, feature_text(font, x_height=x_height, lining_figures=lining_figures,
+                                   height_axis=height_axis), variable=height_axis is not None)
     layout = font["GPOS"].table
     required = next(i for i, record in enumerate(layout.FeatureList.FeatureRecord)
                     if record.FeatureTag == REQUIRED)

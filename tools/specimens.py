@@ -229,7 +229,9 @@ class Panel:
                 bottom_ink,
                 align="center",
             )
-        weights = "BOOK 350 / MEDIUM 500" if self.key == "code" else "LIGHT 300 / SEMIBOLD 600"
+        light = {300: "LIGHT 300", 350: "BOOK 350"}.get(c["light"], f'WEIGHT {c["light"]:g}')
+        heavy = "MEDIUM 500" if self.key == "code" else "SEMIBOLD 600"
+        weights = f"{light} / {heavy}"
         note = f'{weights} - V{c["version"]}'
         if c.get("status") == "preview":
             note += " PREVIEW"

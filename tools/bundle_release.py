@@ -112,10 +112,10 @@ def generate_instances(vf, font, directory, config):
 def generate_formats(vf, directory, config):
     font = TTFont(vf, recalcTimestamp=False)
     sanitize(deepcopy(font))
-    generate_instances(vf, font, directory, config)
     font.flavor = "woff2"
     font.save(directory / "WOFF2" / vf.with_suffix(".woff2").name)
     font.flavor = None
+    generate_instances(vf, font, directory, config)
     xml = directory / "SOURCE" / (vf.stem.removesuffix("-VF") + ".ttx")
     font.saveXML(xml)
     rebuilt = TTFont(recalcTimestamp=False)
@@ -251,6 +251,10 @@ def check():
                     for tag in ("cmap", "glyf", "gvar", "hmtx", "GSUB", "GPOS", "GDEF", "fvar", "STAT", "HVAR"):
                         assert prior_face.getTableData(tag) == variable.getTableData(tag), (filename, tag)
             sanitize(variable)
+            if settings.get("extend_light_weight"):
+                from extend_light_weight import verify_light_weight
+
+                verify_light_weight(variable, path, code=key == "code")
             check_repeated_stems(variable, path, key)
             if settings.get("sans_rebuild"):
                 check_sans_coverage(ROOT / settings["italic_font" if "-Italic" in filename else "font"], variable)
@@ -261,7 +265,7 @@ def check():
                 if key == "code":
                     check_selected_code(source_font, path, settings)
                 elif key == "sans":
-                    check_sans(source_font, path)
+                    check_sans(source_font, path, extend_light=settings.get("extend_light_weight", False))
             elif settings.get("rebuild_code"):
                 from release_code import verify_release
 
@@ -319,6 +323,8 @@ def check():
             assert variable["head"].unitsPerEm == web["head"].unitsPerEm, filename
             for tag in ("cmap", "GSUB", "GPOS", "GDEF", "fvar", "STAT", "HVAR", "name"):
                 assert variable.getTableData(tag) == web.getTableData(tag), (filename, tag)
+            if "MVAR" in variable:
+                assert variable.getTableData("MVAR") == web.getTableData("MVAR"), filename
         path = next((OUT / key / "TTC").glob("*.ttc"))
         collection = TTCollection(path)
         assert len(collection.fonts) == record["ttc_faces"]

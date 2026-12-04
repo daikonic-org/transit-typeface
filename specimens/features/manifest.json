@@ -1,15 +1,15 @@
 {
   "sources": {
     "sans": {
-      "font": "releases/1.4.3/sans/VF/DaikonicTransitSans-VF.ttf",
-      "sha256": "836b1a99f6c617d67ccafb47b4d9d4e6a0918f2566aeb9c2607942ef28aef741",
+      "font": "releases/1.5.0/sans/VF/DaikonicTransitSans-VF.ttf",
+      "sha256": "06a58263292ef33516b610515a5257da7a2eb51fed19293f9bd54a0bb99caaf5",
       "location": {
         "wght": 350
       }
     },
     "system": {
-      "font": "releases/1.4.3/system/VF/DaikonicTransitSystem-VF.ttf",
-      "sha256": "079267b55657cb8e4d07a273d0e58bf08a4fbce2d564e8092a71d3064fb7b856",
+      "font": "releases/1.5.0/system/VF/DaikonicTransitSystem-VF.ttf",
+      "sha256": "28c048a9ad71c01a9c59e422f20fafe26b0da4b8989c61ee8a52c0bc9c9712c2",
       "location": {
         "wght": 350,
         "opsz": 15.272720336914062,
@@ -17,11 +17,12 @@
       }
     },
     "code": {
-      "font": "releases/1.4.3/code/VF/DaikonicTransitCode-VF.ttf",
-      "sha256": "a7bde25d49c6537a2be2b5eb82d243c24a16a83d5a66868f17ed02a447e8659b",
+      "font": "releases/1.5.0/code/VF/DaikonicTransitCode-VF.ttf",
+      "sha256": "74e62b2e598fb5b85fc6391c387a668d2b8b614270ffe4f269f714271b8f3c3e",
       "location": {
         "wght": 350,
-        "wdth": 100.0
+        "wdth": 100.0,
+        "XHGT": 506.0
       }
     }
   },
@@ -520,7 +521,7 @@
           0
         ],
         [
-          "parenleft.hairline",
+          "parenleft",
           600,
           0,
           38
@@ -532,7 +533,7 @@
           0
         ],
         [
-          "parenright.hairline",
+          "parenright",
           600,
           0,
           38
@@ -550,7 +551,7 @@
           0
         ],
         [
-          "parenleft.hairline",
+          "parenleft",
           600,
           0,
           38
@@ -562,7 +563,7 @@
           0
         ],
         [
-          "parenright.hairline",
+          "parenright",
           600,
           0,
           38
@@ -654,7 +655,7 @@
           0
         ],
         [
-          "parenleft.hairline",
+          "parenleft",
           600,
           0,
           -47
@@ -666,7 +667,7 @@
           0
         ],
         [
-          "parenright.hairline",
+          "parenright",
           600,
           0,
           -47
@@ -684,7 +685,7 @@
           0
         ],
         [
-          "parenleft.hairline",
+          "parenleft",
           600,
           0,
           38
@@ -696,7 +697,7 @@
           0
         ],
         [
-          "parenright.hairline",
+          "parenright",
           600,
           0,
           38
@@ -1254,10 +1255,10 @@
     "code-hairline-delimiters": {
       "text": "|w| (x) [x] {x}  a | b",
       "on_features": {
-        "ss07": false
+        "ss07": true
       },
       "off_features": {
-        "ss07": true
+        "ss07": false
       },
       "on_shaping": [
         [
@@ -1531,10 +1532,10 @@
     "code-hairline-scope": {
       "text": "path::item::<T>",
       "on_features": {
-        "ss07": false
+        "ss07": true
       },
       "off_features": {
-        "ss07": true
+        "ss07": false
       },
       "on_shaping": [
         [
@@ -1736,7 +1737,7 @@
       },
       "on_shaping": [
         [
-          "less.generic.hairline",
+          "less.generic",
           600,
           0,
           -47
@@ -1754,7 +1755,7 @@
           0
         ],
         [
-          "greater.generic.hairline",
+          "greater.generic",
           600,
           0,
           -47
@@ -1766,7 +1767,7 @@
           0
         ],
         [
-          "less.generic.hairline",
+          "less.generic",
           600,
           0,
           -47
@@ -1778,7 +1779,7 @@
           0
         ],
         [
-          "greater.generic.hairline",
+          "greater.generic",
           600,
           0,
           -47
@@ -1790,13 +1791,13 @@
           0
         ],
         [
-          "less.generic.hairline",
+          "less.generic",
           600,
           30,
           -47
         ],
         [
-          "bracketleft.hairline",
+          "bracketleft",
           600,
           -30,
           -47
@@ -1808,13 +1809,13 @@
           0
         ],
         [
-          "bracketright.hairline",
+          "bracketright",
           600,
           30,
           -47
         ],
         [
-          "greater.generic.hairline",
+          "greater.generic",
           600,
           -30,
           -47
@@ -1930,11 +1931,11 @@
         [
           "colon",
           600,
-          -95,
+          -53,
           -47
         ],
         [
-          "less.generic.hairline",
+          "less.generic",
           600,
           -44,
           -47
@@ -1946,7 +1947,7 @@
           0
         ],
         [
-          "greater.generic.hairline",
+          "greater.generic",
           600,
           0,
           -47
@@ -1966,11 +1967,11 @@
         [
           "colon",
           600,
-          -95,
+          -53,
           -47
         ],
         [
-          "less.generic.hairline",
+          "less.generic",
           600,
           -44,
           -47
@@ -1982,7 +1983,7 @@
           0
         ],
         [
-          "greater.generic.hairline",
+          "greater.generic",
           600,
           0,
           -47
@@ -2002,17 +2003,17 @@
         [
           "colon",
           600,
-          -95,
+          -53,
           -47
         ],
         [
-          "less.generic.hairline",
+          "less.generic",
           600,
           -14,
           -47
         ],
         [
-          "bracketleft.hairline",
+          "bracketleft",
           600,
           -30,
           -47
@@ -2024,13 +2025,13 @@
           0
         ],
         [
-          "bracketright.hairline",
+          "bracketright",
           600,
           30,
           -47
         ],
         [
-          "greater.generic.hairline",
+          "greater.generic",
           600,
           -30,
           -47
@@ -3559,7 +3560,7 @@
           0
         ],
         [
-          "less.generic.hairline",
+          "less.generic",
           600,
           0,
           -47
@@ -3571,7 +3572,7 @@
           0
         ],
         [
-          "greater.generic.hairline",
+          "greater.generic",
           600,
           0,
           -47
@@ -3816,7 +3817,7 @@
           0
         ],
         [
-          "parenleft.hairline",
+          "parenleft",
           600,
           0,
           -47
@@ -3840,7 +3841,7 @@
           0
         ],
         [
-          "parenright.hairline",
+          "parenright",
           600,
           0,
           -47
@@ -3938,7 +3939,7 @@
           0
         ],
         [
-          "less.generic.hairline",
+          "less.generic",
           600,
           0,
           -47
@@ -3980,7 +3981,7 @@
           0
         ],
         [
-          "parenleft.hairline",
+          "parenleft",
           600,
           0,
           -47
@@ -4004,7 +4005,7 @@
           0
         ],
         [
-          "parenright.hairline",
+          "parenright",
           600,
           0,
           -47
@@ -4028,7 +4029,7 @@
           -47
         ],
         [
-          "greater.generic.hairline",
+          "greater.generic",
           600,
           0,
           -47
@@ -4851,7 +4852,7 @@
           -38
         ],
         [
-          "braceleft.hairline",
+          "braceleft",
           600,
           -35,
           -47
@@ -4869,7 +4870,7 @@
           -38
         ],
         [
-          "bracketleft.hairline",
+          "bracketleft",
           600,
           -35,
           -47
@@ -4887,7 +4888,7 @@
           -38
         ],
         [
-          "parenleft.hairline",
+          "parenleft",
           600,
           -35,
           -47
@@ -4959,13 +4960,13 @@
       },
       "on_shaping": [
         [
-          "parenleft.hairline",
+          "parenleft",
           600,
           30,
           -47
         ],
         [
-          "parenleft.hairline",
+          "parenleft",
           600,
           -30,
           -47
@@ -4977,13 +4978,13 @@
           0
         ],
         [
-          "parenright.hairline",
+          "parenright",
           600,
           30,
           -47
         ],
         [
-          "parenright.hairline",
+          "parenright",
           600,
           -30,
           -47
@@ -4995,13 +4996,13 @@
           0
         ],
         [
-          "bracketleft.hairline",
+          "bracketleft",
           600,
           30,
           -47
         ],
         [
-          "bracketleft.hairline",
+          "bracketleft",
           600,
           -30,
           -47
@@ -5013,13 +5014,13 @@
           0
         ],
         [
-          "bracketright.hairline",
+          "bracketright",
           600,
           30,
           -47
         ],
         [
-          "bracketright.hairline",
+          "bracketright",
           600,
           -30,
           -47
@@ -5031,13 +5032,13 @@
           0
         ],
         [
-          "braceleft.hairline",
+          "braceleft",
           600,
           30,
           -47
         ],
         [
-          "braceleft.hairline",
+          "braceleft",
           600,
           -30,
           -47
@@ -5049,13 +5050,13 @@
           0
         ],
         [
-          "braceright.hairline",
+          "braceright",
           600,
           30,
           -47
         ],
         [
-          "braceright.hairline",
+          "braceright",
           600,
           -30,
           -47
@@ -5067,19 +5068,19 @@
           0
         ],
         [
-          "parenleft.hairline",
+          "parenleft",
           600,
           60,
           -47
         ],
         [
-          "bracketleft.hairline",
+          "bracketleft",
           600,
           0,
           -47
         ],
         [
-          "braceleft.hairline",
+          "braceleft",
           600,
           -60,
           -47
@@ -5091,19 +5092,19 @@
           0
         ],
         [
-          "braceright.hairline",
+          "braceright",
           600,
           60,
           -47
         ],
         [
-          "bracketright.hairline",
+          "bracketright",
           600,
           0,
           -47
         ],
         [
-          "parenright.hairline",
+          "parenright",
           600,
           -60,
           -47
@@ -5457,7 +5458,7 @@
       },
       "on_shaping": [
         [
-          "bracketleft.hairline",
+          "bracketleft",
           600,
           0,
           -47
@@ -5511,7 +5512,7 @@
           0
         ],
         [
-          "bracketright.hairline",
+          "bracketright",
           600,
           0,
           -47
@@ -5535,7 +5536,7 @@
           0
         ],
         [
-          "parenleft.hairline",
+          "parenleft",
           600,
           0,
           -47
@@ -5595,7 +5596,7 @@
           0
         ],
         [
-          "parenright.hairline",
+          "parenright",
           600,
           0,
           -47
@@ -5619,7 +5620,7 @@
           0
         ],
         [
-          "parenleft.hairline",
+          "parenleft",
           600,
           0,
           -47
@@ -5685,7 +5686,7 @@
           0
         ],
         [
-          "parenright.hairline",
+          "parenright",
           600,
           0,
           -47
@@ -6279,7 +6280,7 @@
           0
         ],
         [
-          "less.generic.hairline",
+          "less.generic",
           600,
           0,
           -47
@@ -6297,7 +6298,7 @@
           0
         ],
         [
-          "greater.generic.hairline",
+          "greater.generic",
           600,
           0,
           -47
@@ -6636,13 +6637,13 @@
       ],
       "off_shaping": [
         [
-          "less.generic.hairline",
+          "less.generic",
           600,
           0,
           -47
         ],
         [
-          "greater.generic.hairline",
+          "greater.generic",
           600,
           0,
           -47
@@ -6654,13 +6655,13 @@
           0
         ],
         [
-          "bracketleft.hairline",
+          "bracketleft",
           600,
           0,
           -47
         ],
         [
-          "bracketright.hairline",
+          "bracketright",
           600,
           0,
           -47
@@ -6703,25 +6704,25 @@
       ],
       "off_shaping": [
         [
-          "bracketleft.hairline",
+          "bracketleft",
           600,
           30,
           -47
         ],
         [
-          "less.generic.hairline",
+          "less.generic",
           600,
           -30,
           -47
         ],
         [
-          "greater.generic.hairline",
+          "greater.generic",
           600,
           30,
           -47
         ],
         [
-          "bracketright.hairline",
+          "bracketright",
           600,
           -30,
           -47
@@ -6733,25 +6734,25 @@
           0
         ],
         [
-          "less.generic.hairline",
+          "less.generic",
           600,
           30,
           -47
         ],
         [
-          "bracketleft.hairline",
+          "bracketleft",
           600,
           -30,
           -47
         ],
         [
-          "bracketright.hairline",
+          "bracketright",
           600,
           30,
           -47
         ],
         [
-          "greater.generic.hairline",
+          "greater.generic",
           600,
           -30,
           -47
@@ -6773,7 +6774,7 @@
       },
       "on_shaping": [
         [
-          "bar.delimiterOpen.hairline",
+          "bar.delimiterOpen",
           600,
           0,
           -47
@@ -6785,7 +6786,7 @@
           0
         ],
         [
-          "bar.delimiterClose.hairline",
+          "bar.delimiterClose",
           600,
           0,
           -47
@@ -6815,13 +6816,13 @@
           0
         ],
         [
-          "parenleft.hairline",
+          "parenleft",
           600,
           0,
           -47
         ],
         [
-          "bar.delimiterOpen.hairline",
+          "bar.delimiterOpen",
           600,
           0,
           -47
@@ -6833,7 +6834,7 @@
           0
         ],
         [
-          "bar.delimiterClose.hairline",
+          "bar.delimiterClose",
           600,
           0,
           -47
@@ -6851,7 +6852,7 @@
           0
         ],
         [
-          "parenright.hairline",
+          "parenright",
           600,
           0,
           -47
@@ -7091,13 +7092,13 @@
           0
         ],
         [
-          "less.generic.hairline",
+          "less.generic",
           600,
           0,
           -47
         ],
         [
-          "greater.generic.hairline",
+          "greater.generic",
           600,
           0,
           -47
@@ -7133,7 +7134,7 @@
           0
         ],
         [
-          "less.generic.hairline",
+          "less.generic",
           600,
           0,
           -47
@@ -7157,7 +7158,7 @@
           0
         ],
         [
-          "less.generic.hairline",
+          "less.generic",
           600,
           0,
           -47
@@ -7169,13 +7170,13 @@
           0
         ],
         [
-          "greater.generic.hairline",
+          "greater.generic",
           600,
           30,
           -47
         ],
         [
-          "greater.generic.hairline",
+          "greater.generic",
           600,
           -30,
           -47
@@ -7725,84 +7726,84 @@
     }
   },
   "files": {
-    "Code-Characters.svg": "b615fcc5a224fefb519b2ce235db39ccfff8e752f5c1213eeb6aed2017f2302f",
-    "code-Features.svg": "bce2cbe2212b9791c5e749a8a799a3af8f14399bca34ef6ab3bb061bed81d65e",
-    "code-access-off.svg": "dd784381fce24d81e25cb565a30f77c9e1f6e29651373c2962d006edda5622d4",
-    "code-access-on.svg": "7ad969f493053ab2fa2df34a5225e1628b3513c47eef79c162af997875a2e8e5",
-    "code-arrows-off.svg": "690f1c2d80ae4384beea382e7b563c35c08eb5c66c31e13c40057e19a3ad5a11",
-    "code-arrows-on.svg": "af3aa30b45cff793e256b0810a6f44a546d9f4d50e2cc79049429ed03d503f5a",
-    "code-assignment-off.svg": "e5bcac6647504419389ad5fcffdc2c236c2caeafa345ffdbf975661dc6d9d6ed",
-    "code-assignment-on.svg": "ecc6bbee7348ba029b7618846ff8ce855ce5b4aba5f0a8095773d9d3c87c3851",
-    "code-at-repeat-off.svg": "aca5052ca86e95b292e28a61baafebb7ce1d4b27c69584dd12bb517abee85c1f",
-    "code-at-repeat-on.svg": "b4e57610c78db225291f7e81072253e2040f3a0034b422e550f08d6e5f113b45",
-    "code-binary-off.svg": "3f0d9fc59c656bf4cd86ea07d50c0cb3f382078b9eecb4a20ed1331e01950315",
-    "code-binary-on.svg": "78e7486d886a0e28f7416d51f69f8ea57aee2802101e1a38b4fc61732c61c7b5",
-    "code-case-off.svg": "61ef22e7e1f837ab0405d162f58576a8100968e489fa0fefa64ba90a07ebdbfb",
-    "code-case-on.svg": "3f2eaa137d6c2cef21971f4a221d426a2287f47bb3215cd8fe0987ca572d8ec3",
+    "Code-Characters.svg": "3f450b92f11948a3133552843f84749362e2ae5ef73fc26f9d46f2b6689b8bd5",
+    "code-Features.svg": "7b5e19da8a111205cf05a34742e428f1bbdd80c8e050d0a9b520e85eab5dc89c",
+    "code-access-off.svg": "cbdb40f78517ef1514b257b0085b16895905946c4eb6224823029289662ce865",
+    "code-access-on.svg": "10541cafe3d4c20a8f61a78b284441290b159001052374583c3103cb7377ec80",
+    "code-arrows-off.svg": "1b32eb3258c89b9fcea04df24719c6958b0e0baaf113cb62818145381677a50f",
+    "code-arrows-on.svg": "02f3ac18d98f46513b939abcf63ffd774f7f68bb2680111a9e49d0f2a251a06c",
+    "code-assignment-off.svg": "bce08e466705555662288bf6b0dca4a42b2e1392b8295f07b1a3a97b258229ed",
+    "code-assignment-on.svg": "79a61a71a364c27b7ac42dc481873332e4116cdf36dbf6083db4a801ee6782c3",
+    "code-at-repeat-off.svg": "a31602f055c9ee56d36013edb9ef568a0a40ddae563989d04ba8a9271ceeb0b7",
+    "code-at-repeat-on.svg": "026da9543847e9b905c0cd07a9c521c1359e20acbba56f6203993c78690ed985",
+    "code-binary-off.svg": "72ef42522d68d7a5f0afaf1408648ea402c090f7fa90131b5b7414e7749d56bc",
+    "code-binary-on.svg": "4ecf58c4f33993ed290b7d0b79cbc4e8a8019a3e7d9009f3a5e063dc92f6ba0d",
+    "code-case-off.svg": "cbf933140efb6c1bf280de4b6a71367cb441d0bc2a2b8709adff266ffaa120e8",
+    "code-case-on.svg": "1ee8eae6cebcaf360d78d00ed462c094bf480d1d1b0d63d914b187e62f5b66b1",
     "code-command-box.svg": "56fae098d6dcb2562aa00659c1eca868f0ed5e72904b0b8b20469020c66d20bf",
     "code-command-diamond.svg": "be8203bcaa2951abd7c8909b385262dc7c120d7a335fd40d239a88ceda1e10b8",
     "code-command-exists.svg": "f85df7eff5796acc2e950909a4581037477a7e8a9505fcad15da927a19d64cd8",
     "code-command-forall.svg": "10e0668cb4697edc16e588d25b5e73a13ac3de5d4cad54c2b510653d12ec29aa",
     "code-command-not.svg": "2867212c37ed1b73a4775b53f4559dbf00b98ec4289d976ed71e39aeeab93fdd",
-    "code-comparisons-off.svg": "fdaf05840c472dab0f65f84159c23eb9dd08e72e83efcf3875e797999aee0a95",
-    "code-comparisons-on.svg": "b4acad545b461e1e6dad77ab16fdc985de09afc45d8bd5f55bb2189e3a2000c7",
-    "code-ellipsis-off.svg": "35e3ee35595fa6c1a6f293b6186821dabbddf4c2fed82b99c96b6506a6edabb8",
-    "code-ellipsis-on.svg": "ec1bba6abaf8785eae17fac370994e4776ec2b288eec62065083683e9581c2b2",
-    "code-fractions-off.svg": "d62c589ff441a1b4b63dd3f5dee011d5a355e469ae00f0ee179d5efaa633ccba",
-    "code-fractions-on.svg": "aa37a0f98b26dcda8ed3fd04c16006b220a2ea88be4a4326d81626f6df41d13d",
-    "code-fsharp-off.svg": "e0cc46e2518e19439a64e15a58224f26af362380433cf0d3d7b6e334c9e281df",
-    "code-fsharp-on.svg": "66571514bb767e1e08bc89e4992fd41cce32a675bf12468a188dc72cdc7a0881",
-    "code-generics-off.svg": "469924f88cd6605ed4b006d107a9e085404bab6dd80d602b6f555e386ab58907",
-    "code-generics-on.svg": "1e5b88d7020e5fa67e4b109015059b0bdfd59b9bd24ec22c103ea148a4ce6f0c",
-    "code-hairline-delimiters-off.svg": "b9055598b8bf4e5ec82bc2f5cebcbde92acdb2d258870eee4006d9243a034391",
-    "code-hairline-delimiters-on.svg": "c6eae4fae9b6028c66c33562260acc038950dd55398f0a947961fd7069f1062d",
-    "code-hairline-scope-off.svg": "e1c60d14359564e7aecfc01e77bedd704b2bd4e62e3ea0b0ffb40b239a00d102",
-    "code-hairline-scope-on.svg": "daf307bc178a61fcd65c1d1285588fd6aa14baf4f7ac4d80501dfc75c6e94d33",
-    "code-hashes-off.svg": "6fc7934901b514485c257c8860c643d6137dc78227dc1315b679d89078055f75",
-    "code-hashes-on.svg": "1c810e26acf20b0e8f9f923ad8006a709b2e129975c2e588e0bc37c59d89d427",
-    "code-haskell-off.svg": "717f27223b5d9554f0108a8fbef44dd9eb28085981218aa4e42c86385c170f88",
-    "code-haskell-on.svg": "c915258f51f4c86d188d3b5a6582adfa97029c6102dfb17fcc67f511b853425b",
-    "code-interpolation-off.svg": "1191958a61cde62f251592d4e414606efec8b6e562dc9cb6d260f1582cbd33f7",
-    "code-interpolation-on.svg": "4cc18e717ddd7442463c77eabf1032ea0cd95918a40fdfea94bf9d96515556b7",
+    "code-comparisons-off.svg": "6b4615ffdd2ced38039af6f0b760506d4eee32b0634ae32f409d3c65c3f612ee",
+    "code-comparisons-on.svg": "8b6f918694d3c141bccd52190c0ddbddc9c56d160211ca327422dcd80d3fece4",
+    "code-ellipsis-off.svg": "14598b5277d6e71fc1dcf389d421b23dd346ca482483522e99b367bc7f3a97fd",
+    "code-ellipsis-on.svg": "15ef680ef36d27082ba5a37e6fe4c9f8a408fbef953d98f584dc9a875e5316bb",
+    "code-fractions-off.svg": "60c2afdcf6e129e57a9ce113602d951082fcc0d5c0603b612eac31b37b65ceed",
+    "code-fractions-on.svg": "1da27c61533b8b5a86065fc0803172801a09195515adb08a221c18a48d0dda15",
+    "code-fsharp-off.svg": "9c5881d07c71957593a824530bfea40caee0c22ee4ddb3ce89855a336491d3ed",
+    "code-fsharp-on.svg": "dffda576dcaec95d6b7dad7462d6b3cb793315024b478e46a7d7b36f815285db",
+    "code-generics-off.svg": "8f6b3b88a0b91336deabe36c75368eb4fd2faa606bf25886415b70a86eac5d25",
+    "code-generics-on.svg": "26c2cb2b19ec08dce86000c1baddeaf7c4427ee56d087dccf7c880817a4495f3",
+    "code-hairline-delimiters-off.svg": "54472bac45392a2088584d4c4614e158877fafeead38d9dba1946a1940fafff7",
+    "code-hairline-delimiters-on.svg": "4ec210d497a28b4a695cf7d17c4dd6a8fdaa4f873d433e0969a8a24b274dcac9",
+    "code-hairline-scope-off.svg": "605e0868c922d573c51c8d49b8b81bcc6055084a6eafbcd80e38b505d25042f1",
+    "code-hairline-scope-on.svg": "d922285d660fe2114e43f082f85339e1e1d840e49300e297f1db71cd51a8afea",
+    "code-hashes-off.svg": "7623c583c03e215e5f702ca5080591a357347cf64754500b4f95462d73b9bedb",
+    "code-hashes-on.svg": "d9cb06fb781535d970af35988c25d36deb737b72b80658e2bdd0e1bcccede71b",
+    "code-haskell-off.svg": "7bee21317688e64b7b9997d94efcd89d3780e0bee62a4f4bf484c7e9c9fd5590",
+    "code-haskell-on.svg": "16921d5939779f3298119257d69951b27e5421cc363357d5f6450b56e96788fa",
+    "code-interpolation-off.svg": "09eb7cad7db65aff6b9584cc829660ff8723c2946a6ef04800c794851e3d1303",
+    "code-interpolation-on.svg": "0b1b028d31903e0a1b5a4d44dfc75a08cc1686f8e5f63d20f8c38fdf9b251c78",
     "code-lifetime-literals-off.svg": "bb7e201ad01554d66662125aea559782be6f05dc01d5bc986ae72c3859d927bc",
     "code-lifetime-literals-on.svg": "47fa0316573a4f15f64ef02c549ac3a3d4e44f66d28f705ea4e406b5ec44c38a",
-    "code-lifetimes-off.svg": "297b67acf26f8a655eab117b1e489922a3e375254d6ba20cb9578e65856db8e4",
-    "code-lifetimes-on.svg": "e7a1aeef47b22cb13fc74b959643b0664a5c46760daa4c2c6dcd285d17a18f58",
-    "code-logic-not-off.svg": "5b00516257fde180b406211e3036488f60d9cc0e97d5c5288c60b7b141623a6a",
-    "code-logic-not-on.svg": "c2bbad4f6ed7a0606c192ad1594240826d52688f064c6a09b3ba87b2f1f2c817",
-    "code-logic-off.svg": "edc32a7cda4c3d27ffcd8cd9398adb10ccc9e4112132569de46267bc885ac23a",
+    "code-lifetimes-off.svg": "9168c01c5f80086bd8f211206f957c09cda048afbb2dae59899f5a492a9a3890",
+    "code-lifetimes-on.svg": "524c155c3edd607c261d5c2ae620d7219e201c10750af643749fcf421fd70066",
+    "code-logic-not-off.svg": "3e707cd3312392e3279961ffd8a778aa05c7ef251246777b1c94c3e478f7dde8",
+    "code-logic-not-on.svg": "bb59a534f86bdf45b435b72aa741142b1bb26a2bb63877d9ab4056d468b64bdf",
+    "code-logic-off.svg": "43d40b04a8fce58a1d6619dd17435c7bc73bd865b0396ac2657d339f6c1298e6",
     "code-logic-on.svg": "d7fe40a977e2ab2342d86ad6bc001b45258df9c4c09c60a53c8c559daaf354c9",
-    "code-logic-order-off.svg": "6bee5a1a81c6f56c4b94128d2701020df7efbb98d3bea63483bbf46efc0879ef",
+    "code-logic-order-off.svg": "1241a629fa0b0999528f3f87b679d07c5bb10d69032958e33e4168072db182de",
     "code-logic-order-on.svg": "de836207a6faa656bcfdd3a26870c6e68d5e647c12a124cf736a69bb05799646",
-    "code-mixed-fractions-off.svg": "840f2cea8819eeb686382321e82e27bb336c04ab6bb2351e467e6ff0c83e80b4",
-    "code-mixed-fractions-on.svg": "adae418b94249058d679e9990b96bba246aed3af36f57c2a80c575705c754004",
-    "code-nested-delimiters-off.svg": "fea11cf032981204a3c5a2375f81aa4d597aefe5d94d411a4c00fc013ee3e4ca",
-    "code-nested-delimiters-on.svg": "4349ce53b0f724165ed66de8311f2e44fa60d3e224c331082ae7c6c75e315655",
+    "code-mixed-fractions-off.svg": "5eb85dfe27b534a0aeb1699fc72bf0f14290518903ef4a2b1bfe049fdd812018",
+    "code-mixed-fractions-on.svg": "01bf7f6cb123f39f995469dfd21284aa98c8cc2dd031979316cf80153511103f",
+    "code-nested-delimiters-off.svg": "10f191df71321ee524ebaca11d23066a57dcf472162e9ed741b665d790426ff1",
+    "code-nested-delimiters-on.svg": "ef080ff6b52e8f7a22d5984139e6475c13e57b05109b7cfd566633ff71787ddf",
     "code-optical-off.svg": "f70ac3b20ba3d1e8936a73ffd4d87edc66d8c23506012d9c6ca3eb1ca65c48de",
     "code-optical-on.svg": "d69fe353d740020b3555e1cc366d07bd3b7f1b4fe4a54d696b84d394bdf2f222",
     "code-paired-stems-off.svg": "ae0d7efa82a43e77bdf7602ee2728243fe889f483b08e4182a9a4a375ffa8f1f",
     "code-paired-stems-on.svg": "09746581cad268656128de9230cf83ad3a72a15c5034f8b5a93a99f17bc6b46d",
-    "code-pipe-delimiters-off.svg": "73bc4fd45150245c85756898a3aea5276b55de688c1baadc164084c2ba85bdeb",
-    "code-pipe-delimiters-on.svg": "e3c3bcf628540414fbf77d9bff2ccb7908bc81e129029943d01d2b0a8c29020c",
-    "code-ranges-off.svg": "51803f8051072ffe5ba16ff7d294af0548ddf44c812a92e96331d94516a447f0",
-    "code-ranges-on.svg": "51050a52f57496d2d201f989840eb188c8c48967e2c089c36be17a7dc12e1e87",
-    "code-rust-inference-off.svg": "b4350f4a0d67def7e3427a1bdfd61c3328d5f6d8f32592f9ea69787aec987c9c",
-    "code-rust-inference-on.svg": "9b088fc2302bf2bcf43eb61fa8d50d43f62bc57c73f7949217a9e87244ada6c9",
-    "code-rust-turbofish-off.svg": "d9ec6021447002ab296d83b37e8edb82a2013292815b1bce0ab090d5ac40526d",
-    "code-rust-turbofish-on.svg": "942a86243c77a0545dd39d39689e4ec6ca82891db083ac771794642fbb9caf86",
-    "code-scope-off.svg": "cc3d80e43ff232dc5c164bffbffa33214ad2c72dd7b35577974cb169ffca7e07",
-    "code-scope-on.svg": "d82937b2f6c7c74fcb37fe97c69c9a57b9dadf7b97596a5bb4aee5dc33ba755f",
-    "code-shift-assignment-off.svg": "86148423f133e39f23be00325353b5e5d8a7cd7e58fa4d49ff62c09ea76d2284",
-    "code-shift-assignment-on.svg": "b280d88f7fd5ce67de23c32e2b4dce75aad6690226bb48944fe63797cc97bf6c",
-    "code-shifts-off.svg": "466ddfe5e3aa733a46963c0e385b70637d01a42cbf47b5ee42699edde9224e6a",
-    "code-shifts-on.svg": "b59072a13bae01f6ffe88c2e95cb634a1e733b32f5e38edd280eca95fa1d7a62",
-    "code-spaced-reductions-off.svg": "673216fc86722552daac454d665b27bd233275dd7ec3f854245c7876c3bbecf7",
-    "code-spaced-reductions-on.svg": "6d0b00e3dd20d8b4233fee76b929d99f3cae5d597b7a7866c00906cbc7c1b0fc",
-    "code-spread-off.svg": "251371c38904325a9d4c4dd449be44fbe9cfbcfdd77f3f37be1fb5c013a1e471",
-    "code-spread-on.svg": "e390164098de790726b891f7af709a17d8aaa9a94dcf2a7800bb6876b5bccb0c",
-    "code-texture-healing-off.svg": "160cebe5cad50ca652bc17e4aaa17f8c58dfc43c44ec7769ce7fd355ed47412a",
-    "code-texture-healing-on.svg": "e6ecc1f498ca26538f5a280bd40689fa04400963d09e7b052ce19a5f31ccbb76",
-    "sans-Features.svg": "66efd413a48fa5f80b410b0a4833a1e0c75ba7ea2e02750f785cf6829f7966e2",
+    "code-pipe-delimiters-off.svg": "70b5c8309cbc116b785af800d495cb5bf97153960f4d85134ec0901817aea413",
+    "code-pipe-delimiters-on.svg": "7c344b07bf91de4195b6a043e451b8870bd6f7a7553482bea5badddd3bbda08e",
+    "code-ranges-off.svg": "90fc11f6b891049e29d0ddfc0c743009961ce0e910fe3b6318f8b525cdc48df2",
+    "code-ranges-on.svg": "02d2c92ab497dc2bc27eb5f7cdb242834c41536b3ce30a0927ea8098bda7695e",
+    "code-rust-inference-off.svg": "7ff0a59a539e8947ce1cb5761a7d0c5e8e52306d440aab0434b9c3cfb5e1dad8",
+    "code-rust-inference-on.svg": "7b0d6f2d80209cad90a7f05164348dafe1733714195c7e6ca82462e5579b0444",
+    "code-rust-turbofish-off.svg": "9eed4007350b39c69a6f2954d284c172137f5abf7d899df8ec42f399ac87ca6b",
+    "code-rust-turbofish-on.svg": "ddbcdd5101373d63adc8766b4b3d6ef6892a6051867c1c9aa00a98f75a2ccd3a",
+    "code-scope-off.svg": "9187d6bc58c9ecd5eb3ffc13e2f56931643b671ca1dc03ee50291097fbbf5b58",
+    "code-scope-on.svg": "2f52c0ce53b8bcfc77ab22b512fcb0591b92c23f58488a05511861934435cb8a",
+    "code-shift-assignment-off.svg": "95f863c6376b39626f3caad4f3a28db0d906684416c76a49609285d057d71fed",
+    "code-shift-assignment-on.svg": "a70f0636a68eddaaabf37e651ff1444d8608777d649b9372571c104d5d74a03b",
+    "code-shifts-off.svg": "8fc4f4ff2c1a15076ffc5bf4bd58fd43ad44f83ed9104249c2d8ebfc7c7a29ff",
+    "code-shifts-on.svg": "75d20ca410381bc19339ad74ff0e9beccc493d5c6b86eee156e76e62bf608d30",
+    "code-spaced-reductions-off.svg": "2e58f83ec123a3bbb3e4069581d7554ed9d338a54b303865ca7fff4a9a74a76e",
+    "code-spaced-reductions-on.svg": "cd73e8871014b7566b5148b320327ab4b590064d3d930c99a75a77b46c6ff6c5",
+    "code-spread-off.svg": "b3ef115f8c247c88b90b4e5458deb49a906d0340847b23e03c8fb9a361c011e2",
+    "code-spread-on.svg": "fd46d6b2e417fd78edfefef39fd7c71664d2e1b73ccd0ac1a261334ff32fd4c6",
+    "code-texture-healing-off.svg": "0681143fb8773e2a9e0492e4c2152e3b909f63928e015452a38a10f92a6e5afa",
+    "code-texture-healing-on.svg": "45140fb6421d6378ffd283fce54e870fc860944f00a7fd6a778dd39a0a3ed2f7",
+    "sans-Features.svg": "e8386182a0f42af28248e6c76dd7f5418200e99b78ffd923bc72d152435edfbc",
     "sans-hooks-off.svg": "20570446c614a3ee689563d0c01a3360d977c553acd9e3f8e395b2dcf62f326e",
     "sans-hooks-on.svg": "609409bc4e171fc9ca817cad72bcd160f82b98a0babc662c1a51c056700084a9",
     "sans-standard-off.svg": "c16b127853b32545d65b7f0d2d3098935e245ffecfd35fa63a2436a67ddfde5b",

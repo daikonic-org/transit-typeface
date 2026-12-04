@@ -131,8 +131,9 @@ def scaled_row(store, basis, index, value, cache, *, multiple=1, narrow_delta=0)
         for width_index, (factor, base, crossed) in enumerate(basis):
             combined = {base: value}
             for old_region, delta in row.items():
-                region = crossed[old_region]
-                combined[region] = combined.get(region, 0) + delta
+                if old_region in crossed:
+                    region = crossed[old_region]
+                    combined[region] = combined.get(region, 0) + delta
             values.update({region: rounded_width_delta(delta, factor, multiple)
                            for region, delta in combined.items()})
             if width_index == 0:

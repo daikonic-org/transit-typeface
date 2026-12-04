@@ -1,6 +1,7 @@
 """Generate real-font feature comparisons and the matching README tables."""
 
 from copy import deepcopy
+from functools import lru_cache
 from io import BytesIO
 from pathlib import Path
 import hashlib
@@ -12,7 +13,6 @@ from fontTools.ttLib import TTFont
 from fontTools.varLib.instancer import instantiateVariableFont
 import uharfbuzz as hb
 from specimens import ROOT, DATA, Panel, specimen_families, weight_location
-from code_balance_study import bind
 from code_logic_shortcuts import COMMANDS, glyph_name
 from code_glyph_names import sequence_name
 from code_binary_ligatures import binary_ligature_names
@@ -59,11 +59,11 @@ FEATURES = {
         ),
         (
             "hairline-delimiters", "Delimiters", "|w| (x) [x] {x}  a | b",
-            {"ss07": False}, {"ss07": True},
+            {"ss07": True}, {"ss07": False},
         ),
         (
             "hairline-scope", "Scope and generics", "path::item::<T>",
-            {"ss07": False}, {"ss07": True},
+            {"ss07": True}, {"ss07": False},
         ),
         ("rust-inference", "Rust inference placeholders", "<'_> <_> <[_]>", ON, OFF),
         ("rust-turbofish", "Rust turbofish", "::<T> ::<_> ::<[_]>", ON, OFF),
@@ -125,11 +125,21 @@ FEATURES = {
 }
 
 
-def shaped(font, text, features):
+@lru_cache(maxsize=3)
+def proof_engine(font):
     data = BytesIO()
     font.save(data)
     h = hb.Font(hb.Face(data.getvalue()))
     h.scale = (font["head"].unitsPerEm,) * 2
+    return h
+
+
+def bind(panel, font):
+    panel.instances[400] = (font, proof_engine(font))
+
+
+def shaped(font, text, features):
+    h = proof_engine(font)
     b = hb.Buffer()
     b.add_str(text)
     b.guess_segment_properties()
@@ -291,7 +301,7 @@ def code_comparison(font):
     required = {
         "Rust": (
             COMPARISONS["!="], binary["||"], "slash.positioned",
-            "less.generic.hairline", "bar.delimiterOpen.hairline", "l_l", "m.texture.",
+            "less.generic", "bar.delimiterOpen", "l_l", "m.texture.",
         ),
         "TypeScript": (
             LOOSE_NAMES["!="], LOOSE_NAMES["==="], "question.positioned",
@@ -300,7 +310,7 @@ def code_comparison(font):
         "Logic": (
             glyph_name(r"\forall"), glyph_name(r"\exists"),
             "code.enclosureBox", "code.enclosureDiamond",
-            "less.generic.hairline", "bracketleft.hairline",
+            "less.generic",
             "code.logicBoxDiamond", "code.logicDiamondBox",
         ),
     }

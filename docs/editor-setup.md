@@ -1,6 +1,6 @@
 # Editor setup
 
-Install the Code VF or TTC from the coordinated release. The installed family name is **Daikonic Transit Code**. Book is weight 350. Widths from 94% through 100% share a 600-unit cell. Wide (108%) uses a 648-unit cell.
+Install the Code VF or TTC from the coordinated release. The installed family name is **Daikonic Transit Code**. Book is weight 350 and has a 600-unit normal cell. The variable font reaches weight 250 with a 582-unit normal cell. At Book and heavier, Wide (108%) uses a 648-unit cell.
 
 ## WezTerm
 
@@ -17,7 +17,7 @@ WezTerm calls the 350 weight DemiLight; the font’s named instance is Book.
 {
   "editor.fontFamily": "'Daikonic Transit Code', monospace",
   "editor.fontWeight": "350",
-  "editor.fontVariations": true,
+  "editor.fontVariations": "'wght' 350, 'wdth' 100, 'XHGT' 540",
   "editor.fontLigatures": true,
   "terminal.integrated.fontFamily": "'Daikonic Transit Code', monospace",
   "terminal.integrated.fontWeight": 350,

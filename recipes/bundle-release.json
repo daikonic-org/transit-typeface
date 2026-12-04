@@ -1,6 +1,6 @@
 {
-  "version": "1.4.3",
-  "tag": "Transit-1.4.3",
+  "version": "1.5.0",
+  "tag": "Transit-1.5.0",
   "include_proof_site": true,
   "families": [
     "sans",
@@ -9,26 +9,26 @@
   ],
   "typography": {
     "sans": {
-      "version": "1.3.0",
+      "version": "1.3.1",
       "previous": "1.3.0",
-      "font": "releases/1.4.2/sans/VF/DaikonicTransitSans-VF.ttf",
-      "italic_font": "releases/1.4.2/sans/VF/DaikonicTransitSans-Italic-VF.ttf",
+      "font": "releases/1.4.3/sans/VF/DaikonicTransitSans-VF.ttf",
+      "italic_font": "releases/1.4.3/sans/VF/DaikonicTransitSans-Italic-VF.ttf",
       "expected_static_faces": 10,
-      "reuse": true,
-      "feature_source": "releases/1.1.5/sans/VF"
+      "feature_source": "releases/1.1.5/sans/VF",
+      "extend_light_weight": true
     },
     "system": {
-      "version": "1.4.0",
-      "font": "releases/1.4.2/system/VF/DaikonicTransitSystem-VF.ttf",
-      "italic_font": "releases/1.4.2/system/VF/DaikonicTransitSystem-Italic-VF.ttf",
+      "version": "1.4.1",
+      "font": "releases/1.4.3/system/VF/DaikonicTransitSystem-VF.ttf",
+      "italic_font": "releases/1.4.3/system/VF/DaikonicTransitSystem-Italic-VF.ttf",
       "expected_static_faces": 90,
       "previous": "1.4.0",
-      "reuse": true
+      "extend_light_weight": true
     },
     "code": {
-      "version": "1.4.3",
-      "font": "releases/1.4.2/code/VF/DaikonicTransitCode-VF.ttf",
-      "italic_font": "releases/1.4.2/code/VF/DaikonicTransitCode-Italic-VF.ttf",
+      "version": "1.5.0",
+      "font": "releases/1.4.3/code/VF/DaikonicTransitCode-VF.ttf",
+      "italic_font": "releases/1.4.3/code/VF/DaikonicTransitCode-Italic-VF.ttf",
       "expected_static_faces": 18,
       "feature_source": "releases/1.1.5/code/VF",
       "fixed_narrow_grid": true,
@@ -36,13 +36,15 @@
       "case_positioning": true,
       "boundary_spacing": "releases/1.4.0/code/VF",
       "x_height_alignment": true,
-      "math_shape": true
+      "previous": "1.4.3",
+      "extend_light_weight": true,
+      "x_height_axis": true
     }
   },
   "notes": [
-    "- **Transit Code** treats full-size figures like capitals when centering operators and paired delimiters. Try `2 + 2 = 4`, `N <= 64`, `[0]`, and `(1.5)`.",
-    "- Parentheses curl farther inward, with matching hairlines. The `+` and `×` have longer arms, the diagonals of `×` gain weight, and the dots of `÷` sit farther apart.",
-    "- Includes Sans 1.3.0 and System 1.4.0, with upright and italic faces for all three families. [Interactive proof](https://daikonic-org.github.io/transit-typeface/?family=code).",
-    "- Licensed under the SIL Open Font License 1.1, with the original Metropolitan Line notices included."
+    "- **Lighter weights** extend all three variable families to 250. Code keeps a 600-unit normal cell at Book 350 and tapers to 591 at weight 300 and 582 at 250.",
+    "- **Code x-height** adds the independent `XHGT` axis from 480 to 570, with 506 as default and 540 available in the interactive proof. Its `t` tip follows the axis, while `f` and `l` keep their profiles.",
+    "- **Code punctuation** has more ink, wider straight double quotes, and more clearance in `?`, `!`, and stacked marks. Hairlining is opt-in with `ss07`.",
+    "- The release includes upright and italic faces for all three families, and retains the named static styles. [Interactive proof](https://daikonic-org.github.io/transit-typeface/?family=code)."
   ]
 }

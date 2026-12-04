@@ -65,12 +65,14 @@ def width_corrections(font):
     return corrections
 
 
-def scale_layout(font, *, fixed_narrow_grid=False):
+def scale_layout(font, *, fixed_narrow_grid=False, basis=None, constant_advance=False):
     """Move horizontal kerning, mark anchors and carets with the width axis."""
     gdef = font["GDEF"].table
     store = gdef.VarStore
-    regions = width_regions(store, [axis.axisTag for axis in font["fvar"].axes])
-    grid_regions = advance_regions(regions, fixed_narrow_grid)
+    regions = (basis(store) if basis is not None else
+               width_regions(store, [axis.axisTag for axis in font["fvar"].axes]))
+    grid_regions = ([(factor, index, {}) for factor, index, _ in regions] if constant_advance
+                    else advance_regions(regions, fixed_narrow_grid))
     cache = {}
 
     def device(value, old, *, advance=False, narrow_delta=0):
@@ -80,8 +82,10 @@ def scale_layout(font, *, fixed_narrow_grid=False):
             index = old.StartSize << 16 | old.EndSize
         else:
             index = 0xFFFFFFFF
-        basis = grid_regions if advance else regions
-        return buildVarDevTable(scaled_row(store, basis, index, value, cache, narrow_delta=narrow_delta))
+        rows = grid_regions if advance else regions
+        multiple = abs(value) // 600 if basis is not None and advance and value % 600 == 0 else 1
+        return buildVarDevTable(scaled_row(store, rows, index, value, cache,
+                                          multiple=max(1, multiple), narrow_delta=narrow_delta))
 
     def visit(value, narrow_delta=0):
         if isinstance(value, otTables.Anchor):

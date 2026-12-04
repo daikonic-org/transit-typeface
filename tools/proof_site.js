@@ -96,15 +96,15 @@ function renderConfiguration(overrides, kerning) {
         buffer_font_weight: wght,
         buffer_font_features: flags,
       }, null, 2);
-      note = "Merge into Zed’s settings.json. The snippet sets weight and features. Width uses the installed font’s default.";
+      note = "Merge into Zed’s settings.json. The snippet sets weight and features. Other axes use the installed font’s defaults.";
     } else {
       snippet = JSON.stringify({
         "editor.fontFamily": `'${name}', monospace`,
         "editor.fontWeight": String(wght),
-        "editor.fontVariations": otherAxes.wdth === 100 ? true : cssVariations(values),
+        "editor.fontVariations": Object.keys(otherAxes).length ? cssVariations(values) : true,
         "editor.fontLigatures": cssFeatures(flags),
       }, null, 2);
-      note = "Merge into VS Code’s settings.json. Use the variable font to select a width.";
+      note = "Merge into VS Code’s settings.json. Install the variable font to use the selected axes.";
     }
     if (italic) note += " Italic styling follows your editor theme.";
   } else {
@@ -144,8 +144,11 @@ function showFeatures() {
   if (!featureOverrides.has(family)) featureOverrides.set(family, new Map());
   const saved = featureOverrides.get(family);
   const routed = family === "code" && features.some(({tag}) => tag === "ss09");
+  const directHairlining = features.some(({tag, direct}) => tag === "ss07" && direct);
   featureNote.textContent = routed
-    ? "Contextual features sets the default for cell reductions, texture healing, and hairlining. Each can be flipped individually."
+    ? directHairlining
+      ? "Contextual features sets the default for cell reductions and texture healing. Hairlining is an independent opt-in."
+      : "Contextual features sets the default for cell reductions and texture healing. Each can be flipped individually."
     : "Features apply where the font has a matching character or sequence.";
   const byTag = new Map(features.map(feature => [feature.tag, feature]));
   const primary = primaryFeatures[family];
@@ -157,7 +160,7 @@ function showFeatures() {
   }
   function makeControl(feature) {
     const {tag} = feature;
-    const behavior = family === "code" && directionalFeatures[tag];
+    const behavior = family === "code" && !feature.direct && directionalFeatures[tag];
     const enabled = () => {
       if (!behavior) return value(tag);
       if (!routed) return !value(tag) && (value("calt") || value(behavior.optIn));

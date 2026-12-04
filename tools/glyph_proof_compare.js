@@ -220,9 +220,11 @@ function createAxisComparison(config, svg, refresh, {scrollLines = false} = {}) 
     };
   }
 
-  function drawGuides(parent, left, right, baseline, scale) {
-    for (const [, units, style] of guides) {
-      const y = baseline - units * fontSize * scale / upm;
+  function drawGuides(parent, left, right, baseline, scale, value) {
+    for (const [label, units, style] of guides) {
+      const height = label === "x-height" && axes.XHGT ?
+        (axis.value === "XHGT" ? value : values.XHGT) : units;
+      const y = baseline - height * fontSize * scale / upm;
       line(parent, left, y, right, y, style);
     }
   }
@@ -279,8 +281,8 @@ function createAxisComparison(config, svg, refresh, {scrollLines = false} = {}) 
       const rules = element(svg, "g", {"aria-hidden": true});
       const texts = stops.map(([value]) => glyphSample(svg, row, value));
       const {scale, origins} = fitSamples(texts, cell);
-      drawGuides(rules, x + labelWidth, x + block, baseline, scale);
       texts.forEach((text, i) => {
+        drawGuides(rules, center(i) - cell / 2, center(i) + cell / 2, baseline, scale, stops[i][0]);
         line(rules, center(i), y + 3, center(i), y + rowHeight - 3, centerStyle);
         placeGlyph(text, origins[i], scale, center(i), baseline);
       });
@@ -350,7 +352,7 @@ function createAxisComparison(config, svg, refresh, {scrollLines = false} = {}) 
       samples.forEach(({picture, rules, text}, i) => {
         picture.setAttribute("viewBox", "0 " + rowTop + " " + cell + " " + (rowBottom - rowTop));
         picture.setAttribute("height", rowBottom - rowTop);
-        drawGuides(rules, 0, cell, baselineOffset, scale);
+        drawGuides(rules, 0, cell, baselineOffset, scale, stops[i][0]);
         line(rules, cell / 2, rowTop + 3, cell / 2, rowBottom - 3, centerStyle);
         placeGlyph(text, origins[i], scale, cell / 2, baselineOffset);
       });

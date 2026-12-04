@@ -4,7 +4,7 @@ Three companion typefaces for text, interfaces and code. Daikonic Transit brings
 
 ![Daikonic Transit Sans, System and Code](specimens/Transit-Family.png)
 
-[Download Daikonic Transit 1.4.3](https://github.com/daikonic-org/transit-typeface/releases/tag/Transit-1.4.3) · [Open interactive proofs](https://daikonic-org.github.io/transit-typeface/) · [Browse specimens](specimens/)
+[Download Daikonic Transit 1.5.0](https://github.com/daikonic-org/transit-typeface/releases/tag/Transit-1.5.0) · [Open interactive proofs](https://daikonic-org.github.io/transit-typeface/) · [Browse specimens](specimens/)
 
 All three typefaces come in upright and italic.
 
@@ -14,12 +14,12 @@ The 9° italics use a single-storey `a`, a descending `f` and an open, single-st
 
 A proportional font for identity, headings, signage and editorial text, and the foundation of the Transit family. Based on [Metropolitan Line](https://github.com/cyrealtype/metropolitan-line), an open-source interpretation of Edward Johnston’s London Underground lettering, Sans retains its humanist character, rounded forms and distinctive diamond details while extending it into a range of weights.
 
-- Five named weights: **Light, Book, Regular, Medium and SemiBold**, available individually or through a variable weight range of 300–600.
+- Five named weights: **Light, Book, Regular, Medium and SemiBold**, available individually or through a variable weight range of 250–600.
 - Proportional spacing, kerning and accented-character positioning.
 - Standard `fi` and `fl` ligatures under `liga`, with optional hooked `ai` and `li` under `dlig`. The long `Q` uses `swsh`, letter alternates use `salt`, and upright single-storey `a` uses `cv01`. A curved hook beneath the `i` and a separating band of whitespace connect the forms optically. The `ai` keeps ordinary spacing; `li` uses a matching stem gap.
 - Shared diamond details and the Transit arrow family.
 
-[Upright glyph proof](releases/1.4.3/specimens/Sans-Upright-Glyph-Proof.pdf) · [Italic glyph proof](releases/1.4.3/specimens/Sans-Italic-Glyph-Proof.pdf)
+[Upright glyph proof](releases/1.5.0/specimens/Sans-Upright-Glyph-Proof.pdf) · [Italic glyph proof](releases/1.5.0/specimens/Sans-Italic-Glyph-Proof.pdf)
 
 The samples below use the actual Book font, with the listed feature enabled or disabled.
 
@@ -34,14 +34,14 @@ The samples below use the actual Book font, with the listed feature enabled or d
 
 An interface font for application navigation, controls, dashboards and short passages of screen text. Developed from Daikonic Transit Sans, System combines a taller lowercase relative to its capitals, adjusted spacing and an optical-size range for smaller interface text.
 
-- Five named weights: **Light, Book, Regular, Medium and SemiBold**, with a variable weight range of 300–600.
+- Five named weights: **Light, Book, Regular, Medium and SemiBold**, with a variable weight range of 250–600.
 - An independent **optical-size axis** with Caption, Text and Display presets for small labels, running text and larger interface type.
 - A **width axis from 94% to 108%** with Narrow, standard and Wide presets. Width compensation keeps stroke weights close as the letters change width.
 - Proportional figures for running text and optional **tabular figures** for aligned values, tables and clocks (`pnum` / `tnum`). Tabular digits share a tighter grid, with narrower separators for clocks. The tabular `1` uses Sans’s original drawing, centered in its cell.
 - `fi` and `fl` ligatures. `ai` and `li` remain separate letters for interface text.
 - The shared diamond details and arrow family, with lowercase proportions and spacing tailored to the System design.
 
-[Upright glyph proof](releases/1.4.3/specimens/System-Upright-Glyph-Proof.pdf) · [Italic glyph proof](releases/1.4.3/specimens/System-Italic-Glyph-Proof.pdf)
+[Upright glyph proof](releases/1.5.0/specimens/System-Upright-Glyph-Proof.pdf) · [Italic glyph proof](releases/1.5.0/specimens/System-Italic-Glyph-Proof.pdf)
 
 <!-- system-features -->
 | Feature / input | On | Off |
@@ -54,7 +54,7 @@ An interface font for application navigation, controls, dashboards and short pas
 
 A monospace font with coding-friendly glyphs, ligatures and optically adjusted proportions and spacing for source editors, terminals and code examples. Derived from Daikonic Transit Sans, Code carries its Johnston-inspired character into a fixed-width design with reworked letters, numerals, punctuation and operators for programming and aligned text.
 
-- Three named weights: **Book, Regular and Medium**, with a variable weight range of 350–500. **Regular** is the default. The variable width range is 94–108%.
+- Three named weights: **Book, Regular and Medium**, with a variable weight range of 250–500. **Regular** is the default. The variable width range is 94–108%. The independent x-height axis (`XHGT`) runs from 480 to 570 and defaults to 506.
 - Fixed-width characters with [self-aligning ligatures](#self-aligning-ligatures) in upright and italic Code.
 - Distinct `I`, `l` and `1` forms, a diamond-dotted zero, enlarged lowercase and diamond punctuation.
 - Heavier, inward-set parentheses, brackets and braces for legibility, using one weight step above the surrounding text. Contextual pipe delimiters receive the same treatment. Extended brace pinches help distinguish `{}` from `()`.
@@ -79,7 +79,7 @@ Adjacent opening or closing delimiters fit closer together in nested expressions
 
 The three dots in rest and spread expressions advance two cells. After a comma or opening delimiter, their spacing balances the gaps from the punctuation to the operand. A leading space lets the dots use a wider rhythm while keeping the space's advance.
 
-[Upright glyph proof](releases/1.4.3/specimens/Code-Upright-Glyph-Proof.pdf) · [Italic glyph proof](releases/1.4.3/specimens/Code-Italic-Glyph-Proof.pdf)
+[Upright glyph proof](releases/1.5.0/specimens/Code-Upright-Glyph-Proof.pdf) · [Italic glyph proof](releases/1.5.0/specimens/Code-Italic-Glyph-Proof.pdf)
 
 Earlier Code studies include [identifier spacing](releases/1.1.5/specimens/Code-Identifier-Spacing.pdf) · [Capital spacing proof](releases/1.1.5/specimens/Code-Capital-Spacing.pdf) · [Delimiter, arrow and lifetime proof](releases/1.1.5/specimens/Code-Delimiters.pdf) · [Rest and spread proof](releases/1.1.5/specimens/Code-Spread.pdf) · [Code width proof](releases/1.1.5/specimens/Code-Width.pdf)
 
@@ -156,7 +156,7 @@ Code uses standard, intermediate and wide forms of `M`, `O`, and `W` in upright 
 
 ### Hairlining
 
-Upright Code adds 22-unit outer echoes to parentheses, brackets, braces, paired pipes and tall generic angles at normal width. Hairlining follows `calt` by default. `ss07` flips it. Rust lifetime hooks are part of contextual alternates (`calt`).
+Upright Code adds 22-unit outer echoes to parentheses, brackets, braces, paired pipes and tall generic angles at normal width. Enable `ss07` to turn on hairlining. Rust lifetime hooks are part of contextual alternates (`calt`).
 
 <!-- code-hairlining -->
 | Feature / input | On | Off |
@@ -195,7 +195,7 @@ Optical-size trials for Sans and Code add `opsz` 10–36 while preserving the ex
 
 ## Downloads and release packages
 
-Release 1.4.3 includes Sans, System and Code. Choose your format from the [release page](https://github.com/daikonic-org/transit-typeface/releases/tag/Transit-1.4.3).
+Release 1.5.0 includes Sans, System and Code. Choose your format from the [release page](https://github.com/daikonic-org/transit-typeface/releases/tag/Transit-1.5.0).
 
 | Package | Contents | Use |
 | --- | --- | --- |
@@ -247,6 +247,6 @@ Install **Daikonic Transit Code** from the VF or TTC package. In VS Code, open *
 
 Install the Code variable TTFs in Font Book to choose any width from 94% to 108%. In VS Code, set `editor.fontVariations` to `"'wght' 350, 'wdth' 94"` for Narrow Book. Use `400` for Regular or `500` for Medium. [Font Book installation](https://support.apple.com/guide/font-book/welcome/mac) · [VS Code variation settings](https://code.visualstudio.com/updates/v1_74#_new-font-setting-for-opentype-fonts)
 
-The Code TTC includes Book, Regular, and Medium in Narrow (94%), Normal (100%), and Wide (108%), with matching italics. Widths from 94% through 100% share a 600-unit cell. The cell grows above 100% and reaches 648 units at Wide. Choose **Daikonic Transit Code** in a font picker and select a style such as **Book Narrow** or **Regular Wide**. [WezTerm and Zed setup](docs/editor-setup.md)
+The Code TTC includes Book, Regular, and Medium in Narrow (94%), Normal (100%), and Wide (108%), with matching italics. At Book 350 and heavier, widths from 94% through 100% share a 600-unit cell, growing to 648 at Wide. The variable font tapers the normal cell to 591 units at weight 300 and 582 at weight 250. Choose **Daikonic Transit Code** in a font picker and select a style such as **Book Narrow** or **Regular Wide**. [WezTerm and Zed setup](docs/editor-setup.md)
 
-Choose the System variable TTFs to adjust width continuously, or use the TTC for named Narrow and Wide styles at each weight and optical size. [System width downloads](https://github.com/daikonic-org/transit-typeface/releases/tag/Transit-1.4.3)
+Choose the System variable TTFs to adjust width continuously, or use the TTC for named Narrow and Wide styles at each weight and optical size. [System width downloads](https://github.com/daikonic-org/transit-typeface/releases/tag/Transit-1.5.0)

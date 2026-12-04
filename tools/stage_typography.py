@@ -48,14 +48,20 @@ def stage(key, settings, scratch, code_build=None):
     elif settings.get("reuse"):
         assert settings["previous"] == settings["version"]
         shutil.copytree(source.parent.parent, folder, dirs_exist_ok=True)
-    elif source_dir := (source.parent if settings.get("math_shape") or settings.get("x_height_alignment") else
+    elif source_dir := (source.parent if any(settings.get(mode) for mode in
+                                              ("math_shape", "x_height_alignment", "x_height_axis",
+                                               "extend_light_weight")) else
                         settings.get("boundary_spacing") or settings.get("feature_source")
                         or settings.get("metadata_source")):
         destination.mkdir(parents=True, exist_ok=True)
         for suffix in ("", "-Italic"):
             input_path = ROOT / source_dir / f"{stem}{suffix}-VF.ttf"
             with TTFont(input_path, recalcTimestamp=False) as font:
-                if settings.get("math_shape"):
+                if settings.get("x_height_axis"):
+                    from code_x_height_trial import apply_x_height_review
+
+                    apply_x_height_review(font)
+                elif settings.get("math_shape"):
                     from code_math_shape_trial import apply_math_review
 
                     apply_math_review(font, heavier_multiply=True)
@@ -67,7 +73,7 @@ def stage(key, settings, scratch, code_build=None):
                     from code_boundary_trial import apply_boundary_spacing
 
                     apply_boundary_spacing(font)
-                elif settings.get("feature_source"):
+                elif settings.get("feature_source") and not settings.get("extend_light_weight"):
                     from feature_routing import route_features
 
                     route_features(font, key, extended_operators=settings.get("extended_operators", False))
@@ -79,6 +85,12 @@ def stage(key, settings, scratch, code_build=None):
                     from system_tabular_grid import fit_tabular_grid
 
                     fit_tabular_grid(font)
+                if settings.get("extend_light_weight"):
+                    from extend_light_weight import extend_light_weight, narrow_light_code
+
+                    extend_light_weight(font)
+                    if key == "code":
+                        narrow_light_code(font)
                 stamp_release(font, key, settings["version"])
                 font.save(destination / f"{stem}{suffix}-VF.ttf")
     elif settings.get("approved_binary"):

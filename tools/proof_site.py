@@ -140,7 +140,8 @@ def proof_features(font):
             if name or tag not in features:
                 features[tag] = name or FEATURE_LABELS.get(tag, f"OpenType {tag}")
     return [
-        {"tag": tag, "label": label, "default": tag in DEFAULT_FEATURES}
+        {"tag": tag, "label": label, "default": tag in DEFAULT_FEATURES,
+         **({"direct": True} if tag == "ss07" and label == "Hairlining" else {})}
         for tag, label in sorted(features.items())
     ]
 
@@ -182,9 +183,9 @@ def build_site(output, *, include_current_code=False, feature_review=False, rela
             scenarios += (CASE_SCENARIO,)
         if key == "code" and settings.get("boundary_spacing") and not operator_review:
             scenarios += (BOUNDARY_SCENARIO,)
-        if key == "code" and settings.get("x_height_alignment") and not operator_review:
+        if key == "code" and (settings.get("x_height_alignment") or settings.get("x_height_axis")) and not operator_review:
             scenarios += (X_HEIGHT_SCENARIO,)
-        if key == "code" and settings.get("math_shape") and not operator_review:
+        if key == "code" and (settings.get("math_shape") or settings.get("x_height_axis")) and not operator_review:
             scenarios += (MATH_SCENARIO,)
         samples = [{"id": name, "label": label, "text": text} for name, label, text in scenarios]
         for variant, source in (("upright", upright), ("italic", italic)):
