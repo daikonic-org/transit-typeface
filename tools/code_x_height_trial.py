@@ -1,6 +1,7 @@
 """Build the upright and italic Transit Code x-height review fonts."""
 
 from argparse import ArgumentParser
+from copy import deepcopy
 from io import BytesIO
 from pathlib import Path
 from unicodedata import category, name as unicode_name, normalize
@@ -30,6 +31,7 @@ ROOT = Path(__file__).resolve().parents[1]
 FAMILY = "Daikonic Transit Code X Height Trial"
 AXIS_TAG = "XHGT"
 ENDPOINTS = ((480, (-1, -1, 0)), (570, (0, 1, 1)))
+TALL_HEIGHT = 540
 SUPPORTS = [{AXIS_TAG: support} for _, support in ENDPOINTS]
 STEM = "DaikonicTransitCode"
 STATIC_LETTERS = "fl"
@@ -60,6 +62,31 @@ def add_axis(font):
         if store:
             append_axis_to_store(store)
     return axis
+
+
+def add_tall_instance(font):
+    fvar = font["fvar"]
+    defaults = {axis.axisTag: axis.defaultValue for axis in fvar.axes}
+    regular = next(instance for instance in fvar.instances if instance.coordinates == defaults)
+    tall = deepcopy(regular)
+    tall.coordinates[AXIS_TAG] = TALL_HEIGHT
+    italic = " Italic" if font["head"].macStyle & 2 else ""
+    style = "Regular Tall" + italic
+    family = font["name"].getDebugName(16).replace(" ", "")
+    tall.subfamilyNameID = font["name"].addName(style)
+    tall.postscriptNameID = font["name"].addName(family + "-" + style.replace(" ", ""))
+    fvar.instances.append(tall)
+
+    stat = font["STAT"].table
+    for height, label, flags in ((defaults[AXIS_TAG], "Normal", 2), (TALL_HEIGHT, "Tall", 0)):
+        value = otTables.AxisValue()
+        value.Format = 1
+        value.AxisIndex = stat.DesignAxisCount - 1
+        value.Value = height
+        value.Flags = flags
+        value.ValueNameID = font["name"].addName(label)
+        stat.AxisValueArray.AxisValue.append(value)
+    stat.AxisValueCount = len(stat.AxisValueArray.AxisValue)
 
 
 def lowercase_parts(font):
@@ -256,6 +283,10 @@ def verify(source, result):
                  or normalize("NFD", chr(cp)).startswith(tuple(STATIC_LETTERS))}
     invariant.update({"f_f", "l_l", "fi", "fl"})
     axis = next(axis for axis in after["fvar"].axes if axis.axisTag == AXIS_TAG)
+    tall, = [instance for instance in after["fvar"].instances
+             if instance.coordinates[AXIS_TAG] == TALL_HEIGHT]
+    assert tall.coordinates == {"wght": 400, "wdth": 100, AXIS_TAG: TALL_HEIGHT}
+    assert after["name"].getDebugName(tall.subfamilyNameID).startswith("Regular Tall")
     metric, = after["MVAR"].table.ValueRecord
     has_hairlining = "ss07" in features(before, "GSUB")
     for weight in (350, 400, 500):
@@ -268,7 +299,7 @@ def verify(source, result):
                        "A + B [ABC] (123) 1 × 2", "a: b::c ∷ x · y", "é e\u0301 ĺ l\u0301")
             default_before = {"ss07": has_hairlining}
             reference = {sample: shape(before_hb, sample, default_before) for sample in samples}
-            for height in (480, 506, 540, ENDPOINTS[-1][0]):
+            for height in (480, 506, TALL_HEIGHT, ENDPOINTS[-1][0]):
                 adjusted = location | {AXIS_TAG: height}
                 glyphs = after.getGlyphSet(location=adjusted)
                 after_hb.set_variations(adjusted)
@@ -324,6 +355,7 @@ def apply_x_height_review(font):
     font.ensureDecompiled()
     add_punctuation_ink(font)
     axis = add_axis(font)
+    add_tall_instance(font)
     bounds, ascenders, composites = add_outlines(font, axis)
     add_mark_positions(font, axis, bounds, ascenders, composites)
     add_case_positioning(font, x_height=True, lining_figures=True, replace=True, height_axis=axis)

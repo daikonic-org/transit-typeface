@@ -29,7 +29,7 @@
       "version": "1.5.0",
       "font": "releases/1.4.3/code/VF/DaikonicTransitCode-VF.ttf",
       "italic_font": "releases/1.4.3/code/VF/DaikonicTransitCode-Italic-VF.ttf",
-      "expected_static_faces": 18,
+      "expected_static_faces": 20,
       "feature_source": "releases/1.1.5/code/VF",
       "fixed_narrow_grid": true,
       "extended_operators": true,
@@ -43,7 +43,7 @@
   },
   "notes": [
     "- **Lighter weights** extend all three variable families to 250. Code keeps a 600-unit normal cell at Book 350 and tapers to 591 at weight 300 and 582 at 250.",
-    "- **Code x-height** adds the independent `XHGT` axis from 480 to 570, with 506 as default and 540 available in the interactive proof. Its `t` tip follows the axis, while `f` and `l` keep their profiles.",
+    "- **Code x-height** adds the independent `XHGT` axis from 480 to 570, with 506 as default. Regular Tall is 540, available as a named variable instance and as normal-width upright and italic static styles. Its `t` tip follows the axis, while `f` and `l` keep their profiles.",
     "- **Code punctuation** has more ink, wider straight double quotes, and more clearance in `?`, `!`, and stacked marks. Hairlining is opt-in with `ss07`.",
     "- The release includes upright and italic faces for all three families, and retains the named static styles. [Interactive proof](https://daikonic-org.github.io/transit-typeface/?family=code)."
   ]

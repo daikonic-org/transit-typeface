@@ -104,7 +104,8 @@ function renderConfiguration(overrides, kerning) {
         "editor.fontVariations": Object.keys(otherAxes).length ? cssVariations(values) : true,
         "editor.fontLigatures": cssFeatures(flags),
       }, null, 2);
-      note = "Merge into VS Code’s settings.json. Install the variable font to use the selected axes.";
+      const editorName = configurationEditor.selectedOptions[0].textContent;
+      note = `Merge into ${editorName}’s settings.json. Install the variable font to use the selected axes.`;
     }
     if (italic) note += " Italic styling follows your editor theme.";
   } else {

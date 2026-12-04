@@ -317,8 +317,10 @@ def axis_comparison(font, display, location, weights, rows):
             stops = {weight: label for label, _, weight in weights}
             stops.setdefault(low, f"{low:g}")
             stops.setdefault(high, f"{high:g}")
-        elif tag == "XHGT" and low < 540 < high:
-            stops[540] = "Taller 540"
+        elif tag == "XHGT":
+            named_heights = {item.coordinates[tag] for item in font["fvar"].instances}
+            for height in named_heights - {default}:
+                stops[height] = f"Tall {height:g}"
         axes[tag] = {
             "label": font["name"].getDebugName(axis.axisNameID) or tag,
             "min": low, "max": high, "value": location.get(tag, default),

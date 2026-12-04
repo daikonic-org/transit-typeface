@@ -54,7 +54,7 @@ An interface font for application navigation, controls, dashboards and short pas
 
 A monospace font with coding-friendly glyphs, ligatures and optically adjusted proportions and spacing for source editors, terminals and code examples. Derived from Daikonic Transit Sans, Code carries its Johnston-inspired character into a fixed-width design with reworked letters, numerals, punctuation and operators for programming and aligned text.
 
-- Three named weights: **Book, Regular and Medium**, with a variable weight range of 250–500. **Regular** is the default. The variable width range is 94–108%. The independent x-height axis (`XHGT`) runs from 480 to 570 and defaults to 506.
+- Three named weights: **Book, Regular and Medium**, with a variable weight range of 250–500. **Regular** is the default. The variable width range is 94–108%. The independent x-height axis (`XHGT`) runs from 480 to 570 and defaults to 506. **Regular Tall** presets weight 400, normal width and x-height 540, in upright and italic.
 - Fixed-width characters with [self-aligning ligatures](#self-aligning-ligatures) in upright and italic Code.
 - Distinct `I`, `l` and `1` forms, a diamond-dotted zero, enlarged lowercase and diamond punctuation.
 - Heavier, inward-set parentheses, brackets and braces for legibility, using one weight step above the surrounding text. Contextual pipe delimiters receive the same treatment. Extended brace pinches help distinguish `{}` from `()`.
@@ -247,6 +247,6 @@ Install **Daikonic Transit Code** from the VF or TTC package. In VS Code, open *
 
 Install the Code variable TTFs in Font Book to choose any width from 94% to 108%. In VS Code, set `editor.fontVariations` to `"'wght' 350, 'wdth' 94"` for Narrow Book. Use `400` for Regular or `500` for Medium. [Font Book installation](https://support.apple.com/guide/font-book/welcome/mac) · [VS Code variation settings](https://code.visualstudio.com/updates/v1_74#_new-font-setting-for-opentype-fonts)
 
-The Code TTC includes Book, Regular, and Medium in Narrow (94%), Normal (100%), and Wide (108%), with matching italics. At Book 350 and heavier, widths from 94% through 100% share a 600-unit cell, growing to 648 at Wide. The variable font tapers the normal cell to 591 units at weight 300 and 582 at weight 250. Choose **Daikonic Transit Code** in a font picker and select a style such as **Book Narrow** or **Regular Wide**. [WezTerm and Zed setup](docs/editor-setup.md)
+The Code TTC includes Book, Regular, and Medium in Narrow (94%), Normal (100%), and Wide (108%), with matching italics, plus **Regular Tall** at normal width. At Book 350 and heavier, widths from 94% through 100% share a 600-unit cell, growing to 648 at Wide. The variable font tapers the normal cell to 591 units at weight 300 and 582 at weight 250. Choose **Daikonic Transit Code** in a font picker and select a style such as **Book Narrow** or **Regular Wide**. [WezTerm and Zed setup](docs/editor-setup.md)
 
 Choose the System variable TTFs to adjust width continuously, or use the TTC for named Narrow and Wide styles at each weight and optical size. [System width downloads](https://github.com/daikonic-org/transit-typeface/releases/tag/Transit-1.5.0)

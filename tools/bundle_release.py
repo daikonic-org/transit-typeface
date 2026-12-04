@@ -70,13 +70,18 @@ def generate_instances(vf, font, directory, config):
         from fontTools.varLib.instancer import instantiateVariableFont
 
         axis = next(axis for axis in font["fvar"].axes if axis.axisTag == "wdth")
-        coords = sorted({tuple(sorted((tag, value) for tag, value in item.coordinates.items() if tag != "wdth"))
-                         for item in font["fvar"].instances})
-        for pairs in coords:
+        height = next((axis for axis in font["fvar"].axes if axis.axisTag == "XHGT"), None)
+        coords = {tuple(sorted((tag, value) for tag, value in item.coordinates.items() if tag != "wdth")):
+                  item.subfamilyNameID for item in font["fvar"].instances}
+        for pairs, name_id in sorted(coords.items()):
             location = dict(pairs)
             labels = STYLES[location["wght"]], optical_names[location.get("opsz")]
             style = " ".join(filter(None, labels))
-            for width in (width for width in WIDTH_PRESETS if axis.minValue <= width <= axis.maxValue):
+            widths = [width for width in WIDTH_PRESETS if axis.minValue <= width <= axis.maxValue]
+            if height is not None and location[height.axisTag] != height.defaultValue:
+                style = font["name"].getDebugName(name_id).removesuffix(" Italic")
+                widths = [int(axis.defaultValue)]
+            for width in widths:
                 static = instantiateVariableFont(font, location | {"wdth": width})
                 stem = name_trial(static, config["name"], style, width)
                 snapshot = directory / "TTF" / (stem + ".ttf")
@@ -355,6 +360,10 @@ def check():
                 style = original["name"].getDebugName(17)
                 expected = 648 if "Wide" in style.split() else 600
                 assert face["hmtx"]["space"][0] == expected, (filename, style)
+                if settings.get("x_height_axis"):
+                    from code_x_height_trial import TALL_HEIGHT
+
+                    assert face["OS/2"].sxHeight == (TALL_HEIGHT if "Tall" in style.split() else 506)
             if any(settings.get(mode) for mode in ("feature_source", "metadata_source", "rebuild_code")):
                 verify_release_metadata(original, record)
                 verify_release_metadata(otf, record)

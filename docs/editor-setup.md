@@ -1,6 +1,6 @@
 # Editor setup
 
-Install the Code VF or TTC from the coordinated release. The installed family name is **Daikonic Transit Code**. Book is weight 350 and has a 600-unit normal cell. The variable font reaches weight 250 with a 582-unit normal cell. At Book and heavier, Wide (108%) uses a 648-unit cell.
+Install the Code VF or TTC from the coordinated release. The installed family name is **Daikonic Transit Code**. Book is weight 350 and has a 600-unit normal cell. The variable font reaches weight 250 with a 582-unit normal cell. At Book and heavier, Wide (108%) uses a 648-unit cell. Choose **Regular Tall** in a font menu for weight 400, normal width and x-height 540.
 
 ## WezTerm
 
@@ -11,7 +11,9 @@ config.harfbuzz_features = { 'calt=1', 'clig=1', 'liga=1' }
 
 WezTerm calls the 350 weight DemiLight; the font’s named instance is Book.
 
-## VS Code
+## VS Code, Cursor and Antigravity IDE
+
+Use the editor’s user `settings.json`. The interactive proof lets you choose these editors and copy settings for the current axes and features.
 
 ```json
 {
@@ -47,7 +49,7 @@ Merge these font settings into existing configuration, rather than replacing oth
 `liga` controls the Code ligature drawings, and `kern` controls optical spacing. Self-aligning ligatures follow `calt` by default. Enable `ss09` with `calt` on to keep the full source-character advances while retaining the ligature drawings. `cv03` enables Loose Equality.
 
 
-Upright Code enables delimiter **Hairlining** by default. To turn it off, enable `ss07=1` in WezTerm, `'ss07' on` in VS Code, or `"ss07": true` in Zed. Rust lifetime hooks use contextual alternates (`calt`).
+Delimiter **Hairlining** is optional in upright Code. To enable it, use `ss07=1` in WezTerm, `'ss07' on` under `editor.fontLigatures` in VS Code, Cursor or Antigravity IDE, or `"ss07": true` in Zed. Rust lifetime hooks use contextual alternates (`calt`).
 
 **Logic (`cv02`)** is optional in upright and italic. It joins `<>` and `[]`. Mixed `<[` / `]>` and `[<` / `>]` use separate, tightly fitted glyphs and forced tall angles.
 
