@@ -570,9 +570,17 @@ def check_selected_code(source, candidate, settings):
             label = "italic_font" if "-Italic" in candidate.name else "font"
             reference = ROOT / settings[label]
             if settings.get("x_height_axis"):
+                from code_operator_review import SHIFT_SPACE, verify_operator_review
                 from code_x_height_trial import verify
 
-                verify(reference, candidate)
+                with TTFont(candidate) as font:
+                    operator_fixes = SHIFT_SPACE in font.getGlyphOrder()
+                if operator_fixes:
+                    released = (ROOT / release_families()["code"]["font"]).with_name(candidate.name)
+                    verify(reference, released)
+                    verify_operator_review(released, candidate)
+                else:
+                    verify(reference, candidate)
             elif settings.get("math_shape"):
                 from code_math_shape_trial import verify_math_review
 

@@ -52,6 +52,10 @@ SAMPLE_SCENARIOS = {
          "∀x   ∃y   ¬p\n\\forall   \\exists   \\not   \\box   \\diamond"),
     ),
 }
+OPERATOR_FIXES_SCENARIO = (
+    "operator-fixes", "Triple shifts and assignment",
+    "n <<< 2   n >>> 2\nn<<<2    n>>>2\nx := y    x:=y\nVec<Vec<Vec<T>>>",
+)
 OPERATOR_SCENARIOS = (
     ("assignments", "Compound assignments", "x &&= y    x ||= y    x ??= y\n"
      "n <<= 2    n >>= 2    n >>> 2    n >>>= 2\nx&&=y      n<<=2      n>>=2      n>>>=2"),
@@ -185,8 +189,11 @@ def build_site(output, *, include_current_code=False, feature_review=False, rela
         upright = ROOT / config["font"]
         italic = upright.with_name(config["stem"] + "-Italic-VF.ttf")
         operator_review = key == "code" and extended_operators
+        operator_fixes = key == "code" and feature_review and not operator_review
         settings = RECIPE["typography"][key]
         scenarios = SAMPLE_SCENARIOS[key]
+        if operator_fixes:
+            scenarios = (OPERATOR_FIXES_SCENARIO, *scenarios)
         if width_review:
             scenarios = (WIDTH_REVIEW_SCENARIOS[key], *scenarios)
         if operator_review or (key == "code" and settings.get("extended_operators")):
@@ -218,6 +225,11 @@ def build_site(output, *, include_current_code=False, feature_review=False, rela
                         name_operator_review(font, config["version"])
                     elif not settings.get("feature_source"):
                         route_features(font, key)
+                    if operator_fixes:
+                        from code_operator_review import apply_operator_review
+
+                        apply_operator_review(font)
+                        name_operator_review(font, config["version"])
                     font_dir = output / "review-fonts"
                     font_dir.mkdir(exist_ok=True)
                     font.save(font_dir / source.name)
@@ -246,7 +258,7 @@ def build_site(output, *, include_current_code=False, feature_review=False, rela
         label = key.title()
         if key == "code" and include_current_code:
             label += " " + config["version"]
-        if extended_operators and key == "code":
+        if feature_review and key == "code":
             label += " · Operator review"
         elif feature_review and key in {"sans", "code"}:
             label += " · Feature review"
