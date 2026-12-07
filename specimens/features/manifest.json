@@ -2987,7 +2987,7 @@
       ]
     },
     "code-shifts": {
-      "text": "n << 2   n >> 2",
+      "text": "n << 2   n >> 2   n >>> 2",
       "on_features": {
         "liga": true,
         "ss09": true
@@ -3074,6 +3074,54 @@
           600,
           0,
           0
+        ],
+        [
+          "space",
+          600,
+          0,
+          0
+        ],
+        [
+          "space",
+          600,
+          0,
+          0
+        ],
+        [
+          "space",
+          600,
+          0,
+          0
+        ],
+        [
+          "n",
+          600,
+          0,
+          0
+        ],
+        [
+          "space",
+          600,
+          0,
+          0
+        ],
+        [
+          "greater_greater_greater.liga",
+          1800,
+          0,
+          -32
+        ],
+        [
+          "space",
+          600,
+          0,
+          0
+        ],
+        [
+          "two",
+          600,
+          0,
+          0
         ]
       ],
       "off_shaping": [
@@ -3142,6 +3190,66 @@
           600,
           0,
           0
+        ],
+        [
+          "greater",
+          600,
+          0,
+          -32
+        ],
+        [
+          "greater",
+          600,
+          0,
+          -32
+        ],
+        [
+          "space",
+          600,
+          0,
+          0
+        ],
+        [
+          "two",
+          600,
+          0,
+          0
+        ],
+        [
+          "space",
+          600,
+          0,
+          0
+        ],
+        [
+          "space",
+          600,
+          0,
+          0
+        ],
+        [
+          "space",
+          600,
+          0,
+          0
+        ],
+        [
+          "n",
+          600,
+          0,
+          0
+        ],
+        [
+          "space",
+          600,
+          0,
+          0
+        ],
+        [
+          "greater",
+          600,
+          0,
+          -32
         ],
         [
           "greater",
@@ -4447,7 +4555,7 @@
       ]
     },
     "code-spaced-reductions": {
-      "text": "x := y  x ??= y  1 ..= 5",
+      "text": "x := y  x ??= y  n >>> 2",
       "on_features": {
         "ss09": false
       },
@@ -4540,7 +4648,7 @@
           0
         ],
         [
-          "one",
+          "n",
           600,
           0,
           0
@@ -4552,22 +4660,10 @@
           0
         ],
         [
-          "period.range.compact",
-          400,
-          -83,
-          283
-        ],
-        [
-          "period.range.compact",
-          400,
-          -245,
-          283
-        ],
-        [
-          "equal.compact",
-          400,
-          -262,
-          38
+          "greater_greater_greater.liga.spaced.1.0",
+          1200,
+          -300,
+          -32
         ],
         [
           "space",
@@ -4576,7 +4672,7 @@
           0
         ],
         [
-          "five",
+          "two",
           600,
           0,
           0
@@ -4668,7 +4764,7 @@
           0
         ],
         [
-          "one",
+          "n",
           600,
           0,
           0
@@ -4680,22 +4776,10 @@
           0
         ],
         [
-          "period.range",
-          600,
-          73,
-          283
-        ],
-        [
-          "period.range",
-          600,
-          -145,
-          283
-        ],
-        [
-          "equal",
-          600,
-          -218,
-          38
+          "greater_greater_greater.liga",
+          1800,
+          0,
+          -32
         ],
         [
           "space",
@@ -4704,7 +4788,7 @@
           0
         ],
         [
-          "five",
+          "two",
           600,
           0,
           0
@@ -5264,7 +5348,7 @@
       ]
     },
     "code-ranges": {
-      "text": ".. .= ..=",
+      "text": "1..5  x .= y",
       "on_features": {
         "calt": true,
         "liga": true,
@@ -5278,16 +5362,46 @@
       },
       "on_shaping": [
         [
+          "one",
+          600,
+          0,
+          0
+        ],
+        [
           "period.range",
           600,
           109,
-          213
+          283
         ],
         [
           "period.range",
           600,
           -109,
-          213
+          283
+        ],
+        [
+          "five",
+          600,
+          0,
+          0
+        ],
+        [
+          "space",
+          600,
+          0,
+          0
+        ],
+        [
+          "space",
+          600,
+          0,
+          0
+        ],
+        [
+          "x",
+          600,
+          0,
+          0
         ],
         [
           "space",
@@ -5314,26 +5428,20 @@
           0
         ],
         [
-          "period.range",
+          "y",
           600,
-          73,
-          213
-        ],
-        [
-          "period.range",
-          600,
-          -145,
-          213
-        ],
-        [
-          "equal",
-          600,
-          -218,
-          -32
+          0,
+          0
         ]
       ],
       "off_shaping": [
         [
+          "one",
+          600,
+          0,
+          0
+        ],
+        [
           "period",
           600,
           0,
@@ -5341,6 +5449,30 @@
         ],
         [
           "period",
+          600,
+          0,
+          0
+        ],
+        [
+          "five",
+          600,
+          0,
+          0
+        ],
+        [
+          "space",
+          600,
+          0,
+          0
+        ],
+        [
+          "space",
+          600,
+          0,
+          0
+        ],
+        [
+          "x",
           600,
           0,
           0
@@ -5370,22 +5502,10 @@
           0
         ],
         [
-          "period",
+          "y",
           600,
           0,
           0
-        ],
-        [
-          "period",
-          600,
-          0,
-          0
-        ],
-        [
-          "equal",
-          600,
-          0,
-          -32
         ]
       ]
     },
@@ -7727,7 +7847,7 @@
   },
   "files": {
     "Code-Characters.svg": "3f450b92f11948a3133552843f84749362e2ae5ef73fc26f9d46f2b6689b8bd5",
-    "code-Features.svg": "7b5e19da8a111205cf05a34742e428f1bbdd80c8e050d0a9b520e85eab5dc89c",
+    "code-Features.svg": "ebe00b091884245aaa4f09b7581a8a8271a7f26b05f0544f262efbff82301169",
     "code-access-off.svg": "cbdb40f78517ef1514b257b0085b16895905946c4eb6224823029289662ce865",
     "code-access-on.svg": "10541cafe3d4c20a8f61a78b284441290b159001052374583c3103cb7377ec80",
     "code-arrows-off.svg": "1b32eb3258c89b9fcea04df24719c6958b0e0baaf113cb62818145381677a50f",
@@ -7785,8 +7905,8 @@
     "code-paired-stems-on.svg": "09746581cad268656128de9230cf83ad3a72a15c5034f8b5a93a99f17bc6b46d",
     "code-pipe-delimiters-off.svg": "70b5c8309cbc116b785af800d495cb5bf97153960f4d85134ec0901817aea413",
     "code-pipe-delimiters-on.svg": "7c344b07bf91de4195b6a043e451b8870bd6f7a7553482bea5badddd3bbda08e",
-    "code-ranges-off.svg": "90fc11f6b891049e29d0ddfc0c743009961ce0e910fe3b6318f8b525cdc48df2",
-    "code-ranges-on.svg": "02d2c92ab497dc2bc27eb5f7cdb242834c41536b3ce30a0927ea8098bda7695e",
+    "code-ranges-off.svg": "4c24ffd09109351d4405cf1f0c0bf9b85b275399ee1e9786b6ba4b91ca1639f6",
+    "code-ranges-on.svg": "8348107a68de1fad9df5f54d002019277cce7925f50e655308603a59dd0fc3c7",
     "code-rust-inference-off.svg": "7ff0a59a539e8947ce1cb5761a7d0c5e8e52306d440aab0434b9c3cfb5e1dad8",
     "code-rust-inference-on.svg": "7b0d6f2d80209cad90a7f05164348dafe1733714195c7e6ca82462e5579b0444",
     "code-rust-turbofish-off.svg": "9eed4007350b39c69a6f2954d284c172137f5abf7d899df8ec42f399ac87ca6b",
@@ -7795,10 +7915,10 @@
     "code-scope-on.svg": "2f52c0ce53b8bcfc77ab22b512fcb0591b92c23f58488a05511861934435cb8a",
     "code-shift-assignment-off.svg": "95f863c6376b39626f3caad4f3a28db0d906684416c76a49609285d057d71fed",
     "code-shift-assignment-on.svg": "a70f0636a68eddaaabf37e651ff1444d8608777d649b9372571c104d5d74a03b",
-    "code-shifts-off.svg": "8fc4f4ff2c1a15076ffc5bf4bd58fd43ad44f83ed9104249c2d8ebfc7c7a29ff",
-    "code-shifts-on.svg": "75d20ca410381bc19339ad74ff0e9beccc493d5c6b86eee156e76e62bf608d30",
-    "code-spaced-reductions-off.svg": "2e58f83ec123a3bbb3e4069581d7554ed9d338a54b303865ca7fff4a9a74a76e",
-    "code-spaced-reductions-on.svg": "cd73e8871014b7566b5148b320327ab4b590064d3d930c99a75a77b46c6ff6c5",
+    "code-shifts-off.svg": "f4ee05571aed18dca0e3699c8eebf9fcd1380f9f6a8aadcfa7daea424546dc07",
+    "code-shifts-on.svg": "c23ef4c3d487b284ab8d617dc54f1e0fafffa105544648e0e4bb83cd248540bd",
+    "code-spaced-reductions-off.svg": "579ae656ef645ad99050f9439187ba833bf6815399808c4a55be89fd700de971",
+    "code-spaced-reductions-on.svg": "4a6f81f7a11941261fe8166f49a7ce1e12eb263ad2a72f06ee8ee8d5a193f8d0",
     "code-spread-off.svg": "b3ef115f8c247c88b90b4e5458deb49a906d0340847b23e03c8fb9a361c011e2",
     "code-spread-on.svg": "fd46d6b2e417fd78edfefef39fd7c71664d2e1b73ccd0ac1a261334ff32fd4c6",
     "code-texture-healing-off.svg": "0681143fb8773e2a9e0492e4c2152e3b909f63928e015452a38a10f92a6e5afa",

@@ -37,7 +37,7 @@ Small shifts balance the gaps between letters in identifiers while keeping each 
 
 Contextual forms of `m`, `w`, and `O` fill some of the space next to narrow letters.
 
-<img src="specimens/features/motion-code-spaced-reductions.gif" width="720" alt="Code · Self-aligning ligatures, alternating between off and on. Samples: x == y, x === y / x != y, x !== y / x = y, x := y, x &lt;= y / x ??= y, 1 ..= 5">
+<img src="specimens/features/motion-code-spaced-reductions.gif" width="720" alt="Code · Self-aligning ligatures, alternating between off and on. Samples: x == y, x === y / x != y, x !== y / x = y, x := y, x &lt;= y / x ??= y, n &gt;&gt;&gt; 2">
 
 Each column groups operators by the space they use with Self-aligning ligatures on.
 

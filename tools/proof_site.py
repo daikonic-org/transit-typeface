@@ -39,7 +39,7 @@ SAMPLE_SCENARIOS = {
         ("operators", "Operators and assignments", "a -> b   a ->> b   a => b   a <-> b\n"
          "x == y   x === y   x != y   x !== y   x <= y   x >= y\n"
          "x := y   x .= y   x ??= y   x && y   x || y\n"
-         "n << 2   n >> 2   n<<2   n>>2\n1..5   1..=5   1 ..= 5"),
+         "n << 2   n >> 2   n >>> 2\nn<<2   n>>2   n>>>2\n1..5"),
         ("delimiters", "Generics and delimiters", "Vec<>T   a <> b   Vec<Vec<T>>   Vec::<T>::new()\n"
          "Foo<Bar<Baz<T>>>=x   fn trim_width<'a>(input: &'a str)\n"
          "([{x}])   [[...items]]   f(x,...rest)   f(x, ...rest)\n"
