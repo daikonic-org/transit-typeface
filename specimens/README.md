@@ -19,9 +19,9 @@ The System heading uses Book 350, matching its default UI weight.
 
 ## Current font cuts
 
-The current specimens show Sans, System and Code 1.1.5.
-The [Sans upright glyph proof](../releases/1.1.5/specimens/Sans-Upright-Glyph-Proof.pdf)
-and [Sans italic glyph proof](../releases/1.1.5/specimens/Sans-Italic-Glyph-Proof.pdf)
+The current specimens show the Sans, System and Code cuts from the Transit 1.5.0 bundle.
+The [Sans upright glyph proof](../releases/1.5.0/specimens/Sans-Upright-Glyph-Proof.pdf)
+and [Sans italic glyph proof](../releases/1.5.0/specimens/Sans-Italic-Glyph-Proof.pdf)
 show every named weight.
 
 [Code detail sheet PNG](TransitCode-Details.png) · [Code detail sheet PDF](TransitCode-Details.pdf)

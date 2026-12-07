@@ -1,9 +1,10 @@
-"""Generate real-font feature comparisons and the matching README tables."""
+"""Generate real-font comparisons for the README and feature reference."""
 
 from copy import deepcopy
 from functools import lru_cache
 from io import BytesIO
 from pathlib import Path
+from tempfile import TemporaryDirectory
 import hashlib
 import html
 import json
@@ -11,6 +12,7 @@ import re
 import xml.etree.ElementTree as ET
 from fontTools.ttLib import TTFont
 from fontTools.varLib.instancer import instantiateVariableFont
+from PIL import Image
 import uharfbuzz as hb
 from specimens import ROOT, DATA, Panel, specimen_families, weight_location
 from code_logic_shortcuts import COMMANDS, glyph_name
@@ -25,6 +27,11 @@ from feature_routing import COMPACT_SUFFIX, COMPACTION, LOGIC, LOOSE_EQUALITY, S
 from code_fractions import FITTED_SLASH, MIXED_WHOLE_PREFIX
 
 OUT = ROOT / "specimens/features"
+REFERENCE = ROOT / "docs/features.md"
+ASSET_LINK = "../specimens/features"
+ANIMATION = OUT / "Transit-Features.gif"
+ANIMATION_DURATIONS = (1600, 2400)
+ANIMATION_LOOP = 1
 ON = {"calt": True, "liga": True, "clig": True}
 OFF = {"calt": False, "liga": False, "clig": False, "kern": False}
 # Each row defines its sample and actual feature switch once for both rendering
@@ -162,7 +169,60 @@ def svg(body, title, width=460, height=58):
 
 
 def image(name, alt):
-    return f'<img src="specimens/features/{name}.svg" width="460" alt="{html.escape(alt,quote=True).replace(chr(124),"&#124;")}">'
+    return f'<img src="{ASSET_LINK}/{name}.svg" width="460" alt="{html.escape(alt,quote=True).replace(chr(124),"&#124;")}">'
+
+
+def overview_frame(fonts, enabled):
+    state = "on" if enabled else "off"
+    palette = DATA["families"]
+    body = [
+        '<rect width="760" height="53" fill="#194454"/>',
+        f'<text x="24" y="34" fill="#fff" font-family="sans-serif" font-size="22">Features {state}</text>',
+    ]
+    rows = (
+        ("sans", "hooks", "Sans", "Hooked ligatures"),
+        ("system", "tabular", "System", "Tabular figures"),
+        ("code", "arrows", "Code", "Arrow ligatures"),
+    )
+    for row, (key, slug, name, label) in enumerate(rows):
+        y = 53 + row * 74
+        _, _, text, on, off = next(item for item in FEATURES[key] if item[0] == slug)
+        body.extend((
+            f'<path d="M0 {y + 74}h760" stroke="#d9d6bf"/>',
+            f'<rect x="24" y="{y + 14}" width="4" height="46" fill="{palette[key]["color"]}"/>',
+            f'<text x="42" y="{y + 31}" fill="#194454" font-family="sans-serif" font-size="18" font-weight="700">{name}</text>',
+            f'<text x="42" y="{y + 52}" fill="#304845" font-family="sans-serif" font-size="14">{label}</text>',
+        ))
+        panel = Panel("overview-" + key, palette[key])
+        bind(panel, fonts[key])
+        panel.text(text, 228, y + 50, 39, 400, "#101712", features=on if enabled else off, max_width=504)
+        body.append(panel.body())
+    return svg("".join(body), f"Daikonic Transit features {state}", width=760, height=275)
+
+
+def build_animation(frame_paths):
+    from render_svg import render
+
+    frames = []
+    with TemporaryDirectory(prefix="transit-readme-") as tmp:
+        for path in frame_paths:
+            source = Path(tmp) / path.name
+            source.write_bytes(path.read_bytes())
+            render(source, scale=2, pdf=False)
+            with Image.open(source.with_suffix(".png")) as image:
+                frames.append(image.convert("RGB"))
+    frames[0].save(ANIMATION, save_all=True, append_images=frames[1:],
+                   duration=ANIMATION_DURATIONS, loop=ANIMATION_LOOP, disposal=2)
+
+
+def check_animation(path):
+    with Image.open(path) as animation:
+        assert animation.format == "GIF" and animation.n_frames == 2
+        assert animation.info["loop"] == ANIMATION_LOOP
+        assert animation.size == (1520, 550)
+        for index, duration in enumerate(ANIMATION_DURATIONS):
+            animation.seek(index)
+            assert animation.info["duration"] == duration
 
 
 def update_table(readme, marker, table):
@@ -389,7 +449,7 @@ def expected_code_advance(font, text, names):
     return CELL * len(text) - saved
 
 
-def main(check=False):
+def main(check=False, render_animation=False):
     OUT.mkdir(exist_ok=True)
     prior_files = (
         set(json.loads((OUT / "manifest.json").read_text()).get("files", {}))
@@ -408,7 +468,7 @@ def main(check=False):
     cfg = specimen_families()
     fonts = {}
     manifest = {"sources": {}, "rows": {}}
-    readme = (ROOT / "README.md").read_text()
+    readme = REFERENCE.read_text()
     for key, c in cfg.items():
         source = ROOT / c["font"]
         f = TTFont(source)
@@ -502,10 +562,21 @@ def main(check=False):
     readme = update_table(
         readme,
         "code-characters",
-        "[![Rust, TypeScript, and logic in Code Book with features on and off]"
-        "(specimens/features/Code-Characters.svg)](specimens/features/Code-Characters.svg)",
+        f"[![Rust, TypeScript, and logic in Code Book with features on and off]"
+        f"({ASSET_LINK}/Code-Characters.svg)]({ASSET_LINK}/Code-Characters.svg)",
     )
-    emit(ROOT / "README.md", readme)
+    emit(REFERENCE, readme)
+    frame_paths = [OUT / f"Transit-Features-{state}.svg" for state in ("off", "on")]
+    for path, enabled in zip(frame_paths, (False, True), strict=True):
+        emit(path, overview_frame(fonts, enabled))
+    if render_animation:
+        build_animation(frame_paths)
+        check_animation(ANIMATION)
+        qa_path = ROOT / "qa/readme-feature-rendering.json"
+        rendered = json.loads(qa_path.read_text())
+        for path in (*frame_paths, ANIMATION):
+            rendered["files"][path.relative_to(ROOT).as_posix()] = hashlib.sha256(path.read_bytes()).hexdigest()
+        qa_path.write_text(json.dumps(rendered, indent=2) + "\n")
     manifest["files"] = {
         p.name: hashlib.sha256(content.encode()).hexdigest()
         for p, content in sorted(documents.items())
@@ -519,13 +590,14 @@ def main(check=False):
                     path.unlink()
     emit(OUT / "manifest.json", json.dumps(manifest, indent=2) + "\n")
     if check:
+        check_animation(ANIMATION)
         rendered = json.loads((ROOT / "qa/readme-feature-rendering.json").read_text())
         for rel, expected in rendered["files"].items():
             assert (
                 hashlib.sha256((ROOT / rel).read_bytes()).hexdigest() == expected
             ), rel
     print(
-        "Generated font-rendered README tables: all on/off rows shape differently; Code advances verified"
+        "Verified font-rendered feature comparisons and Code advances"
     )
 
 
@@ -533,6 +605,8 @@ if __name__ == "__main__":
     import argparse
 
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--check", action="store_true")
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument("--check", action="store_true")
+    mode.add_argument("--render-animation", action="store_true")
     args = parser.parse_args()
-    main(check=args.check)
+    main(check=args.check, render_animation=args.render_animation)

@@ -4,6 +4,22 @@ The 1.5.0 bundle includes Sans 1.3.1, System 1.4.1 and Code 1.5.0, all in uprigh
 
 The release recipe selects the fonts in `releases/1.5.0/`. Run `python tools/stage_typography.py` to apply the reviewed feature routing and stamp the variable faces. Run `python tools/bundle_release.py build` to derive the distribution formats and `python tools/bundle_release.py package` to write the archives and checksums. The **Publish type proofs** workflow builds the same interactive proof for GitHub Pages. Select a family and style, type a sample at different axis settings, or filter the inline glyph rows. [Interactive proof](https://daikonic-org.github.io/transit-typeface/)
 
+## Package formats
+
+| Package | Contents | Use |
+| --- | --- | --- |
+| **VF** | Variable TrueType fonts | Adjustable weights in applications that support variable fonts. System adds width and optical size. Code adds width and x-height. |
+| **TTC** | One TrueType collection per family, containing all named static styles | Install all weights together, including System and Code width presets and System optical-size presets. |
+| **OTF** | Static CFF OpenType fonts with the same glyphs, spacing and layout features | Desktop applications and publishing workflows that prefer CFF outlines. |
+| **TTF** | Individual static TrueType fonts | Applications that use separate font styles. |
+| **WOFF2** | Variable webfont and a CSS example | Websites and web applications. |
+| **SOURCE** | Complete editable TTX snapshots and portable rebuild scripts | Editing or building the typefaces. Historical native Glyphs/UFO/designspace sources remain in the repository at their documented versions; current TTX snapshots include every outline and layout feature. |
+| **SPECIMEN** | Matching PNG, PDF and SVG specimens, with full glyph proof PDFs | Previewing and comparing the designs. |
+| **PROOF** | Interactive proof for all three typefaces in upright and italic | Typing samples, inspecting glyphs and comparing axes in a browser. |
+| **SHA256SUMS** | Download checksums | Checking that an archive downloaded intact. |
+
+The release contains 10 Sans, 90 System and 20 Code static styles, including upright and italic. Code includes Regular Tall at normal width.
+
 ## Earlier release layout
 
 Following [Adobe Source Sans releases](https://github.com/adobe-fonts/source-sans/releases), downloads are separated by format. We include formats actually built, rather than listing unsupported OTF or legacy WOFF files.

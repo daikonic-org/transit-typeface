@@ -143,7 +143,7 @@ See [positioning, OTF exports and optical-size trials](layout-optical.md) for th
 
 ### Feature tables and Code 1.032
 
-`python tools/readme_features.py` renders README On/Off cells from the selected actual fonts, then updates the marked tables. `--check` verifies source hashes, shaping differences, generated SVGs and README content. Permanent character designs show the current Book and Regular weights.
+`python tools/readme_features.py` renders the On and Off cells from the selected fonts and updates the [feature reference](features.md). Add `--render-animation` to export the README GIF from the same outlined frames using Chrome and Pillow. `--check` verifies source hashes, shaping differences, generated SVGs, the feature reference, and the animation.
 
 The initial dot and syntax stage uses `dot_palette.py` then `syntax_numeral_study.py --family code`; frozen inputs and the final per-token positions are in `recipes/syntax-numeral-trial.json`. `check_dot_palette.py` and `check_syntax_numerals.py` verify the variable shapes, preserved metrics, glyph bodies, fixed-cell ligatures and optional proportional-family numeral studies. Sans/System numeral and dot studies remain review fonts; only the Code study is selected for the current preview.
 
@@ -157,7 +157,7 @@ The selected 1.032 preview freezes the opening-quote lifetime and contextual pip
 
 `recipes/bundle-release.json` selects the families, source cuts, versions and tag for a stable release. `python tools/stage_typography.py` builds the selected variable fonts and updates the specimen selection.
 
-Regenerate the panels with `python tools/specimens.py` and `python tools/code_detail_specimen.py`, then update the README feature images with `python tools/readme_features.py`. Use `python tools/glyph_proof.py FONT OUTPUT` to generate printable glyph proofs. Run `python tools/bundle_release.py build` to generate and validate the named TTF and OTF styles, TTC collections, WOFF2 and editable source. `python tools/bundle_release.py package` assembles the archives and checksums in `.dist/bundle/<version>/`, including the interactive site used by the Pages workflow.
+Regenerate the panels with `python tools/specimens.py` and `python tools/code_detail_specimen.py`, then update the feature comparisons with `python tools/readme_features.py --render-animation`. Use `python tools/glyph_proof.py FONT OUTPUT` to generate printable glyph proofs. Run `python tools/bundle_release.py build` to generate and validate the named TTF and OTF styles, TTC collections, WOFF2 and editable source. `python tools/bundle_release.py package` assembles the archives and checksums in `.dist/bundle/<version>/`, including the interactive site used by the Pages workflow.
 
 The Fonts workflow runs `python tools/bundle_release.py check` against the committed artifacts. The SOURCE archive contains complete editable TTX for the current release. The native Code Glyphs and UFO sources capture Code 1.017.
 
@@ -178,3 +178,16 @@ Lifetime hooks use the selected small horizontal-l silhouette, redrawn with a ro
 `system_tabular_one.py` derives System0.118 from the preserved System0.117 VF and current Sans VF. Only `one.tnum` changes: Sans geometry is reused unscaled and centered in each existing variable tabular cell; original HVAR width functions are retained. Checks cover91 weight/optical locations and all ten tabular advances. Named TTFs and TTC faces are snapshots of the selected VF.
 
 The final Code stage is `code_structural_fit.py`, between lifetime hooks and shortcuts. It removes only mixed-pair substitutions, forces separate tall mixed angles and applies symmetric30-unit inward offsets, preserves four-character empty Logic ordering, composes tighter generic closer runs with600-unit carets, and centers interpolation dollars by50units. Structural checks cover all11Codeweights and feature toggles. The `\diamond` shortcut retains its eight input cells.
+
+## Credits and tools
+
+Daikonic Transit is a Daikonic typeface project, based on the open-source work of the **Metropolitan Line authors**. Its lineage includes **Justin Howes, Greg Fleming, Alexei Vanyashin and Michael Voronin**, and ultimately Edward Johnston’s original lettering. Original author records are preserved in [AUTHORS.txt](../upstream/AUTHORS.txt) and [NOTICE.txt](../NOTICE.txt).
+
+The project uses:
+
+- [Glyphs Mini](https://glyphsapp.com/glyphs-mini) for font editing.
+- [Python](https://www.python.org/), [FontTools](https://github.com/fonttools/fonttools), [fontmake](https://github.com/googlefonts/fontmake), [glyphsLib](https://github.com/googlefonts/glyphsLib) and [ufoLib2](https://github.com/fonttools/ufoLib2) for scripted transformations, editable-source conversion and font builds.
+- [Skia PathOps](https://github.com/fonttools/skia-pathops) for outline geometry, [HarfBuzz](https://github.com/harfbuzz/harfbuzz) for text shaping, and [OpenType Sanitizer](https://github.com/khaledhosny/ots) for font-file validation.
+- [FreeType](https://freetype.org/), [Pillow](https://python-pillow.org/), [ReportLab](https://www.reportlab.com/), [Chromium](https://www.chromium.org/) and [Playwright](https://playwright.dev/) for proofs, comparisons and specimen exports.
+
+The format-based release layout follows [Adobe Source Sans](https://github.com/adobe-fonts/source-sans/releases).
