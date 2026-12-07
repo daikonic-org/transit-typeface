@@ -2,7 +2,7 @@
 
 [Daikonic Transit](../README.md) · [Interactive proof](https://daikonic-org.github.io/transit-typeface/) · [Editor setup](editor-setup.md)
 
-The On and Off columns show the same text from the released fonts with different OpenType settings. [Overview with features off](../specimens/features/Transit-Features-off.svg) · [Overview with features on](../specimens/features/Transit-Features-on.svg)
+The On and Off columns show the same text from the released fonts with different OpenType settings. [Feature animations](../README.md#features-in-motion)
 
 ## Daikonic Transit Sans
 

@@ -29,9 +29,28 @@ from code_fractions import FITTED_SLASH, MIXED_WHOLE_PREFIX
 OUT = ROOT / "specimens/features"
 REFERENCE = ROOT / "docs/features.md"
 ASSET_LINK = "../specimens/features"
-ANIMATION = OUT / "Transit-Features.gif"
-ANIMATION_DURATIONS = (1600, 2400)
-ANIMATION_LOOP = 1
+ANIMATION_SIZE = (720, 112)
+FEATURE_DURATIONS = (1700, 2400)
+AXIS_FRAME_COUNT = 31
+AXIS_SWEEP = (40,) * (AXIS_FRAME_COUNT - 2)
+AXIS_DURATIONS = (850, *AXIS_SWEEP, 1000, *AXIS_SWEEP)
+FEATURE_DEMOS = (
+    ("sans", "hooks", "Hooked ligatures"),
+    ("system", "tabular", "Tabular figures"),
+    ("code", "arrows", "Arrow ligatures"),
+    ("code", "optical", "Contextual spacing"),
+    ("code", "texture-healing", "Texture healing"),
+    ("code", "hairline-delimiters", "Hairlining"),
+    ("code", "spaced-reductions", "Self-aligning ligatures"),
+)
+AXIS_DEMOS = (
+    ("sans", "wght", "Weight", "Wayfinding and signs"),
+    ("system", "wdth", "Width", "Search and preferences"),
+    ("system", "opsz", "Optical size", "Open the settings menu"),
+    ("code", "XHGT", "X-height", "let data = read(path)"),
+)
+# Details can be opened after the image loads, so keep the comparison cycling.
+ANIMATION_LOOP = 0
 ON = {"calt": True, "liga": True, "clig": True}
 OFF = {"calt": False, "liga": False, "clig": False, "kern": False}
 # Each row defines its sample and actual feature switch once for both rendering
@@ -172,57 +191,102 @@ def image(name, alt):
     return f'<img src="{ASSET_LINK}/{name}.svg" width="460" alt="{html.escape(alt,quote=True).replace(chr(124),"&#124;")}">'
 
 
-def overview_frame(fonts, enabled):
-    state = "on" if enabled else "off"
-    palette = DATA["families"]
+def animation_frame(key, label, state, font, sample, *, features=None, location=None, step=0):
+    width, height = ANIMATION_SIZE
+    config = DATA["families"][key]
+    panel = Panel(f"motion-{step}", config, location=location)
+    bind(panel, font)
+    panel.text(sample, 24, 90, 40, 400, "#101712", features=features)
     body = [
-        '<rect width="760" height="53" fill="#194454"/>',
-        f'<text x="24" y="34" fill="#fff" font-family="sans-serif" font-size="22">Features {state}</text>',
+        '<rect width="100%" height="44" fill="#194454"/>',
+        f'<rect width="6" height="44" fill="{config["color"]}"/>',
+        f'<text x="24" y="28" fill="#fff" font-family="sans-serif" font-size="17">{html.escape(label)}</text>',
+        f'<text x="{width - 24}" y="28" text-anchor="end" fill="#fff" '
+        f'font-family="sans-serif" font-size="17">{html.escape(state)}</text>',
+        panel.body(),
     ]
-    rows = (
-        ("sans", "hooks", "Sans", "Hooked ligatures"),
-        ("system", "tabular", "System", "Tabular figures"),
-        ("code", "arrows", "Code", "Arrow ligatures"),
+    return svg("".join(body), f"{label}, {state}: {sample}", width, height)
+
+
+def animations(cfg, fonts):
+    for key, slug, title in FEATURE_DEMOS:
+        _, _, sample, on, off = next(row for row in FEATURES[key] if row[0] == slug)
+        if slug == "arrows":
+            on, off = {"liga": True}, {"liga": False}
+        if slug == "optical":
+            on, off = {"kern": True}, {"kern": False}
+        assert shaped(fonts[key], sample, on) != shaped(fonts[key], sample, off), slug
+        label = f"{key.title()} · {title}"
+        frames = [
+            animation_frame(key, label, state, fonts[key], sample, features=flags, step=step)
+            for step, (state, flags) in enumerate((("Off", off), ("On", on)))
+        ]
+        alt = f"{title} off and on in {key.title()} Book. Sample: {sample}"
+        yield "feature-animations", f"motion-{key}-{slug}", label, alt, frames, FEATURE_DURATIONS
+
+    for key, tag, title, sample in AXIS_DEMOS:
+        with TTFont(ROOT / cfg[key]["font"]) as font:
+            axis = next(a for a in font["fvar"].axes if a.axisTag == tag)
+            low, high = axis.minValue, axis.maxValue
+            location = weight_location(font, 350)
+            label = f"{title} · {key.title()}"
+            frames = []
+            for step in range(AXIS_FRAME_COUNT):
+                value = low + (high - low) * step / (AXIS_FRAME_COUNT - 1)
+                state = f"{tag} {value:.1f}".removesuffix(".0")
+                frames.append(animation_frame(
+                    key, label, state, font, sample, location={**location, tag: value}, step=step,
+                ))
+        frames.extend(frames[-2:0:-1])
+        alt = f"{title} in {key.title()} from {low:g} to {high:g} and back. Sample: {sample}"
+        if tag == "opsz":
+            alt = (
+                f"System optical size from {low:.1f} to {high:.1f} and back at a fixed display size. "
+                f"Sample: {sample}"
+            )
+        yield "axis-animations", f"motion-axis-{tag.lower()}", label, alt, frames, AXIS_DURATIONS
+
+
+def animation_details(name, title, alt):
+    return (
+        f"<details>\n<summary>{html.escape(title)}</summary>\n\n"
+        f'<img src="specimens/features/{name}.gif" width="{ANIMATION_SIZE[0]}" '
+        f'alt="{html.escape(alt, quote=True)}">\n\n</details>'
     )
-    for row, (key, slug, name, label) in enumerate(rows):
-        y = 53 + row * 74
-        _, _, text, on, off = next(item for item in FEATURES[key] if item[0] == slug)
-        body.extend((
-            f'<path d="M0 {y + 74}h760" stroke="#d9d6bf"/>',
-            f'<rect x="24" y="{y + 14}" width="4" height="46" fill="{palette[key]["color"]}"/>',
-            f'<text x="42" y="{y + 31}" fill="#194454" font-family="sans-serif" font-size="18" font-weight="700">{name}</text>',
-            f'<text x="42" y="{y + 52}" fill="#304845" font-family="sans-serif" font-size="14">{label}</text>',
-        ))
-        panel = Panel("overview-" + key, palette[key])
-        bind(panel, fonts[key])
-        panel.text(text, 228, y + 50, 39, 400, "#101712", features=on if enabled else off, max_width=504)
-        body.append(panel.body())
-    return svg("".join(body), f"Daikonic Transit features {state}", width=760, height=275)
 
 
-def build_animation(frame_paths):
+def build_animation(path, frames, durations):
     from render_svg import render
 
-    frames = []
+    width, height = ANIMATION_SIZE
+    unique_frames = list(dict.fromkeys(frames))
+    # Rasterize all unique frames in one browser render and reuse them on the return sweep.
+    strip = "".join(f'<g transform="translate(0 {height * index})">{frame}</g>'
+                    for index, frame in enumerate(unique_frames))
     with TemporaryDirectory(prefix="transit-readme-") as tmp:
-        for path in frame_paths:
-            source = Path(tmp) / path.name
-            source.write_bytes(path.read_bytes())
-            render(source, scale=2, pdf=False)
-            with Image.open(source.with_suffix(".png")) as image:
-                frames.append(image.convert("RGB"))
-    frames[0].save(ANIMATION, save_all=True, append_images=frames[1:],
-                   duration=ANIMATION_DURATIONS, loop=ANIMATION_LOOP, disposal=2)
+        source = Path(tmp) / "frames.svg"
+        source.write_text(svg(strip, "Animation frames", width, height * len(unique_frames)))
+        render(source, scale=2, pdf=False)
+        with Image.open(source.with_suffix(".png")) as image:
+            assert image.size == (width * 2, height * 2 * len(unique_frames))
+            # A shared palette lets GIF store only the parts that change between frames.
+            palette = image.convert("RGB").quantize(colors=64, dither=Image.Dither.NONE)
+            images = {
+                frame: palette.crop((0, height * 2 * index, width * 2, height * 2 * (index + 1)))
+                for index, frame in enumerate(unique_frames)
+            }
+    images[frames[0]].save(path, save_all=True, append_images=[images[frame] for frame in frames[1:]],
+                           duration=durations, loop=ANIMATION_LOOP, disposal=1)
 
 
-def check_animation(path):
+def check_animation(path, durations):
     with Image.open(path) as animation:
-        assert animation.format == "GIF" and animation.n_frames == 2
-        assert animation.info["loop"] == ANIMATION_LOOP
-        assert animation.size == (1520, 550)
-        for index, duration in enumerate(ANIMATION_DURATIONS):
+        assert animation.format == "GIF" and animation.n_frames == len(durations), path
+        assert animation.info["loop"] == ANIMATION_LOOP, path
+        assert animation.size == tuple(2 * dimension for dimension in ANIMATION_SIZE), path
+        for index, duration in enumerate(durations):
             animation.seek(index)
-            assert animation.info["duration"] == duration
+            assert animation.info["duration"] == duration, (path, index)
 
 
 def update_table(readme, marker, table):
@@ -566,16 +630,28 @@ def main(check=False, render_animation=False):
         f"({ASSET_LINK}/Code-Characters.svg)]({ASSET_LINK}/Code-Characters.svg)",
     )
     emit(REFERENCE, readme)
-    frame_paths = [OUT / f"Transit-Features-{state}.svg" for state in ("off", "on")]
-    for path, enabled in zip(frame_paths, (False, True), strict=True):
-        emit(path, overview_frame(fonts, enabled))
+    overview_path = ROOT / "README.md"
+    overview = overview_path.read_text()
+    sections = {"feature-animations": [], "axis-animations": []}
+    qa_path = ROOT / "qa/readme-feature-rendering.json"
+    rendered = json.loads(qa_path.read_text())
+    animation_sources = {}
+    for section, name, title, alt, frames, durations in animations(cfg, fonts):
+        sections[section].append(animation_details(name, title, alt))
+        path = OUT / (name + ".gif")
+        relative = path.relative_to(ROOT).as_posix()
+        source_hash = hashlib.sha256(json.dumps((frames, durations, ANIMATION_LOOP)).encode()).hexdigest()
+        animation_sources[relative] = source_hash
+        if render_animation:
+            build_animation(path, frames, durations)
+            rendered["files"][relative] = hashlib.sha256(path.read_bytes()).hexdigest()
+        if check or render_animation:
+            check_animation(path, durations)
+    for marker, blocks in sections.items():
+        overview = update_table(overview, marker, "\n\n".join(blocks))
+    emit(overview_path, overview)
     if render_animation:
-        build_animation(frame_paths)
-        check_animation(ANIMATION)
-        qa_path = ROOT / "qa/readme-feature-rendering.json"
-        rendered = json.loads(qa_path.read_text())
-        for path in (*frame_paths, ANIMATION):
-            rendered["files"][path.relative_to(ROOT).as_posix()] = hashlib.sha256(path.read_bytes()).hexdigest()
+        rendered["animation_sources"] = animation_sources
         qa_path.write_text(json.dumps(rendered, indent=2) + "\n")
     manifest["files"] = {
         p.name: hashlib.sha256(content.encode()).hexdigest()
@@ -590,15 +666,12 @@ def main(check=False, render_animation=False):
                     path.unlink()
     emit(OUT / "manifest.json", json.dumps(manifest, indent=2) + "\n")
     if check:
-        check_animation(ANIMATION)
-        rendered = json.loads((ROOT / "qa/readme-feature-rendering.json").read_text())
+        assert rendered["animation_sources"] == animation_sources, "Run with --render-animation"
         for rel, expected in rendered["files"].items():
             assert (
                 hashlib.sha256((ROOT / rel).read_bytes()).hexdigest() == expected
             ), rel
-    print(
-        "Verified font-rendered feature comparisons and Code advances"
-    )
+    print("Verified font-rendered feature comparisons, axis animations, and Code advances")
 
 
 if __name__ == "__main__":

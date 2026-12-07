@@ -143,7 +143,7 @@ See [positioning, OTF exports and optical-size trials](layout-optical.md) for th
 
 ### Feature tables and Code 1.032
 
-`python tools/readme_features.py` renders the On and Off cells from the selected fonts and updates the [feature reference](features.md). Add `--render-animation` to export the README GIF from the same outlined frames using Chrome and Pillow. `--check` verifies source hashes, shaping differences, generated SVGs, the feature reference, and the animation.
+`python tools/readme_features.py` renders the On and Off cells from the selected fonts and updates the [feature reference](features.md). Add `--render-animation` to generate the README feature and axis GIFs from outlined font specimens using Chrome and Pillow. `--check` verifies source hashes, shaping differences, generated SVGs, the feature reference, and the animations.
 
 The initial dot and syntax stage uses `dot_palette.py` then `syntax_numeral_study.py --family code`; frozen inputs and the final per-token positions are in `recipes/syntax-numeral-trial.json`. `check_dot_palette.py` and `check_syntax_numerals.py` verify the variable shapes, preserved metrics, glyph bodies, fixed-cell ligatures and optional proportional-family numeral studies. Sans/System numeral and dot studies remain review fonts; only the Code study is selected for the current preview.
 

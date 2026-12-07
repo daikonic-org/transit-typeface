@@ -45,8 +45,9 @@ def weight_location(font, weight):
 
 
 class Panel:
-    def __init__(self, key, config):
+    def __init__(self, key, config, *, location=None):
         self.key, self.config = key, config
+        self.location = location
         self.instances, self.defs, self.elements = {}, {}, []
 
     def font(self, weight, tabular=False):
@@ -54,7 +55,7 @@ class Panel:
             source = TTFont(ROOT / self.config["font"])
             f = instantiateVariableFont(
                 source,
-                weight_location(source, weight) | self.config.get("axes", {}),
+                weight_location(source, weight) | self.config.get("axes", {}) | (self.location or {}),
                 inplace=False,
             )
             out = BytesIO()
@@ -78,6 +79,10 @@ class Panel:
         features=None,
     ):
         f, hbfont = self.font(weight)
+        if self.location is not None and "fvar" in f:
+            hbfont = hb.Font(hbfont)
+            hbfont.set_variations(self.location)
+        glyphs = f.getGlyphSet(location=self.location)
         assert all(ord(c) in f.getBestCmap() for c in value), value
         buffer = hb.Buffer()
         buffer.add_str(value)
@@ -102,7 +107,7 @@ class Panel:
             identity = f"{self.key}-{weight}-{info.codepoint}"
             if identity not in self.defs:
                 pen = SVGPathPen(f.getGlyphSet())
-                f.getGlyphSet()[name].draw(pen)
+                glyphs[name].draw(pen)
                 self.defs[identity] = f'<path id="{identity}" d="{pen.getCommands()}"/>'
             tx = left + (cursor + position.x_offset) * scale
             ty = y - position.y_offset * scale
