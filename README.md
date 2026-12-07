@@ -19,35 +19,55 @@ All three families have upright and italic styles and variable weights starting 
 <!-- feature-animations -->
 <img src="specimens/features/motion-sans-hooks.gif" width="720" alt="Sans · Hooked ligatures, alternating between off and on. Samples: ai li">
 
+The hook in `a` or `l` tucks under the `i`.
+
 <img src="specimens/features/motion-system-tabular.gif" width="720" alt="System · Tabular figures, alternating between off and on. Samples: 11:11  08:48  248">
 
-<img src="specimens/features/motion-code-coding-ligatures.gif" width="720" alt="Code · Coding ligatures, alternating between off and on. Samples: -&gt;  -&gt;&gt;  =&gt;  &lt;-  &lt;&lt;-  &lt;-&gt;  &lt;=&gt; / ==  !=  ===  !==  !===  &lt;=  &gt;=">
+Equal-width digits keep clocks and numeric columns aligned.
+
+<img src="specimens/features/motion-code-coding-ligatures.gif" width="720" alt="Code · Coding ligatures, alternating between off and on. Samples: -&gt;  -&gt;&gt;  =&gt;  &lt;-  &lt;&lt;-  &lt;-&gt;  &lt;=&gt;, ==  !=  ===  !==  &lt;=  &gt;=">
+
+Arrows and comparisons use dedicated drawings for familiar operator sequences.
 
 <img src="specimens/features/motion-code-optical.gif" width="720" alt="Code · Contextual spacing, alternating between off and on. Samples: string extra text">
 
-<img src="specimens/features/motion-code-texture-healing.gif" width="720" alt="Code · Texture healing, alternating between off and on. Samples: imi imx xmi .w. FMF IOI JWF">
+Small shifts balance the gaps between letters in identifiers while keeping each advance on the grid.
+
+<img src="specimens/features/motion-code-texture-healing.gif" width="720" alt="Code · Texture healing, alternating between off and on. Samples: emit   window   VOID">
+
+Contextual forms of `m`, `w`, and `O` fill some of the space next to narrow letters.
+
+<img src="specimens/features/motion-code-spaced-reductions.gif" width="720" alt="Code · Self-aligning ligatures, alternating between off and on. Samples: x == y, x === y / x != y, x !== y / x = y, x := y, x &lt;= y / x ??= y, 1 ..= 5">
+
+Each column groups operators by the space they use with Self-aligning ligatures on.
 
 <img src="specimens/features/motion-code-hairline-delimiters.gif" width="720" alt="Code · Hairlining, alternating between off and on. Samples: |w| (x) [x] {x}  a | b">
 
-<img src="specimens/features/motion-code-spaced-reductions.gif" width="720" alt="Code · Self-aligning ligatures, alternating between off and on. Samples: x == y   x === y   x !== y / x != y   x !=== y   x &lt;= y / x := y   x ??= y   1 ..= 5">
+A fine echo marks delimiters. The pipe in `a | b` shows the ordinary operator.
 <!-- /feature-animations -->
-
-With default equality drawings, `==` and `!=` keep two cells. In `!===`, the released Code font shapes `!==` followed by `=`.
 
 [Static comparisons and OpenType features](docs/features.md) · [More specimens](specimens/)
 
 ## Variation axes
 
-Each animation shows every face that supports the axis at a fixed text size. Code reaches the end of its weight range at 500, while Sans and System continue to 600.
+Each animation shows the upright families that support the axis at a fixed text size.
 
 <!-- axis-animations -->
-<img src="specimens/features/motion-axis-wght.gif" width="720" alt="Weight sweeps through these ranges at a fixed text size: Sans 250–600, System 250–600, Code 250–500. Sample: Wayfinding and signs">
+<img src="specimens/features/motion-axis-wght.gif" width="720" alt="Weight sweeps through these ranges at a fixed text size: Sans 250–600, System 250–600, Code 250–500. Sample: Notify, file, and sign">
 
-<img src="specimens/features/motion-axis-wdth.gif" width="720" alt="Width sweeps through these ranges at a fixed text size: System 94–108, Code 94–108. Sample: i   fi   finish   Signal">
+All three families share a weight scale. Code stops at 500.
+
+<img src="specimens/features/motion-axis-wdth.gif" width="720" alt="Width sweeps through these ranges at a fixed text size: System 94–108, Code 94–108. Sample: finish  shift  signal">
+
+Narrow and Wide change the horizontal fit of System and Code.
 
 <img src="specimens/features/motion-axis-opsz.gif" width="720" alt="Optical size sweeps through these ranges at a fixed text size: System 10.9–39.3. Sample: Open the settings menu.">
 
-<img src="specimens/features/motion-axis-xhgt.gif" width="720" alt="X-height sweeps through these ranges at a fixed text size: Code 480–570. Sample: H   n o p   f l   type">
+System uses more open spacing at caption sizes.
+
+<img src="specimens/features/motion-axis-xhgt.gif" width="720" alt="X-height sweeps through these ranges at a fixed text size: Code 480–570. Sample: Paper, open, profile">
+
+Code raises the lowercase body while keeping the cap and baseline fixed.
 <!-- /axis-animations -->
 
 ## Install

@@ -13,7 +13,7 @@ import re
 import xml.etree.ElementTree as ET
 from fontTools.ttLib import TTFont
 from fontTools.varLib.instancer import instantiateVariableFont
-from PIL import Image
+from PIL import Image, ImageChops
 import uharfbuzz as hb
 from specimens import ROOT, DATA, Panel, specimen_families, weight_location
 from code_logic_shortcuts import COMMANDS, glyph_name
@@ -44,19 +44,28 @@ FEATURE_DEMOS = (
     ("code", "coding-ligatures", "Coding ligatures"),
     ("code", "optical", "Contextual spacing"),
     ("code", "texture-healing", "Texture healing"),
-    ("code", "hairline-delimiters", "Hairlining"),
     ("code", "spaced-reductions", "Self-aligning ligatures"),
+    ("code", "hairline-delimiters", "Hairlining"),
 )
-DEMO_EXAMPLES = {
-    "coding-ligatures": (
-        ("->  ->>  =>  <-  <<-  <->  <=>",),
-        ("==  !=  ===  !==  !===  <=  >=",),
-    ),
-    "spaced-reductions": (
-        ("x == y", "x === y", "x !== y"),
-        ("x != y", "x !=== y", "x <= y"),
-        ("x := y", "x ??= y", "1 ..= 5"),
-    ),
+SELF_ALIGNING_GROUPS = (
+    ("Equality", 2, ("x == y", "x === y")),
+    ("Inequality", 2, ("x != y", "x !== y")),
+    ("Assignment / ≤", 1, ("x = y", "x := y", "x <= y")),
+    ("Coalescing and range", 2, ("x ??= y", "1 ..= 5")),
+)
+DEMO_COLUMNS = {
+    "coding-ligatures": (("->  ->>  =>  <-  <<-  <->  <=>", "==  !=  ===  !==  <=  >="),),
+    "texture-healing": (("emit   window   VOID",),),
+    "spaced-reductions": tuple(samples for _, _, samples in SELF_ALIGNING_GROUPS),
+}
+FEATURE_CAPTIONS = {
+    "hooks": "The hook in `a` or `l` tucks under the `i`.",
+    "tabular": "Equal-width digits keep clocks and numeric columns aligned.",
+    "coding-ligatures": "Arrows and comparisons use dedicated drawings for familiar operator sequences.",
+    "optical": "Small shifts balance the gaps between letters in identifiers while keeping each advance on the grid.",
+    "texture-healing": "Contextual forms of `m`, `w`, and `O` fill some of the space next to narrow letters.",
+    "spaced-reductions": "Each column groups operators by the space they use with Self-aligning ligatures on.",
+    "hairline-delimiters": "A fine echo marks delimiters. The pipe in `a | b` shows the ordinary operator.",
 }
 DEMO_FLAGS = {
     "coding-ligatures": (
@@ -65,10 +74,10 @@ DEMO_FLAGS = {
     "optical": ({"kern": True}, {"kern": False}),
 }
 AXIS_DEMOS = (
-    ("wght", "Weight", "Wayfinding and signs"),
-    ("wdth", "Width", "i   fi   finish   Signal"),
-    ("opsz", "Optical size", "Open the settings menu."),
-    ("XHGT", "X-height", "H   n o p   f l   type"),
+    ("wght", "Weight", "Notify, file, and sign", "All three families share a weight scale. Code stops at 500."),
+    ("wdth", "Width", "finish  shift  signal", "Narrow and Wide change the horizontal fit of System and Code."),
+    ("opsz", "Optical size", "Open the settings menu.", "System uses more open spacing at caption sizes."),
+    ("XHGT", "X-height", "Paper, open, profile", "Code raises the lowercase body while keeping the cap and baseline fixed."),
 )
 # GitHub provides pause and replay controls for these looping GIFs.
 ANIMATION_LOOP = 0
@@ -239,25 +248,41 @@ def animation_header(label, state, *, accent=None):
 
 def feature_animation(key, slug, title, font):
     row = next((row for row in FEATURES[key] if row[0] == slug), None)
-    lines = DEMO_EXAMPLES[slug] if slug in DEMO_EXAMPLES else ((row[2],),)
+    columns = DEMO_COLUMNS[slug] if slug in DEMO_COLUMNS else ((row[2],),)
     on, off = DEMO_FLAGS[slug] if slug in DEMO_FLAGS else row[3:5]
     assert any(shaped(font, sample, on) != shaped(font, sample, off)
-               for line in lines for sample in line), slug
-    height = HEADER_HEIGHT + FEATURE_ROW_HEIGHT * len(lines) + 8
+               for samples in columns for sample in samples), slug
+    group_labels = []
+    if slug == "spaced-reductions":
+        for name, cells, samples in SELF_ALIGNING_GROUPS:
+            group_labels.append((name, f"{cells} {'cell' if cells == 1 else 'cells'}"))
+            for sample in samples:
+                run_cells = sum(advance for _, advance, *_ in shaped(font, sample, on))
+                assert run_cells == CELL * (cells + 4), sample  # Two operands and two spaces.
+    label_height = 46 if group_labels else 0
+    height = HEADER_HEIGHT + label_height + FEATURE_ROW_HEIGHT * max(map(len, columns)) + 8
     config = DATA["families"][key]
     label = f"{key.title()} · {title}"
     frames = []
     for step, (state, flags) in enumerate((("OFF", off), ("ON", on))):
         panel = Panel(f"motion-{step}", config)
         bind(panel, font)
-        for row_index, line in enumerate(lines):
-            space = (ANIMATION_WIDTH - 48) / len(line)
-            for column, sample in enumerate(line):
-                panel.text(sample, 24 + column * space, HEADER_HEIGHT + 38 + row_index * FEATURE_ROW_HEIGHT,
-                           37, 400, "#101712", features=flags)
-        body = animation_header(label, state, accent=config["color"]) + panel.body()
-        frames.append(svg(body, f"{label} {state}", ANIMATION_WIDTH, height))
-    examples = " / ".join("   ".join(line) for line in lines)
+        body = [animation_header(label, state, accent=config["color"])]
+        column_width = (ANIMATION_WIDTH - 48) / len(columns)
+        for column, samples in enumerate(columns):
+            x = 24 + column * column_width
+            if group_labels:
+                name, cells = group_labels[column]
+                body.append(animation_label(name, x, HEADER_HEIGHT + 23, size=13, bold=True))
+                body.append(animation_label(cells, x, HEADER_HEIGHT + 41, size=13))
+                if column:
+                    body.append(f'<path d="M{x - 12} {HEADER_HEIGHT + 12}V{height - 12}" stroke="#d8d5bd"/>')
+            for index, sample in enumerate(samples):
+                panel.text(sample, x, HEADER_HEIGHT + label_height + 38 + index * FEATURE_ROW_HEIGHT,
+                           31 if group_labels else 37, 400, "#101712", features=flags)
+        body.append(panel.body())
+        frames.append(svg("".join(body), f"{label} {state}", ANIMATION_WIDTH, height))
+    examples = " / ".join(", ".join(samples) for samples in columns)
     alt = f"{label}, alternating between off and on. Samples: {examples}"
     return frames, height, alt
 
@@ -311,17 +336,17 @@ def axis_animation(tag, title, sample, fonts):
 def animations(cfg, fonts):
     for key, slug, title in FEATURE_DEMOS:
         frames, height, alt = feature_animation(key, slug, title, fonts[key])
-        yield "feature-animations", f"motion-{key}-{slug}", frames, height, alt, FEATURE_DURATIONS
+        yield "feature-animations", f"motion-{key}-{slug}", frames, height, alt, FEATURE_CAPTIONS[slug], FEATURE_DURATIONS
 
     with ExitStack() as stack:
         variable = {key: stack.enter_context(TTFont(ROOT / cfg[key]["font"]))
                     for key in ("sans", "system", "code")}
-        assert {tag for tag, _, _ in AXIS_DEMOS} == {
+        assert {tag for tag, _, _, _ in AXIS_DEMOS} == {
             axis.axisTag for font in variable.values() for axis in font["fvar"].axes
         }
-        for tag, title, sample in AXIS_DEMOS:
+        for tag, title, sample, caption in AXIS_DEMOS:
             frames, height, alt = axis_animation(tag, title, sample, variable)
-            yield "axis-animations", f"motion-axis-{tag.lower()}", frames, height, alt, AXIS_DURATIONS
+            yield "axis-animations", f"motion-axis-{tag.lower()}", frames, height, alt, caption, AXIS_DURATIONS
 
 
 def animation_image(name, alt):
@@ -351,6 +376,12 @@ def build_animation(path, frames, height, durations):
             }
     images[frames[0]].save(path, save_all=True, append_images=[images[frame] for frame in frames[1:]],
                            duration=durations, loop=ANIMATION_LOOP, disposal=1)
+    # Confirm that GIF compositing leaves no pixels from an earlier frame behind.
+    with Image.open(path) as animation:
+        for index, frame in enumerate(frames):
+            animation.seek(index)
+            difference = ImageChops.difference(animation.convert("RGB"), images[frame].convert("RGB"))
+            assert difference.getbbox() is None, (path, index)
 
 
 def check_animation(path, height, durations):
@@ -710,8 +741,8 @@ def main(check=False, render_animation=False):
     qa_path = ROOT / "qa/readme-feature-rendering.json"
     rendered = json.loads(qa_path.read_text())
     animation_sources = {}
-    for section, name, frames, height, alt, durations in animations(cfg, fonts):
-        sections[section].append(animation_image(name, alt))
+    for section, name, frames, height, alt, caption, durations in animations(cfg, fonts):
+        sections[section].append(f"{animation_image(name, alt)}\n\n{caption}")
         path = OUT / (name + ".gif")
         relative = path.relative_to(ROOT).as_posix()
         source_hash = hashlib.sha256(json.dumps((frames, durations, ANIMATION_LOOP)).encode()).hexdigest()
