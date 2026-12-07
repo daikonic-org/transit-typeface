@@ -63,6 +63,11 @@ a:hover { color: var(--hover); }
   border-top: 1px solid var(--line);
 }
 .control { font-weight: 400; }
+#axis-compare-control, #axis-compare-control > .control { flex-wrap: nowrap; }
+#axis-compare-control { gap: 0.75rem; }
+#all-presets-control { cursor: pointer; }
+#axis-controls #sample-size-control { margin-inline-start: auto; flex-wrap: nowrap; }
+#axis-controls #sample-size { box-sizing: border-box; width: 4.4rem; }
 button, select, textarea, input[type="number"] { border-color: #8da7aa; min-height: 2.55rem; }
 button:not(:disabled):hover, select:hover { background: var(--raised); }
 input[type="checkbox"] { accent-color: var(--brand); }

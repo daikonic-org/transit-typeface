@@ -32,7 +32,16 @@ function createAxisComparison(config, svg, refresh, {scrollLines = false} = {}) 
   const reset = document.createElement("button");
   reset.type = "button";
   reset.textContent = "Reset axes";
-  toolbar.append(labeled("Compare", axis), fixedFields, reset);
+  const compareControl = labeled("Compare", axis);
+  const compareGroup = toolbar.querySelector("#axis-compare-control");
+  const toolbarSize = toolbar.querySelector("#sample-size-control");
+  const toolbarPresets = toolbar.querySelector("#all-presets-control");
+  if (compareGroup) {
+    compareGroup.prepend(compareControl);
+    toolbarSize.before(fixedFields, reset);
+  } else {
+    toolbar.append(compareControl, fixedFields, reset);
+  }
   toolbar.hidden = false;
 
   function showFields() {
@@ -129,6 +138,8 @@ function createAxisComparison(config, svg, refresh, {scrollLines = false} = {}) 
 
   function setTextMode(typing) {
     fixedFields.hidden = typing && allPresets.checked;
+    if (toolbarSize) toolbarSize.hidden = !typing;
+    if (toolbarPresets) toolbarPresets.hidden = !typing;
     if (!typing) return;
     if (!loaded) {
       loadFont();
@@ -362,7 +373,9 @@ function createAxisComparison(config, svg, refresh, {scrollLines = false} = {}) 
   function dispose() {
     listeners.abort();
     if (face) document.fonts.delete(face);
-    toolbar.replaceChildren();
+    compareControl.remove();
+    fixedFields.remove();
+    reset.remove();
     status.textContent = "";
     textSamples.replaceChildren();
   }

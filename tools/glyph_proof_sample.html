@@ -3,11 +3,7 @@
 $sample_picker
       <label for="sample-text">Sample text</label>
       <textarea id="sample-text" rows="2" spellcheck="false" dir="auto">$sample</textarea>
-      <div class="control">
-        <label for="sample-size">Size (px)</label>
-        <input id="sample-size" type="number" min="8" max="144" value="$sample_size">
-        <label><input id="all-presets" type="checkbox"> Show all presets</label>
-      </div>
+$inline_settings
     </div>
 $proof_controls
     <div id="text-samples" style="--sample-size: ${sample_size}px"></div>

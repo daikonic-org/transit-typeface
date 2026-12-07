@@ -339,13 +339,29 @@ def json_for_script(value):
     return json.dumps(value).replace("<", "\\u003c")
 
 
-def viewer_sections(sample="Legend", *, sample_picker="", proof_controls="", sample_size=42):
+def viewer_sections(sample="Legend", *, sample_picker="", proof_controls="", sample_size=42,
+                    toolbar_sample_controls=False):
+    size_control = (
+        '<div class="control" id="sample-size-control">'
+        '<label for="sample-size">Size (px)</label>'
+        f'<input id="sample-size" type="number" min="8" max="144" value="{sample_size}">'
+        '</div>'
+    )
+    presets_label = "All" if toolbar_sample_controls else "Show all presets"
+    presets_control = (
+        '<label class="control" id="all-presets-control" title="Show all presets">'
+        '<input id="all-presets" type="checkbox" aria-label="Show all presets">'
+        f' {presets_label}</label>'
+    )
+    inline_settings = "" if toolbar_sample_controls else f'<div class="control">{size_control}{presets_control}</div>'
     return {
         "base_style": Template((TEMPLATES / "glyph_proof_base.css").read_text()).substitute(width=WIDTH),
         "sample_controls": Template((TEMPLATES / "glyph_proof_sample.html").read_text().rstrip()).substitute(
             sample=escape(sample), sample_picker=sample_picker, proof_controls=proof_controls,
-            sample_size=sample_size,
+            sample_size=sample_size, inline_settings=inline_settings,
         ),
+        "toolbar_size": size_control if toolbar_sample_controls else "",
+        "toolbar_presets": presets_control if toolbar_sample_controls else "",
     }
 
 
