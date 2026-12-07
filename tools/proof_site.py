@@ -52,6 +52,13 @@ SAMPLE_SCENARIOS = {
          "∀x   ∃y   ¬p\n\\forall   \\exists   \\not   \\box   \\diamond"),
     ),
 }
+LIFETIME_ACCENT_SCENARIO = (
+    "lifetime-accents", "Rust lifetime accents and quoted strings",
+    "fn borrow<'a, 'b>(input: &'a str) -> &'a str { input }\n"
+    "type Compare<'A> = (&'A str, &'static str, &'_ str);\n"
+    "let initial = 'a';\n"
+    "import { spawn } from 'node:child_process';",
+)
 OPERATOR_FIXES_SCENARIO = (
     "operator-fixes", "Triple shifts and assignment",
     "n <<< 2   n >>> 2\nn<<<2    n>>>2\nx := y    x:=y\nVec<Vec<Vec<T>>>",
@@ -193,7 +200,7 @@ def build_site(output, *, include_current_code=False, feature_review=False, rela
         settings = RECIPE["typography"][key]
         scenarios = SAMPLE_SCENARIOS[key]
         if operator_fixes:
-            scenarios = (OPERATOR_FIXES_SCENARIO, *scenarios)
+            scenarios = (LIFETIME_ACCENT_SCENARIO, OPERATOR_FIXES_SCENARIO, *scenarios)
         if width_review:
             scenarios = (WIDTH_REVIEW_SCENARIOS[key], *scenarios)
         if operator_review or (key == "code" and settings.get("extended_operators")):
@@ -226,9 +233,11 @@ def build_site(output, *, include_current_code=False, feature_review=False, rela
                     elif not settings.get("feature_source"):
                         route_features(font, key)
                     if operator_fixes:
+                        from code_lifetime_accent import apply_lifetime_accent
                         from code_operator_review import apply_operator_review
 
                         apply_operator_review(font)
+                        apply_lifetime_accent(font)
                         name_operator_review(font, config["version"])
                     font_dir = output / "review-fonts"
                     font_dir.mkdir(exist_ok=True)

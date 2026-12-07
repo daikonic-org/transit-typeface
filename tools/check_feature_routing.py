@@ -570,6 +570,7 @@ def check_selected_code(source, candidate, settings):
             label = "italic_font" if "-Italic" in candidate.name else "font"
             reference = ROOT / settings[label]
             if settings.get("x_height_axis"):
+                from code_lifetime_accent import verify_lifetime_accent
                 from code_operator_review import SHIFT_SPACE, verify_operator_review
                 from code_x_height_trial import verify
 
@@ -579,6 +580,7 @@ def check_selected_code(source, candidate, settings):
                     released = (ROOT / release_families()["code"]["font"]).with_name(candidate.name)
                     verify(reference, released)
                     verify_operator_review(released, candidate)
+                    verify_lifetime_accent(candidate)
                 else:
                     verify(reference, candidate)
             elif settings.get("math_shape"):

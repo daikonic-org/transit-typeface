@@ -69,7 +69,8 @@ def register_syntax_tokens(font, mapping, cell, *, prepend=False):
     add_features(font, "\n".join(rules), prepend=prepend)
 
 
-def rust_lifetime_rules(cmap, quoted_identifier_limit, fused=None):
+def rust_lifetime_rules(cmap, quoted_identifier_limit, fused=None, *,
+                        feature="calt", marker="quotesingle.lifetime", quoted_infixes=()):
     """Build the shared recognition rules before choosing the marker's drawing."""
     starts = sorted(
         {name for cp, name in cmap.items() if unicodedata.category(chr(cp)).startswith("L")}
@@ -78,15 +79,17 @@ def rust_lifetime_rules(cmap, quoted_identifier_limit, fused=None):
     continues = {name for cp, name in cmap.items() if unicodedata.category(chr(cp))[0] in ("L", "N")}
     continues.add("underscore")
     openers = ["quotesingle"]
-    forms = ["sub quotesingle by quotesingle.lifetime;"]
+    forms = [f"sub quotesingle by {marker};"]
     if fused is not None:
         continues.update(("dotlessi", "dotlessj"))
         for token, prefix in (("<'", "less.generic"), ("&'", "ampersand")):
             openers.append(fused[token])
-            forms.append(f"sub {fused[token]} by {prefix} quotesingle.lifetime;")
+            forms.append(f"sub {fused[token]} by {prefix} {marker};")
+    quoted = sorted(continues | set(quoted_infixes))
     lines = [
         "languagesystem DFLT dflt;",
         "languagesystem latn dflt;",
+        "@LifetimeQuoted=[" + " ".join(quoted) + "];",
         "@LifetimeStart=[" + " ".join(starts) + "];",
         "@LifetimeContinue=[" + " ".join(sorted(continues)) + "];",
         "@LifetimeOpen=[" + " ".join(openers) + "];",
@@ -95,14 +98,14 @@ def rust_lifetime_rules(cmap, quoted_identifier_limit, fused=None):
     ]
     # Protect quoted characters and identifiers before the positive lifetime rule.
     for length in range(1, quoted_identifier_limit + 1):
-        middle = " ".join(["@LifetimeContinue"] * length)
+        middle = " ".join(["@LifetimeQuoted"] * length)
         lines.append(f"ignore sub @LifetimeOpen' {middle} quotesingle;")
     lines += [
         "ignore sub @LifetimeContinue quotesingle';",
         "ignore sub quotesingle quotesingle';",
         "sub @LifetimeOpen' lookup LifetimeForms @LifetimeStart;",
         "} RustLifetime;",
-        "feature calt { lookup RustLifetime; } calt;",
+        f"feature {feature} {{ lookup RustLifetime; }} {feature};",
     ]
     return lines, starts
 
