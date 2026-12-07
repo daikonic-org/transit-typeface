@@ -83,6 +83,11 @@ MATH_SCENARIO = (
     "2 + 2 = 4   N <= 64\n6 × 4 ÷ 2   8 − 3 = 5\n"
     "(1.5)  [0]  ((a))\n(n + 1) × 4\nx × x   a + b   u8 + 2",
 )
+WIDTH_REVIEW_SCENARIOS = {
+    "system": ("width-review", "Ligature joins", "Finish the fitting.\nNotify the office."),
+    "code": ("width-review", "Stems and diamonds", "sign   fishing   signal\nemit   window   profile"),
+}
+REVIEW_WIDTHS = (94, 97, 100, 104, 108)
 SAMPLE_PICKER = """      <div class="control sample-scenario" hidden>
         <label for="sample-scenario">Scenario</label>
         <select id="sample-scenario"></select>
@@ -157,8 +162,8 @@ def name_operator_review(font, version):
     stamp_release(font, "code", version)
 
 
-def build_site(output, *, include_current_code=False, feature_review=False, related_proof=None,
-               extended_operators=False):
+def build_site(output, *, include_current_code=False, feature_review=False, related_proofs=(),
+               extended_operators=False, width_review=False):
     assets = output / "assets"
     assets.mkdir(parents=True, exist_ok=True)
     copyfile(TOOLS / "proof_site.css", assets / "proof-site.css")
@@ -171,12 +176,19 @@ def build_site(output, *, include_current_code=False, feature_review=False, rela
     families = release_families()
     if include_current_code:
         families["code"] = specimen_families()["code"]
+    if width_review:
+        from width_axis_review import compensate_code, join_fi
+
+        candidates = {"system": join_fi, "code": compensate_code}
+        families = {key: config for key, config in families.items() if key in candidates}
     for key, config in families.items():
         upright = ROOT / config["font"]
         italic = upright.with_name(config["stem"] + "-Italic-VF.ttf")
         operator_review = key == "code" and extended_operators
         settings = RECIPE["typography"][key]
         scenarios = SAMPLE_SCENARIOS[key]
+        if width_review:
+            scenarios = (WIDTH_REVIEW_SCENARIOS[key], *scenarios)
         if operator_review or (key == "code" and settings.get("extended_operators")):
             scenarios += OPERATOR_SCENARIOS
         if key == "code" and settings.get("case_positioning") and not operator_review:
@@ -188,11 +200,16 @@ def build_site(output, *, include_current_code=False, feature_review=False, rela
         if key == "code" and (settings.get("math_shape") or settings.get("x_height_axis")) and not operator_review:
             scenarios += (MATH_SCENARIO,)
         samples = [{"id": name, "label": label, "text": text} for name, label, text in scenarios]
-        for variant, source in (("upright", upright), ("italic", italic)):
+        variants = (("upright", upright), ("italic", italic))
+        if width_review and key == "code":
+            variants = variants[:1]
+        for variant, source in variants:
             directory = output / key / variant
             directory.mkdir(parents=True, exist_ok=True)
             origin = ROOT / settings["feature_source"] / source.name if operator_review else source
             with TTFont(origin, recalcTimestamp=False) as font:
+                if width_review:
+                    candidates[key](font)
                 if feature_review and key in {"sans", "code"}:
                     from feature_routing import route_code, route_features
 
@@ -209,6 +226,13 @@ def build_site(output, *, include_current_code=False, feature_review=False, rela
                     font.save(assets / (source.stem + ".woff2"))
                 features = proof_features(font)
                 groups, comparison = collect_inline_proof(font)
+            if width_review:
+                comparison["defaultAxis"] = "wdth"
+                width_stops = comparison["axes"]["wdth"]["stops"]
+                labels = dict(width_stops)
+                comparison["axes"]["wdth"]["stops"] = [
+                    [value, labels.get(value, str(value))] for value in REVIEW_WIDTHS
+                ]
             (directory / "proof.json").write_text(json.dumps({
                 "groups": groups,
                 "comparison": comparison,
@@ -227,20 +251,23 @@ def build_site(output, *, include_current_code=False, feature_review=False, rela
         elif feature_review and key in {"sans", "code"}:
             label += " · Feature review"
         selected = " selected" if key == "system" else ""
-        choices.append(f'<option value="{key}"{selected}>{escape(label)}</option>')
+        upright_only = ' data-italic="false"' if width_review and key == "code" else ""
+        choices.append(f'<option value="{key}"{selected}{upright_only}>{escape(label)}</option>')
     (output / "README.txt").write_text(
         "Daikonic Transit interactive proof\n\n"
         "To open the downloaded proof, run python3 -m http.server 8000 from "
         "this folder, then open http://localhost:8000 in your browser.\n"
     )
     template = Template((TOOLS / "proof_site.html").read_text())
-    proof_link = ""
-    if related_proof:
-        href, label = related_proof
-        proof_link = f'<a href="{escape(href)}">{escape(label)}</a>'
+    proof_links = " ".join(f'<a href="{escape(href)}">{escape(label)}</a>' for href, label in related_proofs)
+    page_title = "Width review" if width_review else "Try Daikonic Transit"
+    page_note = (
+        "<p>Review the System <code>fi</code> join and upright Code stem and diamond adjustments.</p>"
+        if width_review else ""
+    )
     (output / "index.html").write_text(template.substitute(
         choices="".join(choices), version=escape(RECIPE["version"]), tag=escape(RECIPE["tag"]),
-        proof_link=proof_link,
+        proof_links=proof_links, page_title=page_title, page_note=page_note,
         **viewer_sections(sample_picker=SAMPLE_PICKER, sample_size=16,
                           proof_controls=(TOOLS / "proof_site_controls.html").read_text().rstrip()),
     ))
@@ -258,13 +285,23 @@ if __name__ == "__main__":
                          help="add the feature review beside the released proof")
     reviews.add_argument("--extended-operators", action="store_true",
                          help="build an interactive proof of the extended Code operators")
+    parser.add_argument("--with-width-review", action="store_true",
+                        help="add the System and Code width review beside the released proof")
     args = parser.parse_args()
+    links = []
+    if args.with_feature_review:
+        links.append(("feature-review/", "Feature review"))
+    if args.with_width_review:
+        links.append(("width-review/", "Width review"))
     build_site(
         args.output, include_current_code=args.include_current_code,
         feature_review=args.feature_review or args.extended_operators,
         extended_operators=args.extended_operators,
-        related_proof=("feature-review/", "Feature review") if args.with_feature_review else None,
+        related_proofs=links,
     )
     if args.with_feature_review:
         build_site(args.output / "feature-review", feature_review=True,
-                   related_proof=("../", "Released proof"))
+                   related_proofs=(("../", "Released proof"),))
+    if args.with_width_review:
+        build_site(args.output / "width-review", width_review=True,
+                   related_proofs=(("../", "Released proof"),))

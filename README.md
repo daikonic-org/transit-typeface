@@ -50,7 +50,7 @@ A fine echo marks delimiters. The pipe in `a | b` shows the ordinary operator.
 
 ## Variation axes
 
-Each animation shows the upright families that support the axis at a fixed text size.
+Each animation shows the upright families that support the axis at a fixed text size. [Interactive width review](https://daikonic-org.github.io/transit-typeface/width-review/)
 
 <!-- axis-animations -->
 <img src="specimens/features/motion-axis-wght.gif" width="720" alt="Weight sweeps through these ranges at a fixed text size: Sans 250–600, System 250–600, Code 250–500. Sample: Notify, file, and sign">

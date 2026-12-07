@@ -108,7 +108,7 @@ class Panel:
             name = f.getGlyphName(info.codepoint)
             identity = f"{self.key}-{weight}-{info.codepoint}"
             if identity not in self.defs:
-                pen = SVGPathPen(f.getGlyphSet())
+                pen = SVGPathPen(glyphs)
                 glyphs[name].draw(pen)
                 self.defs[identity] = f'<path id="{identity}" d="{pen.getCommands()}"/>'
             tx = left + (cursor + position.x_offset) * scale

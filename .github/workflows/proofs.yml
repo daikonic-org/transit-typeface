@@ -27,17 +27,17 @@ jobs:
           cache-dependency-path: requirements.lock
       - name: Install font tools
         run: python -m pip install -r requirements.lock
-      - name: Build and check the released proof and feature review
+      - name: Build and check the released proof and reviews
         id: site
         env:
           FEATURE_REVIEW: ${{ inputs.feature_review }}
         run: |
           site="$RUNNER_TEMP/transit-proof"
           if [ "$FEATURE_REVIEW" = true ]; then
-            python tools/proof_site.py "$site" --with-feature-review
+            python tools/proof_site.py "$site" --with-width-review --with-feature-review
             python tools/check_feature_routing.py "$site/feature-review/review-fonts"
           else
-            python tools/proof_site.py "$site"
+            python tools/proof_site.py "$site" --with-width-review
           fi
           echo "path=$site" >> "$GITHUB_OUTPUT"
       - uses: actions/upload-pages-artifact@7b1f4a764d45c48632c6b24a0339c27f5614fb0b # v4

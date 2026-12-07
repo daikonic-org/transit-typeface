@@ -14,7 +14,7 @@ function createAxisComparison(config, svg, refresh, {scrollLines = false} = {}) 
   const axis = document.createElement("select");
   axis.id = "compare-axis";
   for (const [tag, spec] of Object.entries(axes)) axis.add(new Option(spec.label, tag));
-  const defaultAxis = axes.wght ? "wght" : axis.value;
+  const defaultAxis = config.defaultAxis ?? (axes.wght ? "wght" : axis.value);
   axis.value = defaultAxis;
 
   function labeled(label, field) {

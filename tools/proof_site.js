@@ -249,6 +249,8 @@ function showSamples(data, family) {
 
 async function selectFace() {
   const family = faceFamily.value;
+  italicToggle.disabled = faceFamily.selectedOptions[0].dataset.italic === "false";
+  if (italicToggle.disabled) italicToggle.checked = false;
   const italic = italicToggle.checked;
   const face = {family, italic};
   selectedFace = face;
