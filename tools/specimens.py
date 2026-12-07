@@ -80,7 +80,9 @@ class Panel:
     ):
         f, hbfont = self.font(weight)
         if self.location is not None and "fvar" in f:
-            hbfont = hb.Font(hbfont)
+            # A sub-font can inherit advances from its parent at the default location.
+            hbfont = hb.Font(hbfont.face)
+            hbfont.scale = (f["head"].unitsPerEm,) * 2
             hbfont.set_variations(self.location)
         glyphs = f.getGlyphSet(location=self.location)
         assert all(ord(c) in f.getBestCmap() for c in value), value

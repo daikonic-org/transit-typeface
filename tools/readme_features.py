@@ -46,7 +46,7 @@ FEATURE_DEMOS = (
 AXIS_DEMOS = (
     ("sans", "wght", "Weight", "Wayfinding and signs"),
     ("system", "wdth", "Width", "Search and preferences"),
-    ("system", "opsz", "Optical size", "Open the settings menu"),
+    ("system", "opsz", "Optical size", "Open the settings menu."),
     ("code", "XHGT", "X-height", "let data = read(path)"),
 )
 # Details can be opened after the image loads, so keep the comparison cycling.

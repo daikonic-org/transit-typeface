@@ -91,7 +91,7 @@ Each animation changes one axis at a fixed text size.
 <details>
 <summary>Optical size · System</summary>
 
-<img src="specimens/features/motion-axis-opsz.gif" width="720" alt="System optical size from 10.9 to 39.3 and back at a fixed display size. Sample: Open the settings menu">
+<img src="specimens/features/motion-axis-opsz.gif" width="720" alt="System optical size from 10.9 to 39.3 and back at a fixed display size. Sample: Open the settings menu.">
 
 </details>
 
