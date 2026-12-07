@@ -5,10 +5,10 @@ $sample_picker
       <textarea id="sample-text" rows="2" spellcheck="false" dir="auto">$sample</textarea>
       <div class="control">
         <label for="sample-size">Size (px)</label>
-        <input id="sample-size" type="number" min="8" max="144" value="42">
+        <input id="sample-size" type="number" min="8" max="144" value="$sample_size">
         <label><input id="all-presets" type="checkbox"> Show all presets</label>
       </div>
     </div>
 $proof_controls
-    <div id="text-samples"></div>
+    <div id="text-samples" style="--sample-size: ${sample_size}px"></div>
   </section>
