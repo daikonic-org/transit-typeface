@@ -268,7 +268,7 @@ def build_site(output, *, include_current_code=False, feature_review=False, rela
     (output / "index.html").write_text(template.substitute(
         choices="".join(choices), version=escape(RECIPE["version"]), tag=escape(RECIPE["tag"]),
         proof_links=proof_links, page_title=page_title, page_note=page_note,
-        **viewer_sections(sample_picker=SAMPLE_PICKER, sample_size=16, toolbar_sample_controls=True,
+        **viewer_sections(sample_picker=SAMPLE_PICKER, sample_size=14, toolbar_sample_controls=True,
                           proof_controls=(TOOLS / "proof_site_controls.html").read_text().rstrip()),
     ))
 
