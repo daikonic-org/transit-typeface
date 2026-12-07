@@ -65,9 +65,9 @@ Narrow and Wide change the horizontal fit of System and Code.
 
 System uses more open spacing at caption sizes.
 
-<img src="specimens/features/motion-axis-xhgt.gif" width="720" alt="X-height sweeps through these ranges at a fixed text size: Code 480–570. Sample: Paper, open, profile">
+<img src="specimens/features/motion-axis-xhgt.gif" width="720" alt="X-height sweeps through these ranges at a fixed text size: Code 480–570. Sample: fn ok&lt;T&gt;(x: T) -&gt; bool { ops::get::&lt;T&gt;(x) &lt;= 1 }">
 
-Code raises the lowercase body while keeping the cap and baseline fixed.
+Scope colons, the return arrow, and the comparison rise with x-height. The two generic pairs show how angle placement depends on context.
 <!-- /axis-animations -->
 
 ## Install

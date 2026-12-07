@@ -34,6 +34,7 @@ ANIMATION_WIDTH = 720
 HEADER_HEIGHT = 44
 FEATURE_ROW_HEIGHT = 52
 AXIS_ROW_HEIGHT = 68
+AXIS_LINE_HEIGHT = 40
 FEATURE_DURATIONS = (1700, 2400)
 AXIS_FRAME_COUNT = 31
 AXIS_SWEEP = (40,) * (AXIS_FRAME_COUNT - 2)
@@ -77,7 +78,12 @@ AXIS_DEMOS = (
     ("wght", "Weight", "Notify, file, and sign", "All three families share a weight scale. Code stops at 500."),
     ("wdth", "Width", "finish  shift  signal", "Narrow and Wide change the horizontal fit of System and Code."),
     ("opsz", "Optical size", "Open the settings menu.", "System uses more open spacing at caption sizes."),
-    ("XHGT", "X-height", "Paper, open, profile", "Code raises the lowercase body while keeping the cap and baseline fixed."),
+    (
+        "XHGT", "X-height",
+        "fn ok<T>(x: T) -> bool {\n  ops::get::<T>(x) <= 1\n}",
+        "Scope colons, the return arrow, and the comparison rise with x-height. "
+        "The two generic pairs show how angle placement depends on context.",
+    ),
 )
 # GitHub provides pause and replay controls for these looping GIFs.
 ANIMATION_LOOP = 0
@@ -300,13 +306,15 @@ def axis_animation(tag, title, sample, fonts):
     ]
     low = min(axis.minValue for _, _, axis in rows)
     high = max(axis.maxValue for _, _, axis in rows)
-    height = HEADER_HEIGHT + AXIS_ROW_HEIGHT * len(rows)
+    lines = sample.splitlines()
+    row_height = AXIS_ROW_HEIGHT + AXIS_LINE_HEIGHT * (len(lines) - 1)
+    height = HEADER_HEIGHT + row_height * len(rows)
     frames = []
     for step in range(AXIS_FRAME_COUNT):
         value = low + (high - low) * step / (AXIS_FRAME_COUNT - 1)
         body = [animation_header(title, tag)]
         for index, (key, font, axis) in enumerate(rows):
-            cursor = HEADER_HEIGHT + index * AXIS_ROW_HEIGHT
+            cursor = HEADER_HEIGHT + index * row_height
             state = min(axis.maxValue, max(axis.minValue, value))
             location = weight_location(font, 350) | {tag: state}
             config = DATA["families"][key]
@@ -316,12 +324,13 @@ def axis_animation(tag, title, sample, fonts):
                 animation_label(key.title(), 38, cursor + 28, bold=True),
                 animation_label(axis_number(state), 38, cursor + 48, size=15),
             ))
-            baseline = cursor + 45
-            if tag == "XHGT":
-                body.append(f'<path d="M140 {baseline}H{ANIMATION_WIDTH - 24}" stroke="#d8d5bd"/>')
             panel = Panel(f"motion-{step}-{key}", config, location=location)
             bind(panel, font)
-            panel.text(sample, 144, baseline, 36, 400, "#101712")
+            for line_number, line in enumerate(lines):
+                baseline = cursor + 45 + line_number * AXIS_LINE_HEIGHT
+                if tag == "XHGT":
+                    body.append(f'<path d="M140 {baseline}H{ANIMATION_WIDTH - 24}" stroke="#d8d5bd"/>')
+                panel.text(line, 144, baseline, 36, 400, "#101712")
             body.append(panel.body())
         frames.append(svg("".join(body), f"{title} · {axis_number(value)}", ANIMATION_WIDTH, height))
     frames.extend(frames[-2:0:-1])
@@ -329,7 +338,8 @@ def axis_animation(tag, title, sample, fonts):
         f"{key.title()} {axis_number(axis.minValue)}–{axis_number(axis.maxValue)}"
         for key, _, axis in rows
     )
-    alt = f"{title} sweeps through these ranges at a fixed text size: {ranges}. Sample: {sample}"
+    plain_sample = " ".join(line.strip() for line in lines)
+    alt = f"{title} sweeps through these ranges at a fixed text size: {ranges}. Sample: {plain_sample}"
     return frames, height, alt
 
 
