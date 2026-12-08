@@ -23,7 +23,7 @@ FEATURE = "cv04"
 APOSTROPHE = "quotesingle"
 MACRON = "macron"
 ACCENT = "quotesingle.lifetime.accent"
-CLEARANCE = 48
+CLEARANCE = 72
 
 
 def bounds(glyphs, name):
