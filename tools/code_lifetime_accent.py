@@ -15,14 +15,15 @@ from code_gpos_lateral import add_positioning_alias
 from feature_routing import (
     LANGUAGES, features, position_value, set_lookups, substitution_outputs,
 )
-from font_feature_tools import add_features, master_locations, sync_variable_advances
+from font_feature_tools import add_features, master_locations
 from syntax_numeral_study import rust_lifetime_rules
 
 
 FEATURE = "cv04"
 APOSTROPHE = "quotesingle"
+MACRON = "macron"
 ACCENT = "quotesingle.lifetime.accent"
-CLEARANCE = 24
+CLEARANCE = 48
 
 
 def bounds(glyphs, name):
@@ -45,8 +46,10 @@ def apply_lifetime_accent(font):
         cmap, 32, feature=FEATURE, marker=ACCENT,
         quoted_infixes=[cmap[ord(char)] for char in ":./-@%="],
     )
-    add_positioning_alias(font, ACCENT, APOSTROPHE)
-    sync_variable_advances(font, [ACCENT])
+    # Give the apostrophe a distinct caret while keeping the combined
+    # advance exact at every width. The initial gives back this fixed amount.
+    caret = font["hmtx"][APOSTROPHE][0] // 2
+    add_positioning_alias(font, ACCENT, MACRON, advance=caret)
     add_features(font, "\n".join(rules))
 
     feature = features(font, "GSUB")[FEATURE]
@@ -75,13 +78,14 @@ def apply_lifetime_accent(font):
             if ink is None:
                 break
             left, _, right, top = ink
-            dx = glyphs[ACCENT].width + ((left + right) - (ql + qr)) / 2
+            dx = ((left + right) - (ql + qr)) / 2
             dy = top + CLEARANCE - qb
             positions.append((otRound(dx), otRound(dy), 0))
             high = max(high, ceil(qt + dy))
         else:
             profiles[tuple(positions)].append(name)
-    rules = [f"pos {ACCENT}' {position_value(locations, offsets)} [{' '.join(names)}];"
+    initial = f"<{-caret} 0 {-caret} 0>"
+    rules = [f"pos {ACCENT}' {position_value(locations, offsets)} [{' '.join(names)}]' {initial};"
              for offsets, names in profiles.items()]
     add_features(font, f"{LANGUAGES} feature {FEATURE} {{ lookup PlaceLifetimeAccent useExtension {{ "
                  f"{' '.join(rules)} }} PlaceLifetimeAccent; }} {FEATURE};", variable=True)
@@ -100,8 +104,9 @@ def verify_lifetime_accent(path):
     with TTFont(path) as font:
         assert font.getBestCmap()[ord("'")] == APOSTROPHE
         component, = font["glyf"][ACCENT].components
-        assert component.getComponentInfo() == (APOSTROPHE, (1, 0, 0, 1, 0, 0))
-        for weight, width, height in product((250, 350, 400, 500), (94, 100, 108), (480, 506, 570)):
+        assert component.getComponentInfo() == (MACRON, (1, 0, 0, 1, 0, 0))
+        caret = font["hmtx"][ACCENT][0]
+        for weight, width, height in product((250, 350, 385, 500), (94, 96.5, 100, 103.5, 108), (480, 506, 535, 570)):
             location = {"wght": weight, "wdth": width, "XHGT": height}
             engine.set_variations(location)
             glyphs = font.getGlyphSet(location=location)
@@ -114,11 +119,19 @@ def verify_lifetime_accent(path):
                 for sample, count in positives.items():
                     off, on = shape(engine, sample, plain), shape(engine, sample, accent)
                     assert not any("lifetime" in row[0] for row in off), (sample, off)
-                    assert [row[1:4] for row in off] == [row[1:4] for row in on], (sample, on)
+                    assert [row[1] for row in off] == [row[1] for row in on], (sample, on)
                     marks = [i for i, row in enumerate(on) if row[0] == ACCENT]
                     assert len(marks) == count, (sample, on)
+                    adjusted = {offset for i in marks for offset in (i, i + 1)}
+                    assert all(old[2] == new[2] for j, (old, new) in enumerate(zip(off, on, strict=True))
+                               if j not in adjusted), (location, sample, off, on)
                     for i in marks:
                         mark, target = on[i:i + 2]
+                        assert mark[2] == caret and target[2] == off[i + 1][2] - caret > 0, (
+                            location, sample, mark, target,
+                        )
+                        assert mark[2] + target[2] == off[i + 1][2], (location, sample, mark, target)
+                        assert target[4] == off[i + 1][4] - caret, (location, sample, target)
                         gap = bounds(glyphs, ACCENT)[1] + mark[5] - bounds(glyphs, target[0])[3] - target[5]
                         assert abs(gap - CLEARANCE) <= 4, (location, sample, gap)
                 if calt:
