@@ -59,7 +59,7 @@ Small shifts balance the gaps between letters in identifiers while keeping each 
 
 Contextual forms of `m`, `w`, and `O` fill some of the space next to narrow letters.
 
-<img src="specimens/features/motion-code-spaced-reductions.gif" width="720" alt="Code · Self-aligning ligatures, alternating between off and on. Samples: x == y, x === y / x != y, x !== y / x = y, x := y, x &lt;= y / x ??= y, n &gt;&gt;&gt; 2. Each arrow advances two cells when on: -&gt;, -&gt;&gt;, =&gt;, &lt;-, &lt;&lt;-, &lt;-&gt;, &lt;=&gt;">
+<img src="specimens/features/motion-code-spaced-reductions.gif" width="720" alt="Code · Self-aligning ligatures, alternating between off and on. Samples: x == y, x === y / x != y, x !== y / x = y, x := y, x &lt;= y / x ??= y, n &gt;&gt;&gt; 2. A stacked arrow column shows two-cell advances when on: -&gt;, -&gt;&gt;, =&gt;, &lt;-, &lt;&lt;-, &lt;-&gt;, &lt;=&gt;">
 
 Cell-advance of combinations (ligatures) of certain operators is reduced to permit consistent alignment of operands. 
 

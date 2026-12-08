@@ -53,7 +53,7 @@ SELF_ALIGNING_GROUPS = (
     ("Equality", 2, ("x == y", "x === y")),
     ("Inequality", 2, ("x != y", "x !== y")),
     ("Assignment / ≤", 1, ("x = y", "x := y", "x <= y")),
-    ("Coalescing and shift", 2, ("x ??= y", "n >>> 2")),
+    ("Coalescing / shift", 2, ("x ??= y", "n >>> 2")),
 )
 ARROW_DEMO_TOKENS = ("->", "->>", "=>", "<-", "<<-", "<->", "<=>")
 DEMO_COLUMNS = {
@@ -264,7 +264,10 @@ def feature_animation(key, slug, title, font):
                 assert run_cells == CELL * (cells + 4), sample  # Two operands and two spaces.
     label_height = 46 if group_labels else 0
     groups_bottom = HEADER_HEIGHT + label_height + FEATURE_ROW_HEIGHT * max(map(len, columns)) + 8
-    height = groups_bottom + (96 if show_arrow_advances else 0)
+    arrow_row_height = 30
+    arrow_baseline = HEADER_HEIGHT + label_height + 38
+    height = (arrow_baseline + (len(ARROW_DEMO_TOKENS) - 1) * arrow_row_height + 20
+              if show_arrow_advances else groups_bottom)
     config = DATA["families"][key]
     label = f"{key.title()} · {title}"
     frames = []
@@ -272,7 +275,7 @@ def feature_animation(key, slug, title, font):
         panel = Panel(f"motion-{step}", config)
         bind(panel, font)
         body = [animation_header(label, state, accent=config["color"])]
-        column_width = (ANIMATION_WIDTH - 48) / len(columns)
+        column_width = (ANIMATION_WIDTH - 48) / (len(columns) + int(show_arrow_advances))
         for column, samples in enumerate(columns):
             x = 24 + column * column_width
             if group_labels:
@@ -283,27 +286,27 @@ def feature_animation(key, slug, title, font):
                     body.append(f'<path d="M{x - 12} {HEADER_HEIGHT + 12}V{groups_bottom - 12}" stroke="#d8d5bd"/>')
             for index, sample in enumerate(samples):
                 panel.text(sample, x, HEADER_HEIGHT + label_height + 38 + index * FEATURE_ROW_HEIGHT,
-                           31 if group_labels else 37, 400, "#101712", features=flags)
+                           27 if group_labels else 37, 400, "#101712", features=flags)
         if show_arrow_advances:
-            body.append(f'<path d="M24 {groups_bottom}H{ANIMATION_WIDTH - 24}" stroke="#d8d5bd"/>')
-            body.append(animation_label("Arrows", 24, groups_bottom + 23, size=13, bold=True))
+            arrow_x = 24 + len(columns) * column_width
+            body.append(f'<path d="M{arrow_x - 12} {HEADER_HEIGHT + 12}V{height - 12}" stroke="#d8d5bd"/>')
+            body.append(animation_label("Arrows", arrow_x, HEADER_HEIGHT + 23, size=13, bold=True))
             arrow_advances = "2 cells each" if state == "ON" else "2 or 3 cells"
-            body.append(animation_label(arrow_advances, 82, groups_bottom + 23, size=13))
-            arrow_column = (ANIMATION_WIDTH - 48) / len(ARROW_DEMO_TOKENS)
+            body.append(animation_label(arrow_advances, arrow_x, HEADER_HEIGHT + 41, size=13))
             for index, token in enumerate(ARROW_DEMO_TOKENS):
-                x = 24 + index * arrow_column
+                y = arrow_baseline + index * arrow_row_height
                 sample = f"x {token} y"
                 cells = 2 if state == "ON" else len(token)
                 advance = sum(width for _, width, *_ in shaped(font, sample, flags))
                 assert advance == CELL * (cells + 4), (sample, state)
-                body.append(animation_label(token, x, groups_bottom + 46, size=13))
-                panel.text(sample, x, groups_bottom + 77, 20, 400, "#101712", features=flags)
+                body.append(animation_label(token, arrow_x, y, size=13))
+                panel.text(sample, arrow_x + 32, y, 21, 400, "#101712", features=flags)
         body.append(panel.body())
         frames.append(svg("".join(body), f"{label} {state}", ANIMATION_WIDTH, height))
     examples = " / ".join(", ".join(samples) for samples in columns)
     alt = f"{label}, alternating between off and on. Samples: {examples}"
     if show_arrow_advances:
-        alt += ". Each arrow advances two cells when on: " + ", ".join(ARROW_DEMO_TOKENS)
+        alt += ". A stacked arrow column shows two-cell advances when on: " + ", ".join(ARROW_DEMO_TOKENS)
     return frames, height, alt
 
 
