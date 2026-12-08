@@ -1,6 +1,6 @@
 # Daikonic Transit
 
-Three typefaces adapted from Metropolitan Line - an open-source implementation of Johnston; for text, interfaces, and code.
+Three typefaces adapted from [Metropolitan Line](https://github.com/cyrealtype/metropolitan-line) - an open-source implementation of Johnston (the original London Underground font); for text, interfaces, and code.
 
 [**Download 1.5.2**](https://github.com/daikonic-org/transit-typeface/releases/tag/Transit-1.5.2) · [Interactive proof](https://daikonic-org.github.io/transit-typeface/) · [Editor setup](docs/editor-setup.md)
 
