@@ -1,15 +1,27 @@
-"""Matched proportional fractions for Sans and System."""
+"""Matched proportional fractions and per mille for Sans and System."""
 
 from collections import defaultdict
 from itertools import product
 
+from fontTools.misc.roundTools import otRound
 from fontTools.ttLib import TTFont
+from fontTools.ttLib.tables.TupleVariation import TupleVariation
 import uharfbuzz as hb
 
 from check_code_rebuild import shape
+from code_unicode_operators import encode_operators
 from code_weight_width_trial import sanitize
-from font_feature_tools import add_features
+from font_feature_tools import add_features, append_glyph, expanded_variations, inherit_pair_positioning
+from italic_returns import raw_outline
+from sans_baseline_trial import build_variations, components, subset_contours
 from syntax_numeral_study import VULGAR_FRACTIONS, numerals
+from system_italic import designspace
+from system_metrics import set_advances
+
+
+PER_MILLE = "perthousand"
+LOWER_RING = "percent.lowerRing"
+RING_GAP = 36
 
 
 def glyph_class(names, suffix):
@@ -19,6 +31,50 @@ def glyph_class(names, suffix):
 def add_proportional_fractions(font, family):
     numerals(font, family, include_oldstyle=False)
     add_common_fractions(font)
+    add_per_mille(font)
+
+
+def percent_lower_ring(percent):
+    contours = list(percent.contours)
+    counter = min(
+        (index for index, part in enumerate(contours) if not part.clockwise),
+        key=lambda index: contours[index].bounds[1],
+    )
+    left, bottom, right, top = contours[counter].bounds
+    outer = min(
+        (index for index, part in enumerate(contours)
+         if part.clockwise and part.bounds[0] < left and part.bounds[1] < bottom
+         and part.bounds[2] > right and part.bounds[3] > top),
+        key=lambda index: contours[index].bounds[3],
+    )
+    return outer, counter
+
+
+def add_per_mille(font):
+    # Keep percent intact and extract the additional ring with its original deltas.
+    percent = font.getBestCmap()[ord("%")]
+    donor = font["glyf"][percent]
+    indices = percent_lower_ring(raw_outline(font.getGlyphSet(), percent))
+    other_contours = {end for i, end in enumerate(donor.endPtsOfContours) if i not in indices}
+    ring, points = subset_contours(donor, other_contours)
+    variations = [
+        TupleVariation(dict(support), [deltas[i] for i in points] + [(0, 0)] * 4)
+        for support, deltas in expanded_variations(font, percent).items()
+    ]
+    append_glyph(font, LOWER_RING, ring, variations, 0)
+    locations, model, default = designspace(font)
+    positions, advances = [], []
+    for location in locations:
+        glyphs = font.getGlyphSet(location=location)
+        left, _, right, _ = raw_outline(glyphs, LOWER_RING).bounds
+        shift = otRound(right - left + RING_GAP)
+        positions.append([(0, 0), (shift, 0)])
+        advances.append(otRound(glyphs[percent].width) + shift)
+    glyph = components(list(zip((percent, LOWER_RING), positions[default], strict=True)))
+    append_glyph(font, PER_MILLE, glyph, build_variations(model, positions), advances[default])
+    set_advances(font, {PER_MILLE: advances}, model)
+    encode_operators(font, {"‰": PER_MILLE})
+    inherit_pair_positioning(font, {percent: PER_MILLE})
 
 
 def add_common_fractions(font):
@@ -65,6 +121,8 @@ def verify_proportional_fractions(source, path, family):
     with TTFont(source) as original, TTFont(path) as font:
         assert font.getGlyphOrder()[:len(original.getGlyphOrder())] == original.getGlyphOrder()
         assert font.getBestCmap().items() >= original.getBestCmap().items()
+        assert font.getBestCmap()[ord("‰")] == PER_MILLE
+        verify_per_mille(font)
         assert {"frac", "numr", "dnom"} <= {
             record.FeatureTag for record in font["GSUB"].table.FeatureList.FeatureRecord
         }
@@ -99,3 +157,24 @@ def verify_proportional_fractions(source, path, family):
                 assert shape(baseline, text, plain) == shape(candidate, text, plain), (
                     path, location, tabular, text,
                 )
+
+
+def verify_per_mille(font):
+    percent = font.getBestCmap()[ord("%")]
+    locations, _, _ = designspace(font)
+    for location in locations:
+        glyphs = font.getGlyphSet(location=location)
+        percent_path = raw_outline(glyphs, percent)
+        percent_paths = list(percent_path.contours)
+        per_mille_paths = list(raw_outline(glyphs, PER_MILLE).contours)
+        copied = [percent_paths[i] for i in percent_lower_ring(percent_path)]
+        assert per_mille_paths[:-2] == percent_paths, location
+        shift = glyphs[PER_MILLE].width - glyphs[percent].width
+        actual_shift = per_mille_paths[-2].bounds[0] - copied[0].bounds[0]
+        assert abs(shift - actual_shift) < 1.5, location
+        for original, extra in zip(copied, per_mille_paths[-2:], strict=True):
+            assert original.verbs == extra.verbs, location
+            assert all(abs(ex - ox - actual_shift) < .002 and ey == oy
+                       for (ox, oy), (ex, ey) in zip(original.points, extra.points, strict=True)), location
+        gap = per_mille_paths[-2].bounds[0] - copied[0].bounds[2]
+        assert abs(gap - RING_GAP) < 1.5, location

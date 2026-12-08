@@ -53,10 +53,11 @@ SAMPLE_SCENARIOS = {
     ),
 }
 FRACTIONS_SCENARIO = (
-    "fractions", "Typed and pasted fractions",
+    "fractions", "Fractions and rates",
     "Typed: 2 3/8 kg    1/10 L\n"
     "Pasted: 2 ⅜ kg    ⅒ L\n"
     "Longer fractions: 123/345    32/12\n"
+    "Rates: 14%    14‰\n"
     "Times and quantities: 02:43    34 kg",
 )
 LIFETIME_ACCENT_SCENARIO = (
@@ -306,7 +307,8 @@ def build_site(output, *, include_current_code=False, feature_review=False, rela
     page_note = (
         "<p>Review the System <code>fi</code> join and upright Code stem and diamond adjustments.</p>"
         if width_review else
-        "<p>Choose Sans or System and turn on <strong>Fractions</strong> to compare typed and pasted fractions.</p>"
+        "<p>Choose Sans or System and turn on <strong>Fractions</strong> to compare typed and pasted fractions. "
+        "The same sample shows <code>14%</code> beside <code>14‰</code>.</p>"
         if feature_review else ""
     )
     (output / "index.html").write_text(template.substitute(
