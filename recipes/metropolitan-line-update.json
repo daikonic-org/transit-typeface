@@ -1,0 +1,473 @@
+{
+  "transit_reference": "releases/1.5.2",
+  "googlefonts": {
+    "repository": "https://github.com/googlefonts/metropolitan-line",
+    "commit": "56a7f60903363c035b480d2bbc16ecd2bf4e1cf3",
+    "regular_sha256": "a2a20cd66df2751305057af53be69dc22213e6f6fb4846af104982bb4ff94b22"
+  },
+  "cyreal": {
+    "repository": "https://github.com/cyrealtype/metropolitan-line",
+    "commit": "de00e9bbdcb1b6f86eebca6e43aecd9277b6f8f3",
+    "glyphs_sha256": "7b761f7bc9af9b625235a9e467353179040e32b8757371e72a1a04f65572f2e1"
+  },
+  "accented_alternates": [
+    {
+      "feature": "ss01",
+      "source": "Gbreve",
+      "target": "Gbreve.ss01",
+      "body": "G.ss01",
+      "mark_delta": [
+        -10,
+        0
+      ],
+      "donor_width": 720
+    },
+    {
+      "feature": "ss01",
+      "source": "Gcircumflex",
+      "target": "Gcircumflex.ss01",
+      "body": "G.ss01",
+      "mark_delta": [
+        -10,
+        0
+      ],
+      "donor_width": 720
+    },
+    {
+      "feature": "ss01",
+      "source": "Gdotaccent",
+      "target": "Gdotaccent.ss01",
+      "body": "G.ss01",
+      "mark_delta": [
+        -10,
+        0
+      ],
+      "donor_width": 720
+    },
+    {
+      "feature": "ss01",
+      "source": "Hbar",
+      "target": "Hbar.ss01",
+      "body": "H.ss01",
+      "method": "bar"
+    },
+    {
+      "feature": "ss01",
+      "source": "Hcircumflex",
+      "target": "Hcircumflex.ss01",
+      "body": "H.ss01",
+      "mark_delta": [
+        20,
+        0
+      ],
+      "donor_width": 717
+    },
+    {
+      "feature": "ss01",
+      "source": "Wacute",
+      "target": "Wacute.ss01",
+      "body": "W.ss01",
+      "mark_delta": [
+        -7,
+        0
+      ],
+      "donor_width": 986
+    },
+    {
+      "feature": "ss01",
+      "source": "Wcircumflex",
+      "target": "Wcircumflex.ss01",
+      "body": "W.ss01",
+      "mark_delta": [
+        -7,
+        0
+      ],
+      "donor_width": 986
+    },
+    {
+      "feature": "ss01",
+      "source": "Wdieresis",
+      "target": "Wdieresis.ss01",
+      "body": "W.ss01",
+      "mark_delta": [
+        -7,
+        0
+      ],
+      "donor_width": 986
+    },
+    {
+      "feature": "ss01",
+      "source": "Wgrave",
+      "target": "Wgrave.ss01",
+      "body": "W.ss01",
+      "mark_delta": [
+        -7,
+        0
+      ],
+      "donor_width": 986
+    },
+    {
+      "feature": "ss01",
+      "source": "aacute",
+      "target": "aacute.ss01",
+      "body": "a.ss01",
+      "mark_delta": [
+        69,
+        0
+      ],
+      "donor_width": 555
+    },
+    {
+      "feature": "ss01",
+      "source": "abreve",
+      "target": "abreve.ss01",
+      "body": "a.ss01",
+      "mark_delta": [
+        69,
+        0
+      ],
+      "donor_width": 555
+    },
+    {
+      "feature": "ss01",
+      "source": "acircumflex",
+      "target": "acircumflex.ss01",
+      "body": "a.ss01",
+      "mark_delta": [
+        69,
+        0
+      ],
+      "donor_width": 555
+    },
+    {
+      "feature": "ss01",
+      "source": "adieresis",
+      "target": "adieresis.ss01",
+      "body": "a.ss01",
+      "mark_delta": [
+        69,
+        0
+      ],
+      "donor_width": 555
+    },
+    {
+      "feature": "ss01",
+      "source": "agrave",
+      "target": "agrave.ss01",
+      "body": "a.ss01",
+      "mark_delta": [
+        69,
+        0
+      ],
+      "donor_width": 555
+    },
+    {
+      "feature": "ss01",
+      "source": "amacron",
+      "target": "amacron.ss01",
+      "body": "a.ss01",
+      "mark_delta": [
+        69,
+        0
+      ],
+      "donor_width": 555
+    },
+    {
+      "feature": "ss01",
+      "source": "aogonek",
+      "target": "aogonek.ss01",
+      "body": "a.ss01",
+      "mark_delta": [
+        87,
+        0
+      ],
+      "donor_width": 555
+    },
+    {
+      "feature": "ss01",
+      "source": "aring",
+      "target": "aring.ss01",
+      "body": "a.ss01",
+      "mark_delta": [
+        69,
+        0
+      ],
+      "donor_width": 555
+    },
+    {
+      "feature": "ss01",
+      "source": "atilde",
+      "target": "atilde.ss01",
+      "body": "a.ss01",
+      "mark_delta": [
+        69,
+        0
+      ],
+      "donor_width": 555
+    },
+    {
+      "feature": "ss01",
+      "source": "gbreve",
+      "target": "gbreve.ss01",
+      "body": "g.ss01",
+      "mark_delta": [
+        2,
+        0
+      ],
+      "donor_width": 427
+    },
+    {
+      "feature": "ss01",
+      "source": "gcircumflex",
+      "target": "gcircumflex.ss01",
+      "body": "g.ss01",
+      "mark_delta": [
+        2,
+        0
+      ],
+      "donor_width": 427
+    },
+    {
+      "feature": "ss01",
+      "source": "gdotaccent",
+      "target": "gdotaccent.ss01",
+      "body": "g.ss01",
+      "mark_delta": [
+        2,
+        0
+      ],
+      "donor_width": 427
+    },
+    {
+      "feature": "ss01",
+      "source": "uni0122",
+      "target": "uni0122.ss01",
+      "body": "G.ss01",
+      "mark_delta": [
+        7,
+        0
+      ],
+      "donor_width": 720
+    },
+    {
+      "feature": "ss01",
+      "source": "uni0123",
+      "target": "uni0123.ss01",
+      "body": "g.ss01",
+      "mark_delta": [
+        2,
+        0
+      ],
+      "donor_width": 427
+    },
+    {
+      "feature": "ss01",
+      "source": "uni0136",
+      "target": "uni0136.ss01",
+      "body": "K.ss01",
+      "mark_delta": [
+        -2,
+        0
+      ],
+      "donor_width": 632
+    },
+    {
+      "feature": "ss02",
+      "source": "Wacute",
+      "target": "Wacute.ss02",
+      "body": "W.ss02",
+      "mark_delta": [
+        -37,
+        0
+      ],
+      "donor_width": 923
+    },
+    {
+      "feature": "ss02",
+      "source": "Wcircumflex",
+      "target": "Wcircumflex.ss02",
+      "body": "W.ss02",
+      "mark_delta": [
+        -37,
+        0
+      ],
+      "donor_width": 923
+    },
+    {
+      "feature": "ss02",
+      "source": "Wdieresis",
+      "target": "Wdieresis.ss02",
+      "body": "W.ss02",
+      "mark_delta": [
+        -37,
+        0
+      ],
+      "donor_width": 923
+    },
+    {
+      "feature": "ss02",
+      "source": "Wgrave",
+      "target": "Wgrave.ss02",
+      "body": "W.ss02",
+      "mark_delta": [
+        -37,
+        0
+      ],
+      "donor_width": 923
+    },
+    {
+      "feature": "ss02",
+      "source": "gbreve",
+      "target": "gbreve.ss02",
+      "body": "g.ss02",
+      "mark_delta": [
+        5,
+        0
+      ],
+      "donor_width": 526
+    },
+    {
+      "feature": "ss02",
+      "source": "gcircumflex",
+      "target": "gcircumflex.ss02",
+      "body": "g.ss02",
+      "mark_delta": [
+        5,
+        0
+      ],
+      "donor_width": 526
+    },
+    {
+      "feature": "ss02",
+      "source": "gdotaccent",
+      "target": "gdotaccent.ss02",
+      "body": "g.ss02",
+      "mark_delta": [
+        5,
+        0
+      ],
+      "donor_width": 526
+    },
+    {
+      "feature": "ss02",
+      "source": "uni0123",
+      "target": "uni0123.ss02",
+      "body": "g.ss02",
+      "mark_delta": [
+        5,
+        0
+      ],
+      "donor_width": 526
+    },
+    {
+      "feature": "ss03",
+      "source": "Wacute",
+      "target": "Wacute.ss03",
+      "body": "W.ss03",
+      "mark_delta": [
+        -40,
+        0
+      ],
+      "donor_width": 876
+    },
+    {
+      "feature": "ss03",
+      "source": "Wcircumflex",
+      "target": "Wcircumflex.ss03",
+      "body": "W.ss03",
+      "mark_delta": [
+        -40,
+        0
+      ],
+      "donor_width": 876
+    },
+    {
+      "feature": "ss03",
+      "source": "Wdieresis",
+      "target": "Wdieresis.ss03",
+      "body": "W.ss03",
+      "mark_delta": [
+        -40,
+        0
+      ],
+      "donor_width": 876
+    },
+    {
+      "feature": "ss03",
+      "source": "Wgrave",
+      "target": "Wgrave.ss03",
+      "body": "W.ss03",
+      "mark_delta": [
+        -40,
+        0
+      ],
+      "donor_width": 876
+    },
+    {
+      "feature": "ss04",
+      "source": "Wacute",
+      "target": "Wacute.ss04",
+      "body": "W.ss04",
+      "mark_delta": [
+        -40,
+        0
+      ],
+      "donor_width": 876
+    },
+    {
+      "feature": "ss04",
+      "source": "Wcircumflex",
+      "target": "Wcircumflex.ss04",
+      "body": "W.ss04",
+      "mark_delta": [
+        -40,
+        0
+      ],
+      "donor_width": 876
+    },
+    {
+      "feature": "ss04",
+      "source": "Wdieresis",
+      "target": "Wdieresis.ss04",
+      "body": "W.ss04",
+      "mark_delta": [
+        -40,
+        0
+      ],
+      "donor_width": 876
+    },
+    {
+      "feature": "ss04",
+      "source": "Wgrave",
+      "target": "Wgrave.ss04",
+      "body": "W.ss04",
+      "mark_delta": [
+        -40,
+        0
+      ],
+      "donor_width": 876
+    }
+  ],
+  "dash_spacing": {
+    "endash": {
+      "shift": 35,
+      "advance": 70
+    },
+    "emdash": {
+      "shift": 35,
+      "advance": 70
+    }
+  },
+  "tcaron_kerning": {
+    "a": -80,
+    "g": -100,
+    "m": -60,
+    "n": -60,
+    "o": -60,
+    "r": -60,
+    "s": -80,
+    "u": -40,
+    "v": -60,
+    "y": -60
+  }
+}
