@@ -197,10 +197,11 @@ def build_site(output, *, include_current_code=False, feature_review=False, rela
         upright = ROOT / config["font"]
         italic = upright.with_name(config["stem"] + "-Italic-VF.ttf")
         operator_review = key == "code" and extended_operators
-        operator_fixes = key == "code" and feature_review and not operator_review
         settings = RECIPE["typography"][key]
+        reviewed_code = key == "code" and bool(settings.get("operator_review_source"))
+        operator_fixes = key == "code" and feature_review and not (operator_review or reviewed_code)
         scenarios = SAMPLE_SCENARIOS[key]
-        if operator_fixes:
+        if operator_fixes or (reviewed_code and not operator_review):
             scenarios = (LIFETIME_ACCENT_SCENARIO, OPERATOR_FIXES_SCENARIO, *scenarios)
         if width_review:
             scenarios = (WIDTH_REVIEW_SCENARIOS[key], *scenarios)
@@ -231,18 +232,19 @@ def build_site(output, *, include_current_code=False, feature_review=False, rela
                     if operator_review:
                         route_code(font, extended_operators=True)
                         name_operator_review(font, config["version"])
-                    elif not settings.get("feature_source"):
+                    elif not (settings.get("feature_source") or settings.get("reuse")):
                         route_features(font, key)
                     if operator_fixes:
-                        from code_lifetime_accent import apply_lifetime_accent
-                        from code_operator_review import apply_operator_review
+                        from code_operator_review import apply_code_review
 
-                        apply_operator_review(font)
-                        apply_lifetime_accent(font)
+                        apply_code_review(font)
                         name_operator_review(font, config["version"])
                     font_dir = output / "review-fonts"
                     font_dir.mkdir(exist_ok=True)
-                    font.save(font_dir / source.name)
+                    if settings.get("reuse"):
+                        copyfile(source, font_dir / source.name)
+                    else:
+                        font.save(font_dir / source.name)
                 if key == "system" and variant == "upright":
                     font.flavor = "woff2"
                     font.save(assets / (source.stem + ".woff2"))
@@ -268,7 +270,9 @@ def build_site(output, *, include_current_code=False, feature_review=False, rela
         label = key.title()
         if key == "code" and include_current_code:
             label += " " + config["version"]
-        if feature_review and key == "code":
+        if feature_review and key == "code" and (
+            extended_operators or not RECIPE["typography"][key].get("operator_review_source")
+        ):
             label += " · Operator review"
         elif feature_review and key in {"sans", "code"}:
             label += " · Feature review"

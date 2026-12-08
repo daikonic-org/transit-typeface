@@ -1,14 +1,14 @@
 {
   "sources": {
     "sans": {
-      "font": "releases/1.5.0/sans/VF/DaikonicTransitSans-VF.ttf",
+      "font": "releases/1.5.1/sans/VF/DaikonicTransitSans-VF.ttf",
       "sha256": "06a58263292ef33516b610515a5257da7a2eb51fed19293f9bd54a0bb99caaf5",
       "location": {
         "wght": 350
       }
     },
     "system": {
-      "font": "releases/1.5.0/system/VF/DaikonicTransitSystem-VF.ttf",
+      "font": "releases/1.5.1/system/VF/DaikonicTransitSystem-VF.ttf",
       "sha256": "28c048a9ad71c01a9c59e422f20fafe26b0da4b8989c61ee8a52c0bc9c9712c2",
       "location": {
         "wght": 350,
@@ -17,8 +17,8 @@
       }
     },
     "code": {
-      "font": "releases/1.5.0/code/VF/DaikonicTransitCode-VF.ttf",
-      "sha256": "54ea1b7c4852ff1e6a03039c8cc28d370317c5c0a44b35398943588fbbfa3afe",
+      "font": "releases/1.5.1/code/VF/DaikonicTransitCode-VF.ttf",
+      "sha256": "5ae23c662a543f26a224ba9e20e55aa478a700d340f6e3786eb524a1c8ae0e3b",
       "location": {
         "wght": 350,
         "wdth": 100.0,
@@ -1743,10 +1743,10 @@
           -47
         ],
         [
-          "quotesingle.lifetime",
+          "quotesingle",
           600,
           0,
-          24
+          0
         ],
         [
           "underscore",
@@ -2987,7 +2987,7 @@
       ]
     },
     "code-shifts": {
-      "text": "n << 2   n >> 2   n >>> 2",
+      "text": "n << 2  n >> 2  n <<< 2  n >>> 2",
       "on_features": {
         "liga": true,
         "ss09": true
@@ -3023,12 +3023,6 @@
         ],
         [
           "two",
-          600,
-          0,
-          0
-        ],
-        [
-          "space",
           600,
           0,
           0
@@ -3088,6 +3082,54 @@
           0
         ],
         [
+          "n",
+          600,
+          0,
+          0
+        ],
+        [
+          "space",
+          600,
+          0,
+          0
+        ],
+        [
+          "less.generic",
+          600,
+          60,
+          -47
+        ],
+        [
+          "less.generic",
+          600,
+          0,
+          -47
+        ],
+        [
+          "less.generic",
+          600,
+          -60,
+          -47
+        ],
+        [
+          "space",
+          600,
+          0,
+          0
+        ],
+        [
+          "two",
+          600,
+          0,
+          0
+        ],
+        [
+          "space",
+          600,
+          0,
+          0
+        ],
+        [
           "space",
           600,
           0,
@@ -3106,10 +3148,22 @@
           0
         ],
         [
-          "greater_greater_greater.liga",
-          1800,
+          "greater.generic",
+          600,
+          60,
+          -47
+        ],
+        [
+          "greater.generic",
+          600,
           0,
-          -32
+          -47
+        ],
+        [
+          "greater.generic",
+          600,
+          -60,
+          -47
         ],
         [
           "space",
@@ -3174,12 +3228,6 @@
           0
         ],
         [
-          "space",
-          600,
-          0,
-          0
-        ],
-        [
           "n",
           600,
           0,
@@ -3228,6 +3276,54 @@
           0
         ],
         [
+          "n",
+          600,
+          0,
+          0
+        ],
+        [
+          "space",
+          600,
+          0,
+          0
+        ],
+        [
+          "less.generic",
+          600,
+          60,
+          -47
+        ],
+        [
+          "less.generic",
+          600,
+          0,
+          -47
+        ],
+        [
+          "less.generic",
+          600,
+          -60,
+          -47
+        ],
+        [
+          "space",
+          600,
+          0,
+          0
+        ],
+        [
+          "two",
+          600,
+          0,
+          0
+        ],
+        [
+          "space",
+          600,
+          0,
+          0
+        ],
+        [
           "space",
           600,
           0,
@@ -3246,22 +3342,22 @@
           0
         ],
         [
-          "greater",
+          "greater.generic",
           600,
-          0,
-          -32
+          60,
+          -47
         ],
         [
-          "greater",
+          "greater.generic",
           600,
           0,
-          -32
+          -47
         ],
         [
-          "greater",
+          "greater.generic",
           600,
-          0,
-          -32
+          -60,
+          -47
         ],
         [
           "space",
@@ -6362,35 +6458,30 @@
       ]
     },
     "code-lifetimes": {
-      "text": "&'a <'a> 'static",
+      "text": "&'a <'i, 'j> 'static",
       "on_features": {
-        "calt": true,
-        "liga": true,
-        "clig": true
+        "cv04": true
       },
       "off_features": {
-        "calt": false,
-        "liga": false,
-        "clig": false,
-        "kern": false
+        "cv04": false
       },
       "on_shaping": [
         [
           "ampersand",
           600,
-          40,
+          0,
           0
         ],
         [
-          "quotesingle.lifetime",
-          600,
-          0,
-          24
+          "quotesingle.lifetime.accent",
+          300,
+          116,
+          27
         ],
         [
           "a",
-          600,
-          0,
+          300,
+          -300,
           0
         ],
         [
@@ -6406,15 +6497,39 @@
           -47
         ],
         [
-          "quotesingle.lifetime",
-          600,
-          0,
-          24
+          "quotesingle.lifetime.accent",
+          300,
+          141,
+          16
         ],
         [
-          "a",
+          "dotlessi",
+          300,
+          -300,
+          0
+        ],
+        [
+          "comma",
           600,
           0,
+          0
+        ],
+        [
+          "space",
+          600,
+          0,
+          0
+        ],
+        [
+          "quotesingle.lifetime.accent",
+          300,
+          199,
+          16
+        ],
+        [
+          "uni0237",
+          300,
+          -300,
           0
         ],
         [
@@ -6430,15 +6545,15 @@
           0
         ],
         [
-          "quotesingle.lifetime",
-          600,
-          0,
-          24
+          "quotesingle.lifetime.accent",
+          300,
+          159,
+          27
         ],
         [
           "s",
-          600,
-          42,
+          300,
+          -258,
           0
         ],
         [
@@ -6498,10 +6613,10 @@
           0
         ],
         [
-          "less",
+          "less.generic",
           600,
           0,
-          -32
+          -47
         ],
         [
           "quotesingle",
@@ -6510,16 +6625,40 @@
           0
         ],
         [
-          "a",
+          "i",
           600,
           0,
           0
         ],
         [
-          "greater",
+          "comma",
           600,
           0,
-          -32
+          0
+        ],
+        [
+          "space",
+          600,
+          0,
+          0
+        ],
+        [
+          "quotesingle",
+          600,
+          0,
+          0
+        ],
+        [
+          "j",
+          600,
+          0,
+          0
+        ],
+        [
+          "greater.generic",
+          600,
+          0,
+          -47
         ],
         [
           "space",
@@ -6536,7 +6675,7 @@
         [
           "s",
           600,
-          0,
+          42,
           0
         ],
         [
@@ -6554,19 +6693,19 @@
         [
           "t",
           600,
-          0,
+          4,
           0
         ],
         [
           "i",
           600,
-          0,
+          8,
           0
         ],
         [
           "c",
           600,
-          0,
+          -44,
           0
         ]
       ]
@@ -6574,33 +6713,28 @@
     "code-lifetime-literals": {
       "text": "&'a 'a' '_'",
       "on_features": {
-        "calt": true,
-        "liga": true,
-        "clig": true
+        "cv04": true
       },
       "off_features": {
-        "calt": false,
-        "liga": false,
-        "clig": false,
-        "kern": false
+        "cv04": false
       },
       "on_shaping": [
         [
           "ampersand",
           600,
-          40,
+          0,
           0
         ],
         [
-          "quotesingle.lifetime",
-          600,
-          0,
-          24
+          "quotesingle.lifetime.accent",
+          300,
+          116,
+          27
         ],
         [
           "a",
-          600,
-          0,
+          300,
+          -300,
           0
         ],
         [
@@ -7846,14 +7980,14 @@
     }
   },
   "files": {
-    "Code-Characters.svg": "3f450b92f11948a3133552843f84749362e2ae5ef73fc26f9d46f2b6689b8bd5",
-    "code-Features.svg": "ebe00b091884245aaa4f09b7581a8a8271a7f26b05f0544f262efbff82301169",
+    "Code-Characters.svg": "84c4d5848ff485cc5b20973d15f3608f2076c9b4a5a126adf13f5a523b623d38",
+    "code-Features.svg": "6a888cd9e58145f45a5e225d8c5c0a150d0a0e8e137bfc3747e1e7e85dcffeca",
     "code-access-off.svg": "cbdb40f78517ef1514b257b0085b16895905946c4eb6224823029289662ce865",
     "code-access-on.svg": "10541cafe3d4c20a8f61a78b284441290b159001052374583c3103cb7377ec80",
     "code-arrows-off.svg": "1b32eb3258c89b9fcea04df24719c6958b0e0baaf113cb62818145381677a50f",
     "code-arrows-on.svg": "02f3ac18d98f46513b939abcf63ffd774f7f68bb2680111a9e49d0f2a251a06c",
     "code-assignment-off.svg": "bce08e466705555662288bf6b0dca4a42b2e1392b8295f07b1a3a97b258229ed",
-    "code-assignment-on.svg": "79a61a71a364c27b7ac42dc481873332e4116cdf36dbf6083db4a801ee6782c3",
+    "code-assignment-on.svg": "8e04658a163b9c9f886f6289bbe7e2d3fb64b94f4c6f48eeddb7b7bd5eceb0ff",
     "code-at-repeat-off.svg": "a31602f055c9ee56d36013edb9ef568a0a40ddae563989d04ba8a9271ceeb0b7",
     "code-at-repeat-on.svg": "026da9543847e9b905c0cd07a9c521c1359e20acbba56f6203993c78690ed985",
     "code-binary-off.svg": "72ef42522d68d7a5f0afaf1408648ea402c090f7fa90131b5b7414e7749d56bc",
@@ -7886,9 +8020,9 @@
     "code-interpolation-off.svg": "09eb7cad7db65aff6b9584cc829660ff8723c2946a6ef04800c794851e3d1303",
     "code-interpolation-on.svg": "0b1b028d31903e0a1b5a4d44dfc75a08cc1686f8e5f63d20f8c38fdf9b251c78",
     "code-lifetime-literals-off.svg": "bb7e201ad01554d66662125aea559782be6f05dc01d5bc986ae72c3859d927bc",
-    "code-lifetime-literals-on.svg": "47fa0316573a4f15f64ef02c549ac3a3d4e44f66d28f705ea4e406b5ec44c38a",
-    "code-lifetimes-off.svg": "9168c01c5f80086bd8f211206f957c09cda048afbb2dae59899f5a492a9a3890",
-    "code-lifetimes-on.svg": "524c155c3edd607c261d5c2ae620d7219e201c10750af643749fcf421fd70066",
+    "code-lifetime-literals-on.svg": "e73aaf02ad6b305006e6b95517996f26974da6e3f3a48e5033283d4070daa09f",
+    "code-lifetimes-off.svg": "09a649f3795381b803e8d14dbced8b5c4c0ce8e4f536f96a9091ad0ec35d4d0b",
+    "code-lifetimes-on.svg": "00f5f18edf176e86804f11c2378ca20286ca7ebe5a640fce1faed67cf15ad811",
     "code-logic-not-off.svg": "3e707cd3312392e3279961ffd8a778aa05c7ef251246777b1c94c3e478f7dde8",
     "code-logic-not-on.svg": "bb59a534f86bdf45b435b72aa741142b1bb26a2bb63877d9ab4056d468b64bdf",
     "code-logic-off.svg": "43d40b04a8fce58a1d6619dd17435c7bc73bd865b0396ac2657d339f6c1298e6",
@@ -7908,17 +8042,17 @@
     "code-ranges-off.svg": "4c24ffd09109351d4405cf1f0c0bf9b85b275399ee1e9786b6ba4b91ca1639f6",
     "code-ranges-on.svg": "8348107a68de1fad9df5f54d002019277cce7925f50e655308603a59dd0fc3c7",
     "code-rust-inference-off.svg": "7ff0a59a539e8947ce1cb5761a7d0c5e8e52306d440aab0434b9c3cfb5e1dad8",
-    "code-rust-inference-on.svg": "7b0d6f2d80209cad90a7f05164348dafe1733714195c7e6ca82462e5579b0444",
+    "code-rust-inference-on.svg": "a8b7a1477b2f1980e4876f1f464203d5b11eeb692c615a5cd7c0df795b1b1e70",
     "code-rust-turbofish-off.svg": "9eed4007350b39c69a6f2954d284c172137f5abf7d899df8ec42f399ac87ca6b",
     "code-rust-turbofish-on.svg": "ddbcdd5101373d63adc8766b4b3d6ef6892a6051867c1c9aa00a98f75a2ccd3a",
     "code-scope-off.svg": "9187d6bc58c9ecd5eb3ffc13e2f56931643b671ca1dc03ee50291097fbbf5b58",
     "code-scope-on.svg": "2f52c0ce53b8bcfc77ab22b512fcb0591b92c23f58488a05511861934435cb8a",
     "code-shift-assignment-off.svg": "95f863c6376b39626f3caad4f3a28db0d906684416c76a49609285d057d71fed",
     "code-shift-assignment-on.svg": "a70f0636a68eddaaabf37e651ff1444d8608777d649b9372571c104d5d74a03b",
-    "code-shifts-off.svg": "f4ee05571aed18dca0e3699c8eebf9fcd1380f9f6a8aadcfa7daea424546dc07",
-    "code-shifts-on.svg": "c23ef4c3d487b284ab8d617dc54f1e0fafffa105544648e0e4bb83cd248540bd",
-    "code-spaced-reductions-off.svg": "579ae656ef645ad99050f9439187ba833bf6815399808c4a55be89fd700de971",
-    "code-spaced-reductions-on.svg": "4a6f81f7a11941261fe8166f49a7ce1e12eb263ad2a72f06ee8ee8d5a193f8d0",
+    "code-shifts-off.svg": "ec1a91f914e335f040434e9c060c65f7e945a22bee6a9aaa250a715040c922eb",
+    "code-shifts-on.svg": "da5004c6b27d8a4a73a191e037241bbf77cfe5148b03c8ad85dbe433d29d3931",
+    "code-spaced-reductions-off.svg": "bcdabde7ff6ad8d016ead2475ab608a8aa950d05c3945701c45bc9af31c15ae5",
+    "code-spaced-reductions-on.svg": "b5e16b346948dd66f892e62b3af8c8354125aa033c35a5237347dbbb7207f9e8",
     "code-spread-off.svg": "b3ef115f8c247c88b90b4e5458deb49a906d0340847b23e03c8fb9a361c011e2",
     "code-spread-on.svg": "fd46d6b2e417fd78edfefef39fd7c71664d2e1b73ccd0ac1a261334ff32fd4c6",
     "code-texture-healing-off.svg": "0681143fb8773e2a9e0492e4c2152e3b909f63928e015452a38a10f92a6e5afa",

@@ -49,7 +49,9 @@ Merge these font settings into existing configuration, rather than replacing oth
 `liga` controls the Code ligature drawings, and `kern` controls optical spacing. Self-aligning ligatures follow `calt` by default. Enable `ss09` with `calt` on to keep the full source-character advances while retaining the ligature drawings. `cv03` enables Loose Equality.
 
 
-Delimiter **Hairlining** is optional in upright Code. To enable it, use `ss07=1` in WezTerm, `'ss07' on` under `editor.fontLigatures` in VS Code, Cursor or Antigravity IDE, or `"ss07": true` in Zed. Rust lifetime hooks use contextual alternates (`calt`).
+Delimiter **Hairlining** is optional in upright Code. To enable it, use `ss07=1` in WezTerm, `'ss07' on` under `editor.fontLigatures` in VS Code, Cursor or Antigravity IDE, or `"ss07": true` in Zed.
+
+**Rust lifetime accents (`cv04`)** are off by default. Enable them with `cv04=1` in WezTerm, `'cv04' on` under `editor.fontLigatures` in VS Code, Cursor or Antigravity IDE, or `"cv04": true` in Zed. The apostrophe and first letter share a cell where the editor uses the font’s shaped advances.
 
 **Logic (`cv02`)** is optional in upright and italic. It joins `<>` and `[]`. Mixed `<[` / `]>` and `[<` / `>]` use separate, tightly fitted glyphs and forced tall angles.
 

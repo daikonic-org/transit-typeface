@@ -449,6 +449,13 @@ def check_code_static(path):
     ):
         rows = shape(engine, text, flags)
         assert sum(row[2] for row in rows) == cells * cell, (path, text, flags, rows)
+    if "cv04" in {record.FeatureTag for record in TTFont(path)["GSUB"].table.FeatureList.FeatureRecord}:
+        for text, flags, cells in (
+            ("&'static", {}, 8), ("&'static", {"cv04": True}, 7),
+            ("<'i, 'j>", {"cv04": True}, 6), ("'a'", {"cv04": True}, 3),
+            ("n <<< 2", {}, 6), ("n<<<2", {}, 5), ("n <<< 2", {COMPACTION: True}, 7),
+        ):
+            assert sum(row[2] for row in shape(engine, text, flags)) == cells * cell, (path, text, flags)
 
 
 def check_code(source, candidate, *, require_extended=False):
@@ -577,7 +584,9 @@ def check_selected_code(source, candidate, settings):
                 with TTFont(candidate) as font:
                     operator_fixes = SHIFT_SPACE in font.getGlyphOrder()
                 if operator_fixes:
-                    released = (ROOT / release_families()["code"]["font"]).with_name(candidate.name)
+                    release_source = settings.get("operator_review_source")
+                    released = (ROOT / release_source / candidate.name if release_source else
+                                (ROOT / release_families()["code"]["font"]).with_name(candidate.name))
                     verify(reference, released)
                     verify_operator_review(released, candidate)
                     verify_lifetime_accent(candidate)
@@ -619,7 +628,10 @@ def main():
             if family == "code":
                 check_selected_code(path, candidate, settings)
             else:
-                check_sans(path, candidate, extend_light=settings.get("extend_light_weight", False))
+                if settings.get("reuse"):
+                    assert candidate.read_bytes() == path.read_bytes(), candidate
+                else:
+                    check_sans(path, candidate, extend_light=settings.get("extend_light_weight", False))
             print(f"{path.name} feature routing passed", flush=True)
 
 

@@ -1,46 +1,6 @@
 {
-  "font": "releases/1.5.0/code/VF/DaikonicTransitCode-VF.ttf",
-  "cases": {
-    "'a": 1,
-    "&'a": 1,
-    "&'static str": 1,
-    "Vec<'a>": 1,
-    "for<'a>": 1,
-    "<'a, 'b>": 2,
-    "&'_": 1,
-    "'outer: loop { break 'outer; }": 2,
-    "T: 'static": 1,
-    "'\u00e9": 1,
-    "&'a mut T": 1,
-    "<'a, 'b, 'static, '_>": 4,
-    "'a'": 0,
-    "'_'": 0,
-    "'\u00e9'": 0,
-    "'x' + &'a": 1,
-    "<'a'>": 0,
-    "&'a'": 0,
-    "'\\n'": 0,
-    "'\\''": 0,
-    "'\\u{1F600}'": 0,
-    "don't": 0,
-    "foo'a": 0,
-    "'123": 0,
-    "'word'": 0,
-    "'abcdefghijklmnopqrstuvwxyzabcdef'": 0,
-    "&'x": 1,
-    "&'T": 1,
-    "<'\u00e1>": 1
-  },
-  "weights": [
-    350.0,
-    400.0,
-    500.0
-  ],
-  "widths": [
-    94,
-    100,
-    108
-  ],
-  "features": "contextual lifetimes with Hairlining on and off",
-  "advance": "one cell per lifetime marker"
+  "font": "releases/1.5.1/code/VF/DaikonicTransitCode-VF.ttf",
+  "feature": "cv04, opt-in",
+  "advance": "one cell for the apostrophe and initial",
+  "checks": "kerning, dotless i and j, vertical clearance, quoted literals and variation axes"
 }

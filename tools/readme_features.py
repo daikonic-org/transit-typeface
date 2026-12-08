@@ -21,7 +21,8 @@ from code_glyph_names import sequence_name
 from code_binary_ligatures import binary_ligature_names
 from code_compact_build import CONTEXT_PAIRS, DIRECT, LOOSE_NAMES
 from code_gpos_lateral import split_advance
-from code_hairline_study import MARKER
+from code_lifetime_accent import ACCENT, FEATURE as LIFETIME_FEATURE
+from code_operator_review import SHIFT_SPACE
 from code_math import ARROWS, BIDIRECTIONAL_ARROWS, COMPARISONS
 from code_compact_operators import CELL, LOOSE_GLYPHS, SAVED_CELL_GLYPHS
 from feature_routing import COMPACT_SUFFIX, COMPACTION, LOGIC, LOOSE_EQUALITY, SPACED_SUFFIX
@@ -140,7 +141,7 @@ FEATURES = {
         ("comparisons", "Comparisons", "== === != !== <= >=", ON, OFF),
         ("binary", "Binary operators / liga", "?? ??= ?= &&  x || y",
          {"liga": True, COMPACTION: True}, {"liga": False, COMPACTION: True}),
-        ("shifts", "Bit shifts / liga", "n << 2   n >> 2   n >>> 2",
+        ("shifts", "Bit shifts / liga", "n << 2  n >> 2  n <<< 2  n >>> 2",
          {"liga": True, COMPACTION: True}, {"liga": False, COMPACTION: True}),
         ("shift-assignment", "Compound assignments / ss09", "x &&= y  n <<= 2  n >>= 2",
          {COMPACTION: False}, {COMPACTION: True}),
@@ -163,8 +164,10 @@ FEATURES = {
         ("spread", "Rest and spread", "[...items]  f(x,...rest)  f(x, ...rest)", ON, OFF),
         ("assignment", "Assignment / turnstiles", ":= |= |-", ON, OFF),
         ("hashes", "Hash groups", "## ### #### ##### ######", ON, OFF),
-        ("lifetimes", "Rust lifetime marker", "&'a <'a> 'static", ON, OFF),
-        ("lifetime-literals", "Lifetimes / character literals", "&'a 'a' '_'", ON, OFF),
+        ("lifetimes", "Rust lifetime accents / cv04", "&'a <'i, 'j> 'static",
+         {LIFETIME_FEATURE: True}, {LIFETIME_FEATURE: False}),
+        ("lifetime-literals", "Lifetimes / character literals", "&'a 'a' '_'",
+         {LIFETIME_FEATURE: True}, {LIFETIME_FEATURE: False}),
         ("logic", "Logic / cv02", "<> []", {**ON, LOGIC: True}, {**ON, LOGIC: False}),
         (
             "logic-order",
@@ -520,6 +523,7 @@ def code_comparison(font):
             language_features = {
                 **features,
                 LOGIC: enabled and language == "Logic",
+                LIFETIME_FEATURE: enabled and language == "Rust",
                 LOOSE_EQUALITY: enabled and language == "TypeScript",
             }
             names = set()
@@ -565,7 +569,7 @@ def code_comparison(font):
         assert "logicalnot" not in glyphs[True, language]
     assert not any(name.endswith(".loose") for name in glyphs[True, "Rust"])
     assert all(".texture." not in name for name in glyphs[False, "Rust"])
-    assert MARKER in glyphs[True, "Rust"] and MARKER not in glyphs[False, "Rust"]
+    assert ACCENT in glyphs[True, "Rust"] and ACCENT not in glyphs[False, "Rust"]
     body.append(panel.body())
     return svg(
         "".join(body),
@@ -583,7 +587,7 @@ def routed_code_savings(names, compact_glyphs, loose_savings):
     saved = 0
     for name in names:
         base, spaced, index = name.partition(SPACED_SUFFIX)
-        if name == FITTED_SLASH or name.startswith(MIXED_WHOLE_PREFIX):
+        if name in {FITTED_SLASH, ACCENT, SHIFT_SPACE} or name.startswith(MIXED_WHOLE_PREFIX):
             saved += CELL
         elif spaced:
             count, part = map(int, index.split("."))

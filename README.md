@@ -2,7 +2,7 @@
 
 Three Johnston-inspired typefaces for text, interfaces, and code.
 
-[**Download 1.5.0**](https://github.com/daikonic-org/transit-typeface/releases/tag/Transit-1.5.0) · [Interactive proof](https://daikonic-org.github.io/transit-typeface/) · [Editor setup](docs/editor-setup.md)
+[**Download 1.5.1**](https://github.com/daikonic-org/transit-typeface/releases/tag/Transit-1.5.1) · [Interactive proof](https://daikonic-org.github.io/transit-typeface/) · [Editor setup](docs/editor-setup.md)
 
 ![Daikonic Transit Sans, System, and Code](specimens/Transit-Family.png)
 

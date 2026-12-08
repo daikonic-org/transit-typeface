@@ -19,7 +19,9 @@ from code_weight_width_trial import sanitize
 from feature_routing import (
     COMPACTION, LANGUAGES, features, glyph_state, position_value, subtables,
 )
-from font_feature_tools import add_features, append_glyph, inherit_pair_positioning, master_locations
+from font_feature_tools import (
+    add_features, append_glyph, inherit_pair_positioning, master_locations, sync_variable_advances,
+)
 
 
 SHIFT_SPACE = "temp.leftShiftSpace"
@@ -52,6 +54,7 @@ def shift_offsets(glyphs, *, compact):
 
 def position_triple_shift(font):
     append_glyph(font, SHIFT_SPACE, Glyph(), [], font["hmtx"]["space"][0], metric_source="space")
+    sync_variable_advances(font, [SHIFT_SPACE])
     inherit_space(font)
     gsub = font["GSUB"].table
     old_count = len(gsub.LookupList.Lookup)
@@ -89,6 +92,13 @@ def position_triple_shift(font):
             }} FitTripleLeftShift;
         }} liga;
     """, variable=True)
+
+
+def apply_code_review(font):
+    from code_lifetime_accent import apply_lifetime_accent
+
+    apply_operator_review(font)
+    apply_lifetime_accent(font)
 
 
 def apply_operator_review(font):

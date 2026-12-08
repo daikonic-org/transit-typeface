@@ -1,4 +1,4 @@
-"""Show lifetime on/off context and left-hook construction across Code named weights."""
+"""Show one-cell Rust lifetime accents across Code named weights."""
 
 from copy import deepcopy
 from fontTools.ttLib import TTFont
@@ -6,6 +6,7 @@ from fontTools.varLib.instancer import instantiateVariableFont
 from fontTools.pens.svgPathPen import SVGPathPen
 from specimens import ROOT, DATA, Panel, specimen_families
 from code_balance_study import bind
+from code_lifetime_accent import ACCENT, FEATURE
 from export_otf import STYLES
 
 
@@ -17,7 +18,7 @@ def main():
     for row, w in enumerate(weights):
         f = instantiateVariableFont(deepcopy(vf), {"wght": w}, inplace=True)
         for col, (title, enabled) in enumerate(
-            [("Contextual hooks", True), ("Contextual alternates off", False)]
+            [("Rust lifetime accents on", True), ("Rust lifetime accents off", False)]
         ):
             p = Panel(f"rust-{w}-{col}", DATA["families"]["code"])
             bind(p, f)
@@ -25,13 +26,13 @@ def main():
             y = 40 + row * 250
             p.text(STYLES[w] + " / " + title, x, y, 20, 400, "#194454")
             p.text(
-                "&'a  <'i, 'T>  'static",
+                "&'a  <'i, 'j, 'T>  'static",
                 x,
                 y + 70,
                 36,
                 400,
                 "#101712",
-                features={"calt": enabled},
+                features={FEATURE: enabled},
                 max_width=610,
             )
             p.text(
@@ -41,7 +42,7 @@ def main():
                 25,
                 400,
                 "#101712",
-                features={"calt": enabled},
+                features={FEATURE: enabled},
                 max_width=610,
             )
             p.text(
@@ -51,7 +52,7 @@ def main():
                 24,
                 400,
                 "#101712",
-                features={"calt": enabled},
+                features={FEATURE: enabled},
                 max_width=610,
             )
             parts.append(p.body())
@@ -61,7 +62,7 @@ def main():
         [
             ("i", "Shared diamond / i"),
             ("quotesingle", "Literal apostrophe"),
-            ("quotesingle.lifetime", "Lifetime left hook"),
+            (ACCENT, "Lifetime macron"),
         ]
     ):
         x = 100 + col * 400

@@ -48,6 +48,16 @@ def stage(key, settings, scratch, code_build=None):
     elif settings.get("reuse"):
         assert settings["previous"] == settings["version"]
         shutil.copytree(source.parent.parent, folder, dirs_exist_ok=True)
+    elif operator_source := settings.get("operator_review_source"):
+        from code_operator_review import apply_code_review
+
+        destination.mkdir(parents=True, exist_ok=True)
+        for suffix in ("", "-Italic"):
+            filename = f"{stem}{suffix}-VF.ttf"
+            with TTFont(ROOT / operator_source / filename, recalcTimestamp=False) as font:
+                apply_code_review(font)
+                stamp_release(font, key, settings["version"])
+                font.save(destination / filename)
     elif source_dir := (source.parent if any(settings.get(mode) for mode in
                                               ("math_shape", "x_height_alignment", "x_height_axis",
                                                "extend_light_weight")) else

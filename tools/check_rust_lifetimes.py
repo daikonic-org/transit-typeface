@@ -188,6 +188,14 @@ def check_width_lifetimes(path, font):
 
 def check(path):
     f = TTFont(path)
+    if any(record.FeatureTag == "cv04" for record in f["GSUB"].table.FeatureList.FeatureRecord):
+        from code_lifetime_accent import verify_lifetime_accent
+
+        verify_lifetime_accent(path)
+        print("One-cell Rust lifetime accents and protected quotes verified")
+        return {"font": str(path.relative_to(ROOT)), "feature": "cv04, opt-in",
+                "advance": "one cell for the apostrophe and initial",
+                "checks": "kerning, dotless i and j, vertical clearance, quoted literals and variation axes"}
     if any(axis.axisTag == "wdth" for axis in f["fvar"].axes):
         return check_width_lifetimes(path, f)
     if "quotesingle.lifetime.compact" not in f.getGlyphOrder():
