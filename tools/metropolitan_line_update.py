@@ -1,4 +1,4 @@
-"""Build Transit review fonts with selected unreleased Metropolitan Line fixes."""
+"""Build and verify Transit review fonts from the combined Metropolitan Line 1.004 donor."""
 
 from argparse import ArgumentParser
 from collections import defaultdict
@@ -7,6 +7,7 @@ from itertools import product
 import json
 from pathlib import Path
 from shutil import copyfile
+from tempfile import TemporaryDirectory
 import unicodedata
 
 from fontTools.misc.roundTools import otRound
@@ -17,8 +18,12 @@ import uharfbuzz as hb
 from check_code_rebuild import shape
 from code_weight_width_trial import sanitize
 from font_feature_tools import (
-    add_features, append_glyph, feature_subtables, inherit_pair_positioning, sync_variable_advances,
+    add_features, append_glyph, feature_subtables, inherit_pair_positioning, master_locations,
+    sync_variable_advances,
 )
+from kern_clearance import repair_kerning
+from metropolitan_line_donor import RECIPE, build_donor
+from metropolitan_line_rebase import STYLES, face_name, kern_updates, project_rebuild, rebuild_families
 from sans_baseline_trial import build_variations, clear_hints, components
 from specimens import DATA, ROOT
 from system_accents import bounds
@@ -26,7 +31,6 @@ from system_italic import designspace
 from system_metrics import set_advances
 
 
-RECIPE = ROOT / "recipes/metropolitan-line-update.json"
 LANGUAGES = "languagesystem DFLT dflt; languagesystem latn dflt;"
 UPSTREAM_NOTICE = "Copyright 2026 The Metropolitan Line Project Authors (https://github.com/googlefonts/metropolitan-line)"
 
@@ -134,34 +138,33 @@ def match_miniature_fives(font):
     sync_variable_advances(font, [upper])
 
 
-def space_dashes(font, spacing):
-    for name, change in spacing.items():
-        glyph = font["glyf"][name]
-        advance, bearing = font["hmtx"][name]
-        glyph.coordinates.translate((change["shift"], 0))
-        glyph.recalcBounds(font["glyf"])
-        clear_hints(glyph)
-        font["hmtx"][name] = advance + change["advance"], bearing + change["shift"]
-
-
-def space_tcaron(font, masters, model, kern):
-    cmap = font.getBestCmap()
-    name = cmap[ord("ť")]
-    advances = [otRound(max(glyphs[name].width, bounds(glyphs, name)[2])) for glyphs in masters]
-    set_advances(font, {name: advances}, model)
-    pairs = " ".join(f"pos {name} {cmap[ord(char)]} {delta};" for char, delta in kern.items())
-    add_features(font, f"{LANGUAGES} feature kern {{ {pairs} }} kern;")
-
-
-def apply_update(font, family, recipe):
+def apply_update(font, family, recipe, before, after, donor_kerning, reference):
+    report = project_rebuild(font, before, after, family)
     match_miniature_fives(font)
     if family == "code":
-        return
+        return report
     locations, model, default = designspace(font)
     masters = [font.getGlyphSet(location=location) for location in locations]
-    space_tcaron(font, masters, model, recipe["tcaron_kerning"])
-    space_dashes(font, recipe["dash_spacing"])
+    tcaron = font.getBestCmap()[ord("ť")]
+    # The widest master can put the mark past the expanded Regular advance.
+    widths = [max(otRound(glyphs[tcaron].width), otRound(bounds(glyphs, tcaron)[2] + .5)) for glyphs in masters]
+    set_advances(font, {tcaron: widths}, model)
+    pairs = [(left, right, delta) for left, right, delta in donor_kerning
+             if left in font["glyf"] and right in font["glyf"]]
+    if pairs:
+        feature = " ".join(f"pos {left} {right} {delta};" for left, right, delta in pairs)
+        add_features(font, f"{LANGUAGES} feature kern {{ {feature} }} kern;")
+    font["hhea"].ascent = font["OS/2"].usWinAscent = max(font["hhea"].ascent, after["hhea"].ascent, 1000)
+    font["hhea"].descent = min(font["hhea"].descent, after["hhea"].descent, -300)
+    font["OS/2"].usWinDescent = -font["hhea"].descent
+    font["OS/2"].sTypoAscender, font["OS/2"].sTypoDescender = 1000, -300
+    changed = set(report["updated_outlines_or_metrics"]) | {tcaron}
+    changed.update(left for left, _, _ in pairs)
+    report["kern"] = repair_kerning(font, locations=master_locations(font)[1], involving=changed, reference=reference)
+    # The alternate inherits the repaired kerning of its plain body.
     add_alternates(font, recipe["accented_alternates"], masters, model, default)
+    report["donor_pair_updates"] = len(pairs)
+    return report
 
 
 def verify(source, path, family, recipe):
@@ -174,6 +177,9 @@ def verify(source, path, family, recipe):
         assert cmap == original.getBestCmap()
         codepoints = {name: chr(cp) for cp, name in cmap.items()}
         assert candidate.getGlyphOrder()[:len(original.getGlyphOrder())] == original.getGlyphOrder()
+        if family == "code":
+            for tag in ("GSUB", "GPOS"):
+                assert candidate.getTableData(tag) == original.getTableData(tag), (path, tag)
         span = ("Junction • Press Ctrl+F", "3/8 ⅜ 14‰", "fn trim<'a>(x: &'a str) -> Vec<&'a str>")
         for values in product(*axis_values):
             location = dict(zip(tags, values, strict=True))
@@ -181,7 +187,11 @@ def verify(source, path, family, recipe):
             after.set_variations(location)
             old, new = (font.getGlyphSet(location=location) for font in (original, candidate))
             for sample in span:
-                assert shape(before, sample, {}) == shape(after, sample, {}), (path, location, sample)
+                rows = [shape(engine, sample, {}) for engine in (before, after)]
+                if family == "code":
+                    assert rows[0] == rows[1], (path, location, sample)
+                else:
+                    assert [row[:2] for row in rows[0]] == [row[:2] for row in rows[1]], (path, location, sample)
             for sample in ("5/8", "⅝", "123/345"):
                 assert shape(before, sample, {"frac": True}) == shape(after, sample, {"frac": True}), (
                     path, location, sample,
@@ -192,7 +202,8 @@ def verify(source, path, family, recipe):
                 assert old[upper].width == new[upper].width
                 continue
             for name, change in recipe["dash_spacing"].items():
-                assert abs(new[name].width - old[name].width - change["advance"]) < 1.5
+                width = location.get("wdth", 100) / 100
+                assert abs(new[name].width - old[name].width - change["advance"] * width) < 2.5
             name = cmap[ord("ť")]
             assert new[name].width >= bounds(new, name)[2] - 1.5, (path, location, name)
             for rule in recipe["accented_alternates"]:
@@ -215,13 +226,39 @@ def name_review(font, license_text):
     for record in font["name"].names:
         if record.nameID in (1, 3, 4, 6, 16, 20, 21, 25) or record.nameID >= 256:
             value = record.toUnicode()
-            value = value.replace(family, family + " Upstream Review")
+            value = value.replace(family, family + " 1.004 Review")
             stem = family.replace(" ", "")
-            value = value.replace(stem, stem + "UpstreamReview")
+            value = value.replace(stem, stem + "Upstream1004Review")
             record.string = value.encode(record.getEncoding())
         elif record.nameID in (0, 13):
             value = license_text.split("\n\n", 1)[0] if record.nameID == 0 else license_text.strip()
             record.string = value.encode(record.getEncoding())
+
+
+def build_review(output, scratch, donor):
+    recipe = json.loads(RECIPE.read_text())
+    license_text = review_license()
+    kerning = kern_updates(donor)
+    report = {}
+    for family in DATA["families"]:
+        directory = ROOT / recipe["transit_reference"] / family / "VF"
+        stem = DATA["families"][family]["stem"]
+        for style in STYLES:
+            name = face_name(family, style)
+            source = directory / name
+            path = output / name.replace(stem, stem + "Upstream1004Review", 1)
+            with (TTFont(source, recalcTimestamp=False) as font, TTFont(source) as reference,
+                  TTFont(scratch / "control" / family / name) as before,
+                  TTFont(scratch / "rebased" / family / name) as after):
+                report[path.name] = apply_update(font, family, recipe, before, after, kerning, reference)
+                name_review(font, license_text)
+                font.save(path)
+            verify(source, path, family, recipe)
+            print(path.name, "verified", flush=True)
+    (output / "review.json").write_text(json.dumps(report, indent=2) + "\n")
+    (output / "OFL.txt").write_text(license_text)
+    copyfile(ROOT / "NOTICE.txt", output / "NOTICE.txt")
+    copyfile(RECIPE, output / RECIPE.name)
 
 
 def main():
@@ -229,21 +266,13 @@ def main():
     parser.add_argument("output", type=Path)
     args = parser.parse_args()
     args.output.mkdir(parents=True, exist_ok=True)
-    recipe = json.loads(RECIPE.read_text())
-    license_text = review_license()
-    for family, config in DATA["families"].items():
-        directory = ROOT / recipe["transit_reference"] / family / "VF"
-        for suffix in ("-VF.ttf", "-Italic-VF.ttf"):
-            source = directory / (config["stem"] + suffix)
-            path = args.output / (config["stem"] + "UpstreamReview" + suffix)
-            with TTFont(source, recalcTimestamp=False) as font:
-                apply_update(font, family, recipe)
-                name_review(font, license_text)
-                font.save(path)
-            verify(source, path, family, recipe)
-            print(path.name, "verified", flush=True)
-    (args.output / "OFL.txt").write_text(license_text)
-    copyfile(RECIPE, args.output / RECIPE.name)
+    donor = build_donor(args.output / "donor")
+    with TemporaryDirectory(prefix="metropolitan-line-build-") as folder:
+        scratch = Path(folder)
+        rebuild_families(scratch / "control")
+        report = rebuild_families(scratch / "rebased", donor=donor)
+        build_review(args.output, scratch, donor)
+    (args.output / "sans-donor.json").write_text(json.dumps(report, indent=2) + "\n")
 
 
 if __name__ == "__main__":

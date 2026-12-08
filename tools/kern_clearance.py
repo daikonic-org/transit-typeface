@@ -167,12 +167,15 @@ def clearance(left, right, origin, first, second, padding):
     return move
 
 
-def scan(font, features, locations, padding, *, involving=None):
+def scan(font, features, locations, padding, *, involving=None, candidates=None):
     """Measure all positive-advance, ink-bearing pairs at each axis location."""
     layout = font["GPOS"].table
     gdef = font["GDEF"].table
     marks = {name for name, group in gdef.GlyphClassDef.classDefs.items() if group == 3}
-    names = [name for name in font.getGlyphOrder() if name not in marks and name != ".notdef"]
+    candidate_names = ({*candidates, *(name for row in candidates.values() for name in row)}
+                       if candidates is not None else None)
+    names = [name for name in font.getGlyphOrder() if name not in marks and name != ".notdef"
+             and (candidate_names is None or name in candidate_names)]
     routes = [tuple(sorted(set(feature.LookupListIndex))) for feature in features]
     lookup_ids = sorted({index for route in routes for index in route})
     store = getattr(gdef, "VarStore", None)
@@ -198,7 +201,7 @@ def scan(font, features, locations, padding, *, involving=None):
         scoped_edges = [bounds[name][0] for name in scoped_order]
         normalized = font.normalizeLocation(location) if location else {}
         variations = VarStoreInstancer(store, font["fvar"].axes, normalized) if store else None
-        lookups = {number: lookup_rows(layout.LookupList.Lookup[number], variations)
+        lookups = {number: lookup_rows(layout.LookupList.Lookup[number], variations, candidates)
                    for number in lookup_ids}
 
         @lru_cache(None)
@@ -214,7 +217,11 @@ def scan(font, features, locations, padding, *, involving=None):
 
         for route, result in fixes.items():
             for left, (_, bottom, right_edge, top) in bounds.items():
-                if involving is not None and left not in involving:
+                if candidates is not None:
+                    order = [right for right in candidates.get(left, ()) if right in bounds]
+                    order.sort(key=lambda right: bounds[right][0])
+                    edges = [bounds[right][0] for right in order]
+                elif involving is not None and left not in involving:
                     order, edges = scoped_order, scoped_edges
                 else:
                     order, edges = right_order, left_edges
@@ -308,7 +315,7 @@ def max_pair_adjustments(fixes):
     return {" ".join(pair): amount for pair, amount in sorted(maxima.items())}
 
 
-def repair_kerning(font, *, locations=None, padding=None, involving=None):
+def repair_kerning(font, *, locations=None, padding=None, involving=None, reference=None):
     """Add only the clearance needed by colliding pairs, without moving any outlines."""
     if locations is None:
         locations = axis_locations(font)
@@ -316,6 +323,25 @@ def repair_kerning(font, *, locations=None, padding=None, involving=None):
     if padding is None:
         padding = max(1, otRound(font["head"].unitsPerEm * .004))
     fixes, checked = scan(font, features, locations, padding, involving=involving)
+    if reference is not None:
+        targets = defaultdict(set)
+        for pairs in fixes.values():
+            for left, right in pairs:
+                targets[left].add(right)
+        previous, _ = scan(reference, kern_features(reference), locations, padding, candidates=targets)
+        existing = {}
+        for pairs in previous.values():
+            for pair, values in pairs.items():
+                existing[pair] = [max(a, b) for a, b in zip(
+                    existing.get(pair, [0] * len(locations)), values, strict=True,
+                )]
+        for pairs in fixes.values():
+            for pair in pairs.keys() & existing.keys():
+                extra = [max(0, a - b) for a, b in zip(pairs[pair], existing[pair], strict=True)]
+                if any(extra):
+                    pairs[pair] = extra
+                else:
+                    del pairs[pair]
     if any(fixes.values()):
         cover_interpolation(fixes, locations)
         install(font, features, fixes, locations)

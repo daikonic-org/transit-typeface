@@ -1,13 +1,15 @@
-# Metropolitan Line upstream review
+# Metropolitan Line 1.004 donor update
 
 Transit 1.5.2 uses the Metropolitan Line 1.003 sources. Cyreal’s 1.004 work is in the Glyphs source, and its checked-in TTF contains the older outlines. Google Fonts’ branch has a newer build with an older internal version string. The review uses commit IDs to identify both sources. [Cyreal source](https://github.com/cyrealtype/metropolitan-line/tree/de00e9bbdcb1b6f86eebca6e43aecd9277b6f8f3) · [Google Fonts source](https://github.com/googlefonts/metropolitan-line/tree/56a7f60903363c035b480d2bbc16ecd2bf4e1cf3)
 
 | Change | Review fonts |
 | --- | --- |
 | Accented stylistic forms | Sans and System each gain all 40 upstream forms, including accented `a`, `g`, `G`, `H`, `K`, and `W` forms. They use Transit’s own base alternates and marks. The existing stylistic sets select them, and the accented forms follow `salt` or `cv01` wherever the corresponding base letter already does. |
+| Inherited outlines | The 1.004 donor supplies the revised `Æ`, `f`, `Ł/ł`, `œ`, low double quote, and the compatible figure and symbol cleanup. Sans rebuilds its weights and italic from the donor. System and Code derive their family-specific forms from Sans. |
 | En and em dashes | Sans and System gain 35 units of space on each side. The original dash strokes keep their length and thickness. |
-| `ť` spacing | Sans and System give `ť` enough space for the full glyph in isolation. The upstream lowercase pairs draw the next letter closer where the shapes have room. |
+| `ť` spacing | Sans and System use Cyreal’s wider advance and measure the Google pair positions in that coordinate system. When both branches define a pair, the donor uses the greater clearance. The variable-font check adds any further clearance the adapted drawing needs. |
 | Miniature five | Superscript `⁵` uses the same drawing and width as subscript `₅` in all three families. Code keeps its grid. |
+| Vertical metrics | Sans and System inherit the +1000/−300 typographic metrics. Their Windows and `hhea` bounds cover the expanded metrics and any larger existing bounds. Code uses its established terminal metrics. |
 
 ## Other upstream changes
 
@@ -22,6 +24,6 @@ The two branches share several fixes but differ in their handling of Czech and S
 | Outline cleanup | The targeted fixes above account for the visible edits in the current source. | The cleanup commit touches 79 existing glyphs. After ignoring contour order and start points, 76 still have node-sequence changes. Examples include miniature numerals, `@`, `#`, `^`, braces, comparison signs, currency symbols, and several arrows. Percent, `g.ss02`, and `Q_U` change only in contour order or starting point in that commit. |
 | Additional material | Adds the Metropolitan Line Delta project plan and proposed optical contrast axes. The source still contains one Regular master. | Adds the 40 unencoded stylistic variants used in the Transit review. The encoded character map is the same as 1.003. |
 
-The remaining drawing comparisons for Transit include `Æ`, `f`, `Ł/ł`, `œ`, the low double quote, and the cleanup of symbols and miniature figures. The divergent `ť` kerning and the Code `ď` overhang each need a family-specific spacing check. [Cyreal changes since 1.003](https://github.com/cyrealtype/metropolitan-line/compare/v1.003...main) · [Google Fonts fixes](https://github.com/googlefonts/metropolitan-line/pull/4) · [Google Fonts outline cleanup](https://github.com/googlefonts/metropolitan-line/commit/6bba7a0)
+Transit’s own punctuation, arrows, delimiters, and other original drawings remain the authority wherever a family has replaced the upstream form. The build records inherited changes and Code-specific drawings in `review.json`. [Cyreal changes since 1.003](https://github.com/cyrealtype/metropolitan-line/compare/v1.003...main) · [Google Fonts fixes](https://github.com/googlefonts/metropolitan-line/pull/4) · [Google Fonts outline cleanup](https://github.com/googlefonts/metropolitan-line/commit/6bba7a0)
 
-Build the review fonts with `python tools/metropolitan_line_update.py OUTPUT`. The recipe records both upstream commits and the inputs used to measure the changes. The build starts from the tagged Transit 1.5.2 variable faces and checks the resulting fonts with OpenType Sanitizer and HarfBuzz. The upright and italic review faces use separate family names for side-by-side installation. [Review recipe](../recipes/metropolitan-line-update.json)
+Build the review fonts with `python tools/metropolitan_line_update.py OUTPUT`. The pinned source snapshots and compiler produce an editable combined Glyphs donor under `OUTPUT/donor`. Transit rebuilds each family with both donors and identifies the changed drawings and advances. The review fonts carry those rebuilt glyphs in the 1.5.2 layout and feature tables. OpenType Sanitizer and HarfBuzz check the resulting upright and italic variable fonts. The review family names allow side-by-side installation. [Review recipe](../recipes/metropolitan-line-update.json)

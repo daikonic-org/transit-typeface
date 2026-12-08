@@ -1,6 +1,7 @@
 """Compile an editable Metropolitan Line donor from the two pinned upstreams."""
 
 from argparse import ArgumentParser
+from copy import deepcopy
 from hashlib import file_digest
 import json
 from pathlib import Path
@@ -8,7 +9,11 @@ from subprocess import run
 import sys
 
 from fontTools.ttLib import TTFont
+from fontTools.ttLib.tables.TupleVariation import TupleVariation
 from openstep_plist import dumps, loads
+
+from font_feature_tools import expanded_variations
+from sans_baseline_trial import clear_hints, install
 
 ROOT = Path(__file__).resolve().parents[1]
 UPSTREAM = ROOT / "upstream"
@@ -100,6 +105,71 @@ def merge_sources(base, cyreal, google):
 def compile_source(source, font):
     run([sys.executable, "-m", "fontmake", "-g", str(source), "-o", "ttf",
          "--production-names", "--output-path", str(font)], check=True)
+    with TTFont(font, recalcTimestamp=False) as compiled:
+        # Keep the pinned source date instead of the compiler's wall clock.
+        compiled["head"].modified = compiled["head"].created
+        compiled.save(font)
+
+
+def outline_signature(glyph):
+    if glyph.isComposite():
+        return tuple(part.getComponentInfo() for part in glyph.components)
+    if glyph.numberOfContours:
+        return tuple(glyph.coordinates), tuple(glyph.endPtsOfContours), tuple(f & 1 for f in glyph.flags)
+    return ()
+
+
+def donor_changes(before, after):
+    return [name for name in before.getGlyphOrder()
+            if outline_signature(before["glyf"][name]) != outline_signature(after["glyf"][name])
+            or before["hmtx"][name] != after["hmtx"][name]]
+
+
+def replace_donor_outline(font, name, new, advance_change):
+    previous = font["glyf"][name]
+    existing = expanded_variations(font, name)
+    if new.isComposite():
+        for part in new.components:
+            # Transit owns the parent advance and its variation.
+            part.flags &= ~0x0200
+        count = len(new.components)
+    else:
+        count = len(new.coordinates)
+    keep_component_deltas = (
+        new.isComposite() and previous.isComposite()
+        and [part.glyphName for part in new.components] == [part.glyphName for part in previous.components]
+    )
+    variations = [
+        TupleVariation(dict(support), coordinates if keep_component_deltas
+                       else [(0, 0)] * count + coordinates[-4:])
+        for support, coordinates in existing.items()
+    ]
+    clear_hints(new)
+    advance, lsb = font["hmtx"][name]
+    font["hmtx"][name] = advance + advance_change, lsb
+    install(font, name, new, variations)
+
+
+def rebase_sans(font, donor, inherited):
+    """Refresh the Regular outlines before Sans constructs its weights and italics."""
+    with TTFont(donor[0]) as before, TTFont(donor[1]) as after:
+        inherited = set(inherited)
+        updated, local = [], []
+        for name in donor_changes(before, after):
+            if name not in inherited:
+                local.append(name)
+                continue
+            replacement = deepcopy(after["glyf"][name])
+            advance = after["hmtx"][name][0] - before["hmtx"][name][0]
+            replace_donor_outline(font, name, replacement, advance)
+            updated.append(name)
+        for tag, fields in (
+            ("hhea", ("ascent", "descent", "lineGap")),
+            ("OS/2", ("sTypoAscender", "sTypoDescender", "sTypoLineGap", "usWinAscent", "usWinDescent")),
+        ):
+            for field in fields:
+                setattr(font[tag], field, getattr(after[tag], field))
+    return {"inherited_updates": updated, "transit_specific_drawings": local}
 
 
 def build_donor(output):

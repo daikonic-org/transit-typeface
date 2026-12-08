@@ -205,12 +205,20 @@ def validate_italic(upright, italic, metric_sources):
                    for name in italic.getGlyphOrder()), weight
 
 
-def build_fonts(output, *, version=None, repair_spacing=False):
+def build_fonts(output, *, version=None, repair_spacing=False, donor=None):
     payload, report = load_baseline()
     flavor = DATA["families"]["sans"]
     output.mkdir(parents=True, exist_ok=True)
     target = output / (flavor["stem"] + "-Italic-VF.ttf")
     with TTFont(BytesIO(payload), recalcTimestamp=False) as font:
+        donor_report = {}
+        if donor is not None:
+            from metropolitan_line_donor import rebase_sans
+
+            donor_report = rebase_sans(font, donor, report["metropolitan_line_glyphs"])
+            rebased = BytesIO()
+            font.save(rebased)
+            payload = rebased.getvalue()
         _, mirrors, _, ligatures, _ = complete_outline_pipeline(font)
         original_version = font["name"].getDebugName(5).removeprefix("Version ")
         if version is not None:
@@ -242,6 +250,7 @@ def build_fonts(output, *, version=None, repair_spacing=False):
         "custom_drawings": custom,
         "live_composites": composites,
         "advance_sources": metrics,
+        **({"donor": donor_report} if donor_report else {}),
         **({"kerning_clearance": spacing} if spacing else {}),
     }
 
