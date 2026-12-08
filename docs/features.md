@@ -13,7 +13,7 @@ A proportional font for identity, headings, signage and editorial text, and the 
 - Standard `fi` and `fl` ligatures under `liga`, with optional hooked `ai` and `li` under `dlig`. The long `Q` uses `swsh`, letter alternates use `salt`, and upright single-storey `a` uses `cv01`. A curved hook beneath the `i` and a separating band of whitespace connect the forms optically. The `ai` keeps ordinary spacing; `li` uses a matching stem gap.
 - Shared diamond details and the Transit arrow family.
 
-[Upright glyph proof](../releases/1.5.0/specimens/Sans-Upright-Glyph-Proof.pdf) · [Italic glyph proof](../releases/1.5.0/specimens/Sans-Italic-Glyph-Proof.pdf)
+[Upright glyph proof](../releases/1.5.2/specimens/Sans-Upright-Glyph-Proof.pdf) · [Italic glyph proof](../releases/1.5.2/specimens/Sans-Italic-Glyph-Proof.pdf)
 
 The samples below use the actual Book font, with the listed feature enabled or disabled.
 
@@ -22,6 +22,7 @@ The samples below use the actual Book font, with the listed feature enabled or d
 | --- | --- | --- |
 | Standard ligatures<br><code>fi fl</code> | <img src="../specimens/features/sans-standard-on.svg" width="460" alt="Standard ligatures on: fi fl"> | <img src="../specimens/features/sans-standard-off.svg" width="460" alt="Standard ligatures off: fi fl"> |
 | Hooked combinations / dlig<br><code>ai li</code> | <img src="../specimens/features/sans-hooks-on.svg" width="460" alt="Hooked combinations / dlig on: ai li"> | <img src="../specimens/features/sans-hooks-off.svg" width="460" alt="Hooked combinations / dlig off: ai li"> |
+| Fractions / frac<br><code>3/8  ⅜  1/10  ⅒  14‰</code> | <img src="../specimens/features/sans-fractions-on.svg" width="460" alt="Fractions / frac on: 3/8  ⅜  1/10  ⅒  14‰"> | <img src="../specimens/features/sans-fractions-off.svg" width="460" alt="Fractions / frac off: 3/8  ⅜  1/10  ⅒  14‰"> |
 <!-- /sans-features -->
 
 ## Daikonic Transit System
@@ -35,14 +36,19 @@ An interface font for application navigation, controls, dashboards and short pas
 - `fi` and `fl` ligatures. `ai` and `li` remain separate letters for interface text.
 - The shared diamond details and arrow family, with lowercase proportions and spacing tailored to the System design.
 
-[Upright glyph proof](../releases/1.5.0/specimens/System-Upright-Glyph-Proof.pdf) · [Italic glyph proof](../releases/1.5.0/specimens/System-Italic-Glyph-Proof.pdf)
+[Upright glyph proof](../releases/1.5.2/specimens/System-Upright-Glyph-Proof.pdf) · [Italic glyph proof](../releases/1.5.2/specimens/System-Italic-Glyph-Proof.pdf)
 
 <!-- system-features -->
 | Feature / input | On | Off |
 | --- | --- | --- |
 | Standard ligatures<br><code>fi fl</code> | <img src="../specimens/features/system-standard-on.svg" width="460" alt="Standard ligatures on: fi fl"> | <img src="../specimens/features/system-standard-off.svg" width="460" alt="Standard ligatures off: fi fl"> |
 | Tabular figures<br><code>11:11  08:48  248</code> | <img src="../specimens/features/system-tabular-on.svg" width="460" alt="Tabular figures on: 11:11  08:48  248"> | <img src="../specimens/features/system-tabular-off.svg" width="460" alt="Tabular figures off: 11:11  08:48  248"> |
+| Fractions / frac<br><code>3/8  ⅜  1/10  ⅒  14‰</code> | <img src="../specimens/features/system-fractions-on.svg" width="460" alt="Fractions / frac on: 3/8  ⅜  1/10  ⅒  14‰"> | <img src="../specimens/features/system-fractions-off.svg" width="460" alt="Fractions / frac off: 3/8  ⅜  1/10  ⅒  14‰"> |
 <!-- /system-features -->
+
+### Fractions and rates
+
+In Sans and System, enable `frac` for typed fractions. Common pairs such as `3/8` and `⅜` share the same outline and advance. Longer fractions such as `123/345` use the same miniature numerals and slash. Type or paste `‰` for per mille, which shares the percent sign’s slash and ring shapes. [Compare in the interactive proof](https://daikonic-org.github.io/transit-typeface/?family=sans)
 
 ## Daikonic Transit Code
 

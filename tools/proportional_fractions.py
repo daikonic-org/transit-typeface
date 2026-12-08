@@ -114,6 +114,21 @@ def add_common_fractions(font):
     add_features(font, "\n".join(rules))
 
 
+def positioned(engine, text, flags):
+    return [row[:1] + row[2:] for row in shape(engine, text, flags)]
+
+
+def verify_static_fractions(path):
+    engine = hb.Font(hb.Face(path.read_bytes()))
+    for cp, (numerator, denominator) in VULGAR_FRACTIONS.items():
+        encoded = chr(cp)
+        typed = f"{numerator}/{denominator}"
+        assert positioned(engine, encoded, {"frac": False}) == positioned(engine, typed, {"frac": True}), (
+            path, encoded, typed,
+        )
+    assert shape(engine, "‰", {})[0][0] == PER_MILLE, path
+
+
 def verify_proportional_fractions(source, path, family):
     """Check source behavior and exact parity in the generated proof faces."""
     sanitize(path)
@@ -131,9 +146,6 @@ def verify_proportional_fractions(source, path, family):
     if family == "system":
         axes.update({"wdth": (94, 97.5, 100, 108), "opsz": (10.91, 15.27, 26.5, 39.27)})
 
-    def positioned(text, flags):
-        return [row[:1] + row[2:] for row in shape(candidate, text, flags)]
-
     for values in product(*axes.values()):
         location = dict(zip(axes, values, strict=True))
         for engine in (baseline, candidate):
@@ -145,7 +157,7 @@ def verify_proportional_fractions(source, path, family):
                 for slash in ("/", "⁄"):
                     one, typed = chr(cp), n + slash + d
                     for direct, composed in ((one, typed), (f"2 {one} kg", f"2 {typed} kg")):
-                        assert positioned(direct, plain) == positioned(composed, enabled), (
+                        assert positioned(candidate, direct, plain) == positioned(candidate, composed, enabled), (
                             path, location, tabular, direct, composed,
                         )
             for text in ("123/345", "11/20", "32/12", "31/10", "1/109"):

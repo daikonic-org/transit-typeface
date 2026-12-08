@@ -230,6 +230,14 @@ def check():
     for key, record in report["families"].items():
         assert digest(ROOT / record["source"]) == record["source_sha256"]
         settings = RECIPE["typography"][key]
+        verify_metadata = any(settings.get(mode) for mode in (
+            "feature_source", "metadata_source", "rebuild_code", "proportional_fractions",
+        ))
+        if verify_metadata:
+            from release_metadata import verify_release_metadata
+        if settings.get("proportional_fractions"):
+            from proportional_fractions import verify_proportional_fractions, verify_static_fractions
+
         prior = ROOT / settings["font"]
         em = TTFont(prior)["head"].unitsPerEm
         if settings.get("reuse"):
@@ -243,10 +251,10 @@ def check():
             assert variable["name"].getDebugName(16) == record["name"], filename
             assert variable["name"].getDebugName(5) == "Version " + record["version"], filename
             assert variable["head"].unitsPerEm == em, filename
-            if any(settings.get(mode) for mode in ("feature_source", "metadata_source", "rebuild_code")):
-                from release_metadata import verify_release_metadata
-
+            if verify_metadata:
                 verify_release_metadata(variable, record)
+            if settings.get("proportional_fractions"):
+                verify_proportional_fractions(prior.with_name(filename), path, key)
             if settings.get("metadata_source"):
                 with TTFont(ROOT / settings["metadata_source"] / filename) as prior_face:
                     if settings.get("tabular_grid"):
@@ -364,9 +372,12 @@ def check():
                     from code_x_height_trial import TALL_HEIGHT
 
                     assert face["OS/2"].sxHeight == (TALL_HEIGHT if "Tall" in style.split() else 506)
-            if any(settings.get(mode) for mode in ("feature_source", "metadata_source", "rebuild_code")):
+            if verify_metadata:
                 verify_release_metadata(original, record)
                 verify_release_metadata(otf, record)
+            if settings.get("proportional_fractions"):
+                verify_static_fractions(OUT / key / "TTF" / filename)
+                verify_static_fractions(OUT / key / "OTF" / Path(filename).with_suffix(".otf"))
             assert original["post"].italicAngle == otf["CFF "].cff.topDictIndex[0].ItalicAngle
             sanitize(face)
         if settings.get("punctuation"):

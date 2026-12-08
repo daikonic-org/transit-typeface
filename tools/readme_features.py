@@ -90,12 +90,14 @@ AXIS_DEMOS = (
 ANIMATION_LOOP = 0
 ON = {"calt": True, "liga": True, "clig": True}
 OFF = {"calt": False, "liga": False, "clig": False, "kern": False}
+PROPORTIONAL_FRACTIONS = ("fractions", "Fractions / frac", "3/8  ⅜  1/10  ⅒  14‰", {"frac": True}, {"frac": False})
 # Each row defines its sample and actual feature switch once for both rendering
 # and README generation. Permanent designs use one Book-weight sample.
 FEATURES = {
     "sans": [
         ("standard", "Standard ligatures", "fi fl", {"liga": True}, {"liga": False}),
         ("hooks", "Hooked combinations / dlig", "ai li", {"dlig": True}, {"dlig": False}),
+        PROPORTIONAL_FRACTIONS,
     ],
     "system": [
         ("standard", "Standard ligatures", "fi fl", {"liga": True}, {"liga": False}),
@@ -106,6 +108,7 @@ FEATURES = {
             {"tnum": True},
             {"tnum": False},
         ),
+        PROPORTIONAL_FRACTIONS,
     ],
     "code": [
         (

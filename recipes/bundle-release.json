@@ -1,6 +1,6 @@
 {
-  "version": "1.5.1",
-  "tag": "Transit-1.5.1",
+  "version": "1.5.2",
+  "tag": "Transit-1.5.2",
   "include_proof_site": true,
   "families": [
     "sans",
@@ -9,25 +9,26 @@
   ],
   "typography": {
     "sans": {
-      "version": "1.3.1",
+      "version": "1.3.2",
       "previous": "1.3.1",
-      "reuse": true,
-      "font": "releases/1.5.0/sans/VF/DaikonicTransitSans-VF.ttf",
-      "italic_font": "releases/1.5.0/sans/VF/DaikonicTransitSans-Italic-VF.ttf",
+      "proportional_fractions": true,
+      "font": "releases/1.5.1/sans/VF/DaikonicTransitSans-VF.ttf",
+      "italic_font": "releases/1.5.1/sans/VF/DaikonicTransitSans-Italic-VF.ttf",
       "expected_static_faces": 10
     },
     "system": {
-      "version": "1.4.1",
+      "version": "1.4.2",
       "previous": "1.4.1",
-      "reuse": true,
-      "font": "releases/1.5.0/system/VF/DaikonicTransitSystem-VF.ttf",
-      "italic_font": "releases/1.5.0/system/VF/DaikonicTransitSystem-Italic-VF.ttf",
+      "proportional_fractions": true,
+      "font": "releases/1.5.1/system/VF/DaikonicTransitSystem-VF.ttf",
+      "italic_font": "releases/1.5.1/system/VF/DaikonicTransitSystem-Italic-VF.ttf",
       "expected_static_faces": 90
     },
     "code": {
       "version": "1.5.1",
-      "font": "releases/1.4.3/code/VF/DaikonicTransitCode-VF.ttf",
-      "italic_font": "releases/1.4.3/code/VF/DaikonicTransitCode-Italic-VF.ttf",
+      "reuse": true,
+      "font": "releases/1.5.1/code/VF/DaikonicTransitCode-VF.ttf",
+      "italic_font": "releases/1.5.1/code/VF/DaikonicTransitCode-Italic-VF.ttf",
       "expected_static_faces": 20,
       "feature_source": "releases/1.1.5/code/VF",
       "fixed_narrow_grid": true,
@@ -35,15 +36,16 @@
       "case_positioning": true,
       "boundary_spacing": "releases/1.4.0/code/VF",
       "x_height_alignment": true,
-      "previous": "1.5.0",
+      "previous": "1.5.1",
       "extend_light_weight": true,
       "x_height_axis": true,
+      "x_height_reference": "releases/1.4.3/code/VF",
       "operator_review_source": "releases/1.5.0/code/VF"
     }
   },
   "notes": [
-    "- **Rust lifetime accents** are opt-in through `cv04` in upright and italic Code. The apostrophe and initial share one cell, with a centered macron that follows optical spacing. On lifetime `i` and `j`, the macron takes the place of the diamond. Ordinary quotes remain the default.",
-    "- **Operator refinements** align the dots and bars in `:=` and fit `<<<` using the spacing of `>>>`. A singly spaced `<<<` uses two cells when Self-aligning ligatures are active.",
-    "- [Try the interactive proof](https://daikonic-org.github.io/transit-typeface/?family=code). Some identifiers starting with an existing letter ligature, such as `ff`, still display a plain apostrophe."
+    "- **Fractions in Sans and System** match typed forms such as `3/8` to the same drawing and spacing as `⅜`. Turn on `frac` for typed fractions. Longer forms such as `123/345` use the same small digits and fraction slash.",
+    "- **Per mille (`‰`)** is directly encoded in Sans and System. It shares the slash and rings of `%`, with a proportional advance for the extra ring.",
+    "- See **Fractions and rates** in the [interactive proof](https://daikonic-org.github.io/transit-typeface/?family=sans). The release bundles all three families."
   ]
 }

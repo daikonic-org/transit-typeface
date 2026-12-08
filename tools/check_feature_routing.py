@@ -581,6 +581,8 @@ def check_selected_code(source, candidate, settings):
                 from code_operator_review import SHIFT_SPACE, verify_operator_review
                 from code_x_height_trial import verify
 
+                if baseline := settings.get("x_height_reference"):
+                    reference = ROOT / baseline / candidate.name
                 with TTFont(candidate) as font:
                     operator_fixes = SHIFT_SPACE in font.getGlyphOrder()
                 if operator_fixes:
@@ -623,6 +625,8 @@ def main():
         settings = RECIPE["typography"][family]
         if family == "code" and (feature_source := settings.get("feature_source")):
             source = ROOT / feature_source / source.name
+        elif settings.get("proportional_fractions"):
+            source = ROOT / settings["font"]
         for path in (source, source.with_name(families[family]["stem"] + "-Italic-VF.ttf")):
             candidate = args.fonts / path.name
             if family == "code":

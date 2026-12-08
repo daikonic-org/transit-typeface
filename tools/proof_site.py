@@ -209,11 +209,20 @@ def build_site(output, *, include_current_code=False, feature_review=False, rela
         settings = RECIPE["typography"][key]
         reviewed_code = key == "code" and bool(settings.get("operator_review_source"))
         operator_fixes = key == "code" and feature_review and not (operator_review or reviewed_code)
-        fractions_review = feature_review and key in {"sans", "system"}
+        proportional = key in {"sans", "system"}
+        fractions_review = feature_review and proportional
+        released_fractions = False
+        if proportional:
+            with TTFont(upright, lazy=True) as released:
+                released_fractions = ord("‰") in released.getBestCmap() and any(
+                    feature.FeatureTag == "frac" for feature in released["GSUB"].table.FeatureList.FeatureRecord
+                )
         downloadable_review = feature_review and (key == "code" or fractions_review)
         scenarios = SAMPLE_SCENARIOS[key]
         if fractions_review:
             scenarios = (FRACTIONS_SCENARIO, *scenarios)
+        elif released_fractions and not width_review:
+            scenarios = (*scenarios, FRACTIONS_SCENARIO)
         if operator_fixes or (reviewed_code and not operator_review):
             scenarios = (LIFETIME_ACCENT_SCENARIO, OPERATOR_FIXES_SCENARIO, *scenarios)
         if width_review:
@@ -240,7 +249,7 @@ def build_site(output, *, include_current_code=False, feature_review=False, rela
                 if width_review:
                     candidates[key](font)
                 if downloadable_review:
-                    if fractions_review:
+                    if fractions_review and not released_fractions:
                         from proportional_fractions import add_proportional_fractions
 
                         add_proportional_fractions(font, key)

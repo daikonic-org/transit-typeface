@@ -48,6 +48,16 @@ def stage(key, settings, scratch, code_build=None):
     elif settings.get("reuse"):
         assert settings["previous"] == settings["version"]
         shutil.copytree(source.parent.parent, folder, dirs_exist_ok=True)
+    elif settings.get("proportional_fractions"):
+        from proportional_fractions import add_proportional_fractions
+
+        destination.mkdir(parents=True, exist_ok=True)
+        for label in ("font", "italic_font"):
+            input_path = ROOT / settings[label]
+            with TTFont(input_path, recalcTimestamp=False) as font:
+                add_proportional_fractions(font, key)
+                stamp_release(font, key, settings["version"])
+                font.save(destination / input_path.name)
     elif operator_source := settings.get("operator_review_source"):
         from code_operator_review import apply_code_review
 

@@ -2,7 +2,7 @@
 
 Three Johnston-inspired typefaces for text, interfaces, and code.
 
-[**Download 1.5.1**](https://github.com/daikonic-org/transit-typeface/releases/tag/Transit-1.5.1) · [Interactive proof](https://daikonic-org.github.io/transit-typeface/) · [Editor setup](docs/editor-setup.md)
+[**Download 1.5.2**](https://github.com/daikonic-org/transit-typeface/releases/tag/Transit-1.5.2) · [Interactive proof](https://daikonic-org.github.io/transit-typeface/) · [Editor setup](docs/editor-setup.md)
 
 ![Daikonic Transit Sans, System, and Code](specimens/Transit-Family.png)
 
@@ -13,6 +13,8 @@ Three Johnston-inspired typefaces for text, interfaces, and code.
 | **Code** | A monospaced face with coding ligatures, contextual spacing, and adjustable width and x-height. Regular Tall uses weight 400 and x-height 540. |
 
 All three families have upright and italic styles and variable weights starting at 250.
+
+Sans and System support optional typed fractions and the per mille sign (`‰`). Typed `3/8` matches pasted `⅜` when `frac` is enabled. [Fraction examples](docs/features.md#fractions-and-rates)
 
 ## Features in motion
 
