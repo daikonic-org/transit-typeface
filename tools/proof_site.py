@@ -56,6 +56,7 @@ LIFETIME_ACCENT_SCENARIO = (
     "lifetime-accents", "Rust lifetime accents and quoted strings",
     "fn borrow<'a, 'b>(input: &'a str) -> &'a str { input }\n"
     "type Compare<'A> = (&'A str, &'static str, &'_ str);\n"
+    "type Pair<'i, 'j> = (&'i str, &'j str);\n"
     "let initial = 'a';\n"
     "import { spawn } from 'node:child_process';",
 )
