@@ -171,7 +171,8 @@ Self-aligning ligatures move following text inward in the same shaped run. They 
 
 | Context | Advance |
 | --- | --- |
-| `->>`, `<<-`, `<->`, `<=>`, `===` and `!==` | Two cells |
+| `->`, `->>`, `=>`, `<-`, `<<-`, `<->` and `<=>` | Two cells for each arrow |
+| `===` and `!==` | Two cells |
 | `<=` and `>=` | One cell |
 | Rest and spread dots in `[...items]` or `f(x, ...rest)` | Two cells for the three dots |
 | `n >>> 2` | Two cells for `>>>` |

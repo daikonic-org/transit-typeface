@@ -59,9 +59,11 @@ Small shifts balance the gaps between letters in identifiers while keeping each 
 
 Contextual forms of `m`, `w`, and `O` fill some of the space next to narrow letters.
 
-<img src="specimens/features/motion-code-spaced-reductions.gif" width="720" alt="Code · Self-aligning ligatures, alternating between off and on. Samples: x == y, x === y / x != y, x !== y / x = y, x := y, x &lt;= y / x ??= y, n &gt;&gt;&gt; 2">
+<img src="specimens/features/motion-code-spaced-reductions.gif" width="720" alt="Code · Self-aligning ligatures, alternating between off and on. Samples: x == y, x === y / x != y, x !== y / x = y, x := y, x &lt;= y / x ??= y, n &gt;&gt;&gt; 2. Each arrow advances two cells when on: -&gt;, -&gt;&gt;, =&gt;, &lt;-, &lt;&lt;-, &lt;-&gt;, &lt;=&gt;">
 
 Cell-advance of combinations (ligatures) of certain operators is reduced to permit consistent alignment of operands. 
+
+With Self-aligning ligatures on, `->`, `->>`, `=>`, `<-`, `<<-`, `<->`, and `<=>` each advance two cells. The three-character arrows use three cells with the toggle off.
 
 <img src="specimens/features/motion-code-hairline-delimiters.gif" width="720" alt="Code · Hairlining, alternating between off and on. Samples: |w| (x) [x] {x}  a | b">
 

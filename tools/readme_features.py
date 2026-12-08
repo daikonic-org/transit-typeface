@@ -55,19 +55,11 @@ SELF_ALIGNING_GROUPS = (
     ("Assignment / ≤", 1, ("x = y", "x := y", "x <= y")),
     ("Coalescing and shift", 2, ("x ??= y", "n >>> 2")),
 )
+ARROW_DEMO_TOKENS = ("->", "->>", "=>", "<-", "<<-", "<->", "<=>")
 DEMO_COLUMNS = {
-    "coding-ligatures": (("->  ->>  =>  <-  <<-  <->  <=>", "==  !=  ===  !==  <=  >="),),
+    "coding-ligatures": (("  ".join(ARROW_DEMO_TOKENS), "==  !=  ===  !==  <=  >="),),
     "texture-healing": (("emit   window   VOID",),),
     "spaced-reductions": tuple(samples for _, _, samples in SELF_ALIGNING_GROUPS),
-}
-FEATURE_CAPTIONS = {
-    "hooks": "The hook in `a` or `l` tucks under the `i`.",
-    "tabular": "Equal-width digits keep clocks and numeric columns aligned.",
-    "coding-ligatures": "Arrows and comparisons use dedicated drawings for familiar operator sequences.",
-    "optical": "Small shifts balance the gaps between letters in identifiers while keeping each advance on the grid.",
-    "texture-healing": "Contextual forms of `m`, `w`, and `O` fill some of the space next to narrow letters.",
-    "spaced-reductions": "Each column groups operators by the space they use with Self-aligning ligatures on.",
-    "hairline-delimiters": "A fine echo marks delimiters. The pipe in `a | b` shows the ordinary operator.",
 }
 DEMO_FLAGS = {
     "coding-ligatures": (
@@ -76,14 +68,12 @@ DEMO_FLAGS = {
     "optical": ({"kern": True}, {"kern": False}),
 }
 AXIS_DEMOS = (
-    ("wght", "Weight", "Notify, file, and sign", "All three families share a weight scale. Code stops at 500."),
-    ("wdth", "Width", "finish  shift  signal", "Narrow and Wide change the horizontal fit of System and Code."),
-    ("opsz", "Optical size", "Open the settings menu.", "System uses more open spacing at caption sizes."),
+    ("wght", "Weight", "Notify, file, and sign"),
+    ("wdth", "Width", "finish  shift  signal"),
+    ("opsz", "Optical size", "Open the settings menu."),
     (
         "XHGT", "X-height",
         "fn ok<T>(x: T) -> bool {\n  ops::get::<T>(x) <= 1\n}",
-        "Scope colons, the return arrow, and the comparison rise with x-height. "
-        "The two generic pairs show how angle placement depends on context.",
     ),
 )
 # GitHub provides pause and replay controls for these looping GIFs.
@@ -265,14 +255,16 @@ def feature_animation(key, slug, title, font):
     assert any(shaped(font, sample, on) != shaped(font, sample, off)
                for samples in columns for sample in samples), slug
     group_labels = []
-    if slug == "spaced-reductions":
+    show_arrow_advances = slug == "spaced-reductions"
+    if show_arrow_advances:
         for name, cells, samples in SELF_ALIGNING_GROUPS:
             group_labels.append((name, f"{cells} {'cell' if cells == 1 else 'cells'}"))
             for sample in samples:
                 run_cells = sum(advance for _, advance, *_ in shaped(font, sample, on))
                 assert run_cells == CELL * (cells + 4), sample  # Two operands and two spaces.
     label_height = 46 if group_labels else 0
-    height = HEADER_HEIGHT + label_height + FEATURE_ROW_HEIGHT * max(map(len, columns)) + 8
+    groups_bottom = HEADER_HEIGHT + label_height + FEATURE_ROW_HEIGHT * max(map(len, columns)) + 8
+    height = groups_bottom + (96 if show_arrow_advances else 0)
     config = DATA["families"][key]
     label = f"{key.title()} · {title}"
     frames = []
@@ -288,14 +280,30 @@ def feature_animation(key, slug, title, font):
                 body.append(animation_label(name, x, HEADER_HEIGHT + 23, size=13, bold=True))
                 body.append(animation_label(cells, x, HEADER_HEIGHT + 41, size=13))
                 if column:
-                    body.append(f'<path d="M{x - 12} {HEADER_HEIGHT + 12}V{height - 12}" stroke="#d8d5bd"/>')
+                    body.append(f'<path d="M{x - 12} {HEADER_HEIGHT + 12}V{groups_bottom - 12}" stroke="#d8d5bd"/>')
             for index, sample in enumerate(samples):
                 panel.text(sample, x, HEADER_HEIGHT + label_height + 38 + index * FEATURE_ROW_HEIGHT,
                            31 if group_labels else 37, 400, "#101712", features=flags)
+        if show_arrow_advances:
+            body.append(f'<path d="M24 {groups_bottom}H{ANIMATION_WIDTH - 24}" stroke="#d8d5bd"/>')
+            body.append(animation_label("Arrows", 24, groups_bottom + 23, size=13, bold=True))
+            arrow_advances = "2 cells each" if state == "ON" else "2 or 3 cells"
+            body.append(animation_label(arrow_advances, 82, groups_bottom + 23, size=13))
+            arrow_column = (ANIMATION_WIDTH - 48) / len(ARROW_DEMO_TOKENS)
+            for index, token in enumerate(ARROW_DEMO_TOKENS):
+                x = 24 + index * arrow_column
+                sample = f"x {token} y"
+                cells = 2 if state == "ON" else len(token)
+                advance = sum(width for _, width, *_ in shaped(font, sample, flags))
+                assert advance == CELL * (cells + 4), (sample, state)
+                body.append(animation_label(token, x, groups_bottom + 46, size=13))
+                panel.text(sample, x, groups_bottom + 77, 20, 400, "#101712", features=flags)
         body.append(panel.body())
         frames.append(svg("".join(body), f"{label} {state}", ANIMATION_WIDTH, height))
     examples = " / ".join(", ".join(samples) for samples in columns)
     alt = f"{label}, alternating between off and on. Samples: {examples}"
+    if show_arrow_advances:
+        alt += ". Each arrow advances two cells when on: " + ", ".join(ARROW_DEMO_TOKENS)
     return frames, height, alt
 
 
@@ -352,22 +360,30 @@ def axis_animation(tag, title, sample, fonts):
 def animations(cfg, fonts):
     for key, slug, title in FEATURE_DEMOS:
         frames, height, alt = feature_animation(key, slug, title, fonts[key])
-        yield "feature-animations", f"motion-{key}-{slug}", frames, height, alt, FEATURE_CAPTIONS[slug], FEATURE_DURATIONS
+        yield f"motion-{key}-{slug}", frames, height, alt, FEATURE_DURATIONS
 
     with ExitStack() as stack:
         variable = {key: stack.enter_context(TTFont(ROOT / cfg[key]["font"]))
                     for key in ("sans", "system", "code")}
-        assert {tag for tag, _, _, _ in AXIS_DEMOS} == {
+        assert {tag for tag, _, _ in AXIS_DEMOS} == {
             axis.axisTag for font in variable.values() for axis in font["fvar"].axes
         }
-        for tag, title, sample, caption in AXIS_DEMOS:
+        for tag, title, sample in AXIS_DEMOS:
             frames, height, alt = axis_animation(tag, title, sample, variable)
-            yield "axis-animations", f"motion-axis-{tag.lower()}", frames, height, alt, caption, AXIS_DURATIONS
+            yield f"motion-axis-{tag.lower()}", frames, height, alt, AXIS_DURATIONS
 
 
 def animation_image(name, alt):
     return (f'<img src="specimens/features/{name}.gif" width="{ANIMATION_WIDTH}" '
             f'alt="{html.escape(alt, quote=True)}">')
+
+
+def update_animation_image(readme, name, alt):
+    # The README is the source for the authored captions and their order.
+    pattern = rf'^<img src="specimens/features/{re.escape(name)}\.gif"[^\n]*>$'
+    updated, count = re.subn(pattern, lambda _: animation_image(name, alt), readme, flags=re.M)
+    assert count == 1, (name, "Expected one animation image in README.md")
+    return updated
 
 
 def build_animation(path, frames, height, durations):
@@ -754,23 +770,24 @@ def main(check=False, render_animation=False):
     emit(REFERENCE, readme)
     overview_path = ROOT / "README.md"
     overview = overview_path.read_text()
-    sections = {"feature-animations": [], "axis-animations": []}
     qa_path = ROOT / "qa/readme-feature-rendering.json"
     rendered = json.loads(qa_path.read_text())
     animation_sources = {}
-    for section, name, frames, height, alt, caption, durations in animations(cfg, fonts):
-        sections[section].append(f"{animation_image(name, alt)}\n\n{caption}")
+    for name, frames, height, alt, durations in animations(cfg, fonts):
+        overview = update_animation_image(overview, name, alt)
         path = OUT / (name + ".gif")
         relative = path.relative_to(ROOT).as_posix()
         source_hash = hashlib.sha256(json.dumps((frames, durations, ANIMATION_LOOP)).encode()).hexdigest()
         animation_sources[relative] = source_hash
-        if render_animation:
+        if render_animation and (
+            rendered.get("animation_sources", {}).get(relative) != source_hash
+            or not path.is_file()
+            or rendered["files"].get(relative) != hashlib.sha256(path.read_bytes()).hexdigest()
+        ):
             build_animation(path, frames, height, durations)
             rendered["files"][relative] = hashlib.sha256(path.read_bytes()).hexdigest()
         if check or render_animation:
             check_animation(path, height, durations)
-    for marker, blocks in sections.items():
-        overview = update_table(overview, marker, "\n\n".join(blocks))
     emit(overview_path, overview)
     if render_animation:
         for stale in set(rendered.get("animation_sources", {})) - animation_sources.keys():
