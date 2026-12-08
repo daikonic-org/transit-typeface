@@ -231,11 +231,12 @@ def check():
         assert digest(ROOT / record["source"]) == record["source_sha256"]
         settings = RECIPE["typography"][key]
         verify_metadata = any(settings.get(mode) for mode in (
-            "feature_source", "metadata_source", "rebuild_code", "proportional_fractions",
+            "feature_source", "metadata_source", "rebuild_code", "proportional_fractions", "metropolitan_line_update",
         ))
         if verify_metadata:
             from release_metadata import verify_release_metadata
-        if settings.get("proportional_fractions"):
+        check_fractions = settings.get("proportional_fractions") or (settings.get("metropolitan_line_update") and key != "code")
+        if check_fractions:
             from proportional_fractions import verify_proportional_fractions, verify_static_fractions
 
         prior = ROOT / settings["font"]
@@ -271,7 +272,11 @@ def check():
             check_repeated_stems(variable, path, key)
             if settings.get("sans_rebuild"):
                 check_sans_coverage(ROOT / settings["italic_font" if "-Italic" in filename else "font"], variable)
-            if settings.get("feature_source"):
+            if settings.get("metropolitan_line_update"):
+                from metropolitan_line_update import verify
+
+                verify(prior.with_name(filename), path, key)
+            elif settings.get("feature_source"):
                 from check_feature_routing import check_sans, check_selected_code
 
                 source_font = ROOT / settings["feature_source"] / filename
@@ -375,7 +380,7 @@ def check():
             if verify_metadata:
                 verify_release_metadata(original, record)
                 verify_release_metadata(otf, record)
-            if settings.get("proportional_fractions"):
+            if check_fractions:
                 verify_static_fractions(OUT / key / "TTF" / filename)
                 verify_static_fractions(OUT / key / "OTF" / Path(filename).with_suffix(".otf"))
             assert original["post"].italicAngle == otf["CFF "].cff.topDictIndex[0].ItalicAngle
@@ -396,7 +401,9 @@ def check():
             key, "TTC faces verified against individual TTFs and sanitized", flush=True
         )
     code = RECIPE["typography"].get("code", {})
-    if "code" in report["families"] and not any(code.get(mode) for mode in ("feature_source", "rebuild_code")):
+    if "code" in report["families"] and not any(code.get(mode) for mode in (
+        "feature_source", "rebuild_code", "metropolitan_line_update",
+    )):
         from code_texture_healing import verify as verify_texture_healing
 
         verify_texture_healing(

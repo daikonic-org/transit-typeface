@@ -167,7 +167,9 @@ def apply_update(font, family, recipe, before, after, donor_kerning, reference):
     return report
 
 
-def verify(source, path, family, recipe):
+def verify(source, path, family, recipe=None):
+    if recipe is None:
+        recipe = json.loads(RECIPE.read_text())
     sanitize(path)
     before, after = (hb.Font(hb.Face(file.read_bytes())) for file in (source, path))
     with TTFont(source) as original, TTFont(path) as candidate:
@@ -217,7 +219,10 @@ def verify(source, path, family, recipe):
 
 
 def review_license():
-    header, text = (ROOT / "OFL.txt").read_text().split("\n\n", 1)
+    license_text = (ROOT / "OFL.txt").read_text()
+    if UPSTREAM_NOTICE in license_text.splitlines():
+        return license_text
+    header, text = license_text.split("\n\n", 1)
     return header + "\n" + UPSTREAM_NOTICE + "\n\n" + text
 
 

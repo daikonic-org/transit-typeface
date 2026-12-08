@@ -1,15 +1,15 @@
 {
   "sources": {
     "sans": {
-      "font": "releases/1.5.2/sans/VF/DaikonicTransitSans-VF.ttf",
-      "sha256": "55c8ed34ce218c5fdf126907d395c426ba41dfa41e52b97c1834e1be4bde7f34",
+      "font": "releases/1.5.3/sans/VF/DaikonicTransitSans-VF.ttf",
+      "sha256": "e08eb8a0cc8ff9c105788db3ab43c480e6bea3270f6086033fcad93afbfc2e2a",
       "location": {
         "wght": 350
       }
     },
     "system": {
-      "font": "releases/1.5.2/system/VF/DaikonicTransitSystem-VF.ttf",
-      "sha256": "c0613a0cd0611cf0a652c61b1cd7b795f8341754ab7b91b6ee800c069148d293",
+      "font": "releases/1.5.3/system/VF/DaikonicTransitSystem-VF.ttf",
+      "sha256": "21a5d5540e82f3158ddb5efbada0f2a6c0ead690691495c88215dd2a83ff265f",
       "location": {
         "wght": 350,
         "opsz": 15.272720336914062,
@@ -17,8 +17,8 @@
       }
     },
     "code": {
-      "font": "releases/1.5.2/code/VF/DaikonicTransitCode-VF.ttf",
-      "sha256": "5ae23c662a543f26a224ba9e20e55aa478a700d340f6e3786eb524a1c8ae0e3b",
+      "font": "releases/1.5.3/code/VF/DaikonicTransitCode-VF.ttf",
+      "sha256": "ec115bedd32b7bb8e2c6c68ada6a31effd5f293b6d2dff01c6130c8f7b43d990",
       "location": {
         "wght": 350,
         "wdth": 100.0,
@@ -8427,7 +8427,7 @@
   },
   "files": {
     "Code-Characters.svg": "84c4d5848ff485cc5b20973d15f3608f2076c9b4a5a126adf13f5a523b623d38",
-    "code-Features.svg": "6a888cd9e58145f45a5e225d8c5c0a150d0a0e8e137bfc3747e1e7e85dcffeca",
+    "code-Features.svg": "ca106f657a5744d0989fde1b27594825e828508c34498d7824f1b24803c1510d",
     "code-access-off.svg": "cbdb40f78517ef1514b257b0085b16895905946c4eb6224823029289662ce865",
     "code-access-on.svg": "10541cafe3d4c20a8f61a78b284441290b159001052374583c3103cb7377ec80",
     "code-arrows-off.svg": "1b32eb3258c89b9fcea04df24719c6958b0e0baaf113cb62818145381677a50f",
@@ -8449,14 +8449,14 @@
     "code-comparisons-on.svg": "8b6f918694d3c141bccd52190c0ddbddc9c56d160211ca327422dcd80d3fece4",
     "code-ellipsis-off.svg": "14598b5277d6e71fc1dcf389d421b23dd346ca482483522e99b367bc7f3a97fd",
     "code-ellipsis-on.svg": "15ef680ef36d27082ba5a37e6fe4c9f8a408fbef953d98f584dc9a875e5316bb",
-    "code-fractions-off.svg": "60c2afdcf6e129e57a9ce113602d951082fcc0d5c0603b612eac31b37b65ceed",
-    "code-fractions-on.svg": "1da27c61533b8b5a86065fc0803172801a09195515adb08a221c18a48d0dda15",
+    "code-fractions-off.svg": "65d148adcfeaeebc3e3fd1ba87eb67f035ff4061b6975cb30751fd35b9c9a016",
+    "code-fractions-on.svg": "233b5df37169fd2ba29fb3ded8279bf8bdf156ba32c3d226267e046c17eb119c",
     "code-fsharp-off.svg": "9c5881d07c71957593a824530bfea40caee0c22ee4ddb3ce89855a336491d3ed",
     "code-fsharp-on.svg": "dffda576dcaec95d6b7dad7462d6b3cb793315024b478e46a7d7b36f815285db",
     "code-generics-off.svg": "8f6b3b88a0b91336deabe36c75368eb4fd2faa606bf25886415b70a86eac5d25",
     "code-generics-on.svg": "26c2cb2b19ec08dce86000c1baddeaf7c4427ee56d087dccf7c880817a4495f3",
     "code-hairline-delimiters-off.svg": "54472bac45392a2088584d4c4614e158877fafeead38d9dba1946a1940fafff7",
-    "code-hairline-delimiters-on.svg": "4ec210d497a28b4a695cf7d17c4dd6a8fdaa4f873d433e0969a8a24b274dcac9",
+    "code-hairline-delimiters-on.svg": "ab5200dffc3279382bd192b4a947ef3f2d3ffa9a3bf3a23a3cbb5afb74639bd6",
     "code-hairline-scope-off.svg": "605e0868c922d573c51c8d49b8b81bcc6055084a6eafbcd80e38b505d25042f1",
     "code-hairline-scope-on.svg": "d922285d660fe2114e43f082f85339e1e1d840e49300e297f1db71cd51a8afea",
     "code-hashes-off.svg": "7623c583c03e215e5f702ca5080591a357347cf64754500b4f95462d73b9bedb",
@@ -8475,8 +8475,8 @@
     "code-logic-on.svg": "d7fe40a977e2ab2342d86ad6bc001b45258df9c4c09c60a53c8c559daaf354c9",
     "code-logic-order-off.svg": "1241a629fa0b0999528f3f87b679d07c5bb10d69032958e33e4168072db182de",
     "code-logic-order-on.svg": "de836207a6faa656bcfdd3a26870c6e68d5e647c12a124cf736a69bb05799646",
-    "code-mixed-fractions-off.svg": "5eb85dfe27b534a0aeb1699fc72bf0f14290518903ef4a2b1bfe049fdd812018",
-    "code-mixed-fractions-on.svg": "01bf7f6cb123f39f995469dfd21284aa98c8cc2dd031979316cf80153511103f",
+    "code-mixed-fractions-off.svg": "221028f4fe07e56fb8d9f3ba02a28797878ed44b8412b56f429553bd9f524d69",
+    "code-mixed-fractions-on.svg": "6290ede71ed742e66fa91d145bed73fbeed75d963acb41494b780d47df4dc79b",
     "code-nested-delimiters-off.svg": "10f191df71321ee524ebaca11d23066a57dcf472162e9ed741b665d790426ff1",
     "code-nested-delimiters-on.svg": "ef080ff6b52e8f7a22d5984139e6475c13e57b05109b7cfd566633ff71787ddf",
     "code-optical-off.svg": "f70ac3b20ba3d1e8936a73ffd4d87edc66d8c23506012d9c6ca3eb1ca65c48de",
@@ -8503,19 +8503,19 @@
     "code-spread-on.svg": "fd46d6b2e417fd78edfefef39fd7c71664d2e1b73ccd0ac1a261334ff32fd4c6",
     "code-texture-healing-off.svg": "0681143fb8773e2a9e0492e4c2152e3b909f63928e015452a38a10f92a6e5afa",
     "code-texture-healing-on.svg": "45140fb6421d6378ffd283fce54e870fc860944f00a7fd6a778dd39a0a3ed2f7",
-    "sans-Features.svg": "1a37837ad8f47627fdf8fcecd2905a754cde20ea337833ab511e596205bb7c22",
-    "sans-fractions-off.svg": "85620b20a381ff3cb483ff8928ecaab44b407520eb7cea8f85e7f15b3c1bc50b",
-    "sans-fractions-on.svg": "5b0f1e70b31950cf8b9ca40ebc1db509f821752caddc8d8d8d61fb9eed1e6ae4",
+    "sans-Features.svg": "94fd3d1004c68b201c5f6c7df0d34e19360fbe25a5a9d764b7cddda99ff3ef38",
+    "sans-fractions-off.svg": "665dec6e1465adc6904b0bb7781e0ae3f828cf1091712fe3215818886c09d76a",
+    "sans-fractions-on.svg": "26a81a609e19476c789207bc407e609e454de3977079e3d48a8cd25cd8c7464a",
     "sans-hooks-off.svg": "20570446c614a3ee689563d0c01a3360d977c553acd9e3f8e395b2dcf62f326e",
     "sans-hooks-on.svg": "609409bc4e171fc9ca817cad72bcd160f82b98a0babc662c1a51c056700084a9",
-    "sans-standard-off.svg": "c16b127853b32545d65b7f0d2d3098935e245ffecfd35fa63a2436a67ddfde5b",
-    "sans-standard-on.svg": "089ea74e6d911c56a3a0b5c674718249caa32d54f3b82cea1d8b99c12ccd7bdb",
-    "system-Features.svg": "a9af7bb242910b3382523614307e5f8b99f15cef6473d3b9179be53827227eb1",
-    "system-fractions-off.svg": "3e2daaf72c6ea95c0b50aae57d0981eadec8cf9edadf9f7ee144bef3d5e8c56e",
-    "system-fractions-on.svg": "f3455bd886ac84d9b565900f8486bc794540ffd292c02408a6dd14cb854b5b3c",
-    "system-standard-off.svg": "6619c882c3059b97f0088868efe4fb84c8bb7172c4fa40150381255928bb765b",
-    "system-standard-on.svg": "c7ac37ef3765e2cf539a9c50545fa41db531390e5de04aef79130a4c2bb0ab60",
-    "system-tabular-off.svg": "29638e06128f73004cd2d7164f84062c870855251561725eeabdad9cd1d91601",
-    "system-tabular-on.svg": "a4c0ee1f0ac4118a9d9b91412c5c267c977d92bcfd4af5bf13236c0a49825d80"
+    "sans-standard-off.svg": "24af832e07c01358565bb96e990e26e3fb80da767e90e39b9dc2a64ac7b1d827",
+    "sans-standard-on.svg": "bec63606c23b495c2b9766ce782a32b8493d7a79214bd27e13d234b27c4a7027",
+    "system-Features.svg": "f58d40f44788d854e07dcb0f486bcb076aa3e8842de4511d4afe3ca67949c33e",
+    "system-fractions-off.svg": "7dcc733b6f460bfefe1b91fd8cd827139521a76c000879a209cc1349bc9b6b3b",
+    "system-fractions-on.svg": "5d49003d7b26396267241a89677c51421accf1976e328baba276758f9e25e6fd",
+    "system-standard-off.svg": "de6dff97a4b6ee5427a94645753120f4a932bede12cc8a59d59c99fbeb3e7f59",
+    "system-standard-on.svg": "4c1c3a1f7396321846618d7a3a7d64eb8aa8d5f293008f45007399aac722ffee",
+    "system-tabular-off.svg": "d56ae70643e588edc4c02e7926b588a153478962adedd6d3aa4c3bf3314996d0",
+    "system-tabular-on.svg": "8564705cb84773099972a982cb8506a94a854c9c476ef9ef3a57d50b9422516f"
   }
 }

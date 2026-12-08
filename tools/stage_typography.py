@@ -17,13 +17,28 @@ from release_metadata import stamp_release
 from specimens import DATA, ROOT
 
 
-def stage(key, settings, scratch, code_build=None):
+def stage(key, settings, scratch, code_build=None, metropolitan_build=None):
     config = DATA["families"][key]
     stem = config["stem"]
     folder = OUT / key
     destination = folder / "VF"
     source = ROOT / settings["font"]
-    if settings.get("working_spacing"):
+    if settings.get("metropolitan_line_update"):
+        from metropolitan_line_update import verify
+
+        destination.mkdir(parents=True, exist_ok=True)
+        for label in ("font", "italic_font"):
+            reference = ROOT / settings[label]
+            name = reference.name.replace(stem, stem + "Upstream1004Review", 1)
+            candidate = metropolitan_build / name
+            result = destination / reference.name
+            verify(reference, candidate, key)
+            with TTFont(candidate, recalcTimestamp=False) as font, TTFont(reference) as previous:
+                # The review build gives the same names new strings for parallel installation.
+                font["name"] = previous["name"]
+                stamp_release(font, key, settings["version"])
+                font.save(result)
+    elif settings.get("working_spacing"):
         from code_working_spacing import build_fonts
 
         build_fonts(destination, settings["version"], config["name"], source=code_build,
@@ -181,10 +196,24 @@ def stage(key, settings, scratch, code_build=None):
 if __name__ == "__main__":
     parser = ArgumentParser(description=__doc__)
     parser.add_argument("--code-build", type=Path, help="Use an already verified Code rebuild")
+    parser.add_argument("--metropolitan-build", type=Path, help="Use an already verified donor review build")
     args = parser.parse_args()
     with TemporaryDirectory() as tmp:
         scratch = Path(tmp)
         code_build = args.code_build
+        metropolitan_build = args.metropolitan_build
+        if not metropolitan_build and any(settings.get("metropolitan_line_update")
+                                          for settings in RECIPE["typography"].values()):
+            from metropolitan_line_donor import build_donor
+            from metropolitan_line_rebase import rebuild_families
+            from metropolitan_line_update import build_review
+
+            metropolitan_build = scratch / "review"
+            metropolitan_build.mkdir()
+            donor = build_donor(scratch / "donor")
+            rebuild_families(scratch / "control")
+            rebuild_families(scratch / "rebased", donor=donor)
+            build_review(metropolitan_build, scratch, donor)
         code_settings = RECIPE["typography"].get("code", {})
         if not code_build and (code_settings.get("rebuild_code") or code_settings.get("working_spacing")):
             from code_gpos_compaction import build as build_code
@@ -201,7 +230,7 @@ if __name__ == "__main__":
                 apply_compact_classes(recipe, json.loads(SPACING_PATH.read_text()))
             build_code(recipe, None, code_build)
         selections = {
-            key: stage(key, RECIPE["typography"][key], scratch, code_build)
+            key: stage(key, RECIPE["typography"][key], scratch, code_build, metropolitan_build)
             for key in RECIPE["families"]
         }
     selection_path = ROOT / "specimens/font-selections.json"
