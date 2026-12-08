@@ -1,22 +1,42 @@
 # Daikonic Transit
 
-Three Johnston-inspired typefaces for text, interfaces, and code.
+Three typefaces adapted from Metropolitan Line - an open-source implementation of Johnston; for text, interfaces, and code.
 
 [**Download 1.5.2**](https://github.com/daikonic-org/transit-typeface/releases/tag/Transit-1.5.2) · [Interactive proof](https://daikonic-org.github.io/transit-typeface/) · [Editor setup](docs/editor-setup.md)
 
 ![Daikonic Transit Sans, System, and Code](specimens/Transit-Family.png)
 
-| Typeface | Designed for |
+| Typeface | Designed for | 
 | --- | --- |
-| **Sans** | A proportional face for headings, signage, and text, with optional hooked `ai` and `li` ligatures. |
-| **System** | A UI face with taller lowercase, adjustable width and optical size, and optional tabular figures. |
-| **Code** | A monospaced face with coding ligatures, contextual spacing, and adjustable width and x-height. Regular Tall uses weight 400 and x-height 540. |
+| **Sans** | A proportional face for headings, signage, and text, with optional hooked `ai` and `li` ligatures. _Original adaptation of Metropolitan Line with multiple weights and an italic variant_.
+| **System** | A UI face with taller lowercase, adjustable width and optical size, and optional tabular figures. | 
+| **Code** | A monospaced face with coding ligatures, contextual spacing, and adjustable width and x-height. 'Regular Tall' uses weight 400 and x-height 540. |
 
 All three families have upright and italic styles and variable weights starting at 250.
 
-Sans and System support optional typed fractions and the per mille sign (`‰`). Typed `3/8` matches pasted `⅜` when `frac` is enabled. [Fraction examples](docs/features.md#fractions-and-rates)
+## Variation axes
 
-## Features in motion
+Each animation shows the upright families that support the axis at a fixed text size. [Interactive width review](https://daikonic-org.github.io/transit-typeface/width-review/)
+
+<!-- axis-animations -->
+<img src="specimens/features/motion-axis-wght.gif" width="720" alt="Weight sweeps through these ranges at a fixed text size: Sans 250–600, System 250–600, Code 250–500. Sample: Notify, file, and sign">
+
+All three families share a weight scale. Presets are provided for Extra Light (250), Light (300), Book (350), Regular (400), Medium (500) and Semibold (600); Code stops at 500 (Medium). 
+
+<img src="specimens/features/motion-axis-wdth.gif" width="720" alt="Width sweeps through these ranges at a fixed text size: System 94–108, Code 94–108. Sample: finish  shift  signal">
+
+The width axis changes the horizontal fit of System and Code, _without changing the weight_. Narrow and Wide presets shipped at 94% and 108%, respectively.  
+
+<img src="specimens/features/motion-axis-opsz.gif" width="720" alt="Optical size sweeps through these ranges at a fixed text size: System 10.9–39.3. Sample: Open the settings menu.">
+
+The System font includes an optical axis to maintain legibility across compact and magnified usages. System uses more open spacing at caption sizes.
+
+<img src="specimens/features/motion-axis-xhgt.gif" width="720" alt="X-height sweeps through these ranges at a fixed text size: Code 480–570. Sample: fn ok&lt;T&gt;(x: T) -&gt; bool { ops::get::&lt;T&gt;(x) &lt;= 1 }">
+
+The x-height axis increases/decreases height of lowercase letters while adjusting for vertical weight distortion. Punctuation and delimiters colons, the return arrow, and the comparison rise with x-height. The two generic pairs show how angle placement depends on context. A preset, Tall, is shipped with height increased to 540 units. 
+<!-- /axis-animations -->
+
+## Feature Toggles
 
 <!-- feature-animations -->
 <img src="specimens/features/motion-sans-hooks.gif" width="720" alt="Sans · Hooked ligatures, alternating between off and on. Samples: ai li">
@@ -41,36 +61,14 @@ Contextual forms of `m`, `w`, and `O` fill some of the space next to narrow lett
 
 <img src="specimens/features/motion-code-spaced-reductions.gif" width="720" alt="Code · Self-aligning ligatures, alternating between off and on. Samples: x == y, x === y / x != y, x !== y / x = y, x := y, x &lt;= y / x ??= y, n &gt;&gt;&gt; 2">
 
-Each column groups operators by the space they use with Self-aligning ligatures on.
+Cell-advance of combinations (ligatures) of certain operators is reduced to permit consistent alignment of operands. 
 
 <img src="specimens/features/motion-code-hairline-delimiters.gif" width="720" alt="Code · Hairlining, alternating between off and on. Samples: |w| (x) [x] {x}  a | b">
 
-A fine echo marks delimiters. The pipe in `a | b` shows the ordinary operator.
+A fine echo marks delimiters. The pipe in `a | b` shows the ordinary operator. (Off by default)
 <!-- /feature-animations -->
 
 [Static comparisons and OpenType features](docs/features.md) · [More specimens](specimens/)
-
-## Variation axes
-
-Each animation shows the upright families that support the axis at a fixed text size. [Interactive width review](https://daikonic-org.github.io/transit-typeface/width-review/)
-
-<!-- axis-animations -->
-<img src="specimens/features/motion-axis-wght.gif" width="720" alt="Weight sweeps through these ranges at a fixed text size: Sans 250–600, System 250–600, Code 250–500. Sample: Notify, file, and sign">
-
-All three families share a weight scale. Code stops at 500.
-
-<img src="specimens/features/motion-axis-wdth.gif" width="720" alt="Width sweeps through these ranges at a fixed text size: System 94–108, Code 94–108. Sample: finish  shift  signal">
-
-Narrow and Wide change the horizontal fit of System and Code.
-
-<img src="specimens/features/motion-axis-opsz.gif" width="720" alt="Optical size sweeps through these ranges at a fixed text size: System 10.9–39.3. Sample: Open the settings menu.">
-
-System uses more open spacing at caption sizes.
-
-<img src="specimens/features/motion-axis-xhgt.gif" width="720" alt="X-height sweeps through these ranges at a fixed text size: Code 480–570. Sample: fn ok&lt;T&gt;(x: T) -&gt; bool { ops::get::&lt;T&gt;(x) &lt;= 1 }">
-
-Scope colons, the return arrow, and the comparison rise with x-height. The two generic pairs show how angle placement depends on context.
-<!-- /axis-animations -->
 
 ## Install
 
