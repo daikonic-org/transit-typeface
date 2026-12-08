@@ -79,3 +79,9 @@ Use **VF** for adjustable axes or **TTC** for the named desktop styles in one fi
 ## License and credits
 
 Released under the [SIL Open Font License 1.1](OFL.txt). Daikonic Transit is based on Metropolitan Line and traces its design to Edward Johnston’s lettering. [Attribution and notices](NOTICE.txt) · [Source, tools, and build instructions](docs/build.md)
+
+### Metropolitan Line copyright
+
+- Copyright 1994 Justin Howes. An Unpublished work from Justin Howes.
+- Copyright 2012 Greg Fleming, with Reserved Font Name "Railway".
+- Copyright 2026 The Metropolitan Line Authors (<https://github.com/cyrealtype/metropolitan-line>).
