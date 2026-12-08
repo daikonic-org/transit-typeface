@@ -4,7 +4,7 @@ on:
   workflow_dispatch:
     inputs:
       feature_review:
-        description: Include the Sans and Code feature review
+        description: Include the Sans, System and Code feature review
         type: boolean
         default: true
 

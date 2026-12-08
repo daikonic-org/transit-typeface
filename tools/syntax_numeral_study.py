@@ -51,6 +51,26 @@ SUP = [
 SUB = [f"uni208{i}" for i in range(10)]
 RECIPE = json.loads((ROOT / "recipes/syntax-numeral-trial.json").read_text())
 TOKENS = RECIPE["code"]["ligatures"]
+VULGAR_FRACTIONS = {
+    0xBC: ("1", "4"),
+    0xBD: ("1", "2"),
+    0xBE: ("3", "4"),
+    0x2150: ("1", "7"),
+    0x2151: ("1", "9"),
+    0x2152: ("1", "10"),
+    0x2153: ("1", "3"),
+    0x2154: ("2", "3"),
+    0x2155: ("1", "5"),
+    0x2156: ("2", "5"),
+    0x2157: ("3", "5"),
+    0x2158: ("4", "5"),
+    0x2159: ("1", "6"),
+    0x215A: ("5", "6"),
+    0x215B: ("1", "8"),
+    0x215C: ("3", "8"),
+    0x215D: ("5", "8"),
+    0x215E: ("7", "8"),
+}
 
 
 
@@ -477,7 +497,7 @@ def code(font):
     }
 
 
-def numerals(font, key):
+def numerals(font, key, *, include_oldstyle=True):
     for digit, sup, sub in zip(DIGITS, SUP, SUB):
         compose(font, digit + ".numr", [(sup, 1, 1, 0, -80)], font["hmtx"][sup][0], sup)
         compose(font, digit + ".dnom", [(sub, 1, 1, 0, 100)], font["hmtx"][sub][0], sub)
@@ -507,7 +527,7 @@ def numerals(font, key):
             table.cmap[0x2044] = "fraction"
     oldstyle = []
     backoffs = []
-    if key == "sans":
+    if key == "sans" and include_oldstyle:
         for digit, index in zip(DIGITS, range(10)):
             paths = []
             for f, loc in zip(masters, locs):
@@ -548,27 +568,7 @@ def numerals(font, key):
             advance = round(p.bounds[2] - p.bounds[0] + 2 * p.bounds[0])
             from_paths(font, digit + ".onum", locs, paths, advance)
             oldstyle.append(digit + ".onum")
-    vulgar = {
-        0xBC: ("1", "4"),
-        0xBD: ("1", "2"),
-        0xBE: ("3", "4"),
-        0x2150: ("1", "7"),
-        0x2151: ("1", "9"),
-        0x2152: ("1", "10"),
-        0x2153: ("1", "3"),
-        0x2154: ("2", "3"),
-        0x2155: ("1", "5"),
-        0x2156: ("2", "5"),
-        0x2157: ("3", "5"),
-        0x2158: ("4", "5"),
-        0x2159: ("1", "6"),
-        0x215A: ("5", "6"),
-        0x215B: ("1", "8"),
-        0x215C: ("3", "8"),
-        0x215D: ("5", "8"),
-        0x215E: ("7", "8"),
-    }
-    for cp, (numerator, denominator) in vulgar.items():
+    for cp, (numerator, denominator) in VULGAR_FRACTIONS.items():
         names = (
             [DIGITS[int(c)] + ".numr" for c in numerator]
             + ["fraction"]
@@ -612,7 +612,7 @@ def numerals(font, key):
         ]
     add_features(font, "\n".join(rules))
     return {
-        "unicode_fractions": len(vulgar),
+        "unicode_fractions": len(VULGAR_FRACTIONS),
         "fractions": "frac, numr, dnom; reuses source-designed super/sub digits; new variable fraction slash; multi-digit numeric sequences",
         "oldstyle": bool(oldstyle),
         "oldstyle_note": "0/1/2 at x-height,3/4/5/7/9 descend,6/8 retain ascenders; uniform sizing with stroke compensation; review trial",

@@ -618,20 +618,19 @@ def main():
     parser.add_argument("fonts", type=Path, help="review-fonts directory produced by the proof builder")
     args = parser.parse_args()
     families = release_families()
-    for family in ("code", "sans"):
+    for family in ("code", "sans", "system"):
         source = ROOT / families[family]["font"]
         settings = RECIPE["typography"][family]
-        if feature_source := settings.get("feature_source"):
+        if family == "code" and (feature_source := settings.get("feature_source")):
             source = ROOT / feature_source / source.name
         for path in (source, source.with_name(families[family]["stem"] + "-Italic-VF.ttf")):
             candidate = args.fonts / path.name
             if family == "code":
                 check_selected_code(path, candidate, settings)
             else:
-                if settings.get("reuse"):
-                    assert candidate.read_bytes() == path.read_bytes(), candidate
-                else:
-                    check_sans(path, candidate, extend_light=settings.get("extend_light_weight", False))
+                from proportional_fractions import verify_proportional_fractions
+
+                verify_proportional_fractions(path, candidate, family)
             print(f"{path.name} feature routing passed", flush=True)
 
 

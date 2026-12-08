@@ -52,6 +52,13 @@ SAMPLE_SCENARIOS = {
          "∀x   ∃y   ¬p\n\\forall   \\exists   \\not   \\box   \\diamond"),
     ),
 }
+FRACTIONS_SCENARIO = (
+    "fractions", "Typed and pasted fractions",
+    "Typed: 2 3/8 kg    1/10 L\n"
+    "Pasted: 2 ⅜ kg    ⅒ L\n"
+    "Longer fractions: 123/345    32/12\n"
+    "Times and quantities: 02:43    34 kg",
+)
 LIFETIME_ACCENT_SCENARIO = (
     "lifetime-accents", "Rust lifetime accents and quoted strings",
     "fn borrow<'a, 'b>(input: &'a str) -> &'a str { input }\n"
@@ -163,15 +170,16 @@ def proof_features(font):
     ]
 
 
-def name_operator_review(font, version):
-    family = "Daikonic Transit Code Operator Review"
+def name_review(font, key, version, label):
+    original = "Daikonic Transit " + key.title()
+    family = f"{original} {label}"
     for record in font["name"].names:
         text = record.toUnicode()
-        renamed = text.replace("Daikonic Transit Code", family)
-        renamed = renamed.replace("DaikonicTransitCode", family.replace(" ", ""))
+        renamed = text.replace(original, family)
+        renamed = renamed.replace(original.replace(" ", ""), family.replace(" ", ""))
         if renamed != text:
             record.string = renamed.encode(record.getEncoding())
-    stamp_release(font, "code", version)
+    stamp_release(font, key, version)
 
 
 def build_site(output, *, include_current_code=False, feature_review=False, related_proofs=(),
@@ -200,7 +208,11 @@ def build_site(output, *, include_current_code=False, feature_review=False, rela
         settings = RECIPE["typography"][key]
         reviewed_code = key == "code" and bool(settings.get("operator_review_source"))
         operator_fixes = key == "code" and feature_review and not (operator_review or reviewed_code)
+        fractions_review = feature_review and key in {"sans", "system"}
+        downloadable_review = feature_review and (key == "code" or fractions_review)
         scenarios = SAMPLE_SCENARIOS[key]
+        if fractions_review:
+            scenarios = (FRACTIONS_SCENARIO, *scenarios)
         if operator_fixes or (reviewed_code and not operator_review):
             scenarios = (LIFETIME_ACCENT_SCENARIO, OPERATOR_FIXES_SCENARIO, *scenarios)
         if width_review:
@@ -226,25 +238,27 @@ def build_site(output, *, include_current_code=False, feature_review=False, rela
             with TTFont(origin, recalcTimestamp=False) as font:
                 if width_review:
                     candidates[key](font)
-                if feature_review and key in {"sans", "code"}:
+                if downloadable_review:
+                    if fractions_review:
+                        from proportional_fractions import add_proportional_fractions
+
+                        add_proportional_fractions(font, key)
+                        name_review(font, key, config["version"], "Fractions Review")
                     from feature_routing import route_code, route_features
 
                     if operator_review:
                         route_code(font, extended_operators=True)
-                        name_operator_review(font, config["version"])
-                    elif not (settings.get("feature_source") or settings.get("reuse")):
+                        name_review(font, key, config["version"], "Operator Review")
+                    elif not (fractions_review or settings.get("feature_source") or settings.get("reuse")):
                         route_features(font, key)
                     if operator_fixes:
                         from code_operator_review import apply_code_review
 
                         apply_code_review(font)
-                        name_operator_review(font, config["version"])
+                        name_review(font, key, config["version"], "Operator Review")
                     font_dir = output / "review-fonts"
                     font_dir.mkdir(exist_ok=True)
-                    if settings.get("reuse"):
-                        copyfile(source, font_dir / source.name)
-                    else:
-                        font.save(font_dir / source.name)
+                    font.save(font_dir / source.name)
                 if key == "system" and variant == "upright":
                     font.flavor = "woff2"
                     font.save(assets / (source.stem + ".woff2"))
@@ -263,7 +277,7 @@ def build_site(output, *, include_current_code=False, feature_review=False, rela
                 "features": features,
                 "samples": samples,
                 "example": samples[0]["text"],
-                "reviewFont": f"review-fonts/{source.name}" if feature_review and key in {"sans", "code"} else None,
+                "reviewFont": f"review-fonts/{source.name}" if downloadable_review else None,
             }, separators=(",", ":")) + "\n")
     choices = []
     for key, config in families.items():
@@ -274,7 +288,9 @@ def build_site(output, *, include_current_code=False, feature_review=False, rela
             extended_operators or not RECIPE["typography"][key].get("operator_review_source")
         ):
             label += " · Operator review"
-        elif feature_review and key in {"sans", "code"}:
+        elif feature_review and key in {"sans", "system"}:
+            label += " · Fractions review"
+        elif feature_review and key == "code":
             label += " · Feature review"
         selected = " selected" if key == "system" else ""
         upright_only = ' data-italic="false"' if width_review and key == "code" else ""
@@ -289,7 +305,9 @@ def build_site(output, *, include_current_code=False, feature_review=False, rela
     page_title = "Width review" if width_review else "Try Daikonic Transit"
     page_note = (
         "<p>Review the System <code>fi</code> join and upright Code stem and diamond adjustments.</p>"
-        if width_review else ""
+        if width_review else
+        "<p>Choose Sans or System and turn on <strong>Fractions</strong> to compare typed and pasted fractions.</p>"
+        if feature_review else ""
     )
     (output / "index.html").write_text(template.substitute(
         choices="".join(choices), version=escape(RECIPE["version"]), tag=escape(RECIPE["tag"]),

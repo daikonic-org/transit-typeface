@@ -30,8 +30,8 @@ const featureOverrides = new Map();
 const configurationPresets = new Map();
 const primaryFeatures = {
   code: ["liga", "ss09", "kern", "case", "ss04", "ss07", "cv02", "cv03", "cv04", "frac", "ss02", "ss06", "calt"],
-  sans: ["liga", "dlig", "swsh", "cv01", "salt", "kern"],
-  system: ["liga", "tnum", "kern"],
+  sans: ["liga", "dlig", "swsh", "cv01", "salt", "kern", "frac"],
+  system: ["liga", "tnum", "kern", "frac"],
 };
 const reviewCodeLabels = {kern: "Optical spacing", liga: "Code ligatures", calt: "Contextual features"};
 const directionalFeatures = {
