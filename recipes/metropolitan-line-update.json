@@ -3,12 +3,15 @@
   "googlefonts": {
     "repository": "https://github.com/googlefonts/metropolitan-line",
     "commit": "56a7f60903363c035b480d2bbc16ecd2bf4e1cf3",
-    "regular_sha256": "a2a20cd66df2751305057af53be69dc22213e6f6fb4846af104982bb4ff94b22"
+    "regular_sha256": "a2a20cd66df2751305057af53be69dc22213e6f6fb4846af104982bb4ff94b22",
+    "glyphs": "updates/Google-Fonts.glyphs",
+    "glyphs_sha256": "181b1d640153fb73ffb81bf8b1ed1ab5cfd8b3efc2ce4c61e556f3301691225a"
   },
   "cyreal": {
     "repository": "https://github.com/cyrealtype/metropolitan-line",
     "commit": "de00e9bbdcb1b6f86eebca6e43aecd9277b6f8f3",
-    "glyphs_sha256": "7b761f7bc9af9b625235a9e467353179040e32b8757371e72a1a04f65572f2e1"
+    "glyphs_sha256": "7b761f7bc9af9b625235a9e467353179040e32b8757371e72a1a04f65572f2e1",
+    "glyphs": "updates/Cyreal-1.004.glyphs"
   },
   "accented_alternates": [
     {
@@ -469,5 +472,11 @@
     "u": -40,
     "v": -60,
     "y": -60
+  },
+  "baseline": {
+    "repository": "https://github.com/cyrealtype/metropolitan-line",
+    "commit": "78cc078c14d2f9570e46869beda94bb6237f0850",
+    "glyphs": "MetropolitanLine.glyphs",
+    "glyphs_sha256": "1b523d81b1299c062c9944c5da86816e910402cac0374c802a8171f4273b4f9d"
   }
 }
