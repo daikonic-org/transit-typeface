@@ -248,21 +248,30 @@ def animation_header(label, state, *, accent=None):
     return "".join(elements)
 
 
+def self_aligning_advance_label(font, samples, flags, target_cells):
+    counts = set()
+    for sample in samples:
+        cells = len(sample.split()[1]) if target_cells is None else target_cells
+        advance = sum(width for _, width, *_ in shaped(font, sample, flags))
+        assert advance == CELL * (cells + 4), (sample, flags)  # Two operands and two spaces.
+        counts.add(cells)
+    sizes = " or ".join(map(str, sorted(counts)))
+    unit = "cell" if counts == {1} else "cells"
+    return f"{sizes} {unit}" + (" each" if len(counts) == 1 else "")
+
+
 def feature_animation(key, slug, title, font):
     row = next((row for row in FEATURES[key] if row[0] == slug), None)
     columns = DEMO_COLUMNS[slug] if slug in DEMO_COLUMNS else ((row[2],),)
     on, off = DEMO_FLAGS[slug] if slug in DEMO_FLAGS else row[3:5]
     assert any(shaped(font, sample, on) != shaped(font, sample, off)
                for samples in columns for sample in samples), slug
-    group_labels = []
     show_arrow_advances = slug == "spaced-reductions"
-    if show_arrow_advances:
-        for name, cells, samples in SELF_ALIGNING_GROUPS:
-            group_labels.append((name, f"{cells} {'cell' if cells == 1 else 'cells'}"))
-            for sample in samples:
-                run_cells = sum(advance for _, advance, *_ in shaped(font, sample, on))
-                assert run_cells == CELL * (cells + 4), sample  # Two operands and two spaces.
-    label_height = 46 if group_labels else 0
+    groups = (
+        *SELF_ALIGNING_GROUPS,
+        ("Arrows", 2, tuple(f"x {token} y" for token in ARROW_DEMO_TOKENS)),
+    ) if show_arrow_advances else ()
+    label_height = 46 if groups else 0
     groups_bottom = HEADER_HEIGHT + label_height + FEATURE_ROW_HEIGHT * max(map(len, columns)) + 8
     arrow_row_height = 30
     arrow_baseline = HEADER_HEIGHT + label_height + 38
@@ -271,7 +280,14 @@ def feature_animation(key, slug, title, font):
     config = DATA["families"][key]
     label = f"{key.title()} · {title}"
     frames = []
+    advance_examples = []
     for step, (state, flags) in enumerate((("OFF", off), ("ON", on))):
+        group_labels = [
+            (name, self_aligning_advance_label(font, samples, flags, cells if state == "ON" else None))
+            for name, cells, samples in groups
+        ]
+        if group_labels:
+            advance_examples.append(f"{state.title()} shows " + ", ".join(f"{name} at {cells}" for name, cells in group_labels))
         panel = Panel(f"motion-{step}", config)
         bind(panel, font)
         body = [animation_header(label, state, accent=config["color"])]
@@ -290,15 +306,11 @@ def feature_animation(key, slug, title, font):
         if show_arrow_advances:
             arrow_x = 24 + len(columns) * column_width
             body.append(f'<path d="M{arrow_x - 12} {HEADER_HEIGHT + 12}V{height - 12}" stroke="#d8d5bd"/>')
-            body.append(animation_label("Arrows", arrow_x, HEADER_HEIGHT + 23, size=13, bold=True))
-            arrow_advances = "2 cells each" if state == "ON" else "2 or 3 cells"
+            arrow_name, arrow_advances = group_labels[-1]
+            body.append(animation_label(arrow_name, arrow_x, HEADER_HEIGHT + 23, size=13, bold=True))
             body.append(animation_label(arrow_advances, arrow_x, HEADER_HEIGHT + 41, size=13))
-            for index, token in enumerate(ARROW_DEMO_TOKENS):
+            for index, (token, sample) in enumerate(zip(ARROW_DEMO_TOKENS, groups[-1][2], strict=True)):
                 y = arrow_baseline + index * arrow_row_height
-                sample = f"x {token} y"
-                cells = 2 if state == "ON" else len(token)
-                advance = sum(width for _, width, *_ in shaped(font, sample, flags))
-                assert advance == CELL * (cells + 4), (sample, state)
                 body.append(animation_label(token, arrow_x, y, size=13))
                 panel.text(sample, arrow_x + 32, y, 21, 400, "#101712", features=flags)
         body.append(panel.body())
@@ -306,7 +318,7 @@ def feature_animation(key, slug, title, font):
     examples = " / ".join(", ".join(samples) for samples in columns)
     alt = f"{label}, alternating between off and on. Samples: {examples}"
     if show_arrow_advances:
-        alt += ". A stacked arrow column shows two-cell advances when on: " + ", ".join(ARROW_DEMO_TOKENS)
+        alt += ". Arrow samples are " + ", ".join(ARROW_DEMO_TOKENS) + ". " + ". ".join(advance_examples) + "."
     return frames, height, alt
 
 
