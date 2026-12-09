@@ -35,7 +35,9 @@ FOCUS = {
                                       "fi", "fl", "Q_U", "a_i", "l_i", "lcaron", "ydieresis"),
     "Punctuation and archival artwork": (*SENTENCE_MARKS, "comma", "semicolon", "period",
                                         "quotedblright", "quotedblbase", "uni2619", "uni2766", "uni2767"),
-    "Arrow construction": (*"".join(ARROWS), *METROPOLITAN_ARROWS),
+    "Arrow construction": (
+        *ARROWS[0], "arrowleft.metropolitan", *ARROWS[1], "arrowright.metropolitan",
+    ),
 }
 
 
@@ -190,7 +192,18 @@ def rename(font, family):
 def review_proof(font, output, family, style):
     cmap = font.getBestCmap()
     location, weights = proof_instances(font, {})
-    labels = {"arrowleft.metropolitan": f"← · {ARROW_FEATURE}", "arrowright.metropolitan": f"→ · {ARROW_FEATURE}"}
+    directions = ("left", "up", "right", "down", "left–right", "up–down")
+    # Match rows by direction and make the identity independent of the
+    # fallback font used for labels.
+    labels = {
+        char: f"{(prefix + direction).capitalize()} · U+{ord(char):04X}"
+        for prefix, group in zip(("", "double "), ARROWS, strict=True)
+        for direction, char in zip(directions, group, strict=True)
+    }
+    labels.update({
+        "arrowleft.metropolitan": f"U+2190 · {ARROW_FEATURE}",
+        "arrowright.metropolitan": f"U+2192 · {ARROW_FEATURE}",
+    })
     pages = []
     for index, (title, entries) in enumerate(FOCUS.items(), 1):
         if family == "system" and index == 1:
