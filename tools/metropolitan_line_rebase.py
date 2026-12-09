@@ -9,6 +9,7 @@ from fontTools.ttLib import TTFont
 
 from build_sans_italic import build_fonts
 from build_system import build as build_system
+from code_comma import adopt_comma
 from code_gpos_compaction import add_code_width, layout_faces
 from code_punctuation_ink import add_punctuation_ink
 from code_syntax_build import align_hash_bridge
@@ -58,6 +59,7 @@ def code_faces(sans, *, released_drawings=False, italic_component_names=None):
         narrow_light_code(font)
         add_outlines(font, add_axis(font))
         align_hash_bridge(font)
+        adopt_comma(font)
         yield suffix, font
 
 
