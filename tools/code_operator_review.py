@@ -25,6 +25,7 @@ from font_feature_tools import (
 
 
 SHIFT_SPACE = "temp.leftShiftSpace"
+COMMENT_SPACE = "temp.commentSpace"
 SHIFT_PARTS = ("less",) * 3
 
 

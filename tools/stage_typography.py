@@ -73,6 +73,16 @@ def stage(key, settings, scratch, code_build=None, metropolitan_build=None, dono
     elif settings.get("reuse"):
         assert settings["previous"] == settings["version"]
         shutil.copytree(source.parent.parent, folder, dirs_exist_ok=True)
+    elif settings.get("punctuation_release"):
+        from code_punctuation_release import apply_punctuation_release
+
+        destination.mkdir(parents=True, exist_ok=True)
+        for label in ("font", "italic_font"):
+            input_path = ROOT / settings[label]
+            with TTFont(input_path, recalcTimestamp=False) as font:
+                apply_punctuation_release(font)
+                stamp_release(font, key, settings["version"])
+                font.save(destination / input_path.name)
     elif settings.get("proportional_fractions"):
         from proportional_fractions import add_proportional_fractions
 

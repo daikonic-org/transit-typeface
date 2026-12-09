@@ -251,7 +251,7 @@ def check():
         settings = RECIPE["typography"][key]
         verify_metadata = any(settings.get(mode) for mode in (
             "feature_source", "metadata_source", "rebuild_code", "proportional_fractions", "metropolitan_line_update",
-            "donor_outline_review",
+            "donor_outline_review", "punctuation_release",
         ))
         if verify_metadata:
             from release_metadata import verify_release_metadata
@@ -294,7 +294,11 @@ def check():
             check_repeated_stems(variable, path, key)
             if settings.get("sans_rebuild"):
                 check_sans_coverage(ROOT / settings["italic_font" if "-Italic" in filename else "font"], variable)
-            if settings.get("donor_outline_review"):
+            if settings.get("punctuation_release"):
+                from code_punctuation_release import verify_punctuation_release
+
+                verify_punctuation_release(prior.with_name(filename), path)
+            elif settings.get("donor_outline_review"):
                 check_donor_outline_release(key, prior.with_name(filename), path)
             elif settings.get("metropolitan_line_update"):
                 from metropolitan_line_update import verify
@@ -426,7 +430,7 @@ def check():
         )
     code = RECIPE["typography"].get("code", {})
     if "code" in report["families"] and not any(code.get(mode) for mode in (
-        "feature_source", "rebuild_code", "metropolitan_line_update", "donor_outline_review",
+        "feature_source", "rebuild_code", "metropolitan_line_update", "donor_outline_review", "punctuation_release",
     )):
         from code_texture_healing import verify as verify_texture_healing
 

@@ -1,6 +1,6 @@
 {
   "sans": {
-    "font": "releases/1.5.4/sans/VF/DaikonicTransitSans-VF.ttf",
+    "font": "releases/1.5.5/sans/VF/DaikonicTransitSans-VF.ttf",
     "sha256": "ce1d5c30dca3bcd54160ff466a14f237f63922f45fd8cc5cc8cc2a470f4c47d5",
     "version": "1.3.4",
     "status": "release",
@@ -23,7 +23,7 @@
     "optional_tabular_1_callout": false
   },
   "system": {
-    "font": "releases/1.5.4/system/VF/DaikonicTransitSystem-VF.ttf",
+    "font": "releases/1.5.5/system/VF/DaikonicTransitSystem-VF.ttf",
     "sha256": "81bab66ab1517d9be2c1a205c4e70c6c82e0e236359385425daa4ba6d852fbe2",
     "version": "1.4.4",
     "status": "release",
@@ -46,9 +46,9 @@
     "optional_tabular_1_callout": true
   },
   "code": {
-    "font": "releases/1.5.4/code/VF/DaikonicTransitCode-VF.ttf",
-    "sha256": "c6615eb13a06fa3229fac84e065e37f50bd2ca25141260da561f1c67decc736b",
-    "version": "1.5.3",
+    "font": "releases/1.5.5/code/VF/DaikonicTransitCode-VF.ttf",
+    "sha256": "9920ffb25a7948ad1fba879698dcf82fc81c49fabcb971a4e435f605232689b4",
+    "version": "1.5.4",
     "status": "release",
     "weights": [
       250,

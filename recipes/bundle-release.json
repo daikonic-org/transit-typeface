@@ -1,6 +1,6 @@
 {
-  "version": "1.5.4",
-  "tag": "Transit-1.5.4",
+  "version": "1.5.5",
+  "tag": "Transit-1.5.5",
   "include_proof_site": true,
   "families": [
     "sans",
@@ -10,43 +10,44 @@
   "typography": {
     "sans": {
       "version": "1.3.4",
-      "previous": "1.3.3",
-      "font": "releases/1.5.3/sans/VF/DaikonicTransitSans-VF.ttf",
-      "italic_font": "releases/1.5.3/sans/VF/DaikonicTransitSans-Italic-VF.ttf",
+      "previous": "1.3.4",
+      "font": "releases/1.5.4/sans/VF/DaikonicTransitSans-VF.ttf",
+      "italic_font": "releases/1.5.4/sans/VF/DaikonicTransitSans-Italic-VF.ttf",
       "expected_static_faces": 10,
-      "donor_outline_review": true
+      "reuse": true
     },
     "system": {
       "version": "1.4.4",
-      "previous": "1.4.3",
-      "font": "releases/1.5.3/system/VF/DaikonicTransitSystem-VF.ttf",
-      "italic_font": "releases/1.5.3/system/VF/DaikonicTransitSystem-Italic-VF.ttf",
+      "previous": "1.4.4",
+      "font": "releases/1.5.4/system/VF/DaikonicTransitSystem-VF.ttf",
+      "italic_font": "releases/1.5.4/system/VF/DaikonicTransitSystem-Italic-VF.ttf",
       "expected_static_faces": 90,
-      "donor_outline_review": true
+      "reuse": true
     },
     "code": {
-      "version": "1.5.3",
-      "font": "releases/1.5.3/code/VF/DaikonicTransitCode-VF.ttf",
-      "italic_font": "releases/1.5.3/code/VF/DaikonicTransitCode-Italic-VF.ttf",
+      "version": "1.5.4",
+      "font": "releases/1.5.4/code/VF/DaikonicTransitCode-VF.ttf",
+      "italic_font": "releases/1.5.4/code/VF/DaikonicTransitCode-Italic-VF.ttf",
       "expected_static_faces": 20,
-      "feature_source": "releases/1.1.5/code/VF",
       "fixed_narrow_grid": true,
       "extended_operators": true,
+      "previous": "1.5.3",
+      "x_height_axis": true,
+      "punctuation_release": true,
+      "feature_source": "releases/1.1.5/code/VF",
       "case_positioning": true,
       "boundary_spacing": "releases/1.4.0/code/VF",
       "x_height_alignment": true,
-      "previous": "1.5.2",
       "extend_light_weight": true,
-      "x_height_axis": true,
       "x_height_reference": "releases/1.4.3/code/VF",
-      "operator_review_source": "releases/1.5.0/code/VF",
-      "donor_outline_review": true
+      "operator_review_source": "releases/1.5.0/code/VF"
     }
   },
   "notes": [
-    "- **Sans** rebuilds punctuation, ligatures, arrows and italic returns with the Metropolitan Line donor curves and shared Transit components.",
-    "- **System** inherits the rebuilt Sans drawings and regenerates its lower-fork `y`, fractions and per mille. Sans and System offer the original Metropolitan Line left and right arrows (`ss10`) and a single-storey upright `g` (`ss11`).",
-    "- **Code** carries the cleaner curves into upright and italic, including the question marks and the shared arrowheads. Its grid, OpenType features and Regular Tall preset are preserved.",
-    "- The [interactive proof](https://daikonic-org.github.io/transit-typeface/) includes upright and italic for all three families."
+    "- **Code punctuation** uses the rounded Component 85 comma across the semicolon and curly quotes. The right point is pulled back by eight design units.",
+    "- **Hash groups** match the connecting bars to the weight and height of the bars in `#`, from `##` through `######`.",
+    "- **Backticks** carry more ink and use paired optical positioning in inline code.",
+    "- **Comment delimiters** use self-alignment to absorb a single adjoining space on the comment side of `//`, `/*` and `*/`. The source text is preserved.",
+    "- Sans and System are included at their existing versions. The [interactive proof](https://daikonic-org.github.io/transit-typeface/) covers all three families."
   ]
 }

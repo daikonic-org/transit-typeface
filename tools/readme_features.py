@@ -22,7 +22,7 @@ from code_binary_ligatures import binary_ligature_names
 from code_compact_build import CONTEXT_PAIRS, DIRECT, LOOSE_NAMES
 from code_gpos_lateral import split_advance
 from code_lifetime_accent import ACCENT, FEATURE as LIFETIME_FEATURE
-from code_operator_review import SHIFT_SPACE
+from code_operator_review import COMMENT_SPACE, SHIFT_SPACE
 from code_math import ARROWS, BIDIRECTIONAL_ARROWS, COMPARISONS
 from code_compact_operators import CELL, LOOSE_GLYPHS, SAVED_CELL_GLYPHS
 from feature_routing import COMPACT_SUFFIX, COMPACTION, LOGIC, LOOSE_EQUALITY, SPACED_SUFFIX
@@ -621,7 +621,7 @@ def routed_code_savings(names, compact_glyphs, loose_savings):
     saved = 0
     for name in names:
         base, spaced, index = name.partition(SPACED_SUFFIX)
-        if name in {FITTED_SLASH, ACCENT, SHIFT_SPACE} or name.startswith(MIXED_WHOLE_PREFIX):
+        if name in {FITTED_SLASH, ACCENT, SHIFT_SPACE, COMMENT_SPACE} or name.startswith(MIXED_WHOLE_PREFIX):
             saved += CELL
         elif spaced:
             count, part = map(int, index.split("."))

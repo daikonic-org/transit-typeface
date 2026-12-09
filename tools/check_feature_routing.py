@@ -569,6 +569,12 @@ def check_sans(source, candidate, *, extend_light=False):
 
 
 def check_selected_code(source, candidate, settings):
+    if settings.get("punctuation_release"):
+        from code_punctuation_release import verify_punctuation_release
+
+        label = "italic_font" if "-Italic" in candidate.name else "font"
+        verify_punctuation_release(ROOT / settings[label], candidate)
+        return
     if settings.get("case_positioning"):
         with TTFont(candidate) as font:
             case_positioned = "case" in features(font, "GPOS")

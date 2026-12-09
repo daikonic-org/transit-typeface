@@ -1,14 +1,14 @@
 {
   "sources": {
     "sans": {
-      "font": "releases/1.5.4/sans/VF/DaikonicTransitSans-VF.ttf",
+      "font": "releases/1.5.5/sans/VF/DaikonicTransitSans-VF.ttf",
       "sha256": "ce1d5c30dca3bcd54160ff466a14f237f63922f45fd8cc5cc8cc2a470f4c47d5",
       "location": {
         "wght": 350
       }
     },
     "system": {
-      "font": "releases/1.5.4/system/VF/DaikonicTransitSystem-VF.ttf",
+      "font": "releases/1.5.5/system/VF/DaikonicTransitSystem-VF.ttf",
       "sha256": "81bab66ab1517d9be2c1a205c4e70c6c82e0e236359385425daa4ba6d852fbe2",
       "location": {
         "wght": 350,
@@ -17,8 +17,8 @@
       }
     },
     "code": {
-      "font": "releases/1.5.4/code/VF/DaikonicTransitCode-VF.ttf",
-      "sha256": "c6615eb13a06fa3229fac84e065e37f50bd2ca25141260da561f1c67decc736b",
+      "font": "releases/1.5.5/code/VF/DaikonicTransitCode-VF.ttf",
+      "sha256": "9920ffb25a7948ad1fba879698dcf82fc81c49fabcb971a4e435f605232689b4",
       "location": {
         "wght": 350,
         "wdth": 100.0,
@@ -8426,8 +8426,8 @@
     }
   },
   "files": {
-    "Code-Characters.svg": "7602f552ebe83a9acced3ae1d1b79809cd05b9092a5f3ffa8ed2343fba8cf7f7",
-    "code-Features.svg": "6bae52b92dbf8149b38c7a7b8daf2a132a35be3899d4bd48db305f692c830cc2",
+    "Code-Characters.svg": "9f3598ffecfff416aa0d19a5769fa0466ca5ac33633d3c62e5415ea59aa65e60",
+    "code-Features.svg": "1166ae6602e4a0ac2e3e51c6736fea5124cbd49c8574e880944497f4eee0ed52",
     "code-access-off.svg": "989053afe40b5552b9a9207c9d32e9f2379a32f7f89d866d0cdc0ca0a0919f93",
     "code-access-on.svg": "fe45d728ec22373ed82b946fe0350b00cfe338207f3e4b8bf75b5fb35e31746d",
     "code-arrows-off.svg": "1b32eb3258c89b9fcea04df24719c6958b0e0baaf113cb62818145381677a50f",
@@ -8451,8 +8451,8 @@
     "code-ellipsis-on.svg": "15ef680ef36d27082ba5a37e6fe4c9f8a408fbef953d98f584dc9a875e5316bb",
     "code-fractions-off.svg": "65d148adcfeaeebc3e3fd1ba87eb67f035ff4061b6975cb30751fd35b9c9a016",
     "code-fractions-on.svg": "233b5df37169fd2ba29fb3ded8279bf8bdf156ba32c3d226267e046c17eb119c",
-    "code-fsharp-off.svg": "b13dd0eb692fd65db7d0dce93445e84a8dcab1436de231a07d978325142f4467",
-    "code-fsharp-on.svg": "40cb2394f0e24a25b3e16c77e1f8fc2ff2d7ddb08f4c28f14827e345db06290c",
+    "code-fsharp-off.svg": "510088874ea1efda0683361d6eb2f8b5965f810dd7a403249c84c64a15631964",
+    "code-fsharp-on.svg": "1ab030a25fdbf2e6db9c590c6b613fa6761acb255bfb7d82a1e25bab6dd14556",
     "code-generics-off.svg": "8f6b3b88a0b91336deabe36c75368eb4fd2faa606bf25886415b70a86eac5d25",
     "code-generics-on.svg": "26c2cb2b19ec08dce86000c1baddeaf7c4427ee56d087dccf7c880817a4495f3",
     "code-hairline-delimiters-off.svg": "54472bac45392a2088584d4c4614e158877fafeead38d9dba1946a1940fafff7",
@@ -8460,15 +8460,15 @@
     "code-hairline-scope-off.svg": "f7cca0923d8b105491b8d82b182caf38635e596b1a435fb6946cf8e852d52fb0",
     "code-hairline-scope-on.svg": "36e7f1a74b704f0bdff925b36ea3e01b835b16f67c4b3c6eb4b713962fb93754",
     "code-hashes-off.svg": "7623c583c03e215e5f702ca5080591a357347cf64754500b4f95462d73b9bedb",
-    "code-hashes-on.svg": "d9cb06fb781535d970af35988c25d36deb737b72b80658e2bdd0e1bcccede71b",
+    "code-hashes-on.svg": "1314c03dc0b1042b15c383a7c56150b73c2522d4c3e6cefd0383de58db0acfdf",
     "code-haskell-off.svg": "7bee21317688e64b7b9997d94efcd89d3780e0bee62a4f4bf484c7e9c9fd5590",
     "code-haskell-on.svg": "16921d5939779f3298119257d69951b27e5421cc363357d5f6450b56e96788fa",
     "code-interpolation-off.svg": "09eb7cad7db65aff6b9584cc829660ff8723c2946a6ef04800c794851e3d1303",
     "code-interpolation-on.svg": "0b1b028d31903e0a1b5a4d44dfc75a08cc1686f8e5f63d20f8c38fdf9b251c78",
     "code-lifetime-literals-off.svg": "bb7e201ad01554d66662125aea559782be6f05dc01d5bc986ae72c3859d927bc",
     "code-lifetime-literals-on.svg": "e73aaf02ad6b305006e6b95517996f26974da6e3f3a48e5033283d4070daa09f",
-    "code-lifetimes-off.svg": "cac499bc77fe12d1767c3f6c021fd0188d9280ec66883041129cabe9b3c851dc",
-    "code-lifetimes-on.svg": "9b1d5bc546f15a7d895b2dd7b626c4c4160b20d2cacb7fb20e23f5240be5e92a",
+    "code-lifetimes-off.svg": "f071581e5e7c97ed54205cc13c8ef9ded65b431e36fe9d01c0d21ccd3148d154",
+    "code-lifetimes-on.svg": "a1661351f2247d3435ea31ca17952589927ac66c4495a0c7153df1af08c73ec1",
     "code-logic-not-off.svg": "f1151b9fbf10bca28386258493b7e0b59b0489cde36c7416f7e060e93e51f3f6",
     "code-logic-not-on.svg": "e3841346413ce7973a85ab6bfa1c0b266516bb893304b28a9f48b6c9f4309730",
     "code-logic-off.svg": "43d40b04a8fce58a1d6619dd17435c7bc73bd865b0396ac2657d339f6c1298e6",
@@ -8499,8 +8499,8 @@
     "code-shifts-on.svg": "da5004c6b27d8a4a73a191e037241bbf77cfe5148b03c8ad85dbe433d29d3931",
     "code-spaced-reductions-off.svg": "f043393838e386f496da11da96675097b0b9b94c91112d1d2fae5db872d05e17",
     "code-spaced-reductions-on.svg": "7950910838ce7664c95d15f008bad1a198cc4bf6ac7414de563fcc12f1e9147b",
-    "code-spread-off.svg": "d6e5a7c067627291e7f3820521aab3bb427cede10e2b3bc998aeaba8c73db23d",
-    "code-spread-on.svg": "047d50909cc840fd4256a3d239b4bbec98ff803329d5985c0e2fb557fa285305",
+    "code-spread-off.svg": "a510571d790ab4c83beb6d3c94177d9cc03d1ac2b994866f9d460bc91a8dfbe3",
+    "code-spread-on.svg": "a7ff3127af0cb03e9a75a50d5301203b8332849d089d0d0a462f9b140c8ae399",
     "code-texture-healing-off.svg": "5943ca694dcc9c4ccadbacc25cfd86681b46920e89e7b458c5a57b9e3abdd729",
     "code-texture-healing-on.svg": "1aa341b505ed2b7c38ac5641f99f9ed1b4276adacc13c37031d206bb12247e9b",
     "sans-Features.svg": "edf610904030fedefd6005693c16079382a3c025f115cf8f5b92b3045c5fd9d3",

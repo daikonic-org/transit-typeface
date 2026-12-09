@@ -14,7 +14,7 @@ from bundle_release import sanitize
 from check_code_rebuild import shape
 from code_backtick import SOURCE
 from code_boundary_spacing import identifier_glyphs
-from code_operator_review import inherit_space
+from code_operator_review import COMMENT_SPACE, inherit_space
 from feature_routing import COMPACTION, LANGUAGES, features, glyph_state, relaxed_operator_parts
 from font_feature_tools import add_features, append_glyph
 from metropolitan_line_rebase import STYLES, face_name
@@ -24,7 +24,6 @@ from specimens import Panel, ROOT
 
 
 FAMILY = "Daikonic Transit Code Comment Review"
-COMMENT_SPACE = "temp.commentSpace"
 SAMPLES = (
     "// A short note",
     "next(); // An inline comment",
