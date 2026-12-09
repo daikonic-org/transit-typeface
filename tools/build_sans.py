@@ -15,9 +15,9 @@ from code_weight_width_trial import name_trial
 from kern_clearance import repair_kerning
 from render_svg import render
 from sans_baseline_trial import load_baseline, specimen
-from sans_component_relationships import apply_relationships
+from sans_component_relationships import LETTER_PAIRS, apply_relationships
 from sans_complete_rebuild import direct_outline_findings, rebuild_drawn_outlines, repair_components
-from sans_diamond_punctuation import EDGES, INSET_TRIANGLE, edit_crowns, reuse_comma_in_semicolon
+from sans_diamond_punctuation import CROWN_SIDES, INSET_TRIANGLE, edit_crowns, reuse_comma_in_semicolon
 from glyph_proof import build_proof
 from sans_ligature_construction import rebuild_ligatures
 from sans_weight_refinement import check_composites
@@ -30,18 +30,19 @@ def glyph_bounds(glyph_set, name):
     return pen.bounds
 
 
-def apply_approved_components(font):
-    for name in EDGES:
+def apply_approved_components(font, letter_pairs=LETTER_PAIRS):
+    for name in CROWN_SIDES:
         edit_crowns(font, name, *INSET_TRIANGLE)
     reuse_comma_in_semicolon(font)
-    return apply_relationships(font)
+    return apply_relationships(font, letter_pairs=letter_pairs)
 
 
-def validate_outlines(baseline, finished, mirrored, ligatures):
+def validate_outlines(baseline, finished, mirrored, ligatures, *, additional_bearings=()):
     for tag in ("GSUB", "GPOS", "GDEF", "cmap", "HVAR", "STAT"):
         if baseline.getTableData(tag) != finished.getTableData(tag):
             raise ValueError(f"Unexpected change in the {tag} table")
-    rebuilt_bearings = {"semicolon", "equal", "divide", *ligatures, *(target for _, target in mirrored)}
+    rebuilt_bearings = {"semicolon", "equal", "divide", *ligatures, *additional_bearings,
+                        *(target for _, target in mirrored)}
     for name, metrics in baseline["hmtx"].metrics.items():
         advance, bearing = finished["hmtx"][name]
         if advance != metrics[0] or (name not in rebuilt_bearings and bearing != metrics[1]):
@@ -55,9 +56,9 @@ def validate_outlines(baseline, finished, mirrored, ligatures):
             raise ValueError(f"Comma and period tops do not align at weight {weight}")
 
 
-def complete_outline_pipeline(font, *, proof_only=False):
-    drawn = rebuild_drawn_outlines(font)
-    mirrored, normalized = apply_approved_components(font)
+def complete_outline_pipeline(font, *, proof_only=False, letter_pairs=LETTER_PAIRS):
+    drawn = rebuild_drawn_outlines(font, letter_pairs=letter_pairs)
+    mirrored, normalized = apply_approved_components(font, letter_pairs)
     attachments = repair_components(font)
     ligatures = rebuild_ligatures(font, proof_only=proof_only)
     ligature_attachments = repair_components(font, ligatures=True)
@@ -146,7 +147,7 @@ def build(output):
         "reviewed_baseline_sha256": baseline_report["variable_sha256"],
         "upstream_glyphs": len(baseline_report["metropolitan_line_glyphs"]),
         "component_glyphs": sum(finished["glyf"][name].isComposite() for name in finished.getGlyphOrder()),
-        "approved_punctuation": [*EDGES, "semicolon"],
+        "approved_punctuation": [*CROWN_SIDES, "semicolon"],
         "weight_refinement": list(rebuild_report),
         "ligature_construction": ligatures,
         "mirrored_pairs": mirrored,

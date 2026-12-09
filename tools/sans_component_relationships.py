@@ -18,7 +18,6 @@ DELIMITER_PAIRS = (
     ("braceleft", "braceright"),
 )
 LETTER_PAIRS = (("q", "p"), ("d", "b"))
-ROUNDING_PAIRS = {DELIMITER_PAIRS[-1], *LETTER_PAIRS}
 
 
 def default_mirror_matches(font, source, target):
@@ -138,11 +137,12 @@ def share_bar(font):
     ]), divide_variations)
 
 
-def apply_relationships(font):
+def apply_relationships(font, *, letter_pairs=LETTER_PAIRS):
     mirrored, normalized = [], []
-    for source, target in (*DELIMITER_PAIRS, *LETTER_PAIRS):
+    rounding_pairs = {DELIMITER_PAIRS[-1], *letter_pairs}
+    for source, target in (*DELIMITER_PAIRS, *letter_pairs):
         if not default_mirror_matches(font, source, target):
-            if (source, target) not in ROUNDING_PAIRS or not rounding_only_mirror(font, source, target):
+            if (source, target) not in rounding_pairs or not rounding_only_mirror(font, source, target):
                 raise ValueError(f"Unapproved Regular outline difference in {source}, {target}")
             normalized.append((source, target))
         mirror(font, source, target)

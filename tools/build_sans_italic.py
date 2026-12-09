@@ -30,6 +30,7 @@ from italic_letterforms import redraw_italic_letters, related_glyphs
 from italic_texture_proofs import italic_letterform_proof
 from kern_clearance import overlaps, repair_kerning
 from sans_baseline_trial import build_variations, components, install, load_baseline
+from sans_component_relationships import LETTER_PAIRS
 from glyph_proof import build_proof
 from sans_weight_refinement import fitting_context
 from specimens import DATA
@@ -205,8 +206,11 @@ def validate_italic(upright, italic, metric_sources):
                    for name in italic.getGlyphOrder()), weight
 
 
-def build_fonts(output, *, version=None, repair_spacing=False, donor=None):
+def build_fonts(output, *, version=None, repair_spacing=False, donor=None, rebuild_constructions=False):
+    if rebuild_constructions and donor is None:
+        raise ValueError("Rebuilding Sans constructions requires the Metropolitan Line donor")
     payload, report = load_baseline()
+    letter_pairs = LETTER_PAIRS
     flavor = DATA["families"]["sans"]
     output.mkdir(parents=True, exist_ok=True)
     target = output / (flavor["stem"] + "-Italic-VF.ttf")
@@ -216,10 +220,24 @@ def build_fonts(output, *, version=None, repair_spacing=False, donor=None):
             from metropolitan_line_donor import rebase_sans
 
             donor_report = rebase_sans(font, donor, report["metropolitan_line_glyphs"])
+            if rebuild_constructions:
+                from sans_donor_constructions import rebuild_sources
+
+                with TTFont(donor[1]) as upstream:
+                    constructions = rebuild_sources(font, upstream)
+                donor_report["constructions"] = constructions
+                letter_pairs = constructions["mirror_pairs"]
             rebased = BytesIO()
             font.save(rebased)
             payload = rebased.getvalue()
-        _, mirrors, _, ligatures, _ = complete_outline_pipeline(font)
+        _, mirrors, _, ligatures, _ = complete_outline_pipeline(font, letter_pairs=letter_pairs)
+        arrows = []
+        if rebuild_constructions:
+            from sans_donor_constructions import arrow_family
+
+            with TTFont(donor[1]) as upstream:
+                arrows = arrow_family(font, upstream)
+            donor_report["constructions"]["arrows"] = arrows
         original_version = font["name"].getDebugName(5).removeprefix("Version ")
         if version is not None:
             stamp(font, original_version, version)
@@ -231,7 +249,7 @@ def build_fonts(output, *, version=None, repair_spacing=False, donor=None):
         buffer.seek(0)
         spacing = {}
         with TTFont(BytesIO(payload)) as baseline, TTFont(buffer, recalcTimestamp=False) as upright:
-            validate_outlines(baseline, upright, mirrors, ligatures)
+            validate_outlines(baseline, upright, mirrors, ligatures, additional_bearings=arrows)
             if version is not None and repair_spacing:
                 spacing["upright"] = repair_kerning(upright)
                 upright.save(output / (flavor["stem"] + "-VF.ttf"))

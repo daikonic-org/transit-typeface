@@ -21,13 +21,15 @@ from sans_ligature_construction import LIGATURES
 from sans_direct_weight import direct_points, separation, signed_gap
 from sans_weight_refinement import fitting_context, samples
 
-DERIVED = set(LIGATURES) | {target for _, target in (*DELIMITER_PAIRS, *LETTER_PAIRS)}
+def derived_outlines(letter_pairs):
+    return set(LIGATURES) | {target for _, target in (*DELIMITER_PAIRS, *letter_pairs)}
 
 
-def geometry_exclusions(font, settings):
+def geometry_exclusions(font, settings, *, letter_pairs=LETTER_PAIRS):
     """Union the axis and transformation exclusions of each named class."""
     transforms = {"aperture_clearance", "contour_clearance", "component_placement"}
     cmap = font.getBestCmap()
+    derived = derived_outlines(letter_pairs)
     exclusions = defaultdict(set)
     for label, rules in settings["geometry_classes"].items():
         excluded_axes = set(rules.get("exclude_axes", ()))
@@ -38,7 +40,7 @@ def geometry_exclusions(font, settings):
         names.update(cmap[int(codepoint, 16)] for codepoint in rules.get("codepoints", ()))
         for name in names:
             glyph = font["glyf"][name]
-            if "wght" in excluded_axes and (glyph.numberOfContours <= 0 or name in DERIVED):
+            if "wght" in excluded_axes and (glyph.numberOfContours <= 0 or name in derived):
                 raise ValueError(f"Weight axis exclusions require standalone outlines: {name}")
             exclusions[name].update(excluded_axes | excluded_transforms)
     return exclusions
@@ -76,11 +78,12 @@ def miniature_scales(font, regular):
     return scales
 
 
-def rebuild_drawn_outlines(font):
+def rebuild_drawn_outlines(font, *, letter_pairs=LETTER_PAIRS):
     settings, anchor, stems, weights, model, named, regular = fitting_context(font)
     variations = font["gvar"].variations
+    derived = derived_outlines(letter_pairs)
     scales = miniature_scales(font, regular)
-    exclusions = geometry_exclusions(font, settings)
+    exclusions = geometry_exclusions(font, settings, letter_pairs=letter_pairs)
     weight_changes = [stems[str(weight)] - stems[str(anchor)] for weight in weights]
     maximum_change = max(map(abs, weight_changes))
     report = {}
@@ -88,7 +91,7 @@ def rebuild_drawn_outlines(font):
         glyph = font["glyf"][name]
         if glyph.numberOfContours <= 0:
             continue
-        if name in DERIVED:
+        if name in derived:
             report[name] = {"method": "derived from regenerated glyphs"}
             continue
         advance = named[0][name].width

@@ -22,6 +22,11 @@ def draw_segments(pen, edges, *, reverse=False):
         getattr(pen, edge.operation)(*points)
 
 
+def reverse_segments(edges):
+    return [Segment(edge.end, edge.operation, edge.controls[::-1], edge.start)
+            for edge in reversed(edges)]
+
+
 def segments(contour):
     recorder = RecordingPen()
     contour.draw(recorder)
@@ -89,7 +94,7 @@ def lower_arc(source, cut):
 def transformed_return(donor, donor_floor, target_sides, cut, floor, reach, *, reflect, reach_factor):
     loan, (left, right) = donor
     if reflect:
-        loan = [Segment(edge.end, edge.operation, edge.controls[::-1], edge.start) for edge in reversed(loan)]
+        loan = reverse_segments(loan)
         left, right = -right, -left
     else:
         loan = list(loan)
@@ -175,6 +180,11 @@ def splice_return(
     joined = False
     for contour in source.contours:
         edges = segments(contour)
+        # Reflected components also reflect their winding. Work with the
+        # standard stem direction and restore winding when writing the arc.
+        reverse = not contour.clockwise
+        if reverse:
+            edges = reverse_segments(edges)
         ends = stem_ends(edges, cut, sides)
         if ends is None:
             output.addPath(contour)
@@ -192,9 +202,8 @@ def splice_return(
             flattened[-1] = flattened[-1]._replace(end=flattened[0].end)
             flattened = flattened[1:]
         pen = output.getPen()
-        pen.moveTo(flattened[0].start)
-        for segment in flattened:
-            getattr(pen, segment.operation)(*segment.controls, segment.end)
+        pen.moveTo(flattened[-1].end if reverse else flattened[0].start)
+        draw_segments(pen, flattened, reverse=reverse)
         pen.closePath()
         joined = True
     if not joined:

@@ -101,7 +101,7 @@ def copy_advances(target, source, names):
     sync_variable_advances(target, names)
 
 
-def project_rebuild(target, before, after, family):
+def project_rebuild(target, before, after, family, *, regenerated_variations=()):
     assert axes(before) == axes(after) == axes(target)
     names = set(target.getGlyphOrder())
     changes = set(donor_changes(before, after))
@@ -117,7 +117,8 @@ def project_rebuild(target, before, after, family):
                 raise ValueError(f"Release outline differs from the {family} rebuild for {name}")
             retained.append(name)
             continue
-        if delta_rows(before, name) != delta_rows(target, name) and not name.endswith(".tnum"):
+        if (name not in regenerated_variations and not name.endswith(".tnum")
+                and delta_rows(before, name) != delta_rows(target, name)):
             raise ValueError(f"Release variation differs from the {family} rebuild for {name}")
         glyph = deepcopy(after["glyf"][name])
         if glyph.isComposite():
