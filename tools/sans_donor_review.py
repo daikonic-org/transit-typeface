@@ -12,6 +12,7 @@ import uharfbuzz as hb
 
 from audit import shape_from_glyphs
 from build_sans_italic import build_fonts
+from build_system import finalize_shared_features
 from bundle_release import sanitize
 from code_weight_width_trial import name_trial
 from derive_weights import topology
@@ -25,6 +26,7 @@ from render_svg import render_pdf
 from sans_donor_constructions import (ARCHIVAL_ARTWORK, ARROWS, ARROW_FEATURE, ARROW_LABEL, METROPOLITAN_ARROWS,
                                        SENTENCE_MARKS, register_arrow_feature)
 from specimens import ROOT
+from upright_g import ACCENTS, ALTERNATE, FEATURE as G_FEATURE, add_upright_g
 
 FAMILIES = {name: f"Daikonic Transit {name.title()} Donor Review" for name in ("sans", "system")}
 RELEASE = ROOT / "releases/1.5.3"
@@ -89,7 +91,10 @@ def check_arrows(font, engine, location):
 
 def check_review(reference, font, path, donor, *, family, italic, affected):
     names = reference.getGlyphOrder()
-    if font.getGlyphOrder() != names + list(METROPOLITAN_ARROWS):
+    additions = list(METROPOLITAN_ARROWS)
+    if not italic:
+        additions += [ALTERNATE, *(name + ".singleStorey" for name in ACCENTS)]
+    if font.getGlyphOrder() != names + additions:
         raise ValueError(f"Review changed the original glyph order in {path.name}")
     if font.getTableData("cmap") != reference.getTableData("cmap"):
         raise ValueError(f"Review changed cmap in {path.name}")
@@ -135,6 +140,11 @@ def check_review(reference, font, path, donor, *, family, italic, affected):
                     raise ValueError(f"Contour structure changed for {name} at {location}")
                 previously_varying[name] = previously_varying.get(name, 0) + 1
         check_arrows(font, engine, location)
+        if not italic:
+            for text, name in zip("gğĝġģ", ("g", *ACCENTS), strict=True):
+                actual = [font.getGlyphName(row[0]) for row in shape(engine, text, {G_FEATURE: True})]
+                if actual != [name + ".singleStorey"]:
+                    raise ValueError(f"{G_FEATURE} did not select single-storey {text} at {location}")
         prior.set_variations(location)
         for sample, settings in (("ai li fi fl", {"dlig": True}), ("3/8 ⅜ 14‰", {"frac": True})):
             if [row[0] for row in shape(engine, sample, settings)] != [
@@ -145,6 +155,12 @@ def check_review(reference, font, path, donor, *, family, italic, affected):
             figures = shape(engine, "0123456789", {"tnum": True, "kern": False})
             if len(figures) != 10 or len({row[1] for row in figures}) != 1:
                 raise ValueError(f"System tabular grid changed at {location}")
+            for tabular in (False, True):
+                for typed, encoded in (("3/8", "⅜"), ("1⁄10", "⅒"), ("1/2", "½")):
+                    if shape(engine, typed, {"frac": True, "tnum": tabular}) != shape(
+                        engine, encoded, {"tnum": tabular}
+                    ):
+                        raise ValueError(f"System fraction parity failed for {typed} at {location}")
 
     arrow_ink = {name: [] for name in arrows}
     for location in samples:
@@ -179,6 +195,9 @@ def review_proof(font, output, family, style):
     for index, (title, entries) in enumerate(FOCUS.items(), 1):
         if family == "system" and index == 1:
             entries = tuple(name for name in entries if name not in ("a_i", "l_i"))
+        if style == "Upright" and index == 1:
+            entries = (*entries, ALTERNATE)
+            labels[ALTERNATE] = f"g · {G_FEATURE}"
         page = output / f"{family}-{style.lower()}-{index:02d}.svg"
         sheet(font, title, [(glyph_name(cmap, name), labels.get(name, name)) for name in entries],
               weights, page, family=f"{FAMILIES[family]} {style}", location=location)
@@ -199,7 +218,7 @@ def build_review(output, donors):
         for directory in (control, rebuilt):
             (directory / "system").mkdir()
             fixed_ink = ARCHIVAL_ARTWORK if directory == rebuilt else ()
-            for style, font in system_faces(directory / "sans" / face_name("sans", ""), fixed_ink=fixed_ink):
+            for style, font in system_faces(directory / "sans" / face_name("sans", ""), fixed_ink=fixed_ink, legacy_y=directory == control):
                 font.save(directory / "system" / face_name("system", style))
         with TTFont(donors[1]) as upstream:
             for family, label in FAMILIES.items():
@@ -219,7 +238,10 @@ def build_review(output, donors):
                                                  additions=METROPOLITAN_ARROWS)
                         if font.getTableData("GSUB") != reference.getTableData("GSUB"):
                             raise ValueError(f"Projection changed the existing substitutions in {name}")
-                        affected = with_dependents(font, report["updated_outlines_or_metrics"]) | METROPOLITAN_ARROWS.keys()
+                        shared = finalize_shared_features(font) if family == "system" else set()
+                        g_alternates = add_upright_g(font, family) if not style else []
+                        affected = with_dependents(font, set(report["updated_outlines_or_metrics"]) | shared
+                                                   | METROPOLITAN_ARROWS.keys() | set(g_alternates))
                         locations = preset_locations(font) if family == "system" else None
                         report["kerning"] = repair_kerning(font, locations=locations, involving=affected, reference=reference)
                         register_arrow_feature(font)

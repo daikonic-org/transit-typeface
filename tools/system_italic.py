@@ -12,7 +12,7 @@ from audit import shape_from_glyphs
 from build_sans_italic import apply_slant, reuse_single_storey_a
 from font_feature_tools import expanded_variations, inherit_pair_positioning, master_locations
 from italic_companions import apply_shape, set_style
-from italic_letterforms import fit_bowl
+from italic_letterforms import donor_g
 from italic_returns import raw_outline, splice_return
 from kern_clearance import ink_extents, kern_features
 from sans_aperture import apertures_for
@@ -55,13 +55,7 @@ def cursive_drawings(font, regular):
         raw_outline(regular, "f"), donor, cut=donor_cut + floor - donor.bounds[1],
         donor_cut=donor_cut, floor=floor, reflect=True, reach_factor=.8,
     )
-    original_g = shape_from_glyphs(regular, "g")
-    bowl = fit_bowl(raw_outline(regular, "q"), original_g, target="g", retain_segments=True)
-    g = splice_return(
-        bowl, donor, cut=-43, donor_cut=donor_cut, floor=original_g.bounds[1],
-        reach=(bowl.bounds[2] - bowl.bounds[0]) * .84, reflect=True,
-    )
-    return {"f": f, "g": g}
+    return {"f": f, "g": donor_g(regular, reach=.84)}
 
 
 def shape_italic_core(font, source, locations, model, default):

@@ -25,6 +25,7 @@ from kern_clearance import repair_kerning
 from metropolitan_line_donor import RECIPE, build_donor
 from metropolitan_line_rebase import STYLES, face_name, kern_updates, project_rebuild, rebuild_families
 from sans_baseline_trial import build_variations, clear_hints, components
+from sans_complete_rebuild import box_center
 from specimens import DATA, ROOT
 from system_accents import bounds
 from system_italic import designspace
@@ -47,7 +48,10 @@ def accented_alternate(font, rule, masters, model, default):
         first, mark = glyph.components
         factor = master[body].width / rule["donor_width"] if not same_body else 0
         dx, dy = rule["mark_delta"]
-        positions.append([(first.x, first.y), (otRound(mark.x + dx * factor), otRound(mark.y + dy * factor))])
+        shift_x = dx * factor
+        if rule.get("center_on_body"):
+            shift_x += box_center(bounds(master, body), 0) - box_center(bounds(master, original), 0)
+        positions.append([(first.x, first.y), (otRound(mark.x + shift_x), otRound(mark.y + dy * factor))])
     mark = font["glyf"][source].components[1].glyphName
     glyph = components(list(zip((body, mark), positions[default], strict=True)))
     append_glyph(font, rule["target"], glyph, build_variations(model, positions), font["hmtx"][body][0], body)
@@ -95,35 +99,45 @@ def inherit_mark_anchors(font, aliases):
             table.BaseArray.BaseCount = len(names)
 
 
-def add_alternates(font, rules, masters, model, default):
+def add_alternates(font, rules, masters, model, default, *, include_aalt=True):
     mapping = defaultdict(list)
     kern_aliases = defaultdict(list)
     mark_aliases = []
     alternate_access = defaultdict(list)
-    current = defaultdict(set)
+    current = defaultdict(dict)
     for tag, table in feature_subtables(font):
-        if tag in ("salt", "cv01"):
-            current[tag].update(getattr(table, "mapping", {}).values())
+        if not (tag.startswith("ss") or tag in {"salt", "cv01", "aalt"}):
+            continue
+        for name, target in getattr(table, "mapping", {}).items():
+            if isinstance(target, str):
+                current[tag].setdefault(name, set()).add(target)
+        for name, targets in getattr(table, "alternates", {}).items():
+            current[tag].setdefault(name, set()).update(targets)
+    replacing = any(rule["target"] in font["glyf"] for rule in rules)
     for rule in rules:
         tag, source, target, body = (rule[key] for key in ("feature", "source", "target", "body"))
         build = barred_alternate if rule.get("method") == "bar" else accented_alternate
         mark_aliases.append((source, target, build(font, rule, masters, model, default)))
-        mapping[tag].append((source, target))
+        if target not in current[tag].get(source, ()):
+            mapping[tag].append((source, target))
         for tag in ("salt", "cv01"):
-            if body in current[tag]:
+            if any(body in values for values in current[tag].values()) and target not in current[tag].get(source, ()):
                 mapping[tag].append((source, target))
         kern_aliases[body].append(target)
-        alternate_access[source].append(target)
+        if include_aalt and target not in current["aalt"].get(source, ()):
+            alternate_access[source].append(target)
     sync_variable_advances(font, [rule["target"] for rule in rules])
-    inherit_pair_positioning(font, kern_aliases)
+    inherit_pair_positioning(font, kern_aliases, replace=replacing)
     inherit_mark_anchors(font, mark_aliases)
     fea = [LANGUAGES]
     for tag, entries in mapping.items():
         subs = " ".join(f"sub {source} by {target};" for source, target in entries)
         fea.append(f"feature {tag} {{ {subs} }} {tag};")
     alternates = " ".join(f"sub {source} from [{' '.join(targets)}];" for source, targets in alternate_access.items())
-    fea.append(f"feature aalt {{ {alternates} }} aalt;")
-    add_features(font, "\n".join(fea))
+    if alternates:
+        fea.append(f"feature aalt {{ {alternates} }} aalt;")
+    if len(fea) > 1:
+        add_features(font, "\n".join(fea))
 
 
 def match_miniature_fives(font):

@@ -14,6 +14,7 @@ from fontTools.varLib.instancer import instantiateVariableFont
 
 from audit import shape_from_glyphs
 from bundle_release import sanitize
+from extend_light_weight import extend_light_weight
 from font_feature_tools import append_glyph, feature_subtables, master_locations
 from glyph_proof import build_proof
 from kern_clearance import repair_kerning, repair_near_contacts
@@ -31,6 +32,7 @@ from system_metrics import set_advances, set_vertical_metrics
 from system_proportions import FACTOR, enlarge_lowercase, set_ascender
 from system_tabular_grid import fit_tabular_grid
 from system_width import add_system_width
+from system_y import build_y
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -54,16 +56,21 @@ def lowercase_dot(glyf, weight, xheight):
     return dot, target - max(y for _, y in dot.coordinates)
 
 
-def primary_y(donors):
-    recipe = json.loads((ROOT / "recipes/system-y.json").read_text())
-    base = Glyph()
-    base.numberOfContours = 1
-    base.coordinates = GlyphCoordinates(recipe["points"])
-    base.endPtsOfContours = [len(base.coordinates) - 1]
-    base.flags = bytearray(recipe["on_curve"])
-    clear_hints(base)
+def primary_y(donors, resized, *, legacy_y=False):
+    anchor_weight = 400
+    if legacy_y:
+        recipe = json.loads((ROOT / "recipes/system-y.json").read_text())
+        base = Glyph()
+        base.numberOfContours = 1
+        base.coordinates = GlyphCoordinates(recipe["points"])
+        base.endPtsOfContours = [len(base.coordinates) - 1]
+        base.flags = bytearray(recipe["on_curve"])
+        clear_hints(base)
+        anchor_weight = recipe["weight"]
+    else:
+        base = build_y(shape_from_glyphs(resized[anchor_weight].getGlyphSet(), "y"))
     outlines = {weight: master.getGlyphSet() for weight, master in donors.items()}
-    anchor = outlines[recipe["weight"]]
+    anchor = outlines[anchor_weight]
     stem = vertical_stem(shape_from_glyphs(anchor, "n"), .4)
     left = bounds(anchor, "y")[0]
     for weight, master in outlines.items():
@@ -75,7 +82,7 @@ def primary_y(donors):
         yield weight, glyph
 
 
-def lowercase(font, source, donors, locations, model, default):
+def lowercase(font, source, donors, locations, model, default, *, legacy_y=False):
     cmap = font.getBestCmap()
     bases = {cmap[ord(char)] for char in LETTERS}
     alternates = {target for tag, table in feature_subtables(source) if tag.startswith("ss")
@@ -88,7 +95,7 @@ def lowercase(font, source, donors, locations, model, default):
     ascenders = dict.fromkeys("b d h k l".split(), cap) | {"t": 610, "f": 730}
     drawings = {}
     widths = {}
-    hooks = dict(primary_y(donors))
+    hooks = dict(primary_y(donors, masters, legacy_y=legacy_y))
     height = otRound(source["OS/2"].sxHeight * FACTOR)
     font["OS/2"].sxHeight = height
 
@@ -125,13 +132,13 @@ def lowercase(font, source, donors, locations, model, default):
     return bases, {name: [widths[loc["wght"]][name] for loc in locations] for name in names}
 
 
-def build(source):
+def build(source, *, legacy_y=False):
     font = from_sans(source)
     pristine = deepcopy(font)
     locations, model, default = designspace(font)
     donors = {weight: instantiateVariableFont(source, {"wght": weight})
               for weight in sorted({loc["wght"] for loc in locations})}
-    bases, advances = lowercase(font, pristine, donors, locations, model, default)
+    bases, advances = lowercase(font, pristine, donors, locations, model, default, legacy_y=legacy_y)
     accents = rebuild_accents(font, pristine, donors, locations, model, locations[default], bases, DOT)
     cmap = font.getBestCmap()
     for codepoint in accents:
@@ -156,6 +163,20 @@ def build(source):
     return font, len(bases), len(accents)
 
 
+def finalize_shared_features(font):
+    """Generate the shared proportional features on System's final axes."""
+    from metropolitan_line_update import RECIPE, add_alternates, match_miniature_fives
+    from proportional_fractions import add_proportional_fractions
+
+    match_miniature_fives(font)
+    locations, model, default = designspace(font)
+    masters = [font.getGlyphSet(location=loc) for loc in locations]
+    recipe = json.loads(RECIPE.read_text())
+    add_alternates(font, recipe["accented_alternates"], masters, model, default)
+    figures = add_proportional_fractions(font, "system", live_components=True)
+    return figures | {"uni2075", *(rule["target"] for rule in recipe["accented_alternates"])}
+
+
 def main():
     parser = ArgumentParser(description=__doc__)
     parser.add_argument("sans", type=Path)
@@ -172,9 +193,15 @@ def main():
     with TTFont(args.sans, recalcTimestamp=False) as source:
         upright, bases, accents = build(source)
     italic = make_italic(upright)
+    from upright_g import add_upright_g, remove_upright_g
+
+    remove_upright_g(italic)
     add_system_width(upright)
     for face in (upright, italic):
         fit_tabular_grid(face)
+        extend_light_weight(face)
+        finalize_shared_features(face)
+    add_upright_g(upright, "system")
     vertical = set_vertical_metrics(upright, italic)
     stem = FAMILY.replace(" ", "")
     pair_review = json.loads((ROOT / "recipes/system-pair-spacing.json").read_text())

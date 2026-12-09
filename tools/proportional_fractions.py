@@ -11,10 +11,12 @@ import uharfbuzz as hb
 from check_code_rebuild import shape
 from code_unicode_operators import encode_operators
 from code_weight_width_trial import sanitize
-from font_feature_tools import add_features, append_glyph, expanded_variations, inherit_pair_positioning
+from font_feature_tools import (add_features, append_glyph, expanded_variations, from_paths,
+                                inherit_pair_positioning, sync_variable_advances)
 from italic_returns import raw_outline
 from sans_baseline_trial import build_variations, components, subset_contours
-from syntax_numeral_study import VULGAR_FRACTIONS, numerals
+from syntax_numeral_study import (DIGITS, SUB, SUP, VULGAR_FRACTIONS, numeral_slash,
+                                  numerals, register_numeral_features)
 from system_italic import designspace
 from system_metrics import set_advances
 
@@ -28,10 +30,58 @@ def glyph_class(names, suffix):
     return "[" + " ".join(n + suffix for n in names) + "]"
 
 
-def add_proportional_fractions(font, family):
-    numerals(font, family, include_oldstyle=False)
+def add_proportional_fractions(font, family, *, live_components=False):
+    if live_components:
+        rebuild_fraction_drawings(font)
+        # Replace the fraction routes inherited from a fully built Sans so
+        # System's tabular digits participate in the same fraction rules.
+        for record in font["GSUB"].table.FeatureList.FeatureRecord:
+            if record.FeatureTag in {"frac", "numr", "dnom"}:
+                record.Feature.LookupListIndex = []
+                record.Feature.LookupCount = 0
+        register_numeral_features(font, family)
+    else:
+        numerals(font, family, include_oldstyle=False)
     add_common_fractions(font)
     add_per_mille(font)
+    return {"fraction", LOWER_RING, PER_MILLE,
+            *(digit + suffix for digit in DIGITS for suffix in (".numr", ".dnom")),
+            *(f"uni{codepoint:04X}" for codepoint in VULGAR_FRACTIONS)}
+
+
+def rebuild_fraction_drawings(font):
+    """Share miniature digits as live parts, including composite donor figures."""
+    locations, model, default = designspace(font)
+    masters = [font.getGlyphSet(location=loc) for loc in locations]
+    from_paths(font, "fraction", locations, [numeral_slash(master) for master in masters], 180)
+    aliases = {}
+    for digit, sup, sub in zip(DIGITS, SUP, SUB, strict=True):
+        for suffix, base, dy in ((".numr", sup, -80), (".dnom", sub, 100)):
+            name = digit + suffix
+            append_glyph(font, name, components([(base, (0, dy))]), [], font["hmtx"][base][0], base)
+            aliases[name] = base
+    sync_variable_advances(font, aliases)
+    codepoints = {"⁄": "fraction"}
+    advances = {}
+    for codepoint, (numerator, denominator) in VULGAR_FRACTIONS.items():
+        parts = [*(DIGITS[int(d)] + ".numr" for d in numerator), "fraction",
+                 *(DIGITS[int(d)] + ".dnom" for d in denominator)]
+        positions, widths = [], []
+        for master in masters:
+            x = 0
+            offsets = []
+            for name in parts:
+                offsets.append((x, 0))
+                x += otRound(master[name].width)
+            positions.append(offsets)
+            widths.append(x)
+        name = f"uni{codepoint:04X}"
+        glyph = components(list(zip(parts, positions[default], strict=True)))
+        append_glyph(font, name, glyph, build_variations(model, positions), widths[default])
+        codepoints[chr(codepoint)] = name
+        advances[name] = widths
+    set_advances(font, advances, model)
+    encode_operators(font, codepoints)
 
 
 def percent_lower_ring(percent):
@@ -52,6 +102,7 @@ def percent_lower_ring(percent):
 
 def add_per_mille(font):
     # Keep percent intact and extract the additional ring with its original deltas.
+    replacing = PER_MILLE in font["glyf"]
     percent = font.getBestCmap()[ord("%")]
     donor = font["glyf"][percent]
     indices = percent_lower_ring(raw_outline(font.getGlyphSet(), percent))
@@ -74,7 +125,7 @@ def add_per_mille(font):
     append_glyph(font, PER_MILLE, glyph, build_variations(model, positions), advances[default])
     set_advances(font, {PER_MILLE: advances}, model)
     encode_operators(font, {"‰": PER_MILLE})
-    inherit_pair_positioning(font, {percent: PER_MILLE})
+    inherit_pair_positioning(font, {percent: PER_MILLE}, replace=replacing)
 
 
 def add_common_fractions(font):
@@ -172,6 +223,7 @@ def verify_proportional_fractions(source, path, family):
 
 
 def verify_per_mille(font):
+    replacing = PER_MILLE in font["glyf"]
     percent = font.getBestCmap()[ord("%")]
     locations, _, _ = designspace(font)
     for location in locations:

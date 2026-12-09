@@ -11,7 +11,7 @@ from fontTools.pens.ttGlyphPen import TTGlyphPen
 from fontTools.misc.roundTools import otRound
 import pathops
 from specimens import ROOT, specimen_families
-from audit import shape, spans
+from audit import shape, shape_from_glyphs, spans
 from code_bar_delimiters import add_bar_delimiters
 from derive_weights import weighted
 from font_feature_tools import (
@@ -497,31 +497,22 @@ def code(font):
     }
 
 
+def numeral_slash(glyphs):
+    zero = shape_from_glyphs(glyphs, SUP[0])
+    _, bottom, _, top = zero.bounds
+    left, right = spans(zero, (bottom + top) / 2, 1)[0]
+    width = (right - left) * math.hypot(710, 325) / 710
+    return polygon(((-37.5 - width / 2, 0), (-37.5 + width / 2, 0),
+                    (287.5 + width / 2, 710), (287.5 - width / 2, 710)))
+
+
 def numerals(font, key, *, include_oldstyle=True):
     for digit, sup, sub in zip(DIGITS, SUP, SUB):
         compose(font, digit + ".numr", [(sup, 1, 1, 0, -80)], font["hmtx"][sup][0], sup)
         compose(font, digit + ".dnom", [(sub, 1, 1, 0, 100)], font["hmtx"][sub][0], sub)
     triples, locs = master_locations(font)
-    masters = [
-        instantiateVariableFont(deepcopy(font), loc, inplace=True) for loc in locs
-    ]
-    slashes = []
-    for f in masters:
-        p = shape(f, SUP[0])
-        b = p.bounds
-        line = spans(p, (b[1] + b[3]) / 2, 1)[0]
-        width = (line[1] - line[0]) * math.sqrt(710**2 + 325**2) / 710
-        slashes.append(
-            polygon(
-                [
-                    (-37.5 - width / 2, 0),
-                    (-37.5 + width / 2, 0),
-                    (287.5 + width / 2, 710),
-                    (287.5 - width / 2, 710),
-                ]
-            )
-        )
-    from_paths(font, "fraction", locs, slashes, 180)
+    masters = [instantiateVariableFont(deepcopy(font), loc, inplace=True) for loc in locs]
+    from_paths(font, "fraction", locs, [numeral_slash(f.getGlyphSet()) for f in masters], 180)
     for table in font["cmap"].tables:
         if table.isUnicode():
             table.cmap[0x2044] = "fraction"
@@ -585,8 +576,19 @@ def numerals(font, key, *, include_oldstyle=True):
             if table.isUnicode():
                 table.cmap[cp] = name
     font["OS/2"].recalcUnicodeRanges(font)
+    register_numeral_features(font, key, oldstyle)
+    return {
+        "unicode_fractions": len(VULGAR_FRACTIONS),
+        "fractions": "frac, numr, dnom; reuses source-designed super/sub digits; new variable fraction slash; multi-digit numeric sequences",
+        "oldstyle": bool(oldstyle),
+        "oldstyle_note": "0/1/2 at x-height,3/4/5/7/9 descend,6/8 retain ascenders; uniform sizing with stroke compensation; review trial",
+        "counter_backoffs": backoffs,
+    }
+
+
+def register_numeral_features(font, key, oldstyle=()):
     inputs = (
-        DIGITS + oldstyle + ([d + ".tnum" for d in DIGITS] if key == "system" else [])
+        DIGITS + list(oldstyle) + ([d + ".tnum" for d in DIGITS] if key == "system" else [])
     )
     repeats = len(inputs) // 10
     rules = [
@@ -611,14 +613,6 @@ def numerals(font, key, *, include_oldstyle=True):
             "feature lnum { sub @Oldstyle by @Lining; } lnum;",
         ]
     add_features(font, "\n".join(rules))
-    return {
-        "unicode_fractions": len(VULGAR_FRACTIONS),
-        "fractions": "frac, numr, dnom; reuses source-designed super/sub digits; new variable fraction slash; multi-digit numeric sequences",
-        "oldstyle": bool(oldstyle),
-        "oldstyle_note": "0/1/2 at x-height,3/4/5/7/9 descend,6/8 retain ascenders; uniform sizing with stroke compensation; review trial",
-        "counter_backoffs": backoffs,
-    }
-
 
 def main(families=("code", "sans", "system")):
     OUT.mkdir(exist_ok=True)

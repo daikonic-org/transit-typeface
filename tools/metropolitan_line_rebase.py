@@ -27,9 +27,9 @@ def face_name(family, style):
     return DATA["families"][family]["stem"] + style + "-VF.ttf"
 
 
-def system_faces(sans, *, fixed_ink=()):
+def system_faces(sans, *, fixed_ink=(), legacy_y=True):
     with TTFont(sans) as source:
-        upright, _, _ = build_system(source)
+        upright, _, _ = build_system(source, legacy_y=legacy_y)
     italic = make_italic(upright, fixed_ink=fixed_ink)
     add_system_width(upright, fixed_ink=fixed_ink)
     for font, style in zip((upright, italic), STYLES, strict=True):

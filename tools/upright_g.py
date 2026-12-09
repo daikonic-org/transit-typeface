@@ -1,0 +1,62 @@
+"""Expose the donor-built cursive g as an upright alternate."""
+
+from fontTools import subset  # Registers OpenType feature filtering.
+from fontTools.misc.roundTools import otRound
+
+from compatibility import compatible_masters
+from font_feature_tools import (add_features, append_glyph, feature_subtables,
+                                inherit_pair_positioning, label_stylistic_set,
+                                sync_variable_advances)
+from italic_letterforms import donor_g
+from sans_baseline_trial import build_variations
+from sans_complete_rebuild import box_center
+from system_accents import bounds
+from system_italic import designspace
+
+
+FEATURE = "ss11"
+LABEL = "Single-storey g"
+ALTERNATE = "g.singleStorey"
+ACCENTS = ("gbreve", "gcircumflex", "gdotaccent", "uni0123")
+
+
+def remove_upright_g(font):
+    gsub = font["GSUB"]
+    tags = {record.FeatureTag for record in gsub.table.FeatureList.FeatureRecord}
+    if FEATURE in tags:
+        gsub.subset_feature_tags(tags - {FEATURE})
+        gsub.prune_lookups()
+
+
+def add_upright_g(font, family):
+    from metropolitan_line_update import add_alternates, inherit_mark_anchors
+
+    locations, model, default = designspace(font)
+    masters = [font.getGlyphSet(location=location) for location in locations]
+    paths = []
+    for glyphs in masters:
+        path = donor_g(glyphs, reach=.84) if family == "system" else donor_g(glyphs, reach=.69, extension=.18)
+        center = box_center(bounds(glyphs, "q"), 0)
+        paths.append(path.transform(translateX=center - box_center(path.bounds, 0)))
+    drawings, missing = compatible_masters(paths)
+    if missing:
+        raise ValueError("Single-storey g changed contour structure between masters")
+    variations = build_variations(model, [drawing.coordinates for drawing in drawings])
+    append_glyph(font, ALTERNATE, drawings[default], variations, font["hmtx"]["q"][0], "q")
+    sync_variable_advances(font, [ALTERNATE])
+    inherit_pair_positioning(font, {"q": [ALTERNATE]}, replace=True)
+    anchor_shift = box_center(paths[default].bounds, 0) - box_center(bounds(masters[default], "g"), 0)
+    inherit_mark_anchors(font, [("g", ALTERNATE, (otRound(anchor_shift), 0))])
+
+    if not any(tag == FEATURE and getattr(table, "mapping", {}).get("g") == ALTERNATE
+               for tag, table in feature_subtables(font)):
+        add_features(font, f"feature {FEATURE} {{ sub g by {ALTERNATE}; }} {FEATURE};")
+    rules = [
+        {"feature": FEATURE, "source": name, "target": name + ".singleStorey",
+         "body": ALTERNATE, "mark_delta": (0, 0), "donor_width": font["hmtx"]["g"][0],
+         "center_on_body": True}
+        for name in ACCENTS
+    ]
+    add_alternates(font, rules, masters, model, default, include_aalt=False)
+    label_stylistic_set(font, FEATURE, LABEL)
+    return [ALTERNATE, *(rule["target"] for rule in rules)]

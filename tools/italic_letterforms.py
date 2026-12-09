@@ -20,6 +20,16 @@ def polygon(points):
     return path
 
 
+def donor_g(glyphs, *, reach, extension=0):
+    original_g = shape_from_glyphs(glyphs, "g")
+    bowl = fit_bowl(raw_outline(glyphs, "q"), original_g, target="g", retain_segments=True)
+    width = bowl.bounds[2] - bowl.bounds[0]
+    return splice_return(
+        bowl, raw_outline(glyphs, "l"), cut=-43, donor_cut=210, floor=original_g.bounds[1],
+        reach=width * reach, reflect=True, extension=width * extension,
+    )
+
+
 def crop(path, left, bottom, right, top):
     clip = polygon([(left, bottom), (right, bottom), (right, top), (left, top)])
     return pathops.op(path, clip, pathops.PathOp.INTERSECTION)
@@ -320,15 +330,12 @@ def redraw_italic_letters(
             by_location.append(designs)
             continue
         original_g = shape_from_glyphs(glyphs, "g")
-        q_outline = raw_outline if donor_returns else shape_from_glyphs
-        g_source = q_outline(glyphs, "q") if construction != "a" else single
-        bowl = fit_bowl(g_source, original_g, target="g", retain_segments=donor_returns)
+        if not (cursive and donor_returns):
+            q_outline = raw_outline if donor_returns else shape_from_glyphs
+            g_source = q_outline(glyphs, "q") if construction != "a" else single
+            bowl = fit_bowl(g_source, original_g, target="g", retain_segments=donor_returns)
         if cursive and donor_returns:
-            width = bowl.bounds[2] - bowl.bounds[0]
-            g = splice_return(
-                bowl, raw_outline(glyphs, "l"), cut=-43, donor_cut=210,
-                floor=original_g.bounds[1], reach=width * 0.69, reflect=True, extension=width * 0.18,
-            )
+            g = donor_g(glyphs, reach=.69, extension=.18)
         elif cursive:
             g = cursive_g(bowl, original_g, smooth=smooth_g)
         elif refined:
