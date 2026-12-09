@@ -219,6 +219,25 @@ def check_sans_coverage(prior_path, current):
             assert not Counter(k.LookupType for k in layout(prior)) - Counter(k.LookupType for k in layout(current))
 
 
+def check_donor_outline_release(key, reference_path, path):
+    # Keep layout decompilation separate from the raw TTF/WOFF2 table comparisons.
+    with TTFont(reference_path) as reference, TTFont(path) as font:
+        for tag in ("fvar", "STAT"):
+            assert font.getTableData(tag) == reference.getTableData(tag), (path, tag)
+        if key == "code":
+            from code_donor_review import RECIPE_PATH, verify
+
+            verify(reference, font, reference_path, path, json.loads(RECIPE_PATH.read_text()))
+        else:
+            from metropolitan_line_rebase import rebuild_changes
+            from sans_donor_review import check_review, with_dependents
+
+            new_names = set(font.getGlyphOrder()) - set(reference.getGlyphOrder())
+            affected = with_dependents(font, rebuild_changes(reference, font) | new_names)
+            check_review(reference, font, path, family=key, italic=bool(font["post"].italicAngle),
+                         affected=affected, reference_path=reference_path)
+
+
 def check():
     report = json.loads((OUT / "manifest.json").read_text())
     assert report["version"] == RECIPE["version"] and report["tag"] == RECIPE["tag"]
@@ -232,10 +251,13 @@ def check():
         settings = RECIPE["typography"][key]
         verify_metadata = any(settings.get(mode) for mode in (
             "feature_source", "metadata_source", "rebuild_code", "proportional_fractions", "metropolitan_line_update",
+            "donor_outline_review",
         ))
         if verify_metadata:
             from release_metadata import verify_release_metadata
-        check_fractions = settings.get("proportional_fractions") or (settings.get("metropolitan_line_update") and key != "code")
+        check_fractions = settings.get("proportional_fractions") or (
+            key != "code" and any(settings.get(mode) for mode in ("metropolitan_line_update", "donor_outline_review"))
+        )
         if check_fractions:
             from proportional_fractions import verify_proportional_fractions, verify_static_fractions
 
@@ -272,7 +294,9 @@ def check():
             check_repeated_stems(variable, path, key)
             if settings.get("sans_rebuild"):
                 check_sans_coverage(ROOT / settings["italic_font" if "-Italic" in filename else "font"], variable)
-            if settings.get("metropolitan_line_update"):
+            if settings.get("donor_outline_review"):
+                check_donor_outline_release(key, prior.with_name(filename), path)
+            elif settings.get("metropolitan_line_update"):
                 from metropolitan_line_update import verify
 
                 verify(prior.with_name(filename), path, key)
@@ -402,7 +426,7 @@ def check():
         )
     code = RECIPE["typography"].get("code", {})
     if "code" in report["families"] and not any(code.get(mode) for mode in (
-        "feature_source", "rebuild_code", "metropolitan_line_update",
+        "feature_source", "rebuild_code", "metropolitan_line_update", "donor_outline_review",
     )):
         from code_texture_healing import verify as verify_texture_healing
 

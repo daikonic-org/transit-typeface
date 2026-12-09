@@ -2,7 +2,7 @@
 
 Three typefaces adapted from [Metropolitan Line](https://github.com/cyrealtype/metropolitan-line) - an open-source implementation of Johnston (the original London Underground font); for text, interfaces, and code.
 
-[**Download 1.5.3**](https://github.com/daikonic-org/transit-typeface/releases/tag/Transit-1.5.3) · [Interactive proof](https://daikonic-org.github.io/transit-typeface/) · [Editor setup](docs/editor-setup.md)
+[**Download 1.5.4**](https://github.com/daikonic-org/transit-typeface/releases/tag/Transit-1.5.4) · [Interactive proof](https://daikonic-org.github.io/transit-typeface/) · [Editor setup](docs/editor-setup.md)
 
 ![Daikonic Transit Sans, System, and Code](specimens/Transit-Family.png)
 
@@ -13,6 +13,8 @@ Three typefaces adapted from [Metropolitan Line](https://github.com/cyrealtype/m
 | **Code** | A monospaced face with coding ligatures, contextual spacing, and adjustable width and x-height. 'Regular Tall' uses weight 400 and x-height 540. |
 
 All three families have upright and italic styles and variable weights starting at 250.
+
+Sans and System offer the original Metropolitan Line left and right arrows (`ss10`) and a single-storey upright `g` (`ss11`).
 
 ## Variation axes
 

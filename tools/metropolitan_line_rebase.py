@@ -109,11 +109,16 @@ def copy_advances(target, source, names):
     sync_variable_advances(target, names)
 
 
+def rebuild_changes(before, after):
+    changes = set(donor_changes(before, after))
+    changes.update(name for name in before.getGlyphOrder() if delta_rows(before, name) != delta_rows(after, name))
+    return changes
+
+
 def project_rebuild(target, before, after, family, *, regenerated_variations=(), additions=None, retired=()):
     assert axes(before) == axes(after) == axes(target)
     names = set(target.getGlyphOrder())
-    changes = set(donor_changes(before, after))
-    changes.update(name for name in before.getGlyphOrder() if delta_rows(before, name) != delta_rows(after, name))
+    changes = rebuild_changes(before, after)
     updated, retained, advances = [], [], []
     # Put constituents into the font before recomputing bounds for their composites.
     for name in retired:

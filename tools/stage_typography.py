@@ -13,17 +13,27 @@ import code_compact_operators as operators
 from bundle_release import OUT, RECIPE
 import code_hairline_study as hairlines
 from code_hairline_toggle import build, default_hairlining, position_lifetime_ampersand, remove_lifetime_toggle, verify, verify_default
-from release_metadata import stamp_release
+from release_metadata import restore_family_names, stamp_release
 from specimens import DATA, ROOT
 
 
-def stage(key, settings, scratch, code_build=None, metropolitan_build=None):
+def stage(key, settings, scratch, code_build=None, metropolitan_build=None, donor_reviews=None):
     config = DATA["families"][key]
     stem = config["stem"]
     folder = OUT / key
     destination = folder / "VF"
     source = ROOT / settings["font"]
-    if settings.get("metropolitan_line_update"):
+    if settings.get("donor_outline_review"):
+        destination.mkdir(parents=True, exist_ok=True)
+        for label in ("font", "italic_font"):
+            reference = ROOT / settings[label]
+            name = reference.name.replace(stem, stem + "DonorReview", 1)
+            with TTFont(donor_reviews / name, recalcTimestamp=False) as font, TTFont(reference) as previous:
+                assert font["name"].getDebugName(16) == config["name"] + " Donor Review"
+                restore_family_names(font, previous)
+                stamp_release(font, key, settings["version"])
+                font.save(destination / reference.name)
+    elif settings.get("metropolitan_line_update"):
         from metropolitan_line_update import verify
 
         destination.mkdir(parents=True, exist_ok=True)
@@ -197,11 +207,25 @@ if __name__ == "__main__":
     parser = ArgumentParser(description=__doc__)
     parser.add_argument("--code-build", type=Path, help="Use an already verified Code rebuild")
     parser.add_argument("--metropolitan-build", type=Path, help="Use an already verified donor review build")
+    parser.add_argument("--donor-reviews", type=Path, help="Use a directory containing the six reviewed variable faces")
     args = parser.parse_args()
     with TemporaryDirectory() as tmp:
         scratch = Path(tmp)
         code_build = args.code_build
         metropolitan_build = args.metropolitan_build
+        donor_reviews = args.donor_reviews
+        if not donor_reviews and any(settings.get("donor_outline_review")
+                                     for settings in RECIPE["typography"].values()):
+            from code_donor_review import build_review as build_code_review, build_sources
+            from metropolitan_line_donor import build_donor
+            from sans_donor_review import build_review as build_sans_system_review
+
+            donor_reviews = scratch / "donor-reviews"
+            donors = build_donor(scratch / "donor")
+            build_sans_system_review(donor_reviews, donors, render_proofs=False)
+            sources = scratch / "code-sources"
+            build_sources(sources, donors)
+            build_code_review(donor_reviews, donors, sources, render_proofs=False)
         if not metropolitan_build and any(settings.get("metropolitan_line_update")
                                           for settings in RECIPE["typography"].values()):
             from metropolitan_line_donor import build_donor
@@ -230,7 +254,7 @@ if __name__ == "__main__":
                 apply_compact_classes(recipe, json.loads(SPACING_PATH.read_text()))
             build_code(recipe, None, code_build)
         selections = {
-            key: stage(key, RECIPE["typography"][key], scratch, code_build, metropolitan_build)
+            key: stage(key, RECIPE["typography"][key], scratch, code_build, metropolitan_build, donor_reviews)
             for key in RECIPE["families"]
         }
     selection_path = ROOT / "specimens/font-selections.json"

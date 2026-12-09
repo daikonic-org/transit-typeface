@@ -13,6 +13,20 @@ DESCRIPTIONS = {
 }
 
 
+def restore_family_names(font, reference):
+    """Use distribution names while keeping the review’s feature and style labels."""
+    family_ids = {1, 2, 3, 4, 6, 16, 17, 25}
+    names = font["name"]
+    for name_id in family_ids:
+        names.removeNames(nameID=name_id)
+    names.names.extend(record for record in reference["name"].names if record.nameID in family_ids)
+    for current, original in zip(font["fvar"].instances, reference["fvar"].instances, strict=True):
+        assert (current.coordinates, current.subfamilyNameID) == (original.coordinates, original.subfamilyNameID)
+        if current.postscriptNameID != original.postscriptNameID:
+            names.removeNames(nameID=current.postscriptNameID)
+            current.postscriptNameID = original.postscriptNameID
+
+
 def font_revision(version):
     major, minor, *patch = version.split(".")
     patch_revision = int(patch[0]) if patch else 0

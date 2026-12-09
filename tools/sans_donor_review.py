@@ -91,7 +91,7 @@ def check_arrows(font, engine, location):
             raise ValueError(f"Original arrow setting {feature} failed at {location}")
 
 
-def check_review(reference, font, path, donor, *, family, italic, affected):
+def check_review(reference, font, path, donor=None, *, family, italic, affected, reference_path=None):
     names = reference.getGlyphOrder()
     additions = list(METROPOLITAN_ARROWS)
     if not italic:
@@ -107,7 +107,7 @@ def check_review(reference, font, path, donor, *, family, italic, affected):
     cmap = font.getBestCmap()
     arrows = {glyph_name(cmap, char) for char in "".join(ARROWS)} | METROPOLITAN_ARROWS.keys()
     verify = affected | arrows | {"f", "g", "fi", "fl"}
-    if family == "sans" and not italic:
+    if donor is not None and family == "sans" and not italic:
         sources = ("l", "y", "p", "q", "zero", "at", "bullet", "uni2619", "uni2766", "uni2767")
         aliases = {name: name for name in sources} | METROPOLITAN_ARROWS
         for target, original in aliases.items():
@@ -119,9 +119,8 @@ def check_review(reference, font, path, donor, *, family, italic, affected):
                 if "wdth" in dict(support) and len(set(points[:-4])) > 1:
                     raise ValueError(f"The width axis deforms archival artwork {name}")
     anchors = {name: topology(shape_from_glyphs(font.getGlyphSet(), name)) for name in verify}
-    engine, prior = (hb.Font(hb.Face(source.read_bytes())) for source in (
-        path, RELEASE / family / "VF" / face_name(family, "-Italic" if italic else ""),
-    ))
+    reference_path = reference_path or RELEASE / family / "VF" / face_name(family, "-Italic" if italic else "")
+    engine, prior = (hb.Font(hb.Face(source.read_bytes())) for source in (path, reference_path))
     samples = [{"wght": weight} for weight in range(250, 601, 5)]
     grid = preset_locations(font)
     maximum_advances = {}
@@ -221,10 +220,11 @@ def review_proof(font, output, family, style):
     return pages
 
 
-def build_review(output, donors):
+def build_review(output, donors, *, render_proofs=True):
     output.mkdir(parents=True, exist_ok=True)
     proof = output / "Proof"
-    proof.mkdir(exist_ok=True)
+    if render_proofs:
+        proof.mkdir(exist_ok=True)
     results = {}
     with TemporaryDirectory(prefix="transit-donor-review-") as scratch:
         root = Path(scratch)
@@ -267,10 +267,12 @@ def build_review(output, donors):
                         with TTFont(path) as saved:
                             report["validation"] = check_review(
                                 reference, saved, path, upstream, family=family, italic=bool(style), affected=affected)
-                            pages.extend(review_proof(saved, proof, family, "Italic" if style else "Upright"))
+                            if render_proofs:
+                                pages.extend(review_proof(saved, proof, family, "Italic" if style else "Upright"))
                         results[path.name] = report
                         print(f"Verified {path.name}", flush=True)
-                render_pdf(pages, output / f"{family.title()} Donor Rebuild Proof.pdf")
+                if pages:
+                    render_pdf(pages, output / f"{family.title()} Donor Rebuild Proof.pdf")
     for name in ("OFL.txt", "NOTICE.txt"):
         copyfile(ROOT / name, output / name)
     report = {"source_build": source_report, "fonts": results}

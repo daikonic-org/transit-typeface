@@ -126,10 +126,11 @@ def proof_face(font, output, style):
     return pages
 
 
-def build_review(output, donors, sources):
+def build_review(output, donors, sources, *, render_proofs=True):
     output.mkdir(parents=True, exist_ok=True)
     proof = output / "Proof"
-    proof.mkdir(exist_ok=True)
+    if render_proofs:
+        proof.mkdir(exist_ok=True)
     results, faces, pages = {}, {}, []
     recipe = json.loads(RECIPE_PATH.read_text())
     reference = RELEASE / "code" / "VF"
@@ -154,21 +155,25 @@ def build_review(output, donors, sources):
         with TTFont(source) as original, TTFont(destination) as saved:
             report["validation"] = verify(original, saved, source, destination, recipe)
             report["affected_glyphs"] = sorted(affected)
-            pages.extend(proof_face(saved, proof, label))
-        build_proof(destination, proof / label, flagged=changed, svg_only=True, interactive_axes=True,
-                    sample="let label = path::<Vec<T>>()?.first();")
+            if render_proofs:
+                pages.extend(proof_face(saved, proof, label))
+        if render_proofs:
+            build_proof(destination, proof / label, flagged=changed, svg_only=True, interactive_axes=True,
+                        sample="let label = path::<Vec<T>>()?.first();")
         results[label] = report
         faces[label] = destination
         print(f"Verified {destination.name} ({len(changed)} rebuilt glyphs)", flush=True)
 
-    render_pdf(pages, output / "Code Donor Rebuild Proof.pdf")
-    specimen = output / "Code Syntax Specimen.svg"
-    code_review_proof(specimen, recipe["alphabet_review"], "Daikonic Transit Code",
-                      "Regular 400 · Default features and opt-in lifetime marks",
-                      (*RUST, "", *TYPESCRIPT),
-                      (("Upright", faces["Upright"], {}), ("Italic · Rust lifetimes on", faces["Italic"], {"cv04": True})),
-                      extra_keywords=("fn", "function", "let", "const", "if", "return"))
-    render(specimen, scale=2)
+    if render_proofs:
+        render_pdf(pages, output / "Code Donor Rebuild Proof.pdf")
+        specimen = output / "Code Syntax Specimen.svg"
+        code_review_proof(specimen, recipe["alphabet_review"], "Daikonic Transit Code",
+                          "Regular 400 · Default features and opt-in lifetime marks",
+                          (*RUST, "", *TYPESCRIPT),
+                          (("Upright", faces["Upright"], {}),
+                           ("Italic · Rust lifetimes on", faces["Italic"], {"cv04": True})),
+                          extra_keywords=("fn", "function", "let", "const", "if", "return"))
+        render(specimen, scale=2)
     for name in ("OFL.txt", "NOTICE.txt"):
         copyfile(ROOT / name, output / name)
     (output / "Code Donor Rebuild.json").write_text(json.dumps({
