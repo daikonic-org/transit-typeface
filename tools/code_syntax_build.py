@@ -3,6 +3,7 @@
 from math import isclose
 
 from fontTools.misc.roundTools import otRound
+from fontTools.ttLib.tables.TupleVariation import TupleVariation
 import pathops
 import uharfbuzz as hb
 
@@ -10,9 +11,9 @@ from audit import shape_from_glyphs, spans
 from check_code_rebuild import shape
 from code_glyph_names import sequence_name
 from code_math import fit_box, translated
-from code_outlines import equal_bars, install_components, install_outline, polygon
+from code_outlines import component_users, equal_bars, install_components, install_outline, polygon, refresh_bounds
 from code_structural_fit import interpolation_parts
-from font_feature_tools import add_features
+from font_feature_tools import add_features, expanded_variations
 from italic_returns import raw_outline
 from syntax_numeral_study import TOKENS, register_syntax_tokens
 
@@ -21,6 +22,7 @@ REBUILT_TOKENS = {token: f"code.syntax{index:02d}" for index, token in enumerate
                   if token not in ("?.", "!.", "<'", "&'")}
 SPREAD_SUFFIX = ".spread"
 BRACKET_SPREAD_SUFFIX = SPREAD_SUFFIX + ".bracket"
+HASH_BRIDGE = "operator.hashBridge"
 
 
 def syntax_names(font):
@@ -36,6 +38,37 @@ def hash_rails(outline, cell):
              for lo, hi in left for bottom, top in right if max(lo, bottom) < min(hi, top)]
     assert len(bands) == 2, bands
     return bands
+
+
+def align_hash_bridge(font):
+    """Use the finished hash's rail edges at every variation support."""
+    glyf = font["glyf"]
+    donor = glyf["numbersign"].coordinates
+    bridge = glyf[HASH_BRIDGE].coordinates
+    donor_bands = hash_rails(raw_outline(font.getGlyphSet(), "numbersign"), font["hmtx"]["numbersign"][0])
+    donor_edges = [y for band in donor_bands for y in band]
+    bridge_edges = sorted({y for _, y in bridge})
+    edge_map = dict(zip(bridge_edges, donor_edges, strict=True))
+    points = [next(i for i, (_, y) in enumerate(donor) if y == edge_map[edge]) for _, edge in bridge]
+
+    hash_deltas = expanded_variations(font, "numbersign")
+    bridge_deltas = expanded_variations(font, HASH_BRIDGE)
+    zero_donor = [(0, 0)] * (len(donor) + 4)
+    zero_bridge = [(0, 0)] * (len(bridge) + 4)
+    for position, ((x, _), point) in enumerate(zip(bridge, points, strict=True)):
+        bridge[position] = (x, donor[point][1])
+    variations = []
+    for support in sorted(hash_deltas.keys() | bridge_deltas.keys()):
+        previous = bridge_deltas.get(support, zero_bridge)
+        source = hash_deltas.get(support, zero_donor)
+        deltas = [(previous[i][0], source[point][1]) for i, point in enumerate(points)]
+        deltas += previous[len(bridge):]
+        if any(x or y for x, y in deltas):
+            variations.append(TupleVariation(dict(support), deltas))
+    font["gvar"].variations[HASH_BRIDGE] = variations
+    refresh_bounds(font, HASH_BRIDGE)
+    for name in component_users(font, {HASH_BRIDGE}):
+        refresh_bounds(font, name)
 
 
 def uses_bracket_spread(settings):
@@ -116,18 +149,17 @@ def build_syntax_glyphs(font, recipe, *, spread_glyph=True):
                                         pivot + rule_width / 2, axis), 0)
     install_components(font, names["|-"], [stem, translated(rule)], 2 * cell)
 
-    bridge = "operator.hashBridge"
     half_width = cell / 6
     rails = pathops.Path()
     for bottom, top in hash_rails(outline("numbersign"), cell):
         rails.addPath(polygon(((-half_width, bottom), (-half_width, top),
                                (half_width, top), (half_width, bottom))))
-    install_outline(font, bridge, rails, 0)
+    install_outline(font, HASH_BRIDGE, rails, 0)
     for token, name in names.items():
         if token.startswith("#"):
             count = len(token)
             hashes = [translated("numbersign", i * cell) for i in range(count)]
-            bridges = [translated(bridge, i * cell) for i in range(1, count)]
+            bridges = [translated(HASH_BRIDGE, i * cell) for i in range(1, count)]
             install_components(font, name, hashes + bridges, count * cell)
 
 

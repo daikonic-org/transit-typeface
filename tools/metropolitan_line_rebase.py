@@ -11,6 +11,7 @@ from build_sans_italic import build_fonts
 from build_system import build as build_system
 from code_gpos_compaction import add_code_width, layout_faces
 from code_punctuation_ink import add_punctuation_ink
+from code_syntax_build import align_hash_bridge
 from code_x_height_trial import add_axis, add_outlines
 from extend_light_weight import extend_light_weight, narrow_light_code
 from font_feature_tools import append_glyph, append_variation_rows, expanded_variations, sync_variable_advances
@@ -56,6 +57,7 @@ def code_faces(sans, *, released_drawings=False, italic_component_names=None):
         extend_light_weight(font)
         narrow_light_code(font)
         add_outlines(font, add_axis(font))
+        align_hash_bridge(font)
         yield suffix, font
 
 
