@@ -12,7 +12,7 @@ from build_system import build as build_system
 from code_gpos_compaction import add_code_width, layout_faces
 from code_x_height_trial import add_axis, add_outlines
 from extend_light_weight import extend_light_weight, narrow_light_code
-from font_feature_tools import append_variation_rows, expanded_variations, sync_variable_advances
+from font_feature_tools import append_glyph, append_variation_rows, expanded_variations, sync_variable_advances
 from metropolitan_line_donor import donor_changes, outline_signature
 from specimens import DATA, ROOT
 from system_italic import make_italic
@@ -27,11 +27,11 @@ def face_name(family, style):
     return DATA["families"][family]["stem"] + style + "-VF.ttf"
 
 
-def system_faces(sans):
+def system_faces(sans, *, fixed_ink=()):
     with TTFont(sans) as source:
         upright, _, _ = build_system(source)
-    italic = make_italic(upright)
-    add_system_width(upright)
+    italic = make_italic(upright, fixed_ink=fixed_ink)
+    add_system_width(upright, fixed_ink=fixed_ink)
     for font, style in zip((upright, italic), STYLES, strict=True):
         fit_tabular_grid(font)
         extend_light_weight(font)
@@ -101,7 +101,7 @@ def copy_advances(target, source, names):
     sync_variable_advances(target, names)
 
 
-def project_rebuild(target, before, after, family, *, regenerated_variations=()):
+def project_rebuild(target, before, after, family, *, regenerated_variations=(), additions=None):
     assert axes(before) == axes(after) == axes(target)
     names = set(target.getGlyphOrder())
     changes = set(donor_changes(before, after))
@@ -133,6 +133,13 @@ def project_rebuild(target, before, after, family, *, regenerated_variations=())
         target["hmtx"][name] = new_width, bearing
         updated.append(name)
     copy_advances(target, after, advances)
+    if additions:
+        for name, source in additions.items():
+            if name in names or name not in after["glyf"] or source not in names:
+                raise ValueError(f"Invalid donor alternate {name} for {source}")
+            append_glyph(target, name, deepcopy(after["glyf"][name]), deepcopy(after["gvar"].variations[name]),
+                         target["hmtx"][source][0], source)
+        sync_variable_advances(target, additions)
     return {"updated_outlines_or_metrics": updated, "retained_code_drawings": retained}
 
 

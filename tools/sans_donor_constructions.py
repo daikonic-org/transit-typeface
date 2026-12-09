@@ -9,11 +9,12 @@ from fontTools.ttLib.tables._g_l_y_f import GlyphCoordinates
 
 from compatibility import compatible_masters
 from dot_palette import indices
-from font_feature_tools import expanded_variations
+from font_feature_tools import (add_features, append_glyph, expanded_variations,
+                                label_stylistic_set, sync_variable_advances)
 from hook_ligature_study import op, rect
 from italic_returns import raw_outline
 from metropolitan_line_donor import replace_donor_outline
-from sans_baseline_trial import DOT, build_variations, install, normalised_box, subset_contours
+from sans_baseline_trial import DOT, build_variations, clear_hints, install, normalised_box, subset_contours
 from sans_diamond_punctuation import CROWN_SIDES
 from sans_weight_refinement import fitting_context
 
@@ -23,6 +24,27 @@ SENTENCE_MARKS = ("question", "questiondown", "exclam", "exclamdown",
                   "exclamdbl", "uni2047", "uni2048", "uni2049")
 LETTER_PAIRS = (("p", "q"), ("d", "b"))
 ARROWS = ("←↑→↓↔↕", "⇐⇑⇒⇓⇔⇕")
+
+METROPOLITAN_ARROWS = {name + ".metropolitan": name for name in ("arrowleft", "arrowright")}
+ARROW_FEATURE = "ss10"
+ARROW_LABEL = "Metropolitan Line Arrows"
+
+
+def add_arrow_alternates(font, donor):
+    for alternate, base in METROPOLITAN_ARROWS.items():
+        glyph = deepcopy(donor["glyf"][base])
+        clear_hints(glyph)
+        append_glyph(font, alternate, glyph, [], font["hmtx"][base][0], base)
+    sync_variable_advances(font, METROPOLITAN_ARROWS)
+
+
+def register_arrow_feature(font):
+    records = font["GSUB"].table.FeatureList.FeatureRecord
+    if any(record.FeatureTag == ARROW_FEATURE for record in records):
+        raise ValueError(f"{ARROW_FEATURE} already exists")
+    rules = " ".join(f"sub {base} by {alternate};" for alternate, base in METROPOLITAN_ARROWS.items())
+    add_features(font, f"feature {ARROW_FEATURE} {{ {rules} }} {ARROW_FEATURE};")
+    label_stylistic_set(font, ARROW_FEATURE, ARROW_LABEL)
 
 
 def shared_diamond(donor):
@@ -170,7 +192,10 @@ def rebuild_sources(font, donor):
         replace_donor_outline(font, body, sentence_body(donor, name, len(dots)), 0)
         bodies[name] = body
 
+    add_arrow_alternates(font, donor)
+
     return {
+        "arrow_alternates": METROPOLITAN_ARROWS,
         "direct_sources": list(originals),
         "transformed_sources": {"one": "one", DOT: "uni0307"},
         "sentence_bodies": bodies,

@@ -1,7 +1,7 @@
-"""Build and proof the donor-based upright and italic Sans constructions."""
+"""Build and proof the donor-based Sans and System faces."""
 
 import argparse
-from itertools import pairwise
+from itertools import pairwise, product
 import json
 from pathlib import Path
 from shutil import copyfile
@@ -16,23 +16,24 @@ from bundle_release import sanitize
 from code_weight_width_trial import name_trial
 from derive_weights import topology
 from extend_light_weight import extend_light_weight
+from font_feature_tools import expanded_variations
 from glyph_proof import proof_instances, sheet
 from kern_clearance import repair_kerning
 from metropolitan_line_donor import build_donor, outline_signature
-from metropolitan_line_rebase import STYLES, face_name, project_rebuild
+from metropolitan_line_rebase import STYLES, face_name, project_rebuild, system_faces
 from render_svg import render_pdf
-from sans_donor_constructions import ARROWS, SENTENCE_MARKS
+from sans_donor_constructions import (ARCHIVAL_ARTWORK, ARROWS, ARROW_FEATURE, ARROW_LABEL, METROPOLITAN_ARROWS,
+                                       SENTENCE_MARKS, register_arrow_feature)
 from specimens import ROOT
 
-FAMILY = "Daikonic Transit Sans Donor Review"
-STEM = FAMILY.replace(" ", "")
-RELEASE = ROOT / "releases/1.5.3/sans/VF"
+FAMILIES = {name: f"Daikonic Transit {name.title()} Donor Review" for name in ("sans", "system")}
+RELEASE = ROOT / "releases/1.5.3"
 FOCUS = {
     "Letters, figures and ligatures": ("l", "y", "p", "q", "zero", "one", "at", "f", "g",
                                       "fi", "fl", "Q_U", "a_i", "l_i", "lcaron", "ydieresis"),
     "Punctuation and archival artwork": (*SENTENCE_MARKS, "comma", "semicolon", "period",
                                         "quotedblright", "quotedblbase", "uni2619", "uni2766", "uni2767"),
-    "Arrow construction": tuple("".join(ARROWS)),
+    "Arrow construction": (*"".join(ARROWS), *METROPOLITAN_ARROWS),
 }
 
 
@@ -52,116 +53,190 @@ def glyph_name(cmap, query):
     return cmap[ord(query)] if len(query) == 1 else query
 
 
-def check_review(reference, font, path, donor, *, italic, affected):
-    for tag in ("GSUB", "cmap"):
-        if font.getTableData(tag) != reference.getTableData(tag):
-            raise ValueError(f"Review changed {tag} in {path.name}")
-    names = font.getGlyphOrder()
-    if names != reference.getGlyphOrder():
-        raise ValueError(f"Review changed the glyph order in {path.name}")
+def shape(engine, text, features=None):
+    buffer = hb.Buffer()
+    buffer.add_str(text)
+    buffer.guess_segment_properties()
+    hb.shape(engine, buffer, features or {})
+    return [(info.codepoint, pos.x_advance, pos.x_offset, pos.y_offset)
+            for info, pos in zip(buffer.glyph_infos, buffer.glyph_positions, strict=True)]
+
+
+def preset_locations(font):
+    values = {"wght": sorted({axis.minValue for axis in font["fvar"].axes if axis.axisTag == "wght"}
+                            | {instance.coordinates["wght"] for instance in font["fvar"].instances})}
+    for axis in font["fvar"].axes:
+        if axis.axisTag != "wght":
+            values[axis.axisTag] = (axis.minValue, axis.defaultValue, axis.maxValue)
+    return [dict(zip(values, coordinate, strict=True)) for coordinate in product(*values.values())]
+
+
+def check_arrows(font, engine, location):
+    engine.set_variations(location)
+    for char in "".join(ARROWS):
+        before, = shape(engine, char)
+        after, = shape(engine, char, {ARROW_FEATURE: True})
+        name = font.getBestCmap()[ord(char)]
+        alternate = next((alt for alt, base in METROPOLITAN_ARROWS.items() if base == name), name)
+        if before[0] != font.getGlyphID(name) or after != (font.getGlyphID(alternate), *before[1:]):
+            raise ValueError(f"{ARROW_FEATURE} changed the advance or wrong glyph for {char} at {location}")
+    for feature in ("ss01", "ss02", "ss03", "ss04"):
+        if [font.getGlyphName(row[0]) for row in shape(engine, "←→", {feature: True})] != [
+            f"arrowleft.{feature}", f"arrowright.{feature}"
+        ]:
+            raise ValueError(f"Original arrow setting {feature} failed at {location}")
+
+
+def check_review(reference, font, path, donor, *, family, italic, affected):
+    names = reference.getGlyphOrder()
+    if font.getGlyphOrder() != names + list(METROPOLITAN_ARROWS):
+        raise ValueError(f"Review changed the original glyph order in {path.name}")
+    if font.getTableData("cmap") != reference.getTableData("cmap"):
+        raise ValueError(f"Review changed cmap in {path.name}")
+    records = font["GSUB"].table.FeatureList.FeatureRecord
+    arrow_set = next(record.Feature for record in records if record.FeatureTag == ARROW_FEATURE)
+    if font["name"].getDebugName(arrow_set.FeatureParams.UINameID) != ARROW_LABEL:
+        raise ValueError("Missing stylistic-set label")
     cmap = font.getBestCmap()
-    samples = range(250, 601, 5)
-    arrows = {glyph_name(cmap, char) for char in "".join(ARROWS)}
-    verify = affected | arrows | {"a_i", "l_i", "f", "g", "fi", "fl"}
-    if not italic:
-        for name in ("l", "y", "p", "q", "zero", "at", "bullet", "uni2619", "uni2766", "uni2767"):
-            if outline_signature(font["glyf"][name]) != outline_signature(donor["glyf"][name]):
-                raise ValueError(f"Donor outline fidelity failed for {name}")
+    arrows = {glyph_name(cmap, char) for char in "".join(ARROWS)} | METROPOLITAN_ARROWS.keys()
+    verify = affected | arrows | {"f", "g", "fi", "fl"}
+    if family == "sans" and not italic:
+        sources = ("l", "y", "p", "q", "zero", "at", "bullet", "uni2619", "uni2766", "uni2767")
+        aliases = {name: name for name in sources} | METROPOLITAN_ARROWS
+        for target, original in aliases.items():
+            if outline_signature(font["glyf"][target]) != outline_signature(donor["glyf"][original]):
+                raise ValueError(f"Donor outline fidelity failed for {target}")
+    if family == "system":
+        for name in ARCHIVAL_ARTWORK:
+            for support, points in expanded_variations(font, name).items():
+                if "wdth" in dict(support) and len(set(points[:-4])) > 1:
+                    raise ValueError(f"The width axis deforms archival artwork {name}")
     anchors = {name: topology(shape_from_glyphs(font.getGlyphSet(), name)) for name in verify}
-    arrow_ink = {name: [] for name in arrows}
-    engine = hb.Font(hb.Face(path.read_bytes()))
-    ligature_routes = {
-        "ai": ["a", "i"] if italic else ["a_i"],
-        "li": ["l_i"],
-        "fi": ["fi"],
-        "fl": ["fl"],
-    }
-    for weight in samples:
-        location = {"wght": weight}
+    engine, prior = (hb.Font(hb.Face(source.read_bytes())) for source in (
+        path, RELEASE / family / "VF" / face_name(family, "-Italic" if italic else ""),
+    ))
+    samples = [{"wght": weight} for weight in range(250, 601, 5)]
+    grid = preset_locations(font)
+    maximum_advances = {}
+    previously_varying = {}
+    for location in grid if family == "system" else samples:
         old, new = (item.getGlyphSet(location=location) for item in (reference, font))
         for name in names:
-            if abs(old[name].width - new[name].width) > .01:
-                raise ValueError(f"Advance changed for {name} at {weight}")
+            change = abs(old[name].width - new[name].width)
+            if change > .01:
+                if family == "sans" or name not in affected:
+                    raise ValueError(f"Unexpected advance change for {name} at {location}")
+                maximum_advances[name] = max(maximum_advances.get(name, 0), round(change, 3))
         for name in verify:
-            outline = shape_from_glyphs(new, name)
-            if topology(outline) != anchors[name]:
-                old_topology = topology(shape_from_glyphs(old, name))
-                if topology(outline) != old_topology:
-                    raise ValueError(f"Contour structure changed for {name} at {weight}")
-            if name in arrows:
-                arrow_ink[name].append(outline.area)
-        engine.set_variations(location)
-        for pair, route in ligature_routes.items():
-            text = hb.Buffer()
-            text.add_str(pair)
-            text.guess_segment_properties()
-            hb.shape(engine, text, {"dlig": True})
-            if [font.getGlyphName(info.codepoint) for info in text.glyph_infos] != route:
-                raise ValueError(f"{pair} did not select {route} at {weight}")
+            actual = topology(shape_from_glyphs(new, name))
+            if actual != anchors[name]:
+                original = topology(shape_from_glyphs(old, name)) if name in names else None
+                if actual != original:
+                    raise ValueError(f"Contour structure changed for {name} at {location}")
+                previously_varying[name] = previously_varying.get(name, 0) + 1
+        check_arrows(font, engine, location)
+        prior.set_variations(location)
+        for sample, settings in (("ai li fi fl", {"dlig": True}), ("3/8 ⅜ 14‰", {"frac": True})):
+            if [row[0] for row in shape(engine, sample, settings)] != [
+                row[0] for row in shape(prior, sample, settings)
+            ]:
+                raise ValueError(f"Existing substitutions changed for {sample} at {location}")
+        if family == "system":
+            figures = shape(engine, "0123456789", {"tnum": True, "kern": False})
+            if len(figures) != 10 or len({row[1] for row in figures}) != 1:
+                raise ValueError(f"System tabular grid changed at {location}")
 
+    arrow_ink = {name: [] for name in arrows}
+    for location in samples:
+        glyphs = font.getGlyphSet(location=location)
+        for name in arrows:
+            outline = shape_from_glyphs(glyphs, name)
+            if topology(outline) != anchors[name]:
+                raise ValueError(f"Arrow contour structure changed for {name} at {location}")
+            arrow_ink[name].append(outline.area)
     for name, areas in arrow_ink.items():
         if any(b < a - .05 for a, b in pairwise(areas)):
             raise ValueError(f"{name} lost ink as weight increased")
-    return {"weight_samples": len(samples), "outline_checks_per_weight": len(verify),
-            "advance_checks_per_weight": len(names), "shaped_ligatures": ligature_routes}
+    return {"locations": len(grid if family == "system" else samples), "arrow_weight_samples": len(samples),
+            "outline_checks_per_location": len(verify), "advance_checks_per_location": len(names),
+            "system_advance_changes": maximum_advances, "preexisting_topology_changes": previously_varying}
 
 
-def rename(font):
-    name_trial(font, FAMILY, variable=True)
+def rename(font, family):
+    label = FAMILIES[family]
+    stem = label.replace(" ", "")
+    name_trial(font, label, weight_style="Book" if family == "system" else "Regular", variable=True)
     for instance in font["fvar"].instances:
         style = font["name"].getDebugName(instance.subfamilyNameID)
-        instance.postscriptNameID = font["name"].addName(f"{STEM}-{style.replace(' ', '')}")
+        instance.postscriptNameID = font["name"].addName(f"{stem}-{style.replace(' ', '')}")
 
 
-def review_proof(font, output, style):
+def review_proof(font, output, family, style):
     cmap = font.getBestCmap()
     location, weights = proof_instances(font, {})
+    labels = {"arrowleft.metropolitan": f"← · {ARROW_FEATURE}", "arrowright.metropolitan": f"→ · {ARROW_FEATURE}"}
     pages = []
     for index, (title, entries) in enumerate(FOCUS.items(), 1):
-        page = output / f"{style}-{index:02d}.svg"
-        sheet(font, title, [(glyph_name(cmap, name), name) for name in entries],
-              weights, page, family=f"{FAMILY} {style}", location=location)
+        if family == "system" and index == 1:
+            entries = tuple(name for name in entries if name not in ("a_i", "l_i"))
+        page = output / f"{family}-{style.lower()}-{index:02d}.svg"
+        sheet(font, title, [(glyph_name(cmap, name), labels.get(name, name)) for name in entries],
+              weights, page, family=f"{FAMILIES[family]} {style}", location=location)
         pages.append(page)
     return pages
 
 
-def build_review(output, donors, *, release=RELEASE):
+def build_review(output, donors):
     output.mkdir(parents=True, exist_ok=True)
     proof = output / "Proof"
     proof.mkdir(exist_ok=True)
-    results, pages = {}, []
-    with TemporaryDirectory(prefix="sans-donor-review-") as scratch:
+    results = {}
+    with TemporaryDirectory(prefix="transit-donor-review-") as scratch:
         root = Path(scratch)
         control, rebuilt = root / "control", root / "rebuilt"
-        build_fonts(control, version="1.3.3", donor=donors)
-        _, source_report = build_fonts(rebuilt, version="1.3.3", donor=donors, rebuild_constructions=True)
+        _, source_report = build_fonts(rebuilt / "sans", version="1.3.3", donor=donors, rebuild_constructions=True)
+        build_fonts(control / "sans", version="1.3.3", donor=donors)
+        for directory in (control, rebuilt):
+            (directory / "system").mkdir()
+            fixed_ink = ARCHIVAL_ARTWORK if directory == rebuilt else ()
+            for style, font in system_faces(directory / "sans" / face_name("sans", ""), fixed_ink=fixed_ink):
+                font.save(directory / "system" / face_name("system", style))
         with TTFont(donors[1]) as upstream:
-            for style in STYLES:
-                name = face_name("sans", style)
-                path = output / name.replace("DaikonicTransitSans", STEM)
-                with (TTFont(release / name, recalcTimestamp=False) as font, TTFont(release / name) as reference,
-                      TTFont(control / name) as before, TTFont(rebuilt / name) as after):
-                    for source in (before, after):
-                        extend_light_weight(source)
-                    # These italic returns are explicitly regenerated from l.
-                    returns = ("f", "fi", "fl") if style else ()
-                    report = project_rebuild(font, before, after, "sans", regenerated_variations=returns)
-                    affected = with_dependents(font, report["updated_outlines_or_metrics"])
-                    report["kerning"] = repair_kerning(font, involving=affected, reference=reference)
-                    rename(font)
-                    sanitize(font)
-                    font.save(path)
-                    with TTFont(path) as saved:
-                        report["validation"] = check_review(
-                            reference, saved, path, upstream, italic=bool(style), affected=affected)
-                        pages.extend(review_proof(saved, proof, "Italic" if style else "Upright"))
-                    results[path.name] = report
-                    print(f"Verified {path.name}", flush=True)
-    render_pdf(pages, output / "Sans Donor Rebuild Proof.pdf")
+            for family, label in FAMILIES.items():
+                pages = []
+                stem = label.replace(" ", "")
+                for style in STYLES:
+                    name = face_name(family, style)
+                    source = RELEASE / family / "VF" / name
+                    path = output / f"{stem}{style}-VF.ttf"
+                    with (TTFont(source, recalcTimestamp=False) as font, TTFont(source) as reference,
+                          TTFont(control / family / name) as before, TTFont(rebuilt / family / name) as after):
+                        if family == "sans":
+                            for origin in (before, after):
+                                extend_light_weight(origin)
+                        returns = ("f", "fi", "fl") if family == "sans" and style else ()
+                        report = project_rebuild(font, before, after, family, regenerated_variations=returns,
+                                                 additions=METROPOLITAN_ARROWS)
+                        if font.getTableData("GSUB") != reference.getTableData("GSUB"):
+                            raise ValueError(f"Projection changed the existing substitutions in {name}")
+                        affected = with_dependents(font, report["updated_outlines_or_metrics"]) | METROPOLITAN_ARROWS.keys()
+                        locations = preset_locations(font) if family == "system" else None
+                        report["kerning"] = repair_kerning(font, locations=locations, involving=affected, reference=reference)
+                        register_arrow_feature(font)
+                        rename(font, family)
+                        sanitize(font)
+                        font.save(path)
+                        with TTFont(path) as saved:
+                            report["validation"] = check_review(
+                                reference, saved, path, upstream, family=family, italic=bool(style), affected=affected)
+                            pages.extend(review_proof(saved, proof, family, "Italic" if style else "Upright"))
+                        results[path.name] = report
+                        print(f"Verified {path.name}", flush=True)
+                render_pdf(pages, output / f"{family.title()} Donor Rebuild Proof.pdf")
     for name in ("OFL.txt", "NOTICE.txt"):
         copyfile(ROOT / name, output / name)
     report = {"source_build": source_report, "fonts": results}
-    (output / "Sans Donor Rebuild.json").write_text(json.dumps(report, indent=2) + "\n")
+    (output / "Transit Donor Rebuild.json").write_text(json.dumps(report, indent=2) + "\n")
 
 
 def main():

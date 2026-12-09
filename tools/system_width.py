@@ -39,7 +39,7 @@ def stem_compensation(glyph, thickness):
     return GlyphCoordinates(results)
 
 
-def width_corrections(font):
+def width_corrections(font, *, fixed_ink=()):
     """Measure at the same weight masters as the upright; keep all y coordinates."""
     weights = sorted({instance.coordinates["wght"] for instance in font["fvar"].instances})
     samples = [{"wght": weight} for weight in weights]
@@ -49,7 +49,7 @@ def width_corrections(font):
     stems = [vertical_stem(shape_from_glyphs(master, "n"), .4) for master in outlines]
     corrections = {}
     for name, glyph in font["glyf"].glyphs.items():
-        if glyph.numberOfContours <= 0:
+        if glyph.numberOfContours <= 0 or name in fixed_ink:
             continue
         masters = [stem_compensation(master[name]._getGlyphAndOffset()[0], stem)
                    for master, stem in zip(outlines, stems)]
@@ -185,14 +185,14 @@ def width_names(font):
     stat.AxisValueCount = len(stat.AxisValueArray.AxisValue)
 
 
-def add_system_width(font):
+def add_system_width(font, *, fixed_ink=()):
     font["glyf"].ensureDecompiled()
-    deferred = width_corrections(font)
+    deferred = width_corrections(font, fixed_ink=fixed_ink)
     pairs = tabular_substitutions(font)
     cmap = font.getBestCmap()
     grids = {pairs[cmap[ord(char)]]: 2 for char in digits}
     grids.update({pairs[cmap[ord(char)]]: 1 for char in ".,:"})
-    add_width(font, scale_layout=scale_layout, grids=grids)
+    add_width(font, scale_layout=scale_layout, grids=grids, fixed_ink=fixed_ink)
     for name, tuples in deferred.items():
         font["gvar"].variations[name].extend(tuples)
     width_names(font)

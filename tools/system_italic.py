@@ -151,14 +151,14 @@ def fit_cursive_g(font):
     inherit_pair_positioning(font, {"q": ("g", *accents)}, replace=True, lookup_indices=indices)
 
 
-def make_italic(upright):
+def make_italic(upright, *, fixed_ink=()):
     font = deepcopy(upright)
     locations, model, default = designspace(font)
     masters = [font.getGlyphSet(location=loc) for loc in locations]
     metrics = reuse_single_storey_a(font, designspace=(model, masters, default))
     shape_italic_core(font, upright, locations, model, default)
     rebuild_ligatures(font, upright, locations, model, default)
-    add_system_width(font)
+    add_system_width(font, fixed_ink=fixed_ink)
     apply_slant(font, metrics, dotted=("i", "j"), variable_anchors=True)
     fit_cursive_g(font)
     center_tabular_ink(font)

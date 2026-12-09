@@ -45,7 +45,7 @@ def advance_regions(regions, fixed_narrow_grid):
             for factor, base, crossed in regions]
 
 
-def extend_outlines(font, grids, *, fixed_narrow_grid=False):
+def extend_outlines(font, grids, *, fixed_narrow_grid=False, fixed_ink=()):
     glyf = font["glyf"]
     variations = font["gvar"].variations
     for name in font.getGlyphOrder():
@@ -82,6 +82,9 @@ def extend_outlines(font, grids, *, fixed_narrow_grid=False):
                 elif name in grids:
                     advance = rounded_width_delta(points[-3] - points[-4], factor, grids[name])
                     delta[-3] = (delta[-4][0] + advance, 0)
+                if name in fixed_ink:
+                    advance = delta[-3][0] - delta[-4][0]
+                    delta[:-4] = [(otRound(advance / 2), 0)] * (len(delta) - 4)
                 if any(x for x, _ in delta):
                     tuples.append(TupleVariation(dict(axes) | {"wdth": support}, delta))
 
@@ -180,9 +183,9 @@ def extend_carets(font):
         caret.DeviceTable = buildVarDevTable(indices_by_position[caret.Coordinate])
 
 
-def add_width(font, *, scale_carets=False, scale_layout=None, grids=None, fixed_narrow_grid=False):
+def add_width(font, *, scale_carets=False, scale_layout=None, grids=None, fixed_narrow_grid=False, fixed_ink=()):
     grids = grids or {}
-    extend_outlines(font, grids, fixed_narrow_grid=fixed_narrow_grid)
+    extend_outlines(font, grids, fixed_narrow_grid=fixed_narrow_grid, fixed_ink=fixed_ink)
     axis = Axis()
     axis.axisTag, axis.minValue, axis.defaultValue, axis.maxValue = "wdth", 94, 100, 108
     axis.flags = 0
