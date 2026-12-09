@@ -37,3 +37,9 @@ System takes the rebuilt Sans as its input, then applies its existing lowercase 
 The review carries over the 1.5.3 character map, existing substitutions and named styles. The script checks affected outlines and advances, tests the stylistic set on every supported arrow, and checks System’s tabular grid across preset weight, width and optical-size combinations. It runs the existing kerning clearance pass and writes a vector proof alongside each family’s review fonts.
 
 The System builder regenerates the low-fork `y` from the scaled Sans outline and builds the shared accented alternates, fractions, and per mille at its final axis settings. Upright Sans and System offer **Single-storey g** (`ss11`), built from the current `q` bowl and reflected `l` return before the italic slant. The stylistic set also covers precomposed and decomposed `ğ ĝ ġ ģ`.
+
+## Code construction review
+
+Run `python tools/code_donor_review.py OUTPUT` to build the upright and italic Code review from the same Sans donor. The Code builder applies its width classes, fixed cells and custom constructions, then reapplies the released punctuation weight and dot clearance. It rebuilds arrowheads and shafts for the Unicode arrows and Code ligatures from the same donor geometry.
+
+The review preserves Code’s character map, feature tables, advances, ligature carets and named presets, including Regular Tall. It checks the glyph advances and shaping across weight, width and x-height, and writes a syntax specimen, an interactive glyph proof for each style, and a report of the regenerated outlines.

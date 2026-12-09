@@ -10,6 +10,7 @@ from fontTools.ttLib import TTFont
 from build_sans_italic import build_fonts
 from build_system import build as build_system
 from code_gpos_compaction import add_code_width, layout_faces
+from code_punctuation_ink import add_punctuation_ink
 from code_x_height_trial import add_axis, add_outlines
 from extend_light_weight import extend_light_weight, narrow_light_code
 from font_feature_tools import append_glyph, append_variation_rows, expanded_variations, sync_variable_advances
@@ -38,13 +39,20 @@ def system_faces(sans, *, fixed_ink=(), legacy_y=True):
         yield style, font
 
 
-def code_faces(sans):
+def code_faces(sans, *, released_drawings=False, italic_component_names=None):
     recipe = json.loads((ROOT / "recipes/code-rebuild.json").read_text())
     recipe["fonts"]["sans"] = str(sans).removesuffix("-VF.ttf")
+    if released_drawings:
+        recipe["layout_review"]["delimiter_revision"] = True
     cell = recipe["alphabet_review"]["cell"]
     boundaries = recipe["layout_review"]["edge_spacing"]
     for style, suffix, font in layout_faces(recipe, spread_glyph=False):
-        add_code_width(font, cell, boundaries=boundaries[style]["boundaries"], fixed_narrow_grid=True)
+        add_code_width(font, cell, boundaries=boundaries[style]["boundaries"], fixed_narrow_grid=True,
+                       component_names=italic_component_names if suffix else None)
+        if released_drawings:
+            # Code 1.5 applies the punctuation ink pass before extending the
+            # weight axis. Applying it afterward changes the blended deltas.
+            add_punctuation_ink(font)
         extend_light_weight(font)
         narrow_light_code(font)
         add_outlines(font, add_axis(font))
@@ -101,14 +109,17 @@ def copy_advances(target, source, names):
     sync_variable_advances(target, names)
 
 
-def project_rebuild(target, before, after, family, *, regenerated_variations=(), additions=None):
+def project_rebuild(target, before, after, family, *, regenerated_variations=(), additions=None, retired=()):
     assert axes(before) == axes(after) == axes(target)
     names = set(target.getGlyphOrder())
     changes = set(donor_changes(before, after))
     changes.update(name for name in before.getGlyphOrder() if delta_rows(before, name) != delta_rows(after, name))
     updated, retained, advances = [], [], []
     # Put constituents into the font before recomputing bounds for their composites.
-    for name in sorted(changes, key=lambda name: (after["glyf"][name].isComposite(), name)):
+    for name in retired:
+        if name in names:
+            raise ValueError(f"Retired {family} glyph {name} is in the release")
+    for name in sorted(changes - set(retired), key=lambda name: (after["glyf"][name].isComposite(), name)):
         if name not in names:
             raise ValueError(f"Rebuilt {family} glyph {name} is missing from the release")
         regular = outline_signature(before["glyf"][name])

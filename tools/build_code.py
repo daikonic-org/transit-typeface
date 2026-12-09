@@ -555,6 +555,8 @@ def code_review_proof(output, config, title, subtitle, sample, cuts, *, axis=Non
         rows.append(f'<text x="{x}" y="{y + 31}" font-size="16" font-weight="700" fill="#aebbc6">{label}</text>')
         panel = Panel(f"review-{index}", {"font": str(font_path.resolve())})
         for row, line in enumerate(sample):
+            if not line:
+                continue
             baseline = y + 65 + row * leading
             if axis is not None:
                 center = baseline - axis * scale

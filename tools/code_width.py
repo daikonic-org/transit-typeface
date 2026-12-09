@@ -17,7 +17,7 @@ from transit_width_trial import add_width
 from code_weight_width_trial import WIDTH_PRESETS
 
 
-def normalize_component_matrices(font):
+def normalize_component_matrices(font, *, component_names=None):
     """Create shared transformed donors when the matrix couples x and y."""
     locations, model, default = designspace(font)
     masters = [font.getGlyphSet(location=location) for location in locations]
@@ -44,6 +44,8 @@ def normalize_component_matrices(font):
                 assert all(g.flags == drawing.flags and g.endPtsOfContours == drawing.endPtsOfContours
                            for g in forms), key
                 name = f"{donor}.axisTransform{len(names)}"
+                if component_names:
+                    name = component_names.get(name, name)
                 points = [form.coordinates for form in forms]
                 append_glyph(font, name, drawing, build_variations(model, points), 0)
                 names[key] = name
@@ -52,12 +54,14 @@ def normalize_component_matrices(font):
         glyph.recalcBounds(glyf)
         advance, _ = font["hmtx"][parent]
         font["hmtx"][parent] = advance, glyph.xMin
+    if component_names and not set(component_names.values()) <= set(names.values()):
+        raise ValueError("Expected renamed axis transform components were not built")
     return list(names.values())
 
 
-def add_code_width(font, cell, *, boundaries=(), fixed_narrow_grid=False):
+def add_code_width(font, cell, *, boundaries=(), fixed_narrow_grid=False, component_names=None):
     add_boundary_spacing(font, boundaries)
-    components = normalize_component_matrices(font)
+    components = normalize_component_matrices(font, component_names=component_names)
     grids = {name: advance // cell for name, (advance, _) in font["hmtx"].metrics.items()
              if advance > 0 and advance % cell == 0}
     add_width(font, grids=grids, fixed_narrow_grid=fixed_narrow_grid,

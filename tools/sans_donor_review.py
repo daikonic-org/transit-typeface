@@ -180,26 +180,29 @@ def check_review(reference, font, path, donor, *, family, italic, affected):
             "system_advance_changes": maximum_advances, "preexisting_topology_changes": previously_varying}
 
 
-def rename(font, family):
-    label = FAMILIES[family]
+def name_review_face(font, label, *, weight_style="Regular"):
     stem = label.replace(" ", "")
-    name_trial(font, label, weight_style="Book" if family == "system" else "Regular", variable=True)
+    name_trial(font, label, weight_style=weight_style, variable=True)
     for instance in font["fvar"].instances:
         style = font["name"].getDebugName(instance.subfamilyNameID)
         instance.postscriptNameID = font["name"].addName(f"{stem}-{style.replace(' ', '')}")
 
 
-def review_proof(font, output, family, style):
-    cmap = font.getBestCmap()
-    location, weights = proof_instances(font, {})
+def arrow_proof_labels():
     directions = ("left", "up", "right", "down", "left–right", "up–down")
     # Match rows by direction and make the identity independent of the
     # fallback font used for labels.
-    labels = {
+    return {
         char: f"{(prefix + direction).capitalize()} · U+{ord(char):04X}"
         for prefix, group in zip(("", "double "), ARROWS, strict=True)
         for direction, char in zip(directions, group, strict=True)
     }
+
+
+def review_proof(font, output, family, style):
+    cmap = font.getBestCmap()
+    location, weights = proof_instances(font, {})
+    labels = arrow_proof_labels()
     labels.update({
         "arrowleft.metropolitan": f"U+2190 · {ARROW_FEATURE}",
         "arrowright.metropolitan": f"U+2192 · {ARROW_FEATURE}",
@@ -258,7 +261,7 @@ def build_review(output, donors):
                         locations = preset_locations(font) if family == "system" else None
                         report["kerning"] = repair_kerning(font, locations=locations, involving=affected, reference=reference)
                         register_arrow_feature(font)
-                        rename(font, family)
+                        name_review_face(font, label, weight_style="Book" if family == "system" else "Regular")
                         sanitize(font)
                         font.save(path)
                         with TTFont(path) as saved:
