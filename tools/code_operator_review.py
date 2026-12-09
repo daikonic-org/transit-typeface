@@ -28,15 +28,15 @@ SHIFT_SPACE = "temp.leftShiftSpace"
 SHIFT_PARTS = ("less",) * 3
 
 
-def inherit_space(font):
+def inherit_space(font, alias=SHIFT_SPACE):
     """Keep the marker transparent to existing positioning around whitespace."""
-    inherit_pair_positioning(font, {"space": SHIFT_SPACE})
+    inherit_pair_positioning(font, {"space": alias})
     for lookup in font["GPOS"].table.LookupList.Lookup:
         for table in subtables(lookup):
             for attribute in ("BacktrackCoverage", "InputCoverage", "LookAheadCoverage"):
                 for coverage in getattr(table, attribute, ()):
-                    if "space" in coverage.glyphs and SHIFT_SPACE not in coverage.glyphs:
-                        coverage.glyphs.append(SHIFT_SPACE)
+                    if "space" in coverage.glyphs and alias not in coverage.glyphs:
+                        coverage.glyphs.append(alias)
 
 
 def shift_offsets(glyphs, *, compact):
