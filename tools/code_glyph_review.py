@@ -1,4 +1,4 @@
-"""Build Code with the approved comparison, at-sign, and arrowhead edits."""
+"""Build Code with the glyph review edits and native curves for optional forms."""
 
 from argparse import ArgumentParser
 from copy import deepcopy
@@ -9,7 +9,9 @@ from fontTools.ttLib import TTFont
 from code_arrowhead_bevel import bevel_arrows
 from code_at_simplification import simplify_at_masters
 from code_comparison_alignment import align_comparison_rule
+from code_hairlining import rebuild_rails
 from code_outlines import component_users, refresh_bounds
+from code_receiver_texture import rebuild_receiver_drawings
 from code_weight_width_trial import sanitize
 from font_feature_tools import expanded_variations
 from sans_baseline_trial import build_variations, clear_hints, install
@@ -26,6 +28,8 @@ def apply_glyph_review(font):
     clear_hints(glyph)
     install(font, "at", glyph, build_variations(model, points, expanded_variations(font, "at")))
     changed = {"at"} | bevel_arrows(font, masters, model, default)
+    changed.update(rebuild_rails(font))
+    changed.update(name for aliases in rebuild_receiver_drawings(font).values() for name in aliases)
     pending = set(component_users(font, changed))
     while pending:
         for name in sorted(pending):

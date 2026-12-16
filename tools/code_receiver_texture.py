@@ -1,21 +1,21 @@
 """Build the three-width texture feature for the rebuilt Code upright."""
 
 from collections import defaultdict
-from functools import lru_cache
-import json
+from copy import deepcopy
 import unicodedata
 
-from fontTools.ttLib import TTFont
+from fontTools.misc.roundTools import otRound
+from fontTools.ttLib.tables._g_l_y_f import GlyphCoordinates
 from fontTools.ttLib.tables import otTables
 
-from audit import shape_from_glyphs
 from code_boundary_spacing import identifier_glyphs
-from code_receiver_shapes import fit_m, fit_w
+from code_receiver_shapes import remap
 from font_feature_tools import (
-    add_features, from_paths, inherit_pair_positioning, label_stylistic_set,
-    master_locations,
+    add_features, append_glyph, expanded_variations, inherit_pair_positioning, label_stylistic_set,
 )
-from specimens import ROOT
+from sans_baseline_trial import build_variations, clear_hints
+from system_accents import install_masters
+from system_italic import designspace
 
 
 FEATURE = "ss03"
@@ -24,15 +24,7 @@ DONORS = "aijl"
 RECEIVERS = "mw"
 PUNCTUATION = '.,:;!?"‘’“”'
 HALF_WIDTH = 18
-CELL = 600
 LANGUAGES = ["languagesystem DFLT dflt;", "languagesystem latn dflt;"]
-
-
-def metrics_map(font, alias, source):
-    for table_name in ("AdvWidthMap", "LsbMap", "RsbMap"):
-        table = getattr(font["HVAR"].table, table_name, None)
-        if table is not None:
-            table.mapping[alias] = table.mapping[source]
 
 
 def inherited_positions(font, aliases):
@@ -62,30 +54,54 @@ def inherited_positions(font, aliases):
                     )
 
 
-def receiver_drawings(font):
-    recipe = json.loads((ROOT / "recipes/code-rebuild.json").read_text())
-    sans_path = ROOT / (recipe["fonts"]["sans"] + "-VF.ttf")
-    _, locations = master_locations(font)
-    aliases = defaultdict(list)
-    with TTFont(sans_path) as sans:
-        @lru_cache(maxsize=128)
-        def sans_at(letter, weight):
-            return shape_from_glyphs(sans.getGlyphSet(location={"wght": weight}), letter)
+def widen_m(points, half):
+    floor = min(y for _, y in points)
+    edges = sorted({x for x, y in points if y == floor})
+    assert len(edges) == 6, "Expected three stems at the foot of Code m"
+    widened = [x + dx for x, dx in zip(edges, (-half, -half, 0, 0, half, half), strict=True)]
+    return ((remap(x, edges, widened), y) for x, y in points)
 
-        for receiver in RECEIVERS:
-            originals = [shape_from_glyphs(font.getGlyphSet(location=loc), receiver) for loc in locations]
-            middle, wide = f"{receiver}.texture.middle", f"{receiver}.texture.wide"
-            for name, added in ((middle, HALF_WIDTH), (wide, 2 * HALF_WIDTH)):
-                paths = []
-                for location, original in zip(locations, originals, strict=True):
-                    left, _, right, _ = original.bounds
-                    width = right - left + added
-                    drawn = (fit_m(sans_at("m", location["wght"]), original, width)
-                             if receiver == "m" else fit_w(sans_at, original, width))
-                    paths.append(drawn.transform(1, 0, 0, 1, (left + right - CELL) / 2, 0))
-                from_paths(font, name, locations, paths, CELL)
-                metrics_map(font, name, receiver)
-            aliases[receiver].extend((middle, wide))
+
+def widen_w(points, half):
+    left, bottom, right, top = points.calcBounds()
+    center_x = (left + right) / 2
+    center_y = (top + bottom) / 2
+    # Move both sides of each terminal together. The middle peak stays fixed.
+    for x, y in points:
+        shift = half if y == top else half / 2 if y <= center_y else 0
+        yield x + (shift if x > center_x else -shift), y
+
+
+def rebuild_receiver_drawings(font, *, existing_only=True):
+    locations, model, default = designspace(font)
+    masters = [font.getGlyphSet(location=loc) for loc in locations]
+    aliases = defaultdict(list)
+    for receiver, widen in (("m", widen_m), ("w", widen_w)):
+        originals = [master[receiver]._getGlyphAndOffset() for master in masters]
+        for form, half in (("middle", HALF_WIDTH / 2), ("wide", HALF_WIDTH)):
+            name = f"{receiver}.texture.{form}"
+            present = name in font["glyf"]
+            if existing_only and not present:
+                continue
+            points = [
+                GlyphCoordinates((otRound(x + offset), otRound(y))
+                                 for x, y in widen(glyph.coordinates, half))
+                for glyph, offset in originals
+            ]
+            glyph = deepcopy(font["glyf"][receiver])
+            if present:
+                install_masters(font, font, name, glyph, points, model, default)
+            else:
+                glyph.coordinates = points[default]
+                clear_hints(glyph)
+                variations = build_variations(model, points, expanded_variations(font, receiver))
+                append_glyph(font, name, glyph, variations, font["hmtx"][receiver][0], metric_source=receiver)
+            aliases[receiver].append(name)
+    return aliases
+
+
+def receiver_drawings(font):
+    aliases = rebuild_receiver_drawings(font, existing_only=False)
     inherited_positions(font, aliases)
 
 
