@@ -4,6 +4,7 @@ from fontTools.misc.roundTools import otRound
 from fontTools.ttLib.tables.TupleVariation import TupleVariation
 from fontTools.varLib.models import supportScalar
 
+from code_comparison_alignment import align_comparison_rule
 from code_outlines import component_users, refresh_bounds
 from font_feature_tools import expanded_variations
 
@@ -122,3 +123,4 @@ def add_punctuation_ink(font):
             refresh_bounds(font, name)
         pending = set(component_users(font, pending)) - changed
         changed.update(pending)
+    align_comparison_rule(font)
