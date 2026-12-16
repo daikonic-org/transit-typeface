@@ -53,7 +53,8 @@ async def copy_outlines(font_path, project, source_hash):
         await target.putFontInfo(info)
         await target.putCustomData({"org.daikonic.transit.sourceSHA256": source_hash})
 
-        if "at.simple" not in await source.getGlyphMap():
+        code_family = (info.familyName or "").startswith("Daikonic Transit Code")
+        if code_family and "at.simple" not in await source.getGlyphMap():
             alternate = structure(json.loads((EDIT_SOURCE / "at.simple.json").read_text()), StaticGlyph)
             regular_id, = [key for key, master in (await target.getSources()).items() if not master.location]
             await target.putGlyph(
@@ -82,20 +83,33 @@ def export_project(font, output):
     return output
 
 
-def main():
-    parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--font", type=Path, help="use a specific freshly built Code variable TTF")
-    parser.add_argument("--output", type=Path, help="destination .fontra folder")
-    args = parser.parse_args()
-    font = args.font or ROOT / specimen_families()["code"]["font"]
-    output = args.output
+def local_project(font, output):
     if output is None:
         source_hash = hashlib.sha256(font.read_bytes()).hexdigest()
-        output = ROOT / ".build/fontra" / source_hash[:12] / PROJECT_NAME
+        with TTFont(font) as binary:
+            family = binary["name"].getBestFamilyName() or font.stem
+        output = ROOT / ".build/fontra" / source_hash[:12] / f"{family}.fontra"
         if output.is_dir():
-            print(output)
-            return
-    print(export_project(font, output))
+            return output
+    return export_project(font, output)
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--font", type=Path, help="use a specific Code variable TTF as built")
+    parser.add_argument("--output", type=Path, help="destination .fontra folder")
+    args = parser.parse_args()
+    if args.font:
+        print(local_project(args.font, args.output))
+        return
+
+    from code_glyph_review import build_face
+
+    source = ROOT / specimen_families()["code"]["font"]
+    with TemporaryDirectory() as temporary:
+        font = Path(temporary) / source.name
+        build_face(source, font)
+        print(local_project(font, args.output))
 
 
 if __name__ == "__main__":

@@ -1,0 +1,60 @@
+"""Build Code with the approved comparison, at-sign, and arrowhead edits."""
+
+from argparse import ArgumentParser
+from copy import deepcopy
+from pathlib import Path
+
+from fontTools.ttLib import TTFont
+
+from code_arrowhead_bevel import bevel_arrows
+from code_at_simplification import simplify_at_masters
+from code_comparison_alignment import align_comparison_rule
+from code_outlines import component_users, refresh_bounds
+from code_weight_width_trial import sanitize
+from font_feature_tools import expanded_variations
+from sans_baseline_trial import build_variations, clear_hints, install
+from specimens import ROOT, specimen_families
+from system_italic import designspace
+
+
+def apply_glyph_review(font):
+    align_comparison_rule(font)
+    locations, model, default = designspace(font)
+    masters = [font.getGlyphSet(location=location) for location in locations]
+    at_masters = [deepcopy(master["at"]._getGlyphAndOffset()[0]) for master in masters]
+    glyph, points = simplify_at_masters(at_masters, default)
+    clear_hints(glyph)
+    install(font, "at", glyph, build_variations(model, points, expanded_variations(font, "at")))
+    changed = {"at"} | bevel_arrows(font, masters, model, default)
+    pending = set(component_users(font, changed))
+    while pending:
+        for name in sorted(pending):
+            refresh_bounds(font, name)
+        changed.update(pending)
+        pending = set(component_users(font, pending)) - changed
+
+
+def build_face(source, output):
+    if output.resolve() == source.resolve():
+        raise ValueError("Choose a separate output directory.")
+    with TTFont(source, recalcTimestamp=False) as font:
+        apply_glyph_review(font)
+        font.save(output)
+    sanitize(output)
+
+
+def main():
+    parser = ArgumentParser(description=__doc__)
+    parser.add_argument("output", type=Path)
+    args = parser.parse_args()
+    args.output.mkdir(parents=True, exist_ok=True)
+    upright = ROOT / specimen_families()["code"]["font"]
+    italic = upright.with_name(upright.name.replace("-VF", "-Italic-VF"))
+    for source in (upright, italic):
+        output = args.output / source.name
+        build_face(source, output)
+        print(output)
+
+
+if __name__ == "__main__":
+    main()

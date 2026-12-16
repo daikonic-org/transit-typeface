@@ -168,7 +168,7 @@ python -m pip install 'fontra @ git+https://github.com/fontra/fontra.git@2026.10
 python tools/fontra_source.py
 ```
 
-The command uses the Code font selected for proofs in the current checkout. Pass `--font path/to/Code-VF.ttf` for a fresh development build. Open the generated `.fontra` folder in Fontra Pak. Each source font gets its own output directory, so a fresh build leaves earlier edits available. Use `--output` with a new `.fontra` path for a fresh copy of the same build.
+The command applies the current glyph review to the Code font selected for proofs in the checkout. Run `python tools/code_glyph_review.py .build/glyph-review` for the matching upright and italic TTFs. Pass `--font path/to/Code-VF.ttf` to edit a specific binary as built. Open the generated `.fontra` folder in Fontra Pak. Each source font gets its own output directory, so a fresh build leaves earlier edits available. Use `--output` with a new `.fontra` path for a fresh copy of the same build.
 
 Release packaging generates the project from the staged upright Code VF. Use the TTF or rebuild the matching TTX to test compiled shaping and hints.
 
