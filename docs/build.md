@@ -170,6 +170,8 @@ python tools/fontra_source.py
 
 The command applies the current glyph review to the Code font selected for proofs in the checkout. Run `python tools/code_glyph_review.py .build/glyph-review` for the matching upright and italic TTFs. Pass `--font path/to/Code-VF.ttf` to edit a specific binary as built. Open the generated `.fontra` folder in Fontra Pak. Each source font gets its own output directory, so a fresh build leaves earlier edits available. Use `--output` with a new `.fontra` path for a fresh copy of the same build.
 
+Use `--family sans` or `--family system` to open the corresponding symbol review. Run `python tools/proportional_symbol_review.py .build/proportional-symbols` for both families’ upright and italic TTFs.
+
 Release packaging generates the project from the staged upright Code VF. Use the TTF or rebuild the matching TTX to test compiled shaping and hints.
 
 Code 1.040 derives upright Code from the frozen 1.039 font with `tools/code_compact_operators.py`. The bundle check verifies the intended changes against that source and confirms that other glyphs retain their outlines and metrics. Run `python tools/code_compact_operators.py releases/<version>/specimens --proof` to regenerate the self-aligning ligature and Loose Equality specimens from the selected release.

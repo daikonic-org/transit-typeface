@@ -210,7 +210,7 @@ def arrow_slopes(donor):
     return slope(.02, .14), slope(.82, .98)
 
 
-def arrow_head(font, name, slopes, rise, thickness):
+def arrow_head_drawing(slopes, rise, thickness):
     """Draw concentric edges and cut the terminal on their shared radius."""
     tip, cap = slopes
     outer = rise / (sin(tip) - sin(cap))
@@ -221,12 +221,13 @@ def arrow_head(font, name, slopes, rise, thickness):
     def point(radius, angle, direction):
         return cx - radius * cos(angle), direction * (cy - radius * sin(angle))
 
-    def arc(radius, start, end, direction):
+    def arc(radius, start, end, direction, endpoint=None):
         step = (end - start) / 4
         for index in range(4):
             angle = start + index * step
             control = point(radius / cos(step / 2), angle + step / 2, direction)
-            pen.qCurveTo(control, point(radius, angle + step, direction))
+            target = endpoint if index == 3 and endpoint is not None else point(radius, angle + step, direction)
+            pen.qCurveTo(control, target)
 
     pen = TTGlyphPen(None)
     pen.moveTo((0, 0))
@@ -235,10 +236,26 @@ def arrow_head(font, name, slopes, rise, thickness):
     arc(inner, cap, notch, -1)
     arc(inner, notch, cap, 1)
     pen.lineTo(point(outer, cap, 1))
-    arc(outer, cap, tip, 1)
+    arc(outer, cap, tip, 1, endpoint=(0, 0))
     pen.closePath()
-    install(font, name, pen.glyph(), 0)
+    return pen.glyph()
+
+
+def arrow_head(font, name, slopes, rise, thickness):
+    install(font, name, arrow_head_drawing(slopes, rise, thickness), 0)
     return ArrowHead(name, ink_extents(raw_outline(font.getGlyphSet(), name), step=1))
+
+
+def arrow_shaft(rows, bands, left, tip, *, paired):
+    # Insert each shaft just far enough to cover the head's inside edge.
+    joins = [ceil(max(x0 for row, (x0, _) in rows.items() if bottom <= row < top)) + 2
+             for bottom, top in bands]
+    shaft = pathops.Path()
+    for (bottom, top), start_join, end_join in zip(bands, reversed(joins), joins, strict=True):
+        start = left - start_join if paired else left
+        end = tip + end_join
+        shaft.addPath(polygon(((start, bottom), (start, top), (end, top), (end, bottom))))
+    return shaft
 
 
 def install_arrow(font, name, head, bands, advance, axis, length, *, paired=False, vertical=False, gap=None):
@@ -248,16 +265,8 @@ def install_arrow(font, name, head, bands, advance, axis, length, *, paired=Fals
         width = max(x1 - x0 for x0, x1 in head.rows.values())
         tip -= otRound(width + gap)
 
-    # Insert each shaft just far enough to cover the head's inside edge.
-    joins = [ceil(max(x0 for row, (x0, _) in head.rows.items() if bottom <= row < top)) + 2
-             for bottom, top in bands]
     shaft_name = name + ".shaft"
-    shaft = pathops.Path()
-    for (bottom, top), start_join, end_join in zip(bands, reversed(joins), joins, strict=True):
-        start = left - start_join if paired else left
-        end = tip + end_join
-        shaft.addPath(polygon(((start, bottom), (start, top), (end, top), (end, bottom))))
-    install_outline(font, shaft_name, shaft, 0)
+    install_outline(font, shaft_name, arrow_shaft(head.rows, bands, left, tip, paired=paired), 0)
 
     parts = [translated(shaft_name, y=axis), translated(head.name, tip, axis)]
     if paired:

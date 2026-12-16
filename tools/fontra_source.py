@@ -1,4 +1,4 @@
-"""Generate an editable Fontra project from this checkout's Transit Code font."""
+"""Generate an editable Fontra project from this checkout's Transit fonts."""
 
 import argparse
 import asyncio
@@ -96,16 +96,20 @@ def local_project(font, output):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--font", type=Path, help="use a specific Code variable TTF as built")
+    parser.add_argument("--family", choices=("sans", "system", "code"), default="code")
+    parser.add_argument("--font", type=Path, help="use a specific Transit variable TTF as built")
     parser.add_argument("--output", type=Path, help="destination .fontra folder")
     args = parser.parse_args()
     if args.font:
         print(local_project(args.font, args.output))
         return
 
-    from code_glyph_review import build_face
+    if args.family == "code":
+        from code_glyph_review import build_face
+    else:
+        from proportional_symbol_review import build_face
 
-    source = ROOT / specimen_families()["code"]["font"]
+    source = ROOT / specimen_families()[args.family]["font"]
     with TemporaryDirectory() as temporary:
         font = Path(temporary) / source.name
         build_face(source, font)
