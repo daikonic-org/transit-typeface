@@ -33,7 +33,8 @@ def upright_g_drawings(masters, family, *, align_to="q"):
     paths = []
     reach, extension = (.84, 0) if family == "system" else (.69, .18)
     for glyphs in masters:
-        path = donor_g(glyphs, reach=reach, extension=extension, preserve_join_points=True)
+        path = donor_g(glyphs, reach=reach, extension=extension, preserve_join_points=True,
+                       balance_return=family == "system")
         center = box_center(bounds(glyphs, align_to), 0)
         paths.append(path.transform(translateX=center - box_center(path.bounds, 0)))
     return native_master_drawings(paths, ALTERNATE)

@@ -22,7 +22,7 @@ def polygon(points):
     return path
 
 
-def donor_g(glyphs, *, reach, extension=0, preserve_join_points=False):
+def donor_g(glyphs, *, reach, extension=0, preserve_join_points=False, balance_return=False):
     original_g = shape_from_glyphs(glyphs, "g")
     bowl = fit_bowl(raw_outline(glyphs, "q"), original_g, target="g", retain_segments=True)
     width = bowl.bounds[2] - bowl.bounds[0]
@@ -30,6 +30,7 @@ def donor_g(glyphs, *, reach, extension=0, preserve_join_points=False):
         bowl, raw_outline(glyphs, "l"), cut=-43, donor_cut=210, floor=original_g.bounds[1],
         reach=width * reach, reflect=True, extension=width * extension,
         preserve_join_points=preserve_join_points,
+        return_ratio=.78 if balance_return else None,
     )
 
 
@@ -340,7 +341,8 @@ def redraw_italic_letters(
             g_source = q_outline(glyphs, "q") if construction != "a" else single
             bowl = fit_bowl(g_source, original_g, target="g", retain_segments=donor_returns)
         if cursive and donor_returns:
-            g = donor_g(glyphs, reach=.69, extension=.18, preserve_join_points=True)
+            g = donor_g(glyphs, reach=.69, extension=.18, preserve_join_points=True,
+                        balance_return=family == "code")
         elif cursive:
             g = cursive_g(bowl, original_g, smooth=smooth_g)
         elif refined:

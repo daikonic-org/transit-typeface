@@ -28,7 +28,7 @@ from sans_baseline_trial import build_variations, clear_hints, components, insta
 from sans_donor_constructions import ARROWS
 from sans_ligature_construction import rebuild_hook_ligatures
 from specimens import ROOT, specimen_families
-from system_italic import designspace, rebuild_f_crown
+from system_italic import designspace, rebuild_f_crown, rebuild_italic_g
 from upright_g import rebuild_upright_g
 
 
@@ -226,8 +226,10 @@ def build_face(source, output):
                     rebuild_italic_returns(font, upright)
                     rebuild_hook_ligatures(font, upright)
                 else:
-                    rebuild_f_crown(font, upright, *designspace(font))
-                    for name in component_users(font, {"f"}):
+                    space = designspace(font)
+                    rebuild_f_crown(font, upright, *space)
+                    rebuild_italic_g(font, upright, *space, align_to_q=True)
+                    for name in component_users(font, {"f", "g"}):
                         refresh_bounds(font, name)
         elif sans:
             rebuild_hook_ligatures(font, font)

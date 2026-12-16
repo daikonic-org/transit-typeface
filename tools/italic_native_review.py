@@ -20,12 +20,12 @@ from system_italic import designspace
 from transit_width_trial import extend_outlines
 
 
-def italic_drawings(source, locations, names, xheight, shear):
+def italic_drawings(source, locations, names, xheight, shear, *, balance_return=False):
     masters = [source.getGlyphSet(location=location) for location in locations]
     drawings = {}
     for name in names:
         paths = [
-            (donor_g(master, reach=.69, extension=.18, preserve_join_points=True)
+            (donor_g(master, reach=.69, extension=.18, preserve_join_points=True, balance_return=balance_return)
              if name == "g" else donor_f(master, name, xheight))
             for master in masters
         ]
@@ -83,7 +83,7 @@ def rebuild_italic_returns(font, upright, *, code=False):
         locations = [{"wght": w} for w in WEIGHTS]
         model = VariationModel([normalizeLocation(loc, {"wght": bounds}) for loc in locations])
         default = locations.index({"wght": weight.defaultValue})
-        drawings = italic_drawings(upright, locations, ("f", "g"), xheight, shear)
+        drawings = italic_drawings(upright, locations, ("f", "g"), xheight, shear, balance_return=True)
         drawings["f_f"] = repeated_f(drawings["f"], default, font["hmtx"]["f"][0], xheight, shear)
     else:
         locations, model, default = designspace(font)

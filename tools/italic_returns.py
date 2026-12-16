@@ -167,8 +167,7 @@ def transformed_return(donor, donor_floor, target_sides, cut, floor, reach, *, r
     return [Segment(move(p.start), p.operation, tuple(map(move, p.controls)), move(p.end)) for p in loan]
 
 
-def extend_return_tip(loan, distance):
-    """Continue the upward turn and carry its existing terminal along with it."""
+def return_terminal(loan):
     def upright_rising(edge):
         return (edge.end[1] > edge.start[1]
                 and all(x == edge.start[0] for x, _ in (*edge.controls, edge.end)))
@@ -178,6 +177,29 @@ def extend_return_tip(loan, distance):
     stop = start
     while stop < len(loan) and upright_rising(loan[stop]):
         stop += 1
+    return start, stop
+
+
+def reduce_return_ink(loan, floor, target):
+    """Thin the inner curve toward the floor, keeping the outer return and join."""
+    _, stop = return_terminal(loan)
+    inner = loan[stop:]
+    lowest = min(y for edge in inner for _, y in (edge.start, *edge.controls, edge.end))
+    join_y = inner[-1].start[1]
+    reduction = max(0, lowest - floor - target)
+
+    def move(point):
+        x, y = point
+        amount = max(0, (join_y - y) / (join_y - lowest))
+        return x, y - reduction * amount
+
+    terminal = loan[stop - 1]
+    return [*loan[:stop - 1], terminal._replace(end=move(terminal.end)), *move_return(inner, move)]
+
+
+def extend_return_tip(loan, distance):
+    """Continue the upward turn and carry its existing terminal along with it."""
+    start, stop = return_terminal(loan)
     outer, cap, inner = loan[:start], loan[start:stop], loan[stop:]
     end_x, end_y = outer[-1].end
     control_x, control_y = outer[-1].controls[-1]
@@ -218,7 +240,7 @@ def join_straight_edges(first, second):
 
 def splice_return(
     source, donor, *, cut, donor_cut, floor, reach=None, reflect=False, reach_factor=1, extension=0,
-    preserve_join_points=False,
+    preserve_join_points=False, return_ratio=None,
 ):
     """Keep the original upper contour and replace only its stem's lower arc."""
     sides = spans(source, cut, 1)[0 if reflect else -1]
@@ -228,6 +250,8 @@ def splice_return(
     )
     if extension:
         loan = extend_return_tip(loan, extension)
+    if return_ratio is not None:
+        loan = reduce_return_ink(loan, floor, (sides[1] - sides[0]) * return_ratio)
     output = pathops.Path()
     joined = False
     for contour in source.contours:
