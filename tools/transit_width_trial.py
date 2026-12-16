@@ -45,10 +45,10 @@ def advance_regions(regions, fixed_narrow_grid):
             for factor, base, crossed in regions]
 
 
-def extend_outlines(font, grids, *, fixed_narrow_grid=False, fixed_ink=()):
+def extend_outlines(font, grids, *, fixed_narrow_grid=False, fixed_ink=(), names=None):
     glyf = font["glyf"]
     variations = font["gvar"].variations
-    for name in font.getGlyphOrder():
+    for name in font.getGlyphOrder() if names is None else names:
         if glyf[name].isComposite():
             assert all(part.getComponentInfo()[1][1:3] == (0, 0)
                        for part in glyf[name].components), name

@@ -3,11 +3,13 @@
 import unicodedata
 
 import pathops
+from fontTools.varLib.models import VariationModel, normalizeLocation
 
 from audit import shape_from_glyphs, spans
 from code_receiver_shapes import HorizontalMapPen, remap
-from font_feature_tools import from_paths, master_locations
-from italic_returns import raw_outline, splice_return
+from font_feature_tools import append_glyph, from_paths, master_locations
+from italic_returns import native_master_drawings, raw_outline, splice_return
+from sans_baseline_trial import build_variations
 
 
 def polygon(points):
@@ -28,6 +30,16 @@ def donor_g(glyphs, *, reach, extension=0, preserve_join_points=False):
         bowl, raw_outline(glyphs, "l"), cut=-43, donor_cut=210, floor=original_g.bounds[1],
         reach=width * reach, reflect=True, extension=width * extension,
         preserve_join_points=preserve_join_points,
+    )
+
+
+def donor_f(glyphs, name, xheight):
+    hook = raw_outline(glyphs, "l")
+    upper = (raw_outline if name == "f" else shape_from_glyphs)(glyphs, name)
+    floor, donor_cut = -.34 * xheight, 210
+    return splice_return(
+        upper, hook, cut=donor_cut + floor - hook.bounds[1], donor_cut=donor_cut,
+        floor=floor, reflect=True, reach_factor=.8, preserve_join_points=True,
     )
 
 
@@ -273,7 +285,7 @@ def redraw_italic_letters(
     font, construction, *, family, descending_f=False, live_components=False,
     smooth_g=False, f_tip_extension=0, donor_returns=False,
 ):
-    _, locations = master_locations(font)
+    axes, locations = master_locations(font)
     glyphsets = [font.getGlyphSet(location=location) for location in locations]
     xheight = font["OS/2"].sxHeight
     bases = related_glyphs(font)
@@ -312,15 +324,7 @@ def redraw_italic_letters(
         designs = {"a": a}
         if rounded_f:
             if donor_returns:
-                donor = raw_outline(glyphs, "l")
-                floor, donor_cut = -0.34 * xheight, 210
-                cut = donor_cut + floor - donor.bounds[1]
-                for name in f_forms:
-                    upper = (raw_outline if name == "f" else shape_from_glyphs)(glyphs, name)
-                    designs[name] = splice_return(
-                        upper, donor, cut=cut, donor_cut=donor_cut, floor=floor,
-                        reflect=True, reach_factor=0.8,
-                    )
+                designs.update((name, donor_f(glyphs, name, xheight)) for name in f_forms)
             else:
                 designs.update(
                     (name, f_return(shape_from_glyphs(glyphs, name), xheight, extended=descending_f,
@@ -336,7 +340,7 @@ def redraw_italic_letters(
             g_source = q_outline(glyphs, "q") if construction != "a" else single
             bowl = fit_bowl(g_source, original_g, target="g", retain_segments=donor_returns)
         if cursive and donor_returns:
-            g = donor_g(glyphs, reach=.69, extension=.18)
+            g = donor_g(glyphs, reach=.69, extension=.18, preserve_join_points=True)
         elif cursive:
             g = cursive_g(bowl, original_g, smooth=smooth_g)
         elif refined:
@@ -384,10 +388,20 @@ def redraw_italic_letters(
 
     advance_map = font["HVAR"].table.AdvWidthMap.mapping
     metric_sources = {}
+    native = ({*f_forms, "g"} & replacements.keys()) if donor_returns and cursive else set()
+    if native:
+        normalized = [normalizeLocation(location, axes) for location in locations]
+        model = VariationModel(normalized, axisOrder=list(axes))
+        default = next(i for i, location in enumerate(normalized) if not any(location.values()))
     for name, curves in replacements.items():
         source = "a.ss01" if restore_proportional_a and bases[name] == "a" else name
         advance_index = advance_map[source]
-        from_paths(font, name, locations, curves, font["hmtx"][source][0])
+        if name in native:
+            drawings = native_master_drawings(curves, name)
+            variations = build_variations(model, [glyph.coordinates for glyph in drawings])
+            append_glyph(font, name, drawings[default], variations, font["hmtx"][source][0], metric_source=source)
+        else:
+            from_paths(font, name, locations, curves, font["hmtx"][source][0])
         advance_map[name] = advance_index
         if source != name:
             metric_sources[name] = source

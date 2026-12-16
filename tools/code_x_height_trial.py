@@ -128,6 +128,14 @@ def height_factor(y, x_height, ascender_top):
     return min(1, max(0, (y - 100) / (x_height - 200)))
 
 
+def outline_height_variations(factors, x_height):
+    return [
+        TupleVariation(support, [(0, otRound(factor * (height - x_height))) for factor in factors]
+                       + [(0, 0)] * 4)
+        for (height, _), support in zip(ENDPOINTS, SUPPORTS, strict=True)
+    ]
+
+
 def add_outlines(font, axis):
     selected = lowercase_parts(font)
     glyphs = font.getGlyphSet()
@@ -159,10 +167,7 @@ def add_outlines(font, axis):
         else:
             factors = [height_factor(y, x_height, ascenders.get(name, 0)) for _, y in glyph.coordinates]
         if any(factors):
-            for (height, _), support in zip(ENDPOINTS, SUPPORTS):
-                deltas = [(0, otRound(factor * (height - x_height))) for factor in factors]
-                font["gvar"].variations.setdefault(name, []).append(
-                    TupleVariation(support, deltas + [(0, 0)] * 4))
+            font["gvar"].variations.setdefault(name, []).extend(outline_height_variations(factors, x_height))
     return bounds, ascenders, composites_with_raised_marks
 
 

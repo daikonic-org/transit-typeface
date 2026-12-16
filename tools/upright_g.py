@@ -2,14 +2,13 @@
 
 from fontTools import subset  # Registers OpenType feature filtering.
 from fontTools.misc.roundTools import otRound
-from fontTools.pens.ttGlyphPen import TTGlyphPen
 
 from code_outlines import component_users, refresh_bounds
 from font_feature_tools import (add_features, append_glyph, feature_subtables,
                                 inherit_pair_positioning, label_stylistic_set,
                                 sync_variable_advances)
 from italic_letterforms import donor_g
-from italic_returns import draw_segments, segments
+from italic_returns import native_master_drawings
 from sans_baseline_trial import build_variations
 from sans_complete_rebuild import box_center
 from system_accents import bounds, install_masters
@@ -31,24 +30,13 @@ def remove_upright_g(font):
 
 
 def upright_g_drawings(masters, family, *, align_to="q"):
-    drawings = []
+    paths = []
     reach, extension = (.84, 0) if family == "system" else (.69, .18)
     for glyphs in masters:
         path = donor_g(glyphs, reach=reach, extension=extension, preserve_join_points=True)
         center = box_center(bounds(glyphs, align_to), 0)
-        path = path.transform(translateX=center - box_center(path.bounds, 0))
-        pen = TTGlyphPen(None)
-        for contour in path.contours:
-            edges = segments(contour)
-            pen.moveTo(edges[0].start)
-            draw_segments(pen, edges)
-            pen.closePath()
-        drawings.append(pen.glyph())
-    reference = drawings[0]
-    if any(glyph.flags != reference.flags or glyph.endPtsOfContours != reference.endPtsOfContours
-           for glyph in drawings[1:]):
-        raise ValueError("Single-storey g changed contour structure between masters")
-    return drawings
+        paths.append(path.transform(translateX=center - box_center(path.bounds, 0)))
+    return native_master_drawings(paths, ALTERNATE)
 
 
 def rebuild_upright_g(font, family, masters, model, default):

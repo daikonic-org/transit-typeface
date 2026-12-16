@@ -45,32 +45,34 @@ def pair_outline(outline, advance):
     return pair
 
 
+def crossbar_extensions(outline, coordinates, xheight, shear, extension=20):
+    probe = xheight * 0.91
+    left, right = spans(outline, probe, 1)[0]
+    ends = {left: [], right: []}
+    for index, (x, y) in enumerate(coordinates):
+        if not xheight * 0.76 <= y <= xheight * 1.06:
+            continue
+        projected = x - shear * (y - probe)
+        for end, points in ends.items():
+            if abs(projected - end) < 2:
+                points.append(index)
+    if not all(len(points) >= 2 for points in ends.values()):
+        raise ValueError("Both ends of the crossbar must have two terminal points")
+    return {index: delta for end, delta in ((left, -extension), (right, extension)) for index in ends[end]}
+
+
 def fit_monospace_pairs(font, extension=20):
     """Refit existing ligatures to the grid and extend their crossbar ends."""
     assert font["post"].isFixedPitch
-    glyphs = font["glyf"]
     glyphset = font.getGlyphSet()
     xheight = font["OS/2"].sxHeight
     shear = tan(radians(-font["post"].italicAngle))
-    probe = xheight * 0.91
     classes = font["GDEF"].table.GlyphClassDef.classDefs
     for letter in "ft":
         name = f"{letter}_{letter}"
         assert classes[name] == 2
-        left, right = spans(shape_from_glyphs(glyphset, letter), probe, 1)[0]
-        ends = {left: [], right: []}
-        coordinates = glyphs[letter].coordinates
-        for index, (x, y) in enumerate(coordinates):
-            if not xheight * 0.76 <= y <= xheight * 1.06:
-                continue
-            projected = x - shear * (y - probe)
-            for end, points in ends.items():
-                if abs(projected - end) < 2:
-                    points.append(index)
-        assert all(len(points) >= 2 for points in ends.values()), (letter, ends)
-
-        deltas = {index: -extension for index in ends[left]}
-        deltas.update({index: extension for index in ends[right]})
+        deltas = crossbar_extensions(shape_from_glyphs(glyphset, letter), font["glyf"][letter].coordinates,
+                                     xheight, shear, extension)
         place_monospace_pair(font, letter, name, deltas)
 
 

@@ -14,6 +14,7 @@ from code_outlines import component_users, refresh_bounds
 from code_receiver_texture import rebuild_receiver_drawings
 from code_weight_width_trial import sanitize
 from font_feature_tools import expanded_variations
+from italic_native_review import rebuild_italic_returns
 from sans_baseline_trial import build_variations, clear_hints, install
 from specimens import ROOT, specimen_families
 from system_italic import designspace
@@ -43,6 +44,9 @@ def build_face(source, output):
         raise ValueError("Choose a separate output directory.")
     with TTFont(source, recalcTimestamp=False) as font:
         apply_glyph_review(font)
+        if font["post"].italicAngle:
+            with TTFont(source.with_name(source.name.replace("-Italic-VF", "-VF"))) as upright:
+                rebuild_italic_returns(font, upright, code=True)
         font.save(output)
     sanitize(output)
 

@@ -5,6 +5,7 @@ from typing import NamedTuple
 import pathops
 from fontTools.pens.basePen import decomposeQuadraticSegment
 from fontTools.pens.recordingPen import RecordingPen
+from fontTools.pens.ttGlyphPen import TTGlyphPen
 
 from audit import spans
 
@@ -43,6 +44,24 @@ def segments(contour):
     if first != current:
         result.append(Segment(current, "lineTo", (), first))
     return result
+
+
+def native_master_drawings(paths, name):
+    """Write explicit donor segments in the same point order at every master."""
+    drawings = []
+    for path in paths:
+        pen = TTGlyphPen(None)
+        for contour in path.contours:
+            edges = segments(contour)
+            pen.moveTo(edges[0].start)
+            draw_segments(pen, edges)
+            pen.closePath()
+        drawings.append(pen.glyph())
+    reference = drawings[0]
+    if any(glyph.flags != reference.flags or glyph.endPtsOfContours != reference.endPtsOfContours
+           for glyph in drawings[1:]):
+        raise ValueError(f"{name} changed contour structure between masters")
+    return drawings
 
 
 def stem_ends(edges, cut, sides):

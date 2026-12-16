@@ -41,8 +41,8 @@ def extension(axis):
     return split, (-1, -1, -ratio)
 
 
-def extend_gvar(font, split, added_support):
-    for name in font["gvar"].variations:
+def extend_gvar(font, split, added_support, *, names=None):
+    for name in font["gvar"].variations if names is None else names:
         original = expanded_variations(font, name)
         extended = {}
         for region, points in original.items():
@@ -140,17 +140,18 @@ def code_grid_basis(store, tags, support, *, cross_width=True):
     return [((CODE_MIN_CELL - CODE_CELL) / CODE_CELL, base, crossed)]
 
 
-def narrow_light_code(font):
+def code_light_support(font):
     weight = next(axis for axis in font["fvar"].axes if axis.axisTag == "wght")
     book = normalizeValue(350, (weight.minValue, weight.defaultValue, weight.maxValue))
     book = fixedToFloat(floor(book * (1 << 14)), 14)
-    support = (-1, -1, book)
-    tags = [axis.axisTag for axis in font["fvar"].axes]
-    basis = partial(code_grid_basis, tags=tags, support=support)
+    return -1, -1, book
+
+
+def narrow_light_outlines(font, support, *, names=None):
     ratio = (CODE_MIN_CELL - CODE_CELL) / CODE_CELL
     hmtx = font["hmtx"].metrics
     glyf = font["glyf"]
-    for name in font.getGlyphOrder():
+    for name in font.getGlyphOrder() if names is None else names:
         points, _ = glyf._getCoordinatesAndControls(name, hmtx)
         variations = {key: delta for key, delta in expanded_variations(font, name).items()
                       if "wght" not in dict(key)}
@@ -161,11 +162,18 @@ def narrow_light_code(font):
             if any(dx for dx, _ in deltas):
                 font["gvar"].variations.setdefault(name, []).append(
                     TupleVariation(dict(region) | {"wght": support}, deltas))
+
+
+def narrow_light_code(font):
+    support = code_light_support(font)
+    tags = [axis.axisTag for axis in font["fvar"].axes]
+    basis = partial(code_grid_basis, tags=tags, support=support)
+    narrow_light_outlines(font, support)
     hvar = font["HVAR"].table
     rows = basis(hvar.VarStore, cross_width=False)
     cache = {}
     for name, index in hvar.AdvWidthMap.mapping.items():
-        advance = hmtx[name][0]
+        advance = font["hmtx"][name][0]
         cells = advance // CODE_CELL if advance % CODE_CELL == 0 else 1
         hvar.AdvWidthMap.mapping[name] = scaled_row(hvar.VarStore, rows, index, advance,
                                                    cache, multiple=max(1, cells))

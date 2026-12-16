@@ -21,6 +21,7 @@ from code_outlines import refresh_bounds
 from code_weight_width_trial import sanitize
 from font_feature_tools import append_glyph, expanded_variations
 from italic_returns import raw_outline
+from italic_native_review import rebuild_italic_returns
 from kern_clearance import ink_extents
 from sans_baseline_trial import build_variations, clear_hints, components, install
 from sans_donor_constructions import ARROWS
@@ -216,6 +217,9 @@ def build_face(source, output):
         raise ValueError("Choose a separate output directory.")
     with TTFont(source, recalcTimestamp=False) as font:
         apply_review(font)
+        if font["post"].italicAngle and font["name"].getBestFamilyName().startswith("Daikonic Transit Sans"):
+            with TTFont(source.with_name(source.name.replace("-Italic-VF", "-VF"))) as upright:
+                rebuild_italic_returns(font, upright)
         font.save(output)
     sanitize(output)
 
