@@ -20,13 +20,14 @@ def polygon(points):
     return path
 
 
-def donor_g(glyphs, *, reach, extension=0):
+def donor_g(glyphs, *, reach, extension=0, preserve_join_points=False):
     original_g = shape_from_glyphs(glyphs, "g")
     bowl = fit_bowl(raw_outline(glyphs, "q"), original_g, target="g", retain_segments=True)
     width = bowl.bounds[2] - bowl.bounds[0]
     return splice_return(
         bowl, raw_outline(glyphs, "l"), cut=-43, donor_cut=210, floor=original_g.bounds[1],
         reach=width * reach, reflect=True, extension=width * extension,
+        preserve_join_points=preserve_join_points,
     )
 
 

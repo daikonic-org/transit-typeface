@@ -1,4 +1,4 @@
-"""Build the flat arrows, comparisons and continuous comma for Sans and System."""
+"""Build the Sans and System symbol and single-storey g revisions."""
 
 from argparse import ArgumentParser
 from copy import deepcopy
@@ -26,6 +26,7 @@ from sans_baseline_trial import build_variations, clear_hints, components, insta
 from sans_donor_constructions import ARROWS
 from specimens import ROOT, specimen_families
 from system_italic import designspace
+from upright_g import rebuild_upright_g
 
 
 COMMA_FORMS = {"comma": (5, 1), "quoteright": (4, 1), "quoteleft": (4, -1),
@@ -205,6 +206,9 @@ def apply_review(font):
     bevel_arrows(font, masters, model, default, slant)
     add_comparisons(font, masters, model, default, slant)
     rounded_commas_and_quotes(font, masters, model, default, slant)
+    if slant == Identity:
+        family = "system" if font["name"].getBestFamilyName().startswith("Daikonic Transit System") else "sans"
+        rebuild_upright_g(font, family, masters, model, default)
 
 
 def build_face(source, output):

@@ -167,6 +167,7 @@ def join_straight_edges(first, second):
 
 def splice_return(
     source, donor, *, cut, donor_cut, floor, reach=None, reflect=False, reach_factor=1, extension=0,
+    preserve_join_points=False,
 ):
     """Keep the original upper contour and replace only its stem's lower arc."""
     sides = spans(source, cut, 1)[0 if reflect else -1]
@@ -196,11 +197,16 @@ def splice_return(
                                                (loan[-1].end, upper[0].start))
                for a, b in zip(p, q)):
             raise ValueError("Donor and host stem endpoints did not meet")
-        flattened = join_straight_edges(upper, loan)
-        if (flattened[-1].operation == flattened[0].operation == "lineTo"
-                and abs(flattened[-1].start[0] - flattened[0].end[0]) < 0.02):
-            flattened[-1] = flattened[-1]._replace(end=flattened[0].end)
-            flattened = flattened[1:]
+        if preserve_join_points:
+            # A collinear joint in one master can lean slightly in another.
+            # Keep both joints so the point order stays fixed across masters.
+            flattened = upper + loan
+        else:
+            flattened = join_straight_edges(upper, loan)
+            if (flattened[-1].operation == flattened[0].operation == "lineTo"
+                    and abs(flattened[-1].start[0] - flattened[0].end[0]) < 0.02):
+                flattened[-1] = flattened[-1]._replace(end=flattened[0].end)
+                flattened = flattened[1:]
         pen = output.getPen()
         pen.moveTo(flattened[-1].end if reverse else flattened[0].start)
         draw_segments(pen, flattened, reverse=reverse)
