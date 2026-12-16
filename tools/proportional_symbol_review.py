@@ -17,7 +17,7 @@ from audit import spans
 from code_arrowhead_bevel import horizontal_terminals
 from code_comma import DEPTH, approved_comma, place_points
 from code_math import arrow_head_drawing, arrow_shaft, arrow_slopes, chevron
-from code_outlines import refresh_bounds
+from code_outlines import component_users, refresh_bounds
 from code_weight_width_trial import sanitize
 from font_feature_tools import append_glyph, expanded_variations
 from italic_returns import raw_outline
@@ -27,7 +27,7 @@ from sans_baseline_trial import build_variations, clear_hints, components, insta
 from sans_donor_constructions import ARROWS
 from sans_ligature_construction import rebuild_hook_ligatures
 from specimens import ROOT, specimen_families
-from system_italic import designspace
+from system_italic import designspace, rebuild_f_crown
 from upright_g import rebuild_upright_g
 
 
@@ -218,13 +218,18 @@ def build_face(source, output):
         raise ValueError("Choose a separate output directory.")
     with TTFont(source, recalcTimestamp=False) as font:
         apply_review(font)
-        if font["name"].getBestFamilyName().startswith("Daikonic Transit Sans"):
-            if font["post"].italicAngle:
-                with TTFont(source.with_name(source.name.replace("-Italic-VF", "-VF"))) as upright:
+        sans = font["name"].getBestFamilyName().startswith("Daikonic Transit Sans")
+        if font["post"].italicAngle:
+            with TTFont(source.with_name(source.name.replace("-Italic-VF", "-VF"))) as upright:
+                if sans:
                     rebuild_italic_returns(font, upright)
                     rebuild_hook_ligatures(font, upright)
-            else:
-                rebuild_hook_ligatures(font, font)
+                else:
+                    rebuild_f_crown(font, upright, *designspace(font))
+                    for name in component_users(font, {"f"}):
+                        refresh_bounds(font, name)
+        elif sans:
+            rebuild_hook_ligatures(font, font)
         font.save(output)
     sanitize(output)
 

@@ -1,11 +1,14 @@
 """Construct System’s italic from the rebuilt upright and its shared components."""
 
 from copy import deepcopy
+from math import radians, tan
 from statistics import median
 
 from fontTools.misc.roundTools import otRound
+from fontTools.misc.transform import Transform
 from fontTools.pens.ttGlyphPen import TTGlyphPen
-from fontTools.ttLib.tables._g_l_y_f import GlyphCoordinates, OVERLAP_COMPOUND
+from fontTools.ttLib.tables._g_l_y_f import GlyphCoordinates, OVERLAP_COMPOUND, flagOnCurve
+from fontTools.ttLib.tables.TupleVariation import TupleVariation
 from fontTools.varLib.models import VariationModel
 
 from audit import shape_from_glyphs
@@ -16,7 +19,7 @@ from italic_letterforms import donor_g
 from italic_returns import raw_outline, splice_return
 from kern_clearance import ink_extents, kern_features
 from sans_aperture import apertures_for
-from sans_baseline_trial import components
+from sans_baseline_trial import build_variations, components, install
 from sans_complete_rebuild import box_center
 from sans_direct_weight import direct_points
 from sans_ligature_construction import JOINED, REPEATED, placements
@@ -80,6 +83,60 @@ def shape_italic_core(font, source, locations, model, default):
                 apertures=apertures_for(drawing, abs(delta) * 3), x_height=height,
             ))
         install_masters(font, source, name, drawing, coordinates, model, default)
+
+
+def crown_span(glyph):
+    lines = [index for index, (first, second) in enumerate(zip(glyph.flags, glyph.flags[1:]))
+             if first & second & flagOnCurve]
+    cap = max(lines, key=lambda index: min(glyph.coordinates[index][1], glyph.coordinates[index + 1][1]))
+    terminal = lines.index(cap)
+    return lines[terminal - 1] + 1, lines[terminal + 1] + 1
+
+
+def stem_x_at(start, end, y):
+    x0, y0 = start
+    x1, y1 = end
+    return x0 + (x1 - x0) * (y - y0) / (y1 - y0)
+
+
+def transfer_f_crown(crown, host, entry, end, slant, unslant):
+    left_x, left_y = crown[0]
+    right_x, right_y = crown[-1]
+    left = stem_x_at(*map(unslant.transformPoint, host[entry - 1:entry + 1]), left_y)
+    right = stem_x_at(*map(unslant.transformPoint, host[end - 1:end + 1]), right_y)
+    scale = (right - left) / (right_x - left_x)
+    return GlyphCoordinates(tuple(map(otRound, slant.transformPoint((left + (x - left_x) * scale, y))))
+                            for x, y in crown)
+
+
+def rebuild_f_crown(font, upright, locations, model, default):
+    shear = tan(radians(-font["post"].italicAngle))
+    slant = Transform(1, 0, shear, 1, -shear * font["OS/2"].sxHeight / 2, 0)
+    unslant = slant.inverse()
+    glyph = deepcopy(font["glyf"]["f"])
+    donor = upright["glyf"]["f"]
+    first, stop = crown_span(donor)
+    entry, end = crown_span(glyph)
+    if [flag & flagOnCurve for flag in donor.flags[first:stop]] != [flag & flagOnCurve for flag in glyph.flags[entry:end]]:
+        raise ValueError("The upright and italic f crowns have different point structures")
+    crowns = []
+    for location in locations:
+        donor_points = upright.getGlyphSet(location=location)["f"]._getGlyphInstance().coordinates
+        host_points = font.getGlyphSet(location=location)["f"]._getGlyphInstance().coordinates
+        crowns.append(transfer_f_crown(donor_points[first:stop], host_points, entry, end, slant, unslant))
+
+    # Keep the original coordinates and variation function below the crown,
+    # including the straight portions adjoining it and the metrics points.
+    glyph.coordinates[entry:end] = crowns[default]
+    original = expanded_variations(font, "f")
+    changes = {tuple(sorted(row.axes.items())): row.coordinates[:-4] for row in build_variations(model, crowns)}
+    variations = []
+    for support in sorted(original.keys() | changes.keys()):
+        values = list(original.get(support, [(0, 0)] * (len(glyph.coordinates) + 4)))
+        values[entry:end] = changes.get(support, [(0, 0)] * (end - entry))
+        if any(x or y for x, y in values):
+            variations.append(TupleVariation(dict(support), values))
+    install(font, "f", glyph, variations)
 
 
 def center_tabular_ink(font):
@@ -151,6 +208,7 @@ def make_italic(upright, *, fixed_ink=()):
     masters = [font.getGlyphSet(location=loc) for loc in locations]
     metrics = reuse_single_storey_a(font, designspace=(model, masters, default))
     shape_italic_core(font, upright, locations, model, default)
+    rebuild_f_crown(font, upright, locations, model, default)
     rebuild_ligatures(font, upright, locations, model, default)
     add_system_width(font, fixed_ink=fixed_ink)
     apply_slant(font, metrics, dotted=("i", "j"), variable_anchors=True)
