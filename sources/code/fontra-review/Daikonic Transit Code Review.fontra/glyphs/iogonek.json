@@ -1,0 +1,94 @@
+{
+"name": "iogonek",
+"sources": [
+{
+"name": "",
+"layerName": "7236c2b6",
+"locationBase": "7236c2b6"
+},
+{
+"name": "",
+"layerName": "51ff3587",
+"locationBase": "51ff3587"
+},
+{
+"name": "",
+"layerName": "302e5275",
+"locationBase": "302e5275"
+}
+],
+"layers": {
+"302e5275": {
+"glyph": {
+"components": [
+{
+"name": "dotlessi"
+},
+{
+"name": "uni0307",
+"transformation": {
+"translateX": 223,
+"translateY": 61
+}
+},
+{
+"name": "uni0328",
+"transformation": {
+"translateX": 228,
+"translateY": -10
+}
+}
+],
+"xAdvance": 600
+}
+},
+"51ff3587": {
+"glyph": {
+"components": [
+{
+"name": "dotlessi"
+},
+{
+"name": "uni0307",
+"transformation": {
+"translateX": 223,
+"translateY": 61
+}
+},
+{
+"name": "uni0328",
+"transformation": {
+"translateX": 229,
+"translateY": -9
+}
+}
+],
+"xAdvance": 600
+}
+},
+"7236c2b6": {
+"glyph": {
+"components": [
+{
+"name": "dotlessi"
+},
+{
+"name": "uni0307",
+"transformation": {
+"translateX": 222,
+"translateY": 61
+}
+},
+{
+"name": "uni0328",
+"transformation": {
+"translateX": 228,
+"translateY": -9
+}
+}
+],
+"xAdvance": 600
+}
+}
+}
+}

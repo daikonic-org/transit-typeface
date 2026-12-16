@@ -1,0 +1,40 @@
+{
+"name": "divide",
+"sources": [
+{
+"name": "",
+"layerName": "7236c2b6",
+"locationBase": "7236c2b6"
+}
+],
+"layers": {
+"7236c2b6": {
+"glyph": {
+"components": [
+{
+"name": "minus"
+},
+{
+"name": "diamond.punctuation",
+"transformation": {
+"translateX": 300,
+"translateY": 141,
+"scaleX": 0.9000244140625,
+"scaleY": 0.9000244140625
+}
+},
+{
+"name": "diamond.punctuation",
+"transformation": {
+"translateX": 300,
+"translateY": 459,
+"scaleX": 0.9000244140625,
+"scaleY": 0.9000244140625
+}
+}
+],
+"xAdvance": 600
+}
+}
+}
+}

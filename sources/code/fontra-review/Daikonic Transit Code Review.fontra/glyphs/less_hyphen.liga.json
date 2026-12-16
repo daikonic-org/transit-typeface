@@ -1,0 +1,26 @@
+{
+"name": "less_hyphen.liga",
+"sources": [
+{
+"name": "",
+"layerName": "7236c2b6",
+"locationBase": "7236c2b6"
+}
+],
+"layers": {
+"7236c2b6": {
+"glyph": {
+"components": [
+{
+"name": "hyphen_greater.liga",
+"transformation": {
+"translateX": 1200,
+"scaleX": -1
+}
+}
+],
+"xAdvance": 1200
+}
+}
+}
+}

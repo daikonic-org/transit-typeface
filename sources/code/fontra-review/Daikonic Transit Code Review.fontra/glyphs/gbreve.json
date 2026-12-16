@@ -1,0 +1,51 @@
+{
+"name": "gbreve",
+"sources": [
+{
+"name": "",
+"layerName": "7236c2b6",
+"locationBase": "7236c2b6"
+},
+{
+"name": "",
+"layerName": "51ff3587",
+"locationBase": "51ff3587"
+}
+],
+"layers": {
+"51ff3587": {
+"glyph": {
+"components": [
+{
+"name": "g"
+},
+{
+"name": "uni0306",
+"transformation": {
+"translateX": 104,
+"translateY": 63
+}
+}
+],
+"xAdvance": 600
+}
+},
+"7236c2b6": {
+"glyph": {
+"components": [
+{
+"name": "g"
+},
+{
+"name": "uni0306",
+"transformation": {
+"translateX": 105,
+"translateY": 63
+}
+}
+],
+"xAdvance": 600
+}
+}
+}
+}

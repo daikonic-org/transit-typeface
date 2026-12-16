@@ -1,0 +1,73 @@
+{
+"name": "Ldot",
+"sources": [
+{
+"name": "",
+"layerName": "7236c2b6",
+"locationBase": "7236c2b6"
+},
+{
+"name": "",
+"layerName": "51ff3587",
+"locationBase": "51ff3587"
+},
+{
+"name": "",
+"layerName": "302e5275",
+"locationBase": "302e5275"
+}
+],
+"layers": {
+"302e5275": {
+"glyph": {
+"components": [
+{
+"name": "L"
+},
+{
+"name": "periodcentered.loclCAT.case",
+"transformation": {
+"translateX": 260,
+"translateY": 27
+}
+}
+],
+"xAdvance": 600
+}
+},
+"51ff3587": {
+"glyph": {
+"components": [
+{
+"name": "L"
+},
+{
+"name": "periodcentered.loclCAT.case",
+"transformation": {
+"translateX": 276,
+"translateY": 27
+}
+}
+],
+"xAdvance": 600
+}
+},
+"7236c2b6": {
+"glyph": {
+"components": [
+{
+"name": "L"
+},
+{
+"name": "periodcentered.loclCAT.case",
+"transformation": {
+"translateX": 267,
+"translateY": 27
+}
+}
+],
+"xAdvance": 600
+}
+}
+}
+}

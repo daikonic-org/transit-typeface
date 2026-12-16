@@ -1,0 +1,32 @@
+{
+"name": "arrowright",
+"sources": [
+{
+"name": "",
+"layerName": "7236c2b6",
+"locationBase": "7236c2b6"
+}
+],
+"layers": {
+"7236c2b6": {
+"glyph": {
+"components": [
+{
+"name": "arrowright.shaft",
+"transformation": {
+"translateY": 300
+}
+},
+{
+"name": "operator.arrowHead",
+"transformation": {
+"translateX": 550,
+"translateY": 300
+}
+}
+],
+"xAdvance": 600
+}
+}
+}
+}

@@ -1,0 +1,39 @@
+{
+"name": "exclam_equal.liga",
+"sources": [
+{
+"name": "",
+"layerName": "7236c2b6",
+"locationBase": "7236c2b6"
+}
+],
+"layers": {
+"7236c2b6": {
+"glyph": {
+"components": [
+{
+"name": "operator.wideBar",
+"transformation": {
+"translateY": -102
+}
+},
+{
+"name": "operator.wideBar",
+"transformation": {
+"translateY": 103
+}
+},
+{
+"name": "slash",
+"transformation": {
+"translateX": 300,
+"translateY": 143,
+"scaleY": 0.5625
+}
+}
+],
+"xAdvance": 1200
+}
+}
+}
+}

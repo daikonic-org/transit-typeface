@@ -1,0 +1,51 @@
+{
+"name": "udieresis",
+"sources": [
+{
+"name": "",
+"layerName": "7236c2b6",
+"locationBase": "7236c2b6"
+},
+{
+"name": "",
+"layerName": "51ff3587",
+"locationBase": "51ff3587"
+}
+],
+"layers": {
+"51ff3587": {
+"glyph": {
+"components": [
+{
+"name": "u"
+},
+{
+"name": "uni0308",
+"transformation": {
+"translateX": 120,
+"translateY": 61
+}
+}
+],
+"xAdvance": 600
+}
+},
+"7236c2b6": {
+"glyph": {
+"components": [
+{
+"name": "u"
+},
+{
+"name": "uni0308",
+"transformation": {
+"translateX": 119,
+"translateY": 61
+}
+}
+],
+"xAdvance": 600
+}
+}
+}
+}

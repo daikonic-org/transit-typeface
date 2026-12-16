@@ -1,0 +1,217 @@
+{
+"name": "uni0312",
+"sources": [
+{
+"name": "",
+"layerName": "7236c2b6",
+"locationBase": "7236c2b6"
+},
+{
+"name": "",
+"layerName": "51ff3587",
+"locationBase": "51ff3587"
+},
+{
+"name": "",
+"layerName": "302e5275",
+"locationBase": "302e5275"
+}
+],
+"layers": {
+"302e5275": {
+"glyph": {
+"path": {
+"contours": [
+{
+"points": [
+{
+"x": 30,
+"y": 538
+},
+{
+"x": 30,
+"y": 634,
+"smooth": true
+},
+{
+"x": 30,
+"y": 672,
+"type": "quad"
+},
+{
+"x": 73,
+"y": 731,
+"type": "quad"
+},
+{
+"x": 144,
+"y": 765,
+"type": "quad"
+},
+{
+"x": 187,
+"y": 765
+},
+{
+"x": 187,
+"y": 754
+},
+{
+"x": 161,
+"y": 746,
+"type": "quad"
+},
+{
+"x": 130,
+"y": 691,
+"type": "quad"
+},
+{
+"x": 130,
+"y": 634,
+"smooth": true
+},
+{
+"x": 130,
+"y": 538
+}
+],
+"isClosed": true
+}
+]
+},
+"xAdvance": 0
+}
+},
+"51ff3587": {
+"glyph": {
+"path": {
+"contours": [
+{
+"points": [
+{
+"x": 46,
+"y": 538
+},
+{
+"x": 46,
+"y": 631,
+"smooth": true
+},
+{
+"x": 46,
+"y": 668,
+"type": "quad"
+},
+{
+"x": 85,
+"y": 727,
+"type": "quad"
+},
+{
+"x": 149,
+"y": 759,
+"type": "quad"
+},
+{
+"x": 172,
+"y": 770
+},
+{
+"x": 172,
+"y": 757
+},
+{
+"x": 149,
+"y": 758,
+"type": "quad"
+},
+{
+"x": 115,
+"y": 694,
+"type": "quad"
+},
+{
+"x": 115,
+"y": 631,
+"smooth": true
+},
+{
+"x": 115,
+"y": 538
+}
+],
+"isClosed": true
+}
+]
+},
+"xAdvance": 0
+}
+},
+"7236c2b6": {
+"glyph": {
+"path": {
+"contours": [
+{
+"points": [
+{
+"x": 37,
+"y": 538
+},
+{
+"x": 37,
+"y": 633,
+"smooth": true
+},
+{
+"x": 37,
+"y": 672,
+"type": "quad"
+},
+{
+"x": 79,
+"y": 731,
+"type": "quad"
+},
+{
+"x": 146,
+"y": 764,
+"type": "quad"
+},
+{
+"x": 180,
+"y": 765
+},
+{
+"x": 180,
+"y": 761
+},
+{
+"x": 155,
+"y": 753,
+"type": "quad"
+},
+{
+"x": 123,
+"y": 694,
+"type": "quad"
+},
+{
+"x": 123,
+"y": 633,
+"smooth": true
+},
+{
+"x": 123,
+"y": 538
+}
+],
+"isClosed": true
+}
+]
+},
+"xAdvance": 0
+}
+}
+}
+}

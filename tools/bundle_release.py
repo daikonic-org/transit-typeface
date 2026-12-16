@@ -22,6 +22,7 @@ RECIPE = json.loads((ROOT / "recipes/bundle-release.json").read_text())
 OUT = ROOT / "releases" / RECIPE["version"]
 TABLES = ["glyf", "hmtx", "cmap", "GSUB", "GPOS", "GDEF", "name", "OS/2"]
 LICENSE_FILES = ("OFL.txt", "NOTICE.txt", "upstream/AUTHORS.txt", "upstream/OFL.txt", "upstream/PROVENANCE.json")
+CODE_FONTRA_REVIEW = ROOT / "sources/code/fontra-review"
 
 
 def digest(path):
@@ -505,6 +506,11 @@ def package():
                         for p in (OUT / key / fmt).rglob("*")
                         if p.is_file()
                     ]
+                if fmt == "SOURCE" and key == "code":
+                    for source in sorted(CODE_FONTRA_REVIEW.rglob("*")):
+                        relative = source.relative_to(CODE_FONTRA_REVIEW)
+                        if source.is_file() and all(not part.startswith(".") for part in relative.parts):
+                            files.append((source, Path(key) / CODE_FONTRA_REVIEW.name / relative))
                 for source, member in files:
                     z.write(source, Path(stem) / member)
                 if fmt == "WOFF2":
@@ -621,6 +627,8 @@ def package():
         ]
     if RECIPE.get("notes"):
         notes = [versions + ".", *RECIPE["notes"]] + [line for line in notes if line.startswith("The **VF**")]
+    if "code" in families:
+        notes.append("**SOURCE** also includes the editable Code design review for Fontra Pak under `code/fontra-review`.")
     if RECIPE.get("include_proof_site"):
         notes.append("**PROOF** contains a local copy of the interactive proof, including all six variable faces and instructions for opening it.")
     (destination / "Release.md").write_text("\n\n".join(notes) + "\n")

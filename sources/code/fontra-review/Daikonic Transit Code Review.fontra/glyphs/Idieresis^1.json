@@ -1,0 +1,49 @@
+{
+"name": "Idieresis",
+"sources": [
+{
+"name": "",
+"layerName": "7236c2b6",
+"locationBase": "7236c2b6"
+},
+{
+"name": "",
+"layerName": "51ff3587",
+"locationBase": "51ff3587"
+}
+],
+"layers": {
+"51ff3587": {
+"glyph": {
+"components": [
+{
+"name": "I"
+},
+{
+"name": "uni0308.case",
+"transformation": {
+"translateX": 113
+}
+}
+],
+"xAdvance": 600
+}
+},
+"7236c2b6": {
+"glyph": {
+"components": [
+{
+"name": "I"
+},
+{
+"name": "uni0308.case",
+"transformation": {
+"translateX": 112
+}
+}
+],
+"xAdvance": 600
+}
+}
+}
+}

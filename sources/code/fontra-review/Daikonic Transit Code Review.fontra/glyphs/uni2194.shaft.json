@@ -1,0 +1,112 @@
+{
+"name": "uni2194.shaft",
+"sources": [
+{
+"name": "",
+"layerName": "7236c2b6",
+"locationBase": "7236c2b6"
+},
+{
+"name": "",
+"layerName": "51ff3587",
+"locationBase": "51ff3587"
+},
+{
+"name": "",
+"layerName": "302e5275",
+"locationBase": "302e5275"
+}
+],
+"layers": {
+"302e5275": {
+"glyph": {
+"path": {
+"contours": [
+{
+"points": [
+{
+"x": 156,
+"y": -48
+},
+{
+"x": 156,
+"y": 49
+},
+{
+"x": 444,
+"y": 49
+},
+{
+"x": 444,
+"y": -48
+}
+],
+"isClosed": true
+}
+]
+},
+"xAdvance": 0
+}
+},
+"51ff3587": {
+"glyph": {
+"path": {
+"contours": [
+{
+"points": [
+{
+"x": 132,
+"y": -40
+},
+{
+"x": 132,
+"y": 41
+},
+{
+"x": 468,
+"y": 41
+},
+{
+"x": 468,
+"y": -40
+}
+],
+"isClosed": true
+}
+]
+},
+"xAdvance": 0
+}
+},
+"7236c2b6": {
+"glyph": {
+"path": {
+"contours": [
+{
+"points": [
+{
+"x": 146,
+"y": -45
+},
+{
+"x": 146,
+"y": 45
+},
+{
+"x": 454,
+"y": 45
+},
+{
+"x": 454,
+"y": -45
+}
+],
+"isClosed": true
+}
+]
+},
+"xAdvance": 0
+}
+}
+}
+}

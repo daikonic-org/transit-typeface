@@ -1,0 +1,57 @@
+{
+"name": "lcaron",
+"sources": [
+{
+"name": "",
+"layerName": "7236c2b6",
+"locationBase": "7236c2b6"
+},
+{
+"name": "",
+"layerName": "51ff3587",
+"locationBase": "51ff3587"
+}
+],
+"layers": {
+"51ff3587": {
+"glyph": {
+"components": [
+{
+"name": "l",
+"transformation": {
+"translateY": 35
+}
+},
+{
+"name": "uni030C.alt",
+"transformation": {
+"translateX": 362,
+"translateY": 103
+}
+}
+],
+"xAdvance": 600
+}
+},
+"7236c2b6": {
+"glyph": {
+"components": [
+{
+"name": "l",
+"transformation": {
+"translateY": 35
+}
+},
+{
+"name": "uni030C.alt",
+"transformation": {
+"translateX": 361,
+"translateY": 103
+}
+}
+],
+"xAdvance": 600
+}
+}
+}
+}

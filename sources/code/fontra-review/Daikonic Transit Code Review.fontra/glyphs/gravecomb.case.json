@@ -1,0 +1,112 @@
+{
+"name": "gravecomb.case",
+"sources": [
+{
+"name": "",
+"layerName": "7236c2b6",
+"locationBase": "7236c2b6"
+},
+{
+"name": "",
+"layerName": "51ff3587",
+"locationBase": "51ff3587"
+},
+{
+"name": "",
+"layerName": "302e5275",
+"locationBase": "302e5275"
+}
+],
+"layers": {
+"302e5275": {
+"glyph": {
+"path": {
+"contours": [
+{
+"points": [
+{
+"x": 127,
+"y": 740
+},
+{
+"x": 5,
+"y": 871
+},
+{
+"x": 125,
+"y": 871
+},
+{
+"x": 216,
+"y": 740
+}
+],
+"isClosed": true
+}
+]
+},
+"xAdvance": 0
+}
+},
+"51ff3587": {
+"glyph": {
+"path": {
+"contours": [
+{
+"points": [
+{
+"x": 136,
+"y": 740
+},
+{
+"x": 33,
+"y": 871
+},
+{
+"x": 115,
+"y": 871
+},
+{
+"x": 192,
+"y": 740
+}
+],
+"isClosed": true
+}
+]
+},
+"xAdvance": 0
+}
+},
+"7236c2b6": {
+"glyph": {
+"path": {
+"contours": [
+{
+"points": [
+{
+"x": 131,
+"y": 740
+},
+{
+"x": 18,
+"y": 871
+},
+{
+"x": 120,
+"y": 871
+},
+{
+"x": 205,
+"y": 740
+}
+],
+"isClosed": true
+}
+]
+},
+"xAdvance": 0
+}
+}
+}
+}

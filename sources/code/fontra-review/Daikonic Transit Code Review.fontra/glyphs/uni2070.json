@@ -1,0 +1,439 @@
+{
+"name": "uni2070",
+"sources": [
+{
+"name": "",
+"layerName": "7236c2b6",
+"locationBase": "7236c2b6"
+},
+{
+"name": "",
+"layerName": "51ff3587",
+"locationBase": "51ff3587"
+},
+{
+"name": "",
+"layerName": "302e5275",
+"locationBase": "302e5275"
+}
+],
+"layers": {
+"302e5275": {
+"glyph": {
+"path": {
+"contours": [
+{
+"points": [
+{
+"x": 299.82608695652175,
+"y": 386,
+"smooth": true
+},
+{
+"x": 242,
+"y": 386,
+"type": "quad"
+},
+{
+"x": 168,
+"y": 483,
+"type": "quad"
+},
+{
+"x": 168,
+"y": 570.0112359550562,
+"smooth": true
+},
+{
+"x": 168,
+"y": 659,
+"type": "quad"
+},
+{
+"x": 243.39344262295083,
+"y": 753,
+"type": "quad"
+},
+{
+"x": 300.1967213114754,
+"y": 753,
+"smooth": true
+},
+{
+"x": 357,
+"y": 753,
+"type": "quad"
+},
+{
+"x": 432,
+"y": 659,
+"type": "quad"
+},
+{
+"x": 432,
+"y": 570.0112359550562,
+"smooth": true
+},
+{
+"x": 432,
+"y": 483,
+"type": "quad"
+},
+{
+"x": 357.6521739130435,
+"y": 386,
+"type": "quad"
+}
+],
+"isClosed": true
+},
+{
+"points": [
+{
+"x": 300,
+"y": 472,
+"smooth": true
+},
+{
+"x": 318,
+"y": 472,
+"type": "quad"
+},
+{
+"x": 339,
+"y": 526,
+"type": "quad"
+},
+{
+"x": 339,
+"y": 570.989010989011,
+"smooth": true
+},
+{
+"x": 339,
+"y": 615,
+"type": "quad"
+},
+{
+"x": 318,
+"y": 669,
+"type": "quad"
+},
+{
+"x": 300,
+"y": 669,
+"smooth": true
+},
+{
+"x": 282,
+"y": 669,
+"type": "quad"
+},
+{
+"x": 261,
+"y": 615,
+"type": "quad"
+},
+{
+"x": 261,
+"y": 570.989010989011,
+"smooth": true
+},
+{
+"x": 261,
+"y": 526,
+"type": "quad"
+},
+{
+"x": 282,
+"y": 472,
+"type": "quad"
+}
+],
+"isClosed": true
+}
+]
+},
+"xAdvance": 600
+}
+},
+"51ff3587": {
+"glyph": {
+"path": {
+"contours": [
+{
+"points": [
+{
+"x": 300,
+"y": 386,
+"smooth": true
+},
+{
+"x": 246,
+"y": 386,
+"type": "quad"
+},
+{
+"x": 176,
+"y": 482,
+"type": "quad"
+},
+{
+"x": 176,
+"y": 570,
+"smooth": true
+},
+{
+"x": 176,
+"y": 660,
+"type": "quad"
+},
+{
+"x": 247,
+"y": 753,
+"type": "quad"
+},
+{
+"x": 300,
+"y": 753,
+"smooth": true
+},
+{
+"x": 352,
+"y": 753,
+"type": "quad"
+},
+{
+"x": 424,
+"y": 660,
+"type": "quad"
+},
+{
+"x": 424,
+"y": 570,
+"smooth": true
+},
+{
+"x": 424,
+"y": 482,
+"type": "quad"
+},
+{
+"x": 353,
+"y": 386,
+"type": "quad"
+}
+],
+"isClosed": true
+},
+{
+"points": [
+{
+"x": 300,
+"y": 464,
+"smooth": true
+},
+{
+"x": 325,
+"y": 464,
+"type": "quad"
+},
+{
+"x": 347,
+"y": 524,
+"type": "quad"
+},
+{
+"x": 347,
+"y": 571,
+"smooth": true
+},
+{
+"x": 347,
+"y": 618,
+"type": "quad"
+},
+{
+"x": 325,
+"y": 677,
+"type": "quad"
+},
+{
+"x": 300,
+"y": 677,
+"smooth": true
+},
+{
+"x": 275,
+"y": 677,
+"type": "quad"
+},
+{
+"x": 253,
+"y": 618,
+"type": "quad"
+},
+{
+"x": 253,
+"y": 571,
+"smooth": true
+},
+{
+"x": 253,
+"y": 524,
+"type": "quad"
+},
+{
+"x": 275,
+"y": 464,
+"type": "quad"
+}
+],
+"isClosed": true
+}
+]
+},
+"xAdvance": 600
+}
+},
+"7236c2b6": {
+"glyph": {
+"path": {
+"contours": [
+{
+"points": [
+{
+"x": 300,
+"y": 386,
+"smooth": true
+},
+{
+"x": 244,
+"y": 386,
+"type": "quad"
+},
+{
+"x": 172,
+"y": 482,
+"type": "quad"
+},
+{
+"x": 172,
+"y": 570,
+"smooth": true
+},
+{
+"x": 172,
+"y": 660,
+"type": "quad"
+},
+{
+"x": 245,
+"y": 753,
+"type": "quad"
+},
+{
+"x": 300,
+"y": 753,
+"smooth": true
+},
+{
+"x": 355,
+"y": 753,
+"type": "quad"
+},
+{
+"x": 428,
+"y": 660,
+"type": "quad"
+},
+{
+"x": 428,
+"y": 570,
+"smooth": true
+},
+{
+"x": 428,
+"y": 482,
+"type": "quad"
+},
+{
+"x": 356,
+"y": 386,
+"type": "quad"
+}
+],
+"isClosed": true
+},
+{
+"points": [
+{
+"x": 300,
+"y": 468,
+"smooth": true
+},
+{
+"x": 321,
+"y": 468,
+"type": "quad"
+},
+{
+"x": 343,
+"y": 525,
+"type": "quad"
+},
+{
+"x": 343,
+"y": 571,
+"smooth": true
+},
+{
+"x": 343,
+"y": 616,
+"type": "quad"
+},
+{
+"x": 321,
+"y": 674,
+"type": "quad"
+},
+{
+"x": 300,
+"y": 674,
+"smooth": true
+},
+{
+"x": 279,
+"y": 674,
+"type": "quad"
+},
+{
+"x": 257,
+"y": 616,
+"type": "quad"
+},
+{
+"x": 257,
+"y": 571,
+"smooth": true
+},
+{
+"x": 257,
+"y": 525,
+"type": "quad"
+},
+{
+"x": 279,
+"y": 468,
+"type": "quad"
+}
+],
+"isClosed": true
+}
+]
+},
+"xAdvance": 600
+}
+}
+}
+}

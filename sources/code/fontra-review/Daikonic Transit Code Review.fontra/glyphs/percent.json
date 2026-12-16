@@ -1,0 +1,100 @@
+{
+"name": "percent",
+"sources": [
+{
+"name": "",
+"layerName": "7236c2b6",
+"locationBase": "7236c2b6"
+},
+{
+"name": "",
+"layerName": "51ff3587",
+"locationBase": "51ff3587"
+},
+{
+"name": "",
+"layerName": "302e5275",
+"locationBase": "302e5275"
+}
+],
+"layers": {
+"302e5275": {
+"glyph": {
+"components": [
+{
+"name": "percent.ring",
+"transformation": {
+"translateX": 182,
+"translateY": 476
+}
+},
+{
+"name": "percent.ring",
+"transformation": {
+"translateX": 418,
+"translateY": 124,
+"scaleX": -1,
+"scaleY": -1
+}
+},
+{
+"name": "percent.rule"
+}
+],
+"xAdvance": 600
+}
+},
+"51ff3587": {
+"glyph": {
+"components": [
+{
+"name": "percent.ring",
+"transformation": {
+"translateX": 182,
+"translateY": 466
+}
+},
+{
+"name": "percent.ring",
+"transformation": {
+"translateX": 418,
+"translateY": 134,
+"scaleX": -1,
+"scaleY": -1
+}
+},
+{
+"name": "percent.rule"
+}
+],
+"xAdvance": 600
+}
+},
+"7236c2b6": {
+"glyph": {
+"components": [
+{
+"name": "percent.ring",
+"transformation": {
+"translateX": 182,
+"translateY": 469
+}
+},
+{
+"name": "percent.ring",
+"transformation": {
+"translateX": 418,
+"translateY": 131,
+"scaleX": -1,
+"scaleY": -1
+}
+},
+{
+"name": "percent.rule"
+}
+],
+"xAdvance": 600
+}
+}
+}
+}

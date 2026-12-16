@@ -1,0 +1,112 @@
+{
+"name": "hyphen",
+"sources": [
+{
+"name": "",
+"layerName": "7236c2b6",
+"locationBase": "7236c2b6"
+},
+{
+"name": "",
+"layerName": "51ff3587",
+"locationBase": "51ff3587"
+},
+{
+"name": "",
+"layerName": "302e5275",
+"locationBase": "302e5275"
+}
+],
+"layers": {
+"302e5275": {
+"glyph": {
+"path": {
+"contours": [
+{
+"points": [
+{
+"x": 124,
+"y": 218
+},
+{
+"x": 124,
+"y": 309
+},
+{
+"x": 475,
+"y": 309
+},
+{
+"x": 475,
+"y": 218
+}
+],
+"isClosed": true
+}
+]
+},
+"xAdvance": 600
+}
+},
+"51ff3587": {
+"glyph": {
+"path": {
+"contours": [
+{
+"points": [
+{
+"x": 142,
+"y": 231
+},
+{
+"x": 142,
+"y": 297
+},
+{
+"x": 458,
+"y": 297
+},
+{
+"x": 458,
+"y": 231
+}
+],
+"isClosed": true
+}
+]
+},
+"xAdvance": 600
+}
+},
+"7236c2b6": {
+"glyph": {
+"path": {
+"contours": [
+{
+"points": [
+{
+"x": 132,
+"y": 224
+},
+{
+"x": 132,
+"y": 304
+},
+{
+"x": 467,
+"y": 304
+},
+{
+"x": 467,
+"y": 224
+}
+],
+"isClosed": true
+}
+]
+},
+"xAdvance": 600
+}
+}
+}
+}

@@ -13,7 +13,7 @@ The release recipe selects the fonts in `releases/1.5.5/`. Run `python tools/sta
 | **OTF** | Static CFF OpenType fonts with the same glyphs, spacing and layout features | Desktop applications and publishing workflows that prefer CFF outlines. |
 | **TTF** | Individual static TrueType fonts | Applications that use separate font styles. |
 | **WOFF2** | Variable webfont and a CSS example | Websites and web applications. |
-| **SOURCE** | Complete editable TTX snapshots and portable rebuild scripts | Editing or building the typefaces. Historical native Glyphs/UFO/designspace sources remain in the repository at their documented versions; current TTX snapshots include every outline and layout feature. |
+| **SOURCE** | Complete editable TTX snapshots, portable rebuild scripts, and the [Fontra Code review](../sources/code/fontra-review) | Rebuilding the released fonts from TTX or editing the Code review in Fontra Pak. |
 | **SPECIMEN** | Matching PNG, PDF and SVG specimens, with full glyph proof PDFs | Previewing and comparing the designs. |
 | **PROOF** | Interactive proof for all three typefaces in upright and italic | Typing samples, inspecting glyphs and comparing axes in a browser. |
 | **SHA256SUMS** | Download checksums | Checking that an archive downloaded intact. |

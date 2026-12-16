@@ -1,0 +1,51 @@
+{
+"name": "ograve",
+"sources": [
+{
+"name": "",
+"layerName": "7236c2b6",
+"locationBase": "7236c2b6"
+},
+{
+"name": "",
+"layerName": "51ff3587",
+"locationBase": "51ff3587"
+}
+],
+"layers": {
+"51ff3587": {
+"glyph": {
+"components": [
+{
+"name": "o"
+},
+{
+"name": "gravecomb",
+"transformation": {
+"translateX": 141,
+"translateY": 63
+}
+}
+],
+"xAdvance": 600
+}
+},
+"7236c2b6": {
+"glyph": {
+"components": [
+{
+"name": "o"
+},
+{
+"name": "gravecomb",
+"transformation": {
+"translateX": 143,
+"translateY": 63
+}
+}
+],
+"xAdvance": 600
+}
+}
+}
+}

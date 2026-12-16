@@ -1,0 +1,29 @@
+{
+"name": "notequal",
+"sources": [
+{
+"name": "",
+"layerName": "7236c2b6",
+"locationBase": "7236c2b6"
+}
+],
+"layers": {
+"7236c2b6": {
+"glyph": {
+"components": [
+{
+"name": "equal"
+},
+{
+"name": "slash",
+"transformation": {
+"translateY": 143,
+"scaleY": 0.5625
+}
+}
+],
+"xAdvance": 600
+}
+}
+}
+}

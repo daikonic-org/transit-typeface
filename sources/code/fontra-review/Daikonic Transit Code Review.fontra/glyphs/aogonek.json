@@ -1,0 +1,51 @@
+{
+"name": "aogonek",
+"sources": [
+{
+"name": "",
+"layerName": "7236c2b6",
+"locationBase": "7236c2b6"
+},
+{
+"name": "",
+"layerName": "302e5275",
+"locationBase": "302e5275"
+}
+],
+"layers": {
+"302e5275": {
+"glyph": {
+"components": [
+{
+"name": "a"
+},
+{
+"name": "uni0328",
+"transformation": {
+"translateX": 402,
+"translateY": -10
+}
+}
+],
+"xAdvance": 600
+}
+},
+"7236c2b6": {
+"glyph": {
+"components": [
+{
+"name": "a"
+},
+{
+"name": "uni0328",
+"transformation": {
+"translateX": 403,
+"translateY": -9
+}
+}
+],
+"xAdvance": 600
+}
+}
+}
+}

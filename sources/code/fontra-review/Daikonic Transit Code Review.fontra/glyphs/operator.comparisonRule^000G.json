@@ -1,0 +1,112 @@
+{
+"name": "operator.comparisonRule",
+"sources": [
+{
+"name": "",
+"layerName": "7236c2b6",
+"locationBase": "7236c2b6"
+},
+{
+"name": "",
+"layerName": "51ff3587",
+"locationBase": "51ff3587"
+},
+{
+"name": "",
+"layerName": "302e5275",
+"locationBase": "302e5275"
+}
+],
+"layers": {
+"302e5275": {
+"glyph": {
+"path": {
+"contours": [
+{
+"points": [
+{
+"x": 66,
+"y": 179
+},
+{
+"x": 66,
+"y": 284
+},
+{
+"x": 534,
+"y": 86
+},
+{
+"x": 534,
+"y": -19
+}
+],
+"isClosed": true
+}
+]
+},
+"xAdvance": 0
+}
+},
+"51ff3587": {
+"glyph": {
+"path": {
+"contours": [
+{
+"points": [
+{
+"x": 82,
+"y": 182
+},
+{
+"x": 82,
+"y": 271
+},
+{
+"x": 519,
+"y": 70
+},
+{
+"x": 519,
+"y": -19
+}
+],
+"isClosed": true
+}
+]
+},
+"xAdvance": 0
+}
+},
+"7236c2b6": {
+"glyph": {
+"path": {
+"contours": [
+{
+"points": [
+{
+"x": 73,
+"y": 180
+},
+{
+"x": 73,
+"y": 278
+},
+{
+"x": 527,
+"y": 79
+},
+{
+"x": 527,
+"y": -19
+}
+],
+"isClosed": true
+}
+]
+},
+"xAdvance": 0
+}
+}
+}
+}

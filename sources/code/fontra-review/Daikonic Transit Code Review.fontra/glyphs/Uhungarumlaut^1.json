@@ -1,0 +1,70 @@
+{
+"name": "Uhungarumlaut",
+"sources": [
+{
+"name": "",
+"layerName": "7236c2b6",
+"locationBase": "7236c2b6"
+},
+{
+"name": "",
+"layerName": "51ff3587",
+"locationBase": "51ff3587"
+},
+{
+"name": "",
+"layerName": "302e5275",
+"locationBase": "302e5275"
+}
+],
+"layers": {
+"302e5275": {
+"glyph": {
+"components": [
+{
+"name": "U"
+},
+{
+"name": "uni030B.case",
+"transformation": {
+"translateX": 154
+}
+}
+],
+"xAdvance": 600
+}
+},
+"51ff3587": {
+"glyph": {
+"components": [
+{
+"name": "U"
+},
+{
+"name": "uni030B.case",
+"transformation": {
+"translateX": 156
+}
+}
+],
+"xAdvance": 600
+}
+},
+"7236c2b6": {
+"glyph": {
+"components": [
+{
+"name": "U"
+},
+{
+"name": "uni030B.case",
+"transformation": {
+"translateX": 155
+}
+}
+],
+"xAdvance": 600
+}
+}
+}
+}

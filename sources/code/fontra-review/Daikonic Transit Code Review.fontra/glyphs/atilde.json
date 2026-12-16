@@ -1,0 +1,51 @@
+{
+"name": "atilde",
+"sources": [
+{
+"name": "",
+"layerName": "7236c2b6",
+"locationBase": "7236c2b6"
+},
+{
+"name": "",
+"layerName": "302e5275",
+"locationBase": "302e5275"
+}
+],
+"layers": {
+"302e5275": {
+"glyph": {
+"components": [
+{
+"name": "a"
+},
+{
+"name": "tildecomb",
+"transformation": {
+"translateX": 96,
+"translateY": 63
+}
+}
+],
+"xAdvance": 600
+}
+},
+"7236c2b6": {
+"glyph": {
+"components": [
+{
+"name": "a"
+},
+{
+"name": "tildecomb",
+"transformation": {
+"translateX": 97,
+"translateY": 63
+}
+}
+],
+"xAdvance": 600
+}
+}
+}
+}

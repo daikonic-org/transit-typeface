@@ -1,0 +1,70 @@
+{
+"name": "Wgrave",
+"sources": [
+{
+"name": "",
+"layerName": "7236c2b6",
+"locationBase": "7236c2b6"
+},
+{
+"name": "",
+"layerName": "51ff3587",
+"locationBase": "51ff3587"
+},
+{
+"name": "",
+"layerName": "302e5275",
+"locationBase": "302e5275"
+}
+],
+"layers": {
+"302e5275": {
+"glyph": {
+"components": [
+{
+"name": "W"
+},
+{
+"name": "gravecomb.case",
+"transformation": {
+"translateX": 169
+}
+}
+],
+"xAdvance": 600
+}
+},
+"51ff3587": {
+"glyph": {
+"components": [
+{
+"name": "W"
+},
+{
+"name": "gravecomb.case",
+"transformation": {
+"translateX": 166
+}
+}
+],
+"xAdvance": 600
+}
+},
+"7236c2b6": {
+"glyph": {
+"components": [
+{
+"name": "W"
+},
+{
+"name": "gravecomb.case",
+"transformation": {
+"translateX": 167
+}
+}
+],
+"xAdvance": 600
+}
+}
+}
+}

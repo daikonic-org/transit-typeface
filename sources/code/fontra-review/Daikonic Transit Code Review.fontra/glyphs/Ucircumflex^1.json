@@ -1,0 +1,49 @@
+{
+"name": "Ucircumflex",
+"sources": [
+{
+"name": "",
+"layerName": "7236c2b6",
+"locationBase": "7236c2b6"
+},
+{
+"name": "",
+"layerName": "302e5275",
+"locationBase": "302e5275"
+}
+],
+"layers": {
+"302e5275": {
+"glyph": {
+"components": [
+{
+"name": "U"
+},
+{
+"name": "uni0302.case",
+"transformation": {
+"translateX": 107
+}
+}
+],
+"xAdvance": 600
+}
+},
+"7236c2b6": {
+"glyph": {
+"components": [
+{
+"name": "U"
+},
+{
+"name": "uni0302.case",
+"transformation": {
+"translateX": 108
+}
+}
+],
+"xAdvance": 600
+}
+}
+}
+}

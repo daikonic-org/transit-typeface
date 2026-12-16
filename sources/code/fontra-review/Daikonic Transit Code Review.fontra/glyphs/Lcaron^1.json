@@ -1,0 +1,49 @@
+{
+"name": "Lcaron",
+"sources": [
+{
+"name": "",
+"layerName": "7236c2b6",
+"locationBase": "7236c2b6"
+},
+{
+"name": "",
+"layerName": "51ff3587",
+"locationBase": "51ff3587"
+}
+],
+"layers": {
+"51ff3587": {
+"glyph": {
+"components": [
+{
+"name": "L"
+},
+{
+"name": "uni030C.alt",
+"transformation": {
+"translateX": 292
+}
+}
+],
+"xAdvance": 600
+}
+},
+"7236c2b6": {
+"glyph": {
+"components": [
+{
+"name": "L"
+},
+{
+"name": "uni030C.alt",
+"transformation": {
+"translateX": 290
+}
+}
+],
+"xAdvance": 600
+}
+}
+}
+}

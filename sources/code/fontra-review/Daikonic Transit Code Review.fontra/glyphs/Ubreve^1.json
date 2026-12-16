@@ -1,0 +1,49 @@
+{
+"name": "Ubreve",
+"sources": [
+{
+"name": "",
+"layerName": "7236c2b6",
+"locationBase": "7236c2b6"
+},
+{
+"name": "",
+"layerName": "302e5275",
+"locationBase": "302e5275"
+}
+],
+"layers": {
+"302e5275": {
+"glyph": {
+"components": [
+{
+"name": "U"
+},
+{
+"name": "uni0306.case",
+"transformation": {
+"translateX": 105
+}
+}
+],
+"xAdvance": 600
+}
+},
+"7236c2b6": {
+"glyph": {
+"components": [
+{
+"name": "U"
+},
+{
+"name": "uni0306.case",
+"transformation": {
+"translateX": 106
+}
+}
+],
+"xAdvance": 600
+}
+}
+}
+}

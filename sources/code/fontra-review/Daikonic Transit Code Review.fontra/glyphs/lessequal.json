@@ -1,0 +1,28 @@
+{
+"name": "lessequal",
+"sources": [
+{
+"name": "",
+"layerName": "7236c2b6",
+"locationBase": "7236c2b6"
+}
+],
+"layers": {
+"7236c2b6": {
+"glyph": {
+"components": [
+{
+"name": "less",
+"transformation": {
+"translateY": 103
+}
+},
+{
+"name": "operator.comparisonRule"
+}
+],
+"xAdvance": 600
+}
+}
+}
+}
