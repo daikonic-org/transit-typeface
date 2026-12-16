@@ -4,7 +4,7 @@ from collections import defaultdict
 from copy import deepcopy
 from math import pi, radians, sqrt, tan
 
-from fontTools.misc.bezierTools import calcQuadraticBounds, splitLine, splitQuadratic, splitQuadraticAtT
+from fontTools.misc.bezierTools import calcQuadraticBounds, splitLine, splitQuadratic
 from fontTools.misc.roundTools import otRound
 from fontTools.misc.transform import Transform
 from fontTools.pens.reverseContourPen import ReverseContourPen
@@ -15,7 +15,7 @@ import pathops
 from audit import shape_from_glyphs, spans
 from code_foundation import center, ink_columns, map_attachment_anchors, outline_bounds
 from code_receiver_shapes import HorizontalMapPen, remap
-from italic_returns import Segment, draw_segments, lower_arc, raw_outline
+from italic_returns import Segment, draw_segments, lower_arc, move_return, raw_outline, subdivide_return
 
 
 SYMBOLS = {
@@ -184,11 +184,6 @@ def draw_return(pen, edges, *, reverse=False):
     draw_segments(pen, edges, reverse=reverse)
 
 
-def move_return(edges, move):
-    return [edge._replace(start=move(edge.start), end=move(edge.end), controls=tuple(map(move, edge.controls)))
-            for edge in edges]
-
-
 def trim_return_tip(edges, fraction):
     """Keep the curves on each side of a cut measured from the outer shaft."""
     right = max(calcQuadraticBounds(edge.start, *edge.controls, edge.end)[2]
@@ -210,25 +205,6 @@ def trim_return_tip(edges, fraction):
     if edges[exit_index].end[0] < cut:
         departure = split_at_cut(edges[exit_index])[-1:] + departure
     return approach, departure
-
-
-def subdivide_return(edges, length, *, at_end):
-    """Match the number of points without refitting the retained curves."""
-    missing = length - len(edges)
-    if not missing:
-        return edges
-    edge = edges[-1 if at_end else 0]
-    parameters = [i / (missing + 1) for i in range(1, missing + 1)]
-    if edge.controls:
-        parts = splitQuadraticAtT(edge.start, *edge.controls, edge.end, *parameters)
-    else:
-        dx = edge.end[0] - edge.start[0]
-        dy = edge.end[1] - edge.start[1]
-        points = [edge.start, *((edge.start[0] + t * dx, edge.start[1] + t * dy) for t in parameters),
-                  edge.end]
-        parts = zip(points, points[1:])
-    pieces = [Segment(first, edge.operation, tuple(middle), last) for first, *middle, last in parts]
-    return edges[:-1] + pieces if at_end else pieces + edges[1:]
 
 
 def compatible_upper_returns(lower_returns, fraction):

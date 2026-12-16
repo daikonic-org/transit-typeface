@@ -3,7 +3,9 @@
 from typing import NamedTuple
 
 import pathops
+from fontTools.misc.bezierTools import splitQuadraticAtT
 from fontTools.pens.basePen import decomposeQuadraticSegment
+from fontTools.pens.cu2quPen import Cu2QuMultiPen
 from fontTools.pens.recordingPen import RecordingPen
 from fontTools.pens.ttGlyphPen import TTGlyphPen
 
@@ -28,6 +30,30 @@ def reverse_segments(edges):
             for edge in reversed(edges)]
 
 
+def move_return(edges, move):
+    return [edge._replace(start=move(edge.start), end=move(edge.end), controls=tuple(map(move, edge.controls)))
+            for edge in edges]
+
+
+def subdivide_return(edges, length, *, at_end):
+    """Match the number of points without refitting the retained curves."""
+    missing = length - len(edges)
+    if not missing:
+        return edges
+    edge = edges[-1 if at_end else 0]
+    parameters = [i / (missing + 1) for i in range(1, missing + 1)]
+    if edge.controls:
+        parts = splitQuadraticAtT(edge.start, *edge.controls, edge.end, *parameters)
+    else:
+        dx = edge.end[0] - edge.start[0]
+        dy = edge.end[1] - edge.start[1]
+        points = [edge.start, *((edge.start[0] + t * dx, edge.start[1] + t * dy) for t in parameters),
+                  edge.end]
+        parts = zip(points, points[1:])
+    pieces = [Segment(first, edge.operation, tuple(middle), last) for first, *middle, last in parts]
+    return edges[:-1] + pieces if at_end else pieces + edges[1:]
+
+
 def segments(contour):
     recorder = RecordingPen()
     contour.draw(recorder)
@@ -46,22 +72,28 @@ def segments(contour):
     return result
 
 
-def native_master_drawings(paths, name):
-    """Write explicit donor segments in the same point order at every master."""
-    drawings = []
-    for path in paths:
-        pen = TTGlyphPen(None)
-        for contour in path.contours:
-            edges = segments(contour)
-            pen.moveTo(edges[0].start)
-            draw_segments(pen, edges)
-            pen.closePath()
-        drawings.append(pen.glyph())
+def native_segment_master_drawings(masters, name):
+    """Keep donor lines and quadratics, converting any new cubic joins together."""
+    pens = [TTGlyphPen(None) for _ in masters]
+    multi = Cu2QuMultiPen(pens, max_err=.15)
+    for contours in zip(*masters, strict=True):
+        multi.moveTo([(edges[0].start,) for edges in contours])
+        for group in zip(*contours, strict=True):
+            operation = group[0].operation
+            if any(edge.operation != operation for edge in group):
+                raise ValueError(f"{name} changed segment types between masters")
+            getattr(multi, operation)([(*edge.controls, edge.end) for edge in group])
+        multi.closePath()
+    drawings = [pen.glyph() for pen in pens]
     reference = drawings[0]
     if any(glyph.flags != reference.flags or glyph.endPtsOfContours != reference.endPtsOfContours
            for glyph in drawings[1:]):
         raise ValueError(f"{name} changed contour structure between masters")
     return drawings
+
+
+def native_master_drawings(paths, name):
+    return native_segment_master_drawings([[segments(contour) for contour in p.contours] for p in paths], name)
 
 
 def stem_ends(edges, cut, sides):
