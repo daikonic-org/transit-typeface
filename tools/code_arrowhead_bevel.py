@@ -9,6 +9,7 @@ from fontTools.misc.roundTools import otRound
 from fontTools.pens.transformPen import TransformPen
 from fontTools.ttLib.tables._g_l_y_f import GlyphCoordinates
 
+from code_outlines import refresh_bounds
 from font_feature_tools import append_glyph, expanded_variations
 from kern_clearance import ink_extents
 from sans_baseline_trial import build_variations, clear_hints, install
@@ -16,6 +17,7 @@ from sans_baseline_trial import build_variations, clear_hints, install
 
 HEAD = "operator.arrowHead"
 SHORT_HEAD = HEAD + ".short"
+PAIRED_INSET = 24
 
 
 def horizontal_terminals(points):
@@ -78,7 +80,32 @@ def fit_vertical_shaft(shaft, upper_rows, lower_rows):
     return points
 
 
+def inset_paired_heads(glyf, name):
+    shaft_part, right_head, left_head = glyf[name].components
+    assert right_head.glyphName == left_head.glyphName == HEAD
+    assert left_head.x < right_head.x
+    left_head.x += PAIRED_INSET
+    right_head.x -= PAIRED_INSET
+
+    # Clip the rectangular shaft at both ends by the same amount, retaining
+    # its original overlap into the shared head and its variation deltas.
+    shaft = glyf[shaft_part.glyphName]
+    start = 0
+    for end in shaft.endPtsOfContours:
+        columns = sorted({x for x, _ in shaft.coordinates[start:end + 1]})
+        left, right = columns
+        assert right - left > 2 * PAIRED_INSET
+        for i in range(start, end + 1):
+            x, y = shaft.coordinates[i]
+            dx = PAIRED_INSET if x == left else -PAIRED_INSET
+            shaft.coordinates[i] = x + dx, y
+        start = end + 1
+    return shaft_part.glyphName
+
+
 def bevel_arrows(font, masters, model, default):
+    from code_math import BIDIRECTIONAL_ARROWS
+
     names = [name for name in font.getGlyphOrder() if name == HEAD or name.startswith(HEAD + ".")]
     old = {name: [master[name]._getGlyphAndOffset()[0] for master in masters] for name in names}
     updated = {name: [horizontal_terminals(glyph.coordinates) for glyph in glyphs]
@@ -133,4 +160,8 @@ def bevel_arrows(font, masters, model, default):
         glyph.coordinates = points[default]
         clear_hints(glyph)
         install(font, name, glyph, build_variations(model, points, expanded_variations(font, name)))
+    for name in BIDIRECTIONAL_ARROWS.values():
+        shaft_name = inset_paired_heads(glyf, name)
+        refresh_bounds(font, shaft_name)
+        changed.add(shaft_name)
     return changed
