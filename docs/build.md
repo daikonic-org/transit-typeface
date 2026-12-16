@@ -161,6 +161,17 @@ Regenerate the panels with `python tools/specimens.py` and `python tools/code_de
 
 The Fonts workflow runs `python tools/bundle_release.py check` against the committed artifacts. The SOURCE archive contains complete editable TTX for the current release. The native Code Glyphs and UFO sources capture Code 1.017.
 
+To generate the editable Code project, install [Fontra 2026.10.2](https://github.com/fontra/fontra/tree/2026.10.2) in the build environment (Node.js 24 or later is required for its build).
+
+```sh
+python -m pip install 'fontra @ git+https://github.com/fontra/fontra.git@2026.10.2'
+python tools/fontra_source.py
+```
+
+The command uses the Code font selected for proofs in the current checkout. Pass `--font path/to/Code-VF.ttf` for a fresh development build. Open the generated `.fontra` folder in Fontra Pak. Each source font gets its own output directory, so a fresh build leaves earlier edits available. Use `--output` with a new `.fontra` path for a fresh copy of the same build.
+
+Release packaging generates the project from the staged upright Code VF. Use the TTF or rebuild the matching TTX to test compiled shaping and hints.
+
 Code 1.040 derives upright Code from the frozen 1.039 font with `tools/code_compact_operators.py`. The bundle check verifies the intended changes against that source and confirms that other glyphs retain their outlines and metrics. Run `python tools/code_compact_operators.py releases/<version>/specimens --proof` to regenerate the self-aligning ligature and Loose Equality specimens from the selected release.
 
 Code angle matching resolves innermost pairs first, preserving nesting depth in temporary glyph forms, then propagates a generic parent’s style only inside its matched closing boundary. Cleanup restores ordinary glyphs for unmatched angles. The finite font lookup system supports 16 levels and 60 non-mark glyphs per pair. The normal and compact lifetime opener preserve their existing positioning; unmatched compact openers use an ordinary short angle in the shifted cell.

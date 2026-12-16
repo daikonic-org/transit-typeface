@@ -1,0 +1,102 @@
+"""Generate an editable Fontra project from this checkout's Transit Code font."""
+
+import argparse
+import asyncio
+from contextlib import aclosing
+from dataclasses import replace
+import hashlib
+import json
+from pathlib import Path
+from tempfile import TemporaryDirectory
+
+from fontTools.ttLib import TTFont
+
+from specimens import ROOT, specimen_families
+
+EDIT_SOURCE = ROOT / "sources/code/fontra-review"
+PROJECT_NAME = "Daikonic Transit Code.fontra"
+
+
+async def copy_outlines(font_path, project, source_hash):
+    try:
+        from fontra.backends import newFileSystemBackend
+        from fontra.backends.copy import copyFont
+        from fontra.backends.opentype import OTFBackend
+        from fontra.core.classes import GlyphSource, Layer, OpenTypeFeatures, StaticGlyph, VariableGlyph, structure
+    except ModuleNotFoundError as error:
+        raise SystemExit("Install Fontra in the release environment. See docs/build.md.") from error
+
+    class OutlineSource(OTFBackend):
+        # Decompiling Transit Code's contextual GPOS expands it to hundreds of MB.
+        # The release TTF and TTX retain the exact layout and hinting tables.
+        async def getFeatures(self):
+            return OpenTypeFeatures()
+
+        async def getKerning(self):
+            return {}
+
+    async with (
+        aclosing(OutlineSource.fromPath(font_path)) as source,
+        aclosing(newFileSystemBackend(project)) as target,
+    ):
+        await copyFont(source, target)
+        with TTFont(font_path) as font:
+            names = font["name"]
+            info = replace(
+                await target.getFontInfo(),
+                familyName=names.getBestFamilyName(),
+                copyright=names.getDebugName(0),
+                description=names.getDebugName(5),
+                licenseDescription=names.getDebugName(13),
+                licenseInfoURL=names.getDebugName(14),
+            )
+        await target.putFontInfo(info)
+        await target.putCustomData({"org.daikonic.transit.sourceSHA256": source_hash})
+
+        if "at.simple" not in await source.getGlyphMap():
+            alternate = structure(json.loads((EDIT_SOURCE / "at.simple.json").read_text()), StaticGlyph)
+            regular_id, = [key for key, master in (await target.getSources()).items() if not master.location]
+            await target.putGlyph(
+                "at.simple",
+                VariableGlyph(
+                    name="at.simple",
+                    sources=[GlyphSource(name="Regular", layerName=regular_id, locationBase=regular_id)],
+                    layers={regular_id: Layer(glyph=alternate)},
+                ),
+                [],
+            )
+
+
+def export_project(font, output):
+    if output.exists():
+        raise FileExistsError(output)
+    font = font.resolve(strict=True)
+    source_hash = hashlib.sha256(font.read_bytes()).hexdigest()
+    output.parent.mkdir(parents=True, exist_ok=True)
+    with TemporaryDirectory(dir=output.parent) as work:
+        staged = Path(work) / output.name
+        asyncio.run(copy_outlines(font, staged, source_hash))
+        if hashlib.sha256(font.read_bytes()).hexdigest() != source_hash:
+            raise RuntimeError(f"Code font changed during export: {font}")
+        staged.rename(output)
+    return output
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--font", type=Path, help="use a specific freshly built Code variable TTF")
+    parser.add_argument("--output", type=Path, help="destination .fontra folder")
+    args = parser.parse_args()
+    font = args.font or ROOT / specimen_families()["code"]["font"]
+    output = args.output
+    if output is None:
+        source_hash = hashlib.sha256(font.read_bytes()).hexdigest()
+        output = ROOT / ".build/fontra" / source_hash[:12] / PROJECT_NAME
+        if output.is_dir():
+            print(output)
+            return
+    print(export_project(font, output))
+
+
+if __name__ == "__main__":
+    main()
