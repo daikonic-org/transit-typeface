@@ -46,6 +46,10 @@ An interface font for application navigation, controls, dashboards and short pas
 | Fractions / frac<br><code>3/8  ⅜  1/10  ⅒  14‰</code> | <img src="../specimens/features/system-fractions-on.svg" width="460" alt="Fractions / frac on: 3/8  ⅜  1/10  ⅒  14‰"> | <img src="../specimens/features/system-fractions-off.svg" width="460" alt="Fractions / frac off: 3/8  ⅜  1/10  ⅒  14‰"> |
 <!-- /system-features -->
 
+### Figure styles
+
+Enable `onum` for oldstyle figures in upright or italic Sans and System. Their ascenders and descenders follow the rhythm of lowercase text. Lining figures are the default and can also be selected with `lnum`. In System, combine `onum` with `tnum` to use oldstyle figures on the same tabular grid as the lining figures.
+
 ### Fractions and rates
 
 In Sans and System, enable `frac` for typed fractions. Common pairs such as `3/8` and `⅜` share the same outline and advance. Longer fractions such as `123/345` use the same miniature numerals and slash. Type or paste `‰` for per mille, which shares the percent sign’s slash and ring shapes. [Compare in the interactive proof](https://daikonic-org.github.io/transit-typeface/?family=sans)

@@ -23,6 +23,7 @@ from font_feature_tools import append_glyph, expanded_variations
 from italic_returns import raw_outline
 from italic_native_review import rebuild_italic_returns
 from kern_clearance import ink_extents
+from oldstyle_figures import add_oldstyle_figures
 from sans_baseline_trial import build_variations, clear_hints, components, install
 from sans_donor_constructions import ARROWS
 from sans_ligature_construction import rebuild_hook_ligatures
@@ -230,6 +231,7 @@ def build_face(source, output):
                         refresh_bounds(font, name)
         elif sans:
             rebuild_hook_ligatures(font, font)
+        add_oldstyle_figures(font)
         font.save(output)
     sanitize(output)
 

@@ -65,6 +65,11 @@ def inventory(font):
     numeral_alts = {replacement: f"{numerals[original]} · {tag}"
                     for tag, original, replacement in substitutions
                     if tag in {"tnum", "onum"} and original in numerals}
+    oldstyle_digits = {replacement: numerals[original] for tag, original, replacement in substitutions
+                       if tag == "onum" and original in numerals}
+    numeral_alts.update({replacement: f"{oldstyle_digits[original]} · onum + tnum"
+                         for tag, original, replacement in substitutions
+                         if tag == "tnum" and original in oldstyle_digits})
     if numeral_alts:
         sections.append(("Numeral alternates", list(numeral_alts.items())))
 

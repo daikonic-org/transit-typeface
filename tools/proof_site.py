@@ -60,6 +60,11 @@ FRACTIONS_SCENARIO = (
     "Rates: 14%    14‰\n"
     "Times and quantities: 02:43    34 kg",
 )
+OLDSTYLE_SCENARIO = {
+    "id": "oldstyle-figures",
+    "label": "Oldstyle figures",
+    "text": "0123456789\nPrinted in 1928. Revised in 2026.\nChapter 6 · 34 pages\n08:48    24:16    33:59\n2 3/8 kg    2 ⅜ kg",
+}
 LIFETIME_ACCENT_SCENARIO = (
     "lifetime-accents", "Rust lifetime accents and quoted strings",
     "fn borrow<'a, 'b>(input: &'a str) -> &'a str { input }\n"
@@ -127,10 +132,12 @@ FEATURE_LABELS = {
     "frac": "Fractions",
     "kern": "Kerning",
     "liga": "Standard ligatures",
+    "lnum": "Lining figures",
     "locl": "Localized forms",
     "mark": "Mark positioning",
     "mkmk": "Mark-to-mark positioning",
     "numr": "Numerators",
+    "onum": "Oldstyle figures",
     "ordn": "Ordinals",
     "pnum": "Proportional figures",
     "rlig": "Required ligatures",
@@ -274,6 +281,7 @@ def build_site(output, *, include_current_code=False, feature_review=False, rela
                     font.save(assets / (source.stem + ".woff2"))
                 features = proof_features(font)
                 groups, comparison = collect_inline_proof(font)
+            face_samples = [*samples, OLDSTYLE_SCENARIO] if any(f["tag"] == "onum" for f in features) else samples
             if width_review:
                 comparison["defaultAxis"] = "wdth"
                 width_stops = comparison["axes"]["wdth"]["stops"]
@@ -285,7 +293,7 @@ def build_site(output, *, include_current_code=False, feature_review=False, rela
                 "groups": groups,
                 "comparison": comparison,
                 "features": features,
-                "samples": samples,
+                "samples": face_samples,
                 "example": samples[0]["text"],
                 "reviewFont": f"review-fonts/{source.name}" if downloadable_review else None,
             }, separators=(",", ":")) + "\n")
