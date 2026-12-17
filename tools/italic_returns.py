@@ -8,6 +8,7 @@ from fontTools.pens.basePen import decomposeQuadraticSegment
 from fontTools.pens.cu2quPen import Cu2QuMultiPen
 from fontTools.pens.recordingPen import RecordingPen
 from fontTools.pens.ttGlyphPen import TTGlyphPen
+from fontTools.ttLib.tables._g_l_y_f import dropImpliedOnCurvePoints
 
 from audit import spans
 
@@ -72,7 +73,7 @@ def segments(contour):
     return result
 
 
-def native_segment_master_drawings(masters, name):
+def native_segment_master_drawings(masters, name, *, retain_implied=False):
     """Keep donor lines and quadratics, converting any new cubic joins together."""
     pens = [TTGlyphPen(None) for _ in masters]
     multi = Cu2QuMultiPen(pens, max_err=.15)
@@ -84,7 +85,13 @@ def native_segment_master_drawings(masters, name):
                 raise ValueError(f"{name} changed segment types between masters")
             getattr(multi, operation)([(*edge.controls, edge.end) for edge in group])
         multi.closePath()
-    drawings = [pen.glyph() for pen in pens]
+    if retain_implied:
+        drawings = [pen.glyph(round=float) for pen in pens]
+        dropImpliedOnCurvePoints(*drawings)
+        for glyph in drawings:
+            glyph.coordinates.toInt()
+    else:
+        drawings = [pen.glyph() for pen in pens]
     reference = drawings[0]
     if any(glyph.flags != reference.flags or glyph.endPtsOfContours != reference.endPtsOfContours
            for glyph in drawings[1:]):
