@@ -10,14 +10,15 @@ from fontTools.ttLib.tables._g_l_y_f import GlyphCoordinates
 
 from code_binary_ligatures import install_binary_drawings
 from code_extended_operators import HASKELL_GREATER, reorder_substitutions
-from code_outlines import polygon
+from code_math import ARROWS as SHORT_ARROWS, BIDIRECTIONAL_ARROWS
+from code_outlines import component_users, polygon, refresh_bounds
 from code_receiver_texture import inherited_positions
 from code_syntax_build import syntax_names
 from feature_routing import LANGUAGES, position_run, relaxed_operator_parts
-from font_feature_tools import add_features, append_glyph, master_locations, sync_variable_advances, variation_value
+from font_feature_tools import add_features, append_glyph, expanded_variations, master_locations, sync_variable_advances, variation_value
 from italic_returns import raw_outline
 from kern_clearance import ink_extents
-from sans_baseline_trial import build_variations
+from sans_baseline_trial import build_variations, install
 from system_italic import designspace
 
 
@@ -81,21 +82,58 @@ def arrow_name(font, token):
     return "_".join(token_names(font, token)) + ".long.liga"
 
 
-def extend_shaft(glyph, extra):
+def extend_shaft(glyph, extra, left_extension=0):
     updated = GlyphCoordinates(glyph.coordinates)
     start = 0
     for end in glyph.endPtsOfContours:
+        left = min(x for x, _ in updated[start:end + 1])
         right = max(x for x, _ in updated[start:end + 1])
         for i in range(start, end + 1):
             x, y = updated[i]
             if x == right:
                 updated[i] = x + extra, y
+            elif x == left:
+                updated[i] = x + left_extension, y
         start = end + 1
     return updated
 
 
+def match_bidirectional_span(font, locations, model, default):
+    """Match each two-way arrow's tips to the ends of its one-way counterpart."""
+    for token, name in BIDIRECTIONAL_ARROWS.items():
+        masters = [font.getGlyphSet(location=location) for location in locations]
+        donor = SHORT_ARROWS[token[1:]]
+        glyph = deepcopy(font["glyf"][name])
+        shaft_name = glyph.components[0].glyphName
+        shaft = deepcopy(font["glyf"][shaft_name])
+        outlines, offsets = [], []
+        for master in masters:
+            paired, _ = master[name]._getGlyphAndOffset()
+            core, _ = master[shaft_name]._getGlyphAndOffset()
+            reference = raw_outline(master, donor).bounds
+            right = otRound(reference[2] - paired.components[1].x)
+            left = otRound(reference[0] - paired.components[2].x)
+            outlines.append(extend_shaft(core, right, left))
+            offsets.append(GlyphCoordinates([
+                (part.x + shift, part.y) for part, shift in zip(paired.components, (0, right, left), strict=True)
+            ]))
+        shaft.coordinates = outlines[default]
+        install(font, shaft_name, shaft, build_variations(model, outlines, expanded_variations(font, shaft_name)))
+        for part, (x, y) in zip(glyph.components, offsets[default], strict=True):
+            part.x, part.y = x, y
+        install(font, name, glyph, build_variations(model, offsets, expanded_variations(font, name)))
+        pending = set(component_users(font, {name}))
+        visited = {name}
+        while pending:
+            for user in pending:
+                refresh_bounds(font, user)
+            visited.update(pending)
+            pending = set(component_users(font, pending)) - visited
+
+
 def add_drawn_ligatures(font):
     locations, model, default = designspace(font)
+    match_bidirectional_span(font, locations, model, default)
     masters = [font.getGlyphSet(location=location) for location in locations]
     cells = [master["space"].width for master in masters]
     metrics = syntax_names(font)
@@ -125,16 +163,22 @@ def add_drawn_ligatures(font):
             outlines, points = [], []
             for master, cell in zip(masters, cells, strict=True):
                 base, _ = master[donor]._getGlyphAndOffset()
-                extra = otRound(len(token) * cell - master[donor].width)
+                # One horizontal fits the original two-cell drawing. Extra
+                # heads use that ink span even when their input adds a cell.
+                horizontals = token.count('-') + token.count('=')
+                extra = otRound((horizontals - 1) * cell)
+                center = otRound((len(token) * cell - master[donor].width - extra) / 2)
                 core, _ = master[shaft]._getGlyphAndOffset()
-                outlines.append(extend_shaft(core, extra))
-                coordinates = [(part.x + (extra if i == 1 else 0), part.y)
+                shaft_extension = extra
+                coordinates = [(part.x + center + (extra if i == 1 else 0), part.y)
                                for i, part in enumerate(base.components)]
                 if token in DOUBLE_HEAD:
                     double, _ = master["hyphen_greater_greater.liga"]._getGlyphAndOffset()
                     pitch = double.components[2].x - double.components[1].x
                     x, y = coordinates[1]
                     coordinates.append((x - pitch, y))
+                    shaft_extension -= pitch
+                outlines.append(extend_shaft(core, shaft_extension))
                 points.append(GlyphCoordinates(coordinates))
             core = deepcopy(font["glyf"][shaft])
             core.coordinates = outlines[default]
