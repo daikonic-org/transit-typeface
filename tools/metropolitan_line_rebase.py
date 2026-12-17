@@ -2,6 +2,7 @@
 
 from collections import defaultdict
 from copy import deepcopy
+from functools import partial
 import json
 
 from fontTools.misc.fixedTools import floatToFixedToFloat
@@ -10,6 +11,7 @@ from fontTools.ttLib import TTFont
 from build_sans_italic import build_fonts
 from build_system import build as build_system
 from code_comma import adopt_comma
+from code_foundation import straighten_hash_stems
 from code_gpos_compaction import add_code_width, layout_faces
 from code_punctuation_ink import add_punctuation_ink
 from code_syntax_build import align_hash_bridge
@@ -41,9 +43,10 @@ def system_faces(sans, *, fixed_ink=(), legacy_y=True):
         yield style, font
 
 
-def code_faces(sans, *, released_drawings=False, italic_component_names=None):
+def code_faces(sans, *, released_drawings=False, italic_component_names=None, legacy_hash_stems=False):
     recipe = json.loads((ROOT / "recipes/code-rebuild.json").read_text())
     recipe["fonts"]["sans"] = str(sans).removesuffix("-VF.ttf")
+    recipe["alphabet_review"]["legacy_hash_stems"] = legacy_hash_stems
     if released_drawings:
         recipe["layout_review"]["delimiter_revision"] = True
     cell = recipe["alphabet_review"]["cell"]
@@ -58,6 +61,9 @@ def code_faces(sans, *, released_drawings=False, italic_component_names=None):
         extend_light_weight(font)
         narrow_light_code(font)
         add_outlines(font, add_axis(font))
+        if not legacy_hash_stems:
+            # Axis extension rounds the coordinates again after the master fit.
+            straighten_hash_stems(font)
         align_hash_bridge(font)
         adopt_comma(font)
         yield suffix, font
@@ -68,7 +74,9 @@ def rebuild_families(output, donor=None):
     sans = italic.parent / face_name("sans", "")
     # Downstream builders use the existing Sans 300–600 recipe. Thin is added to
     # each face only after its family-specific axes and outlines are constructed.
-    for family, build in (("system", system_faces), ("code", code_faces)):
+    # This comparison recreates the sources of the published Metropolitan update.
+    builds = (("system", system_faces), ("code", partial(code_faces, legacy_hash_stems=True)))
+    for family, build in builds:
         path = output / family
         path.mkdir(parents=True)
         for style, font in build(sans):

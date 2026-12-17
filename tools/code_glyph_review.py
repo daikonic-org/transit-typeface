@@ -9,10 +9,10 @@ from fontTools.ttLib import TTFont
 from code_arrowhead_bevel import bevel_arrows
 from code_at_simplification import simplify_at_masters
 from code_comparison_alignment import align_comparison_rule
+from code_foundation import straighten_hash_stems
 from code_hairlining import rebuild_rails
 from code_outlines import component_users, refresh_bounds
 from code_receiver_texture import rebuild_receiver_drawings
-from code_syntax_build import straighten_hash_stems
 from code_weight_width_trial import sanitize
 from font_feature_tools import expanded_variations
 from fontra_source import export_local_projects
@@ -24,7 +24,9 @@ from system_italic import designspace
 
 def apply_glyph_review(font):
     align_comparison_rule(font)
+    # This review also accepts already-compiled releases that predate the foundation fix.
     straighten_hash_stems(font)
+    refresh_bounds(font, "numbersign")
     locations, model, default = designspace(font)
     masters = [font.getGlyphSet(location=location) for location in locations]
     at_masters = [deepcopy(master["at"]._getGlyphAndOffset()[0]) for master in masters]

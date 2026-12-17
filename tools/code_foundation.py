@@ -1,5 +1,6 @@
 """Construct the upright Code alphabet from compatible Sans outlines."""
 
+from collections import defaultdict
 from copy import deepcopy
 from unicodedata import category
 
@@ -7,9 +8,11 @@ from fontTools.misc.roundTools import otRound
 from fontTools.misc.transform import Transform
 from fontTools.subset import Options, Subsetter
 from fontTools.ttLib.tables._g_l_y_f import GlyphCoordinates
+from fontTools.ttLib.tables.TupleVariation import TupleVariation
 from fontTools.varLib.instancer import instantiateVariableFont
 
 from audit import shape_from_glyphs
+from font_feature_tools import expanded_variations
 from sans_baseline_trial import clear_hints
 from scaling_study import vertical_stem
 from system_width import stem_compensation
@@ -85,6 +88,49 @@ def narrow_for_cell(glyph, limit, stem):
     glyph.coordinates = GlyphCoordinates((otRound(x), y) for x, ((_, y), _) in
                                           zip(columns(narrow), coordinates, strict=True))
     return narrow
+
+
+def straighten_hash_stems(font):
+    """Carry each diagonal edge between its existing tips through the two rails."""
+    name = "numbersign"
+    points = font["glyf"][name].coordinates
+    rows = defaultdict(list)
+    for index, (_, y) in enumerate(points):
+        rows[y].append(index)
+    rows = [sorted(row, key=lambda index: points[index][0]) for _, row in sorted(rows.items())]
+    if [len(row) for row in rows] != [4, 6, 6, 6, 6, 4]:
+        raise ValueError("Expected four hash stem edges and two rails")
+
+    # Only the four points inside each rail edge are stem intersections.
+    bottom, *rails, top = rows
+    projections = []
+    for low, *middle, high in zip(bottom, *(row[1:-1] for row in rails), top, strict=True):
+        x0, y0 = points[low]
+        x1, y1 = points[high]
+        slope = (x1 - x0) / (y1 - y0)
+        for index in middle:
+            fraction = (points[index][1] - y0) / (y1 - y0)
+            projections.append((index, low, high, fraction, slope))
+
+    def project(coordinates):
+        coordinates = list(coordinates)
+        # Apply the same linear map to the default points and to every delta.
+        # The y term keeps each point on its rail as rail heights vary.
+        for index, low, high, fraction, slope in projections:
+            x0, y0 = coordinates[low]
+            x1, y1 = coordinates[high]
+            _, y = coordinates[index]
+            x = x0 + fraction * (x1 - x0) + slope * (y - y0 - fraction * (y1 - y0))
+            coordinates[index] = (otRound(x), y)
+        return coordinates
+
+    if "gvar" in font:
+        variations = expanded_variations(font, name)
+        font["gvar"].variations[name] = [
+            TupleVariation(dict(support), project(deltas))
+            for support, deltas in variations.items()
+        ]
+    points[:] = project(points)
 
 
 def map_attachment_anchors(font, projections):
@@ -343,6 +389,8 @@ def build_master(source, sans_weight, code_weight, config):
                                                   for x, y in old.coordinates)
             if advance(name):
                 ratio = narrow_for_cell(glyph, ink_limit, stem)
+                if name == "numbersign" and not config.get("legacy_hash_stems"):
+                    straighten_hash_stems(font)
                 dx = otRound(cell / 2 - center(outline_bounds(glyph, glyf))[0])
                 glyph.coordinates.translate((dx, 0))
                 nominal = project
