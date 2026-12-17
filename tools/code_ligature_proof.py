@@ -13,7 +13,7 @@ from build_code import write_comparison
 from check_code_rebuild import shape
 from code_standard_ligatures import (
     ARROWS, COMMENT_TOKENS, COMPOUND_INPUTS, DELIMITER_TOKENS, LOGIC_BOTTOM,
-    OPERATOR_TOKENS, READER_TOKENS, STAR_CONTEXTS, STAR_RISE_EM, WRAPPED, star_rises,
+    OPERATOR_TOKENS, READER_TOKENS, STAR_CONTEXTS, STAR_RISE_EM, WRAPPED, arrow_cells, star_rises,
 )
 from render_svg import render, render_pdf
 from sans_donor_review import name_review_face
@@ -135,8 +135,12 @@ def verify(reference, candidate):
         for token, glyph in drawn.items():
             for calt, flip in product((False, True), repeat=2):
                 rows = shape(after, token, base_flags | {"calt": calt, "ss09": flip})
-                assert len(rows) == 1 and rows[0][0] == glyph, (location, token, rows)
-                assert advance(rows) == len(token) * cell, (location, token, rows)
+                aligned = arrow_cells(token) if token in ARROWS else len(token)
+                compact = calt != flip and aligned < len(token)
+                full = glyph.removesuffix(".compact")
+                expected = full + ".compact" if compact else full
+                assert len(rows) == 1 and rows[0][0] == expected, (location, token, rows)
+                assert advance(rows) == (aligned if compact else len(token)) * cell, (location, token, rows)
         for calt, flip, kern in product((False, True), repeat=3):
             flags = {"calt": calt, "ss09": flip, "kern": kern}
             verify_repeated_operators(after, cell, flags, rise)

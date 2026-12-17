@@ -14,7 +14,7 @@ from code_math import ARROWS as SHORT_ARROWS, BIDIRECTIONAL_ARROWS
 from code_outlines import component_users, polygon, refresh_bounds
 from code_receiver_texture import inherited_positions
 from code_syntax_build import syntax_names
-from feature_routing import LANGUAGES, position_run, relaxed_operator_parts
+from feature_routing import COMPACTION, LANGUAGES, glyph_state, position_run, relaxed_operator_parts
 from font_feature_tools import add_features, append_glyph, expanded_variations, master_locations, sync_variable_advances, variation_value
 from italic_returns import raw_outline
 from kern_clearance import ink_extents
@@ -82,6 +82,11 @@ def arrow_name(font, token):
     return "_".join(token_names(font, token)) + ".long.liga"
 
 
+def arrow_cells(token):
+    """One head fits after the horizontal run. Any other heads fit inside it."""
+    return 1 + token.count("-") + token.count("=")
+
+
 def extend_shaft(glyph, extra, left_extension=0):
     updated = GlyphCoordinates(glyph.coordinates)
     start = 0
@@ -145,8 +150,9 @@ def add_drawn_ligatures(font):
                              for token in wrapped},
     )
     inherited = defaultdict(list, {"less_asterisk_greater.liga": list(wrapped.values())})
-    carets = []
+    carets, compact_rules, compact_names = [], [], []
     for token, donor in ARROWS.items():
+        aligned = arrow_cells(token)
         name = names[token]
         if token in REFLECTED:
             # Use the same shaft and head as the rightward form.
@@ -165,8 +171,7 @@ def add_drawn_ligatures(font):
                 base, _ = master[donor]._getGlyphAndOffset()
                 # One horizontal fits the original two-cell drawing. Extra
                 # heads use that ink span even when their input adds a cell.
-                horizontals = token.count('-') + token.count('=')
-                extra = otRound((horizontals - 1) * cell)
+                extra = otRound((aligned - 2) * cell)
                 center = otRound((len(token) * cell - master[donor].width - extra) / 2)
                 core, _ = master[shaft]._getGlyphAndOffset()
                 shaft_extension = extra
@@ -196,6 +201,22 @@ def add_drawn_ligatures(font):
         stops = " ".join(variation_value(locations, (i * cell for cell in cells))
                          for i in range(1, len(token)))
         carets.append(f"LigatureCaretByPos {name} {stops};")
+        if aligned < len(token):
+            compact = name + ".compact"
+            shifts = [GlyphCoordinates([(otRound((aligned - len(token)) * cell / 2), 0)])
+                      for cell in cells]
+            pen = TTGlyphPen(font.getGlyphSet())
+            pen.addComponent(name, (1, 0, 0, 1, shifts[default][0][0], 0))
+            append_glyph(font, compact, pen.glyph(), build_variations(model, shifts),
+                         otRound(aligned * cells[default]), metric_source=metrics["#" * aligned])
+            font["GDEF"].table.GlyphClassDef.classDefs[compact] = 2
+            inherited[positioning_donor].append(compact)
+            compact_names.append(compact)
+            compact_rules.append(f"sub {name} by {compact};")
+            stops = " ".join(variation_value(locations, (otRound(i * aligned * cell / len(token)) for cell in cells))
+                             for i in range(1, len(token)))
+            carets.append(f"LigatureCaretByPos {compact} {stops};")
+
 
     bottom_name = add_bottom(font, masters, model, default, cells, metrics)
     names[LOGIC_BOTTOM] = bottom_name
@@ -217,7 +238,12 @@ def add_drawn_ligatures(font):
         table GDEF {{ {' '.join(carets)} }} GDEF;
     """, variable=True)
     reorder_substitutions(table, {0: list(range(start, len(table.LookupList.Lookup)))})
-    sync_variable_advances(font, names.values())
+    if compact_rules:
+        start = len(table.LookupList.Lookup)
+        add_features(font, f"{LANGUAGES} feature {COMPACTION} {{ {' '.join(compact_rules)} }} {COMPACTION};")
+        gate = (COMPACTION, ("calt", COMPACTION), "liga")
+        glyph_state(font, table, dict.fromkeys(range(start, len(table.LookupList.Lookup)), gate))
+    sync_variable_advances(font, [*names.values(), *compact_names])
 
 
 def add_bottom(font, masters, model, default, cells, metrics):
