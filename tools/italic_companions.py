@@ -31,13 +31,13 @@ def contours(glyph):
         start = end + 1
 
 
-def shaped_copy(font, target, source, indices, transform):
+def shaped_copy(font, target, source, indices, transform, *, source_font=None):
     """Transform compatible points and their variation deltas, retaining metrics."""
-    source_glyph = font["glyf"][source]
-    target_glyph = font["glyf"][target]
+    source_font = font if source_font is None else source_font
+    source_glyph = source_font["glyf"][source]
     glyph = deepcopy(source_glyph)
     base = list(source_glyph.coordinates)
-    source_deltas = expanded_variations(font, source)
+    source_deltas = expanded_variations(source_font, source)
     metric_deltas = expanded_variations(font, target)
     glyph.coordinates = GlyphCoordinates(
         [tuple(map(otRound, transform(i, *base[i]))) for i in indices]
@@ -101,7 +101,7 @@ def shear_drawn_outlines(font, selected, pivot, fit):
         apply_shape(font, name, new, variations)
 
 
-def italicize_anchors(font, selected, pivot, fit, metric_sources, *, variable=False):
+def italicize_anchors(font, selected, pivot, fit, metric_sources, *, variable=False, transforms=None):
     cache = {}
     store = font["GDEF"].table.VarStore if variable else None
 
@@ -133,10 +133,36 @@ def italicize_anchors(font, selected, pivot, fit, metric_sources, *, variable=Fa
             store.VarDataCount = len(store.VarData)
         anchor.XDeviceTable = buildVarDevTable(cache[key])
 
+    def transform_variation(anchor, matrix):
+        x = index(getattr(anchor, "XDeviceTable", None))
+        y = index(getattr(anchor, "YDeviceTable", None))
+        if x is None and y is None:
+            return
+        key = x, y, matrix[:4]
+        if key not in cache:
+            dx, dy = row(x), row(y)
+            regions = sorted(dx.keys() | dy.keys())
+            deltas = [matrix.transformVector((dx.get(i, 0), dy.get(i, 0))) for i in regions]
+            first = len(store.VarData) << 16
+            store.VarData.append(buildVarData(regions, [list(map(otRound, axis)) for axis in zip(*deltas)]))
+            store.VarDataCount = len(store.VarData)
+            cache[key] = first
+        anchor.XDeviceTable = buildVarDevTable(cache[key])
+        anchor.YDeviceTable = buildVarDevTable(cache[key] + 1)
+        anchor.Format = 3
+
     def move(anchors, name):
         if name in selected:
             for anchor in anchors:
                 if anchor is not None:
+                    if transforms is not None:
+                        matrix = transforms[name]
+                        anchor.XCoordinate, anchor.YCoordinate = map(
+                            otRound, matrix.transformPoint((anchor.XCoordinate, anchor.YCoordinate))
+                        )
+                        if store is not None:
+                            transform_variation(anchor, matrix)
+                        continue
                     anchor.XCoordinate += otRound(
                         SHEAR * (anchor.YCoordinate - pivot)
                     ) + fit.get(name, 0)
