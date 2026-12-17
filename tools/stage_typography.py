@@ -237,6 +237,7 @@ def build_donor_reviews(output, scratch):
 def build_current_review(reviews, output, scratch, *, fontra=True, families=None):
     from code_glyph_review import build_face as review_code
     from code_punctuation_release import apply_punctuation_release
+    from code_standard_ligatures import add_standard_ligatures
     from fontra_source import export_local_projects
     from proportional_symbol_review import build_face as review_proportional
     from transit_hinting import add_hinting
@@ -264,6 +265,8 @@ def build_current_review(reviews, output, scratch, *, fontra=True, families=None
             build_face(source, path)
             # Hint the finished topology and its variation deltas.
             with TTFont(path, recalcTimestamp=False) as font:
+                if key == "code":
+                    add_standard_ligatures(font)
                 add_hinting(font, horizontal=not style)
                 font.save(path)
             binaries.append(path)

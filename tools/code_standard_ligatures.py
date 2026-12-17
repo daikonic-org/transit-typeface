@@ -1,0 +1,296 @@
+"""Fit common programming sequences and extend Code's shared arrow drawings."""
+
+from collections import defaultdict
+from copy import deepcopy
+from itertools import product
+
+from fontTools.misc.roundTools import otRound
+from fontTools.pens.ttGlyphPen import TTGlyphPen
+from fontTools.ttLib.tables._g_l_y_f import GlyphCoordinates
+
+from code_binary_ligatures import install_binary_drawings
+from code_extended_operators import HASKELL_GREATER, reorder_substitutions
+from code_outlines import polygon
+from code_receiver_texture import inherited_positions
+from code_syntax_build import syntax_names
+from feature_routing import LANGUAGES, position_run, relaxed_operator_parts
+from font_feature_tools import add_features, append_glyph, master_locations, sync_variable_advances, variation_value
+from italic_returns import raw_outline
+from kern_clearance import ink_extents
+from sans_baseline_trial import build_variations
+from system_italic import designspace
+
+
+# Full-width sequences. Existing single-token compaction still handles the
+# spaced binary operators and the spaces beside comment text.
+COMMENT_TOKENS = ("/*", "*/", "/**", "/*!", "///", "//!", "(*", "*)", "://", "<!--", "<#--", "{!--", "{{--", "--}}")
+READER_TOKENS = ("#!", "#(", "#{", "#[", "#:", "#?", "#=", "#_", "#_(")
+DELIMITER_TOKENS = ("</", "/>", "</>", "{|", "|}", "[|", "|]", "]#", "}#", "[<", ">]", "{{", "}}")
+OPERATOR_TOKENS = (
+    "!!", "!!.", "!!}", "{!!", "!:", "?:", ":?", ".?", "???",
+    "++", "+++", "--", "---", "**", "***", "&&&", "|||", ";;", ";;;", ":::",
+    "%%", "+=", "-=", "*=", "&=", "^=", "~=", "%=", "/=", "/==", "//=", "/\\", "\\/", "\\\\",
+    "$>", "*>", "+>", "<$", "<*", "<+", "<:", ":>", ":<", ">:", ":?>", "<:<",
+    "~~", "<~", "~>", "<~~", "~~>", "~@", "~-", "-~", "-<", ">-", "-|", "@_",
+    "=:", "=:=", "=/=", "=|", "=!",
+)
+ARROWS = {
+    "-->": "hyphen_greater.liga", "<--": "less_hyphen.liga",
+    "==>": "equal_greater.liga", "<==": "equal_greater.liga",
+    "<-->": "less_hyphen_greater.liga", "<==>": "less_equal_greater.liga",
+    "=>>": "equal_greater.liga", "==>>": "equal_greater.liga",
+}
+REFLECTED = {"<--": "-->", "<==": "==>"}
+DOUBLE_HEAD = ("=>>", "==>>")
+WRAPPED = ("<+>", "<~>")
+LOGIC_BOTTOM = "_|_"
+RANGE_EXCLUSIVE = "..<"
+# Glyph runs left by the existing short-token formation.
+COMPOUND_INPUTS = (
+    ("/==", ("slash", "equal_equal.liga")),
+    ("=:=", ("equal", "colon_equal.liga")),
+    ("::=", ("colon", "colon_equal.liga")),
+    ("-<<", ("hyphen", "less_less.liga")),
+    ("<-<", ("less_hyphen.liga", "less")),
+    ("<-|", ("less_hyphen.liga", "bar")),
+    ("<<~", ("less_less.liga", "asciitilde")),
+    ("<=<", ("less_equal.liga", "less")),
+    ("<=<", ("less_equal.liga.compact", "less")),
+    ("<=|", ("less_equal.liga", "bar")),
+    ("<=|", ("less_equal.liga.compact", "bar")),
+    ("=!=", ("equal", "exclam_equal.liga")),
+    (">->", ("greater", "hyphen_greater.liga")),
+    (">>-", ("greater_greater.liga", "hyphen")),
+    ("|->", ("bar", "hyphen_greater.liga")),
+    ("|=>", ("bar", "equal_greater.liga")),
+    ("||-", ("bar", "bar_hyphen.liga")),
+    (RANGE_EXCLUSIVE, ("period.range", "period.range", "less")),
+)
+
+
+def token_names(font, token):
+    cmap = font.getBestCmap()
+    return tuple(cmap[ord(char)] for char in token)
+
+
+def arrow_name(font, token):
+    return "_".join(token_names(font, token)) + ".long.liga"
+
+
+def extend_shaft(glyph, extra):
+    updated = GlyphCoordinates(glyph.coordinates)
+    start = 0
+    for end in glyph.endPtsOfContours:
+        right = max(x for x, _ in updated[start:end + 1])
+        for i in range(start, end + 1):
+            x, y = updated[i]
+            if x == right:
+                updated[i] = x + extra, y
+        start = end + 1
+    return updated
+
+
+def add_drawn_ligatures(font):
+    locations, model, default = designspace(font)
+    masters = [font.getGlyphSet(location=location) for location in locations]
+    cells = [master["space"].width for master in masters]
+    metrics = syntax_names(font)
+    names = {token: arrow_name(font, token) for token in ARROWS}
+    wrapped = {token: "_".join(token_names(font, token)) + ".liga" for token in WRAPPED}
+    install_binary_drawings(
+        font, wrapped, dict.fromkeys(wrapped, (.15, .15)),
+        components_by_token={token: (*token_names(font, token)[:-1], HASKELL_GREATER)
+                             for token in wrapped},
+    )
+    inherited = defaultdict(list, {"less_asterisk_greater.liga": list(wrapped.values())})
+    carets = []
+    for token, donor in ARROWS.items():
+        name = names[token]
+        if token in REFLECTED:
+            # Use the same shaft and head as the rightward form.
+            glyph = TTGlyphPen(font.getGlyphSet())
+            glyph.addComponent(names[REFLECTED[token]], (-1, 0, 0, 1, 0, 0))
+            result = glyph.glyph()
+            points = [GlyphCoordinates([(otRound(len(token) * cell), 0)]) for cell in cells]
+        else:
+            result = deepcopy(font["glyf"][donor])
+            shaft = result.components[0].glyphName
+            shaft_name = name + ".shaft"
+            if token in DOUBLE_HEAD:
+                result.components.append(deepcopy(result.components[1]))
+            outlines, points = [], []
+            for master, cell in zip(masters, cells, strict=True):
+                base, _ = master[donor]._getGlyphAndOffset()
+                extra = otRound(len(token) * cell - master[donor].width)
+                core, _ = master[shaft]._getGlyphAndOffset()
+                outlines.append(extend_shaft(core, extra))
+                coordinates = [(part.x + (extra if i == 1 else 0), part.y)
+                               for i, part in enumerate(base.components)]
+                if token in DOUBLE_HEAD:
+                    double, _ = master["hyphen_greater_greater.liga"]._getGlyphAndOffset()
+                    pitch = double.components[2].x - double.components[1].x
+                    x, y = coordinates[1]
+                    coordinates.append((x - pitch, y))
+                points.append(GlyphCoordinates(coordinates))
+            core = deepcopy(font["glyf"][shaft])
+            core.coordinates = outlines[default]
+            append_glyph(font, shaft_name, core, build_variations(model, outlines), 0)
+            result.components[0].glyphName = shaft_name
+        for part, (x, y) in zip(result.components, points[default], strict=True):
+            part.x, part.y = x, y
+        append_glyph(font, name, result, build_variations(model, points),
+                     otRound(len(token) * cells[default]), metric_source=metrics["#" * len(token)])
+        positioning_donor = donor + ".compact"
+        if positioning_donor not in font["glyf"]:
+            positioning_donor = donor
+        inherited[positioning_donor].append(name)
+        font["GDEF"].table.GlyphClassDef.classDefs[name] = 2
+        stops = " ".join(variation_value(locations, (i * cell for cell in cells))
+                         for i in range(1, len(token)))
+        carets.append(f"LigatureCaretByPos {name} {stops};")
+
+    bottom_name = add_bottom(font, masters, model, default, cells, metrics)
+    names[LOGIC_BOTTOM] = bottom_name
+    inherited["uni22A2"].append(bottom_name)
+    stops = " ".join(variation_value(locations, (i * cell for cell in cells)) for i in (1, 2))
+    carets.append(f"LigatureCaretByPos {bottom_name} {stops};")
+    inherited_positions(font, inherited)
+    table = font["GSUB"].table
+    start = len(table.LookupList.Lookup)
+    # An earlier short arrow or equality may otherwise consume a prefix.
+    names.update(wrapped)
+    rules = [
+        f"sub {' '.join(token_names(font, token))} by {names[token]};"
+        for token in sorted(names, key=lambda token: (-len(token), token))
+    ]
+    add_features(font, f"""
+        {LANGUAGES}
+        feature liga {{ lookup LongCodeArrows {{ {' '.join(rules)} }} LongCodeArrows; }} liga;
+        table GDEF {{ {' '.join(carets)} }} GDEF;
+    """, variable=True)
+    reorder_substitutions(table, {0: list(range(start, len(table.LookupList.Lookup)))})
+    sync_variable_advances(font, names.values())
+
+
+def add_bottom(font, masters, model, default, cells, metrics):
+    """Use the plus's crossbar and stem proportions for the logical bottom."""
+    glyphs = []
+    for master, cell in zip(masters, cells, strict=True):
+        left, low, right, high = raw_outline(master, "minus").bounds
+        _, plus_low, _, plus_high = raw_outline(master, "plus").bounds
+        thickness = high - low
+        mid = cell / 2
+        a, b = mid - thickness / 2, mid + thickness / 2
+        foot = polygon(((left, plus_low), (left, plus_low + thickness),
+                        (a, plus_low + thickness), (a, plus_high),
+                        (b, plus_high), (b, plus_low + thickness),
+                        (right, plus_low + thickness), (right, plus_low)))
+        pen = TTGlyphPen(None)
+        foot.transform(1, 0, 0, 1, cell, 0).draw(pen)
+        glyphs.append(pen.glyph())
+    name = "underscore_bar_underscore.liga"
+    append_glyph(font, name, glyphs[default], build_variations(model, [g.coordinates for g in glyphs]),
+                 otRound(3 * cells[default]), metric_source=metrics["###"])
+    font["GDEF"].table.GlyphClassDef.classDefs[name] = 2
+    return name
+
+
+def positioning_inputs(font):
+    """Match tall delimiters and prior comment/access substitutions where present."""
+    glyphs = set(font.getGlyphOrder())
+    for token in (*COMMENT_TOKENS, *READER_TOKENS, *DELIMITER_TOKENS, *OPERATOR_TOKENS):
+        parts = []
+        for char, base in zip(token, token_names(font, token), strict=True):
+            names = {base}
+            if char in "<>":
+                names.update(glyphs & {base + ".generic", base + ".generic.hairline"})
+            elif char == "|":
+                names.update(name for name in glyphs if name.startswith("bar.delimiter"))
+            parts.append(tuple(sorted(names)))
+        yield token, tuple(parts)
+
+    # Earlier substitutions give // and !. their own positioned pieces.
+    relaxed = relaxed_operator_parts(font)
+    for token, parts in (
+        ("//!", (*relaxed["//"], "exclam")),
+        ("//=", (*relaxed["//"], "equal")),
+        ("!!.", ("exclam", *relaxed["!."])),
+        *COMPOUND_INPUTS,
+    ):
+        yield token, tuple((name,) for name in parts)
+
+
+def fit_offsets(glyphs, parts, bounds, spans, token):
+    cell = glyphs["space"].width
+    if token == "@_":
+        # Keep the underscore's continuous baseline and move the at-sign
+        # into some of its available right bearing.
+        at = parts[0]
+        inset = otRound(max(0, (glyphs[at].width - bounds[at][1]) * .45))
+        return [(inset, 0, 0), (0, 0, 0)]
+    if token == RANGE_EXCLUSIVE:
+        # The two periods already have balanced spacing. Move their group.
+        inset = otRound(.085 * cell)
+        return [(inset, 0, 0), (inset, 0, 0), (-2 * inset, 0, 0)]
+    # Keep the assembled token distinguishable from its neighbors. A gap
+    # floor prevents heavier or wider masters from tightening into a join.
+    if token in ("**", "***", "%%"):
+        gap = .08 * cell
+    elif token in COMMENT_TOKENS:
+        gap = .18 * cell
+    else:
+        gap = .16 * cell
+    close = []
+    for left, right in zip(parts, parts[1:]):
+        a, b = spans[left], spans[right]
+        pitch = max((a[row][1] - b[row][0] for row in a.keys() & b.keys()),
+                    default=bounds[left][1] - bounds[right][0])
+        close.append(max(0, min(.24 * cell, glyphs[left].width - pitch - gap)))
+    shift = sum(close) / 2
+    offsets = [(otRound(shift), 0, 0)]
+    for dx in close:
+        shift -= dx
+        offsets.append((otRound(shift), 0, 0))
+    return offsets
+
+
+def fit_sequences(font):
+    _, locations = master_locations(font)
+    masters = [font.getGlyphSet(location=location) for location in locations]
+    inputs = sorted(positioning_inputs(font), key=lambda item: (-len(item[0]), item[0], item[1]))
+    names = {name for _, parts in inputs for alternatives in parts for name in alternatives}
+    measures = []
+    for master in masters:
+        paths = {name: raw_outline(master, name) for name in names}
+        measures.append((
+            {name: path.bounds[::2] for name, path in paths.items()},
+            {name: ink_extents(path) for name, path in paths.items()},
+        ))
+    rules = []
+    for token, alternatives in inputs:
+        for parts in product(*alternatives):
+            offsets = [fit_offsets(master, parts, edges, spans, token)
+                       for master, (edges, spans) in zip(masters, measures, strict=True)]
+            if any(x for master in offsets for x, _, _ in master):
+                marked = " ".join(f"{part}'" for part in parts)
+                if len(set(token)) == 1:
+                    edge = parts[0]
+                    rules.append(f"ignore pos {edge} {marked}, {marked} {edge};")
+                elif token in (":<", ":>", ":?"):
+                    rules.append(f"ignore pos colon {marked};")
+                elif token == "?:":
+                    rules.append(f"ignore pos {marked} colon;")
+                elif token == "@_":
+                    rules.append(f"ignore pos at {marked};")
+                rules.append(position_run(locations, parts, offsets))
+    add_features(font, f"""
+        {LANGUAGES}
+        feature liga {{ lookup FitStandardCodeSequences {{
+            {' '.join(rules)}
+        }} FitStandardCodeSequences; }} liga;
+    """, variable=True)
+
+
+def add_standard_ligatures(font):
+    add_drawn_ligatures(font)
+    fit_sequences(font)
