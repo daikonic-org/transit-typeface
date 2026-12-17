@@ -24,7 +24,7 @@ async def copy_outlines(font_path, project, source_hash):
         from fontra.backends.opentype import OTFBackend
         from fontra.core.classes import GlyphSource, Layer, OpenTypeFeatures, StaticGlyph, VariableGlyph, structure
     except ModuleNotFoundError as error:
-        raise SystemExit("Install Fontra in the release environment. See docs/build.md.") from error
+        raise SystemExit("Install Fontra in the build environment. See docs/build.md.") from error
 
     class OutlineSource(OTFBackend):
         # Decompiling Transit Code's contextual GPOS expands it to hundreds of MB.
@@ -78,7 +78,7 @@ def export_project(font, output):
         staged = Path(work) / output.name
         asyncio.run(copy_outlines(font, staged, source_hash))
         if hashlib.sha256(font.read_bytes()).hexdigest() != source_hash:
-            raise RuntimeError(f"Code font changed during export: {font}")
+            raise RuntimeError(f"Font changed during export: {font}")
         staged.rename(output)
     return output
 
@@ -92,6 +92,12 @@ def local_project(font, output):
         if output.is_dir():
             return output
     return export_project(font, output)
+
+
+def export_local_projects(fonts):
+    for font in fonts:
+        project = local_project(font, None)
+        print(f"Fontra: {project}", flush=True)
 
 
 def main():

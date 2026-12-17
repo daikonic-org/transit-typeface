@@ -1,11 +1,12 @@
 # Build and validation
 
-Use Python 3.12 or newer. The checked production environment used Python 3.14, fontTools 4.68.0, skia-pathops 0.9.2, glyphsLib 6.17.2 and fontmake 3.12.2. Exact dependencies are in `requirements.lock`.
+Use Python 3.12 or newer. The checked production environment used Python 3.14, fontTools 4.68.0, skia-pathops 0.9.2, glyphsLib 6.17.2 and fontmake 3.12.2. Exact dependencies are in `requirements.lock`. Installing the pinned Fontra release requires Node.js 24 or later.
 
 ```sh
 python -m venv .venv
 . .venv/bin/activate
 pip install -r requirements.lock
+python -m pip install 'fontra @ git+https://github.com/fontra/fontra.git@2026.10.2'
 python tools/build.py
 python tools/validate.py --rebuilt
 python tools/audit.py
@@ -13,7 +14,7 @@ python tools/specimens.py
 python tools/release.py
 ```
 
-`build.py` rebuilds each VF from the compatible TTF masters/designspace and `VariableMetadata.ttx` into `.build/`. Validation compares its outline, variation, metric, cmap and layout tables to the checked exports; sanitizes distributed TTF/WOFF2 files; verifies named static snapshots; and tests Code ligature widths, carets and System tabular figures. It does not overwrite released fonts.
+`build.py` rebuilds each VF from the compatible TTF masters/designspace and `VariableMetadata.ttx` into `.build/` and exports its editable [Fontra project](#editing-in-fontra). Validation compares its outline, variation, metric, cmap and layout tables to the checked exports; sanitizes distributed TTF/WOFF2 files; verifies named static snapshots; and tests Code ligature widths, carets and System tabular figures. It does not overwrite released fonts.
 
 The binary masters are the direct reproducible inputs for the current approved drawings. The preserved upstream Regular alone does not reproduce all subsequent manual letter, spacing, numeral, punctuation and arrow decisions.
 
@@ -110,6 +111,19 @@ Equivalent inputs exist for System and Code. System’s source is large because 
 
 The existing `qa/<family>/native-source-rebuild.json` records the prior independent Glyphs/fontmake comparisons. `qa/repository-validation.json` records the portable master rebuild check in this repository. Native rebuilds can change point ordering or curve approximations slightly; do not require binary identity with an editor/compiler that uses a different conversion path.
 
+## Editing in Fontra
+
+The active checkout's glyph review builds export upright and italic projects for all three families automatically.
+
+```sh
+python tools/proportional_symbol_review.py .build/proportional-symbols
+python tools/code_glyph_review.py .build/glyph-review
+```
+
+Open the printed `.fontra` paths in Fontra Pak. Projects live in `.build/fontra/` under a hash of the source font. A changed font gets a new project and existing editing copies remain available. Pass `--no-fontra` for a binary-only build.
+
+To export a specific variable font, run `python tools/fontra_source.py --font path/to/Font-VF.ttf`. Add `--output path/to/fresh.fontra` to make a separate editing copy. The projects carry outlines, components and axes. Use the TTF to test compiled shaping and hinting.
+
 ## Panel exports
 
 `specimens.py` uses HarfBuzz shaping and paths extracted from the actual distributed variable TTFs; no fallback fonts or synthetic styles are used. It creates editable outlined SVGs and a family board. The PNG exports are1500×1860 per panel; the PDF exports preserve vector paths. The board is4500×1860. SVG/PDF and PNG show the same composition.
@@ -161,18 +175,7 @@ Regenerate the panels with `python tools/specimens.py` and `python tools/code_de
 
 The Fonts workflow runs `python tools/bundle_release.py check` against the committed artifacts. The SOURCE archive contains complete editable TTX for the current release. The native Code Glyphs and UFO sources capture Code 1.017.
 
-To generate the editable Code project, install [Fontra 2026.10.2](https://github.com/fontra/fontra/tree/2026.10.2) in the build environment (Node.js 24 or later is required for its build).
-
-```sh
-python -m pip install 'fontra @ git+https://github.com/fontra/fontra.git@2026.10.2'
-python tools/fontra_source.py
-```
-
-The command applies the current glyph review to the Code font selected for proofs in the checkout. Run `python tools/code_glyph_review.py .build/glyph-review` for the matching upright and italic TTFs. Pass `--font path/to/Code-VF.ttf` to edit a specific binary as built. Open the generated `.fontra` folder in Fontra Pak. Each source font gets its own output directory, so a fresh build leaves earlier edits available. Use `--output` with a new `.fontra` path for a fresh copy of the same build.
-
-Use `--family sans` or `--family system` to open the corresponding symbol review. Run `python tools/proportional_symbol_review.py .build/proportional-symbols` for both families’ upright and italic TTFs.
-
-Release packaging generates the project from the staged upright Code VF. Use the TTF or rebuild the matching TTX to test compiled shaping and hints.
+Release packaging generates a fresh Fontra project from the staged upright Code VF.
 
 Code 1.040 derives upright Code from the frozen 1.039 font with `tools/code_compact_operators.py`. The bundle check verifies the intended changes against that source and confirms that other glyphs retain their outlines and metrics. Run `python tools/code_compact_operators.py releases/<version>/specimens --proof` to regenerate the self-aligning ligature and Loose Equality specimens from the selected release.
 

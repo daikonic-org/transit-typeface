@@ -15,9 +15,12 @@ def main():
         "--family", choices=["all", "sans", "system", "code"], default="all"
     )
     parser.add_argument("--ratio-y", type=float)
+    parser.add_argument("--no-fontra", action="store_true", help="skip editable project export")
     args = parser.parse_args()
     if args.mode in ["approved", "release"]:
         steps = [["build.py"], ["validate.py", "--rebuilt"], ["check_sans_hooks.py"]]
+        if args.no_fontra:
+            steps[0].append("--no-fontra")
         if args.mode == "release":
             steps.append(["release.py"])
     elif args.mode == "study":

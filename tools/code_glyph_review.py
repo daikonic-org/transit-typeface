@@ -14,6 +14,7 @@ from code_outlines import component_users, refresh_bounds
 from code_receiver_texture import rebuild_receiver_drawings
 from code_weight_width_trial import sanitize
 from font_feature_tools import expanded_variations
+from fontra_source import export_local_projects
 from italic_native_review import rebuild_italic_returns
 from sans_baseline_trial import build_variations, clear_hints, install
 from specimens import ROOT, specimen_families
@@ -54,14 +55,19 @@ def build_face(source, output):
 def main():
     parser = ArgumentParser(description=__doc__)
     parser.add_argument("output", type=Path)
+    parser.add_argument("--no-fontra", action="store_true", help="build font binaries only")
     args = parser.parse_args()
     args.output.mkdir(parents=True, exist_ok=True)
     upright = ROOT / specimen_families()["code"]["font"]
     italic = upright.with_name(upright.name.replace("-VF", "-Italic-VF"))
+    outputs = []
     for source in (upright, italic):
         output = args.output / source.name
         build_face(source, output)
         print(output)
+        outputs.append(output)
+    if not args.no_fontra:
+        export_local_projects(outputs)
 
 
 if __name__ == "__main__":

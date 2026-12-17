@@ -20,6 +20,7 @@ from code_math import arrow_head_drawing, arrow_shaft, arrow_slopes, chevron
 from code_outlines import component_users, refresh_bounds
 from code_weight_width_trial import sanitize
 from font_feature_tools import append_glyph, expanded_variations
+from fontra_source import export_local_projects
 from italic_returns import raw_outline
 from italic_native_review import rebuild_italic_returns
 from kern_clearance import ink_extents
@@ -241,7 +242,9 @@ def build_face(source, output):
 def main():
     parser = ArgumentParser(description=__doc__)
     parser.add_argument("output", type=Path)
+    parser.add_argument("--no-fontra", action="store_true", help="build font binaries only")
     args = parser.parse_args()
+    outputs = []
     for key in ("sans", "system"):
         upright = ROOT / specimen_families()[key]["font"]
         italic = upright.with_name(upright.name.replace("-VF", "-Italic-VF"))
@@ -251,6 +254,9 @@ def main():
             output = directory / source.name
             build_face(source, output)
             print(output, flush=True)
+            outputs.append(output)
+    if not args.no_fontra:
+        export_local_projects(outputs)
 
 
 if __name__ == "__main__":
