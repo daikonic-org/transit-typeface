@@ -3,17 +3,19 @@
 from copy import deepcopy
 from math import radians, tan
 
-from fontTools.misc.bezierTools import splitQuadratic
+import pathops
+from fontTools.misc.bezierTools import solveQuadratic, splitCubicAtT, splitQuadratic
 from fontTools.misc.roundTools import otRound
 from fontTools.misc.transform import Transform
 from fontTools.ttLib.tables._g_l_y_f import GlyphCoordinates, OVERLAP_COMPOUND
 from fontTools.varLib.instancer import instantiateVariableFont
 from fontTools.varLib.models import VariationModel, normalizeLocation
 
-from audit import shape_from_glyphs, spans
+from audit import shape, shape_from_glyphs, spans
+from compatibility import compatible_masters, curves_from_path
 from derive_weights import topology
 from font_feature_tools import expanded_variations, master_locations
-from hook_ligature_study import run
+from hook_ligature_study import extend_hook, op, rect, run, trim_old_a_foot
 from italic_returns import (
     Segment, move_return, native_segment_master_drawings, raw_outline, reverse_segments, segments, subdivide_return,
 )
@@ -98,28 +100,77 @@ def joined_a(a_contours, before, lip, lower, shift, right):
              *bowl[bowl_return:]], counter]
 
 
-def hooked_paths(instance, regular_stem):
-    gs = instance.getGlyphSet()
-    a, l, i = (raw_outline(gs, name) for name in ("a", "l", "i"))
-    xheight = instance["OS/2"].sxHeight
-    stem_probe = xheight * 0.58
+def hook_placements(instance, a, l, i, regular_stem):
+    stem_probe = instance["OS/2"].sxHeight * 0.58
     i_stem = spans(i, stem_probe, 1)[0]
     l_right = spans(l, stem_probe, 1)[0][1]
     ai_origin = run(instance, "ai", False)[0][1]
     li_origin = ai_origin + l_right - a.bounds[2]
     stem = span_width(i_stem)
     clearance = max(stem / 4, regular_stem * 0.625 - (stem - regular_stem) * 0.9)
-    i_contours = [segments(c) for c in i.contours]
-    a_contours = [segments(c) for c in a.contours]
-    forms = []
     for pair, origin in (("ai", ai_origin), ("li", li_origin)):
         origin = otRound(origin)
         left, right = (origin + x for x in i_stem)
         shift = a.bounds[2] - l_right if pair == "ai" else 0
+        yield pair, origin, left, right, shift, clearance
+
+
+def hooked_paths(instance, regular_stem):
+    gs = instance.getGlyphSet()
+    a, l, i = (raw_outline(gs, name) for name in ("a", "l", "i"))
+    i_contours = [segments(c) for c in i.contours]
+    a_contours = [segments(c) for c in a.contours]
+    forms = []
+    for pair, origin, left, right, shift, clearance in hook_placements(instance, a, l, i, regular_stem):
         before, lip, lower = hook_parts(l, right - shift)
         body = joined_a(a_contours, before, lip, lower, shift, a.bounds[2]) if pair == "ai" else [before + lip]
         shifted_lip = move_return(lip, lambda p: (p[0] + shift, p[1]))
         forms.append(body + trimmed_i(i_contours, origin, left, right, shifted_lip, clearance))
+    return forms
+
+
+def legacy_hook_mask(outline, clearance):
+    """Recreate the vertical sweep used for the published comparison outlines."""
+    bottom = outline.bounds[1] - 1
+    mask = pathops.Path()
+    for contour in outline.contours:
+        for curve in curves_from_path(contour):
+            a, b, c, d = (point.real for point in curve)
+            extrema = sorted({t for t in solveQuadratic(-a + 3*b - 3*c + d, 2*(a - 2*b + c), b - a)
+                              if 0 < t < 1})
+            points = [(point.real, point.imag + clearance) for point in curve]
+            for start, first, second, end in splitCubicAtT(*points, *extrema):
+                if abs(start[0] - end[0]) < 1e-7:
+                    continue
+                strip = pathops.Path()
+                strip.moveTo(*start)
+                strip.cubicTo(*first, *second, *end)
+                strip.lineTo(end[0], bottom)
+                strip.lineTo(start[0], bottom)
+                strip.close()
+                mask = op(mask, strip)
+    return mask
+
+
+def legacy_hook_paths(instance, regular_stem):
+    a, l, i = (shape(instance, name) for name in ("a", "l", "i"))
+    forms = []
+    for pair, origin, _, right, shift, clearance in hook_placements(instance, a, l, i, regular_stem):
+        # The cutting mask extends two units past the final terminal.
+        extension = right + 2 - (l.bounds[2] + shift)
+        hook = extend_hook(l, extension).transform(1, 0, 0, 1, shift, 0)
+        if pair == "ai":
+            hook = op(hook, rect(-1000, -1000, 3000, instance["OS/2"].sxHeight * 0.38),
+                      pathops.PathOp.INTERSECTION)
+        mask = legacy_hook_mask(hook, clearance)
+        stem_and_dot = i.transform(1, 0, 0, 1, origin, 0)
+        trimmed = op(stem_and_dot, mask, pathops.PathOp.DIFFERENCE)
+        visible = op(hook, rect(-1000, -1000, right, 2000), pathops.PathOp.INTERSECTION)
+        if pair == "ai":
+            visible = op(trim_old_a_foot(a, visible), visible)
+        if op(visible, trimmed, pathops.PathOp.INTERSECTION).area > 0.01:
+            raise ValueError("The hooked ligature touches its i stroke")
+        forms.append(op(visible, trimmed))
     return forms
 
 
@@ -134,6 +185,22 @@ def hook_master_drawings(font, locations, *, slant=None):
             forms = [[move_return(contour, slant.transformPoint) for contour in master] for master in forms]
         drawings[name] = native_segment_master_drawings(forms, name)
     return drawings
+
+
+def legacy_hook_master_drawings(font, locations, *, proof_only):
+    probe = font["OS/2"].sxHeight * 0.58
+    stem = span_width(spans(shape_from_glyphs(font.getGlyphSet(), "i"), probe, 1)[0])
+    paths = [legacy_hook_paths(instantiateVariableFont(font, loc), stem) for loc in locations]
+    drawings, reports = {}, {}
+    for name, forms in zip(HOOKS, zip(*paths, strict=True), strict=True):
+        reference = topology(forms[0])
+        changes = [loc["wght"] for loc, form in zip(locations, forms, strict=True)
+                   if topology(form) != reference]
+        drawings[name], missing = compatible_masters(forms)
+        if not proof_only and (changes or missing):
+            raise ValueError(f"Hook topology changes at the masters of {name}: {changes}")
+        reports[name] = {"master_topology_changes": changes, "missing_master_contours": missing}
+    return drawings, reports
 
 
 def rebuild_hook_ligatures(font, upright):
@@ -195,7 +262,7 @@ def qu_master(glyphs):
     return glyph
 
 
-def rebuild_ligatures(font, *, proof_only=False):
+def rebuild_ligatures(font, *, proof_only=False, native_hooks=False):
     axes = {a.axisTag: (a.minValue, a.defaultValue, a.maxValue) for a in font["fvar"].axes}
     default_weight = axes["wght"][1]
     weights = [default_weight, *(i.coordinates["wght"] for i in font["fvar"].instances
@@ -206,13 +273,18 @@ def rebuild_ligatures(font, *, proof_only=False):
     snapshot = deepcopy(font)
     xheight = font["OS/2"].sxHeight
     report = {}
-    for name, glyphs in hook_master_drawings(snapshot, locations).items():
+    if native_hooks:
+        hooks = hook_master_drawings(snapshot, locations)
+        hook_reports = {name: {"master_topology_changes": [], "missing_master_contours": 0} for name in HOOKS}
+    else:
+        hooks, hook_reports = legacy_hook_master_drawings(snapshot, locations, proof_only=proof_only)
+    for name, glyphs in hooks.items():
         metrics = expanded_variations(font, name)
         install(font, name, glyphs[0],
                 build_variations(model, [glyph.coordinates for glyph in glyphs], metrics))
         report[name] = {"source_letters": ["a", "l", "i"] if name == "a_i" else ["l", "i"],
                         "points": len(glyphs[0].coordinates),
-                        "master_topology_changes": [], "missing_master_contours": 0}
+                        **hook_reports[name]}
 
     for name in (*JOINED, *REPEATED):
         parts = JOINED[name] if name in JOINED else (REPEATED[name],) * 2

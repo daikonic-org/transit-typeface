@@ -20,7 +20,7 @@ from extend_light_weight import extend_light_weight, narrow_light_code
 from font_feature_tools import append_glyph, append_variation_rows, expanded_variations, sync_variable_advances
 from metropolitan_line_donor import donor_changes, outline_signature
 from specimens import DATA, ROOT
-from system_italic import make_italic
+from system_italic import keep_ligatures_joined, make_italic
 from system_tabular_grid import fit_tabular_grid
 from system_width import add_system_width
 from kern_clearance import adjustment, lookup_rows
@@ -32,21 +32,24 @@ def face_name(family, style):
     return DATA["families"][family]["stem"] + style + "-VF.ttf"
 
 
-def system_faces(sans, *, fixed_ink=(), legacy_y=True):
+def system_faces(sans, *, fixed_ink=(), legacy_y=True, legacy_drawings=False):
     with TTFont(sans) as source:
         upright, _, _ = build_system(source, legacy_y=legacy_y)
-    italic = make_italic(upright, fixed_ink=fixed_ink)
+    italic = make_italic(upright, fixed_ink=fixed_ink, native_returns=not legacy_drawings)
     add_system_width(upright, fixed_ink=fixed_ink)
     for font, style in zip((upright, italic), STYLES, strict=True):
         fit_tabular_grid(font)
         extend_light_weight(font)
+        if style and not legacy_drawings:
+            keep_ligatures_joined(font)
         yield style, font
 
 
-def code_faces(sans, *, released_drawings=False, italic_component_names=None, legacy_hash_stems=False):
+def code_faces(sans, *, released_drawings=False, italic_component_names=None, legacy_drawings=False):
     recipe = json.loads((ROOT / "recipes/code-rebuild.json").read_text())
     recipe["fonts"]["sans"] = str(sans).removesuffix("-VF.ttf")
-    recipe["alphabet_review"]["legacy_hash_stems"] = legacy_hash_stems
+    recipe["alphabet_review"]["legacy_hash_stems"] = legacy_drawings
+    recipe["layout_review"]["legacy_italic_returns"] = legacy_drawings
     if released_drawings:
         recipe["layout_review"]["delimiter_revision"] = True
     cell = recipe["alphabet_review"]["cell"]
@@ -61,7 +64,7 @@ def code_faces(sans, *, released_drawings=False, italic_component_names=None, le
         extend_light_weight(font)
         narrow_light_code(font)
         add_outlines(font, add_axis(font))
-        if not legacy_hash_stems:
+        if not legacy_drawings:
             # Axis extension rounds the coordinates again after the master fit.
             straighten_hash_stems(font)
         align_hash_bridge(font)
@@ -75,7 +78,8 @@ def rebuild_families(output, donor=None):
     # Downstream builders use the existing Sans 300–600 recipe. Thin is added to
     # each face only after its family-specific axes and outlines are constructed.
     # This comparison recreates the sources of the published Metropolitan update.
-    builds = (("system", system_faces), ("code", partial(code_faces, legacy_hash_stems=True)))
+    builds = (("system", partial(system_faces, legacy_drawings=True)),
+              ("code", partial(code_faces, legacy_drawings=True)))
     for family, build in builds:
         path = output / family
         path.mkdir(parents=True)

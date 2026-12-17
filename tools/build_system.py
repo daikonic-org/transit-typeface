@@ -26,7 +26,7 @@ from system_accents import bounds, install_masters, rebuild_accents
 from system_caption_spacing import add_spacing, spacing_glyphs
 from system_figures import optical_diamonds, rebuild_figures
 from system_foundation import FAMILY, PROFILES, from_sans
-from system_italic import designspace, make_italic, rebuild_ligatures
+from system_italic import designspace, keep_ligatures_joined, make_italic, rebuild_ligatures
 from system_marks import reflected_mark_attachment
 from system_metrics import set_advances, set_vertical_metrics
 from system_proportions import FACTOR, enlarge_lowercase, set_ascender
@@ -201,6 +201,7 @@ def main():
         fit_tabular_grid(face)
         extend_light_weight(face)
         finalize_shared_features(face)
+    keep_ligatures_joined(italic)
     add_upright_g(upright, "system")
     vertical = set_vertical_metrics(upright, italic)
     stem = FAMILY.replace(" ", "")

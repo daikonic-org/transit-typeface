@@ -1,7 +1,7 @@
 """Construct System’s italic from the rebuilt upright and its shared components."""
 
 from copy import deepcopy
-from math import radians, tan
+from math import ceil, radians, tan
 from statistics import median
 
 from fontTools.misc.roundTools import otRound
@@ -48,6 +48,27 @@ def rebuild_ligatures(font, source, locations, model, default):
         install_masters(font, source, name, glyph, points, model, default)
 
 
+def keep_ligatures_joined(font):
+    """Keep the crossbar and any ascender join connected after axis expansion."""
+    locations, model, default = designspace(font)
+    masters = [font.getGlyphSet(location=location) for location in locations]
+    xheight = font["OS/2"].sxHeight
+    for name in JOINED:
+        positions = []
+        for master in masters:
+            first, second = raw_outline(master, name).contours
+            left, right = ink_extents(first, step=1), ink_extents(second, step=1)
+            gaps = {y: right[y][0] - left[y][1] for y in left.keys() & right.keys()}
+            crossbar = min(gap for y, gap in gaps.items() if y < xheight)
+            upper = min((gap for y, gap in gaps.items() if y >= xheight), default=crossbar)
+            shift = max(0, ceil(max(crossbar, upper) + 3))
+            glyph = master[name]._getGlyphAndOffset()[0]
+            first, second = glyph.components
+            positions.append(GlyphCoordinates([(first.x, first.y), (second.x - shift, second.y)]))
+        glyph = deepcopy(font["glyf"][name])
+        install_masters(font, font, name, glyph, positions, model, default)
+
+
 def cursive_f(font, regular):
     """Cut the established reflected l return into the current f."""
     donor_cut = 210
@@ -60,7 +81,7 @@ def cursive_f(font, regular):
     )
 
 
-def shape_italic_core(font, source, locations, model, default):
+def shape_italic_core(font, source, locations, model, default, *, native_returns):
     anchor = {"wght": 400}
     regular = source.getGlyphSet(location=anchor)
     originals = [source.getGlyphSet(location=loc) for loc in locations]
@@ -68,19 +89,23 @@ def shape_italic_core(font, source, locations, model, default):
     stems = {loc["wght"]: vertical_stem(shape_from_glyphs(instance, "n"), .4)
              for loc, instance in zip(locations, originals)}
     height = font["OS/2"].sxHeight
-    pen = TTGlyphPen(None)
-    cursive_f(source, regular).draw(pen)
-    drawing = pen.glyph()
-    origin = box_center(bounds(regular, "f"), 0)
-    coordinates = []
-    for loc, instance in zip(locations, originals, strict=True):
-        delta = stems[loc["wght"]] - regular_stem
-        shift = box_center(bounds(instance, "f"), 0) - origin
-        coordinates.append(direct_points(
-            drawing, delta, .72, 3, shift,
-            apertures=apertures_for(drawing, abs(delta) * 3), x_height=height,
-        ))
-    install_masters(font, source, "f", drawing, coordinates, model, default)
+    paths = {"f": cursive_f(source, regular)}
+    if not native_returns:
+        paths["g"] = donor_g(regular, reach=.84)
+    for name, path in paths.items():
+        pen = TTGlyphPen(None)
+        path.draw(pen)
+        drawing = pen.glyph()
+        origin = box_center(bounds(regular, name), 0)
+        coordinates = []
+        for loc, instance in zip(locations, originals, strict=True):
+            delta = stems[loc["wght"]] - regular_stem
+            shift = box_center(bounds(instance, name), 0) - origin
+            coordinates.append(direct_points(
+                drawing, delta, .72, 3, shift,
+                apertures=apertures_for(drawing, abs(delta) * 3), x_height=height,
+            ))
+        install_masters(font, source, name, drawing, coordinates, model, default)
 
 
 def crown_span(glyph):
@@ -220,14 +245,15 @@ def fit_cursive_g(font):
     inherit_pair_positioning(font, {"q": ("g", *accents)}, replace=True, lookup_indices=indices)
 
 
-def make_italic(upright, *, fixed_ink=()):
+def make_italic(upright, *, fixed_ink=(), native_returns=True):
     font = deepcopy(upright)
     locations, model, default = designspace(font)
     masters = [font.getGlyphSet(location=loc) for loc in locations]
     metrics = reuse_single_storey_a(font, designspace=(model, masters, default))
-    shape_italic_core(font, upright, locations, model, default)
-    rebuild_f_crown(font, upright, locations, model, default)
-    rebuild_italic_g(font, upright, locations, model, default)
+    shape_italic_core(font, upright, locations, model, default, native_returns=native_returns)
+    if native_returns:
+        rebuild_f_crown(font, upright, locations, model, default)
+        rebuild_italic_g(font, upright, locations, model, default)
     rebuild_ligatures(font, upright, locations, model, default)
     add_system_width(font, fixed_ink=fixed_ink)
     apply_slant(font, metrics, dotted=("i", "j"), variable_anchors=True)

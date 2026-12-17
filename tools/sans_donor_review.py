@@ -233,8 +233,10 @@ def build_review(output, donors, *, render_proofs=True):
         build_fonts(control / "sans", version="1.3.3", donor=donors)
         for directory in (control, rebuilt):
             (directory / "system").mkdir()
-            fixed_ink = ARCHIVAL_ARTWORK if directory == rebuilt else ()
-            for style, font in system_faces(directory / "sans" / face_name("sans", ""), fixed_ink=fixed_ink, legacy_y=directory == control):
+            historical = directory == control
+            fixed_ink = () if historical else ARCHIVAL_ARTWORK
+            for style, font in system_faces(directory / "sans" / face_name("sans", ""), fixed_ink=fixed_ink,
+                                            legacy_y=historical, legacy_drawings=historical):
                 font.save(directory / "system" / face_name("system", style))
         with TTFont(donors[1]) as upstream:
             for family, label in FAMILIES.items():

@@ -50,7 +50,7 @@ def build_sources(output, donors):
         folder.mkdir()
         names = ITALIC_COMPONENT_NAMES if rebuilt else None
         for style, font in code_faces(sans, released_drawings=True, italic_component_names=names,
-                                      legacy_hash_stems=not rebuilt):
+                                      legacy_drawings=not rebuilt):
             font.save(folder / face_name("code", style))
 
 

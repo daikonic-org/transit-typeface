@@ -56,11 +56,11 @@ def validate_outlines(baseline, finished, mirrored, ligatures, *, additional_bea
             raise ValueError(f"Comma and period tops do not align at weight {weight}")
 
 
-def complete_outline_pipeline(font, *, proof_only=False, letter_pairs=LETTER_PAIRS):
+def complete_outline_pipeline(font, *, proof_only=False, letter_pairs=LETTER_PAIRS, native_hooks=False):
     drawn = rebuild_drawn_outlines(font, letter_pairs=letter_pairs)
     mirrored, normalized = apply_approved_components(font, letter_pairs)
     attachments = repair_components(font)
-    ligatures = rebuild_ligatures(font, proof_only=proof_only)
+    ligatures = rebuild_ligatures(font, proof_only=proof_only, native_hooks=native_hooks)
     ligature_attachments = repair_components(font, ligatures=True)
     for kind, changes in ligature_attachments.items():
         attachments[kind].update(changes)

@@ -34,13 +34,13 @@ def donor_g(glyphs, *, reach, extension=0, preserve_join_points=False, balance_r
     )
 
 
-def donor_f(glyphs, name, xheight):
+def donor_f(glyphs, name, xheight, *, preserve_join_points=True):
     hook = raw_outline(glyphs, "l")
     upper = (raw_outline if name == "f" else shape_from_glyphs)(glyphs, name)
     floor, donor_cut = -.34 * xheight, 210
     return splice_return(
         upper, hook, cut=donor_cut + floor - hook.bounds[1], donor_cut=donor_cut,
-        floor=floor, reflect=True, reach_factor=.8, preserve_join_points=True,
+        floor=floor, reflect=True, reach_factor=.8, preserve_join_points=preserve_join_points,
     )
 
 
@@ -284,7 +284,7 @@ def replace_layout_a_ligature(font):
 
 def redraw_italic_letters(
     font, construction, *, family, descending_f=False, live_components=False,
-    smooth_g=False, f_tip_extension=0, donor_returns=False,
+    smooth_g=False, f_tip_extension=0, donor_returns=False, native_returns=True,
 ):
     axes, locations = master_locations(font)
     glyphsets = [font.getGlyphSet(location=location) for location in locations]
@@ -325,7 +325,8 @@ def redraw_italic_letters(
         designs = {"a": a}
         if rounded_f:
             if donor_returns:
-                designs.update((name, donor_f(glyphs, name, xheight)) for name in f_forms)
+                designs.update((name, donor_f(glyphs, name, xheight, preserve_join_points=native_returns))
+                               for name in f_forms)
             else:
                 designs.update(
                     (name, f_return(shape_from_glyphs(glyphs, name), xheight, extended=descending_f,
@@ -341,8 +342,8 @@ def redraw_italic_letters(
             g_source = q_outline(glyphs, "q") if construction != "a" else single
             bowl = fit_bowl(g_source, original_g, target="g", retain_segments=donor_returns)
         if cursive and donor_returns:
-            g = donor_g(glyphs, reach=.69, extension=.18, preserve_join_points=True,
-                        balance_return=family == "code")
+            g = donor_g(glyphs, reach=.69, extension=.18, preserve_join_points=native_returns,
+                        balance_return=native_returns and family == "code")
         elif cursive:
             g = cursive_g(bowl, original_g, smooth=smooth_g)
         elif refined:
@@ -390,7 +391,7 @@ def redraw_italic_letters(
 
     advance_map = font["HVAR"].table.AdvWidthMap.mapping
     metric_sources = {}
-    native = ({*f_forms, "g"} & replacements.keys()) if donor_returns and cursive else set()
+    native = ({*f_forms, "g"} & replacements.keys()) if native_returns and donor_returns and cursive else set()
     if native:
         normalized = [normalizeLocation(location, axes) for location in locations]
         model = VariationModel(normalized, axisOrder=list(axes))

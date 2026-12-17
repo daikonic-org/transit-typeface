@@ -160,11 +160,11 @@ def add_descender_kerning(font):
         """)
 
 
-def italicize(font, config):
+def italicize(font, config, *, native_returns=True):
     metric_sources = reuse_single_storey_a(font)
     custom, _ = redraw_italic_letters(
         font, "cursive", family="sans", descending_f=True, live_components=True,
-        donor_returns=True,
+        donor_returns=True, native_returns=native_returns,
     )
     composites = apply_slant(font, metric_sources)
     add_proportional_italic_kerning(font)
@@ -230,7 +230,9 @@ def build_fonts(output, *, version=None, repair_spacing=False, donor=None, rebui
             rebased = BytesIO()
             font.save(rebased)
             payload = rebased.getvalue()
-        _, mirrors, _, ligatures, _ = complete_outline_pipeline(font, letter_pairs=letter_pairs)
+        _, mirrors, _, ligatures, _ = complete_outline_pipeline(
+            font, letter_pairs=letter_pairs, native_hooks=rebuild_constructions,
+        )
         arrows = []
         if rebuild_constructions:
             from sans_donor_constructions import arrow_family
@@ -254,7 +256,7 @@ def build_fonts(output, *, version=None, repair_spacing=False, donor=None, rebui
                 spacing["upright"] = repair_kerning(upright)
                 upright.save(output / (flavor["stem"] + "-VF.ttf"))
             config = {**flavor, "version": font["name"].getDebugName(5).removeprefix("Version ")}
-            metrics, custom, composites = italicize(font, config)
+            metrics, custom, composites = italicize(font, config, native_returns=rebuild_constructions)
             if repair_spacing:
                 spacing["italic"] = repair_kerning(font)
             font.save(target)

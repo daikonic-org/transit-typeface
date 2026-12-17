@@ -29,6 +29,7 @@ def build_italic(font, recipe, family, *, version, spread_glyph=True):
     metric_sources = reuse_single_storey_a(font, designspace=(model, masters, default))
     redrawn, _ = redraw_italic_letters(
         font, "cursive", family="code", descending_f=True, live_components=True, donor_returns=True,
+        native_returns=not recipe["layout_review"].get("legacy_italic_returns"),
     )
     classes = font["GDEF"].table.GlyphClassDef.classDefs
     selected = {name for cp, name in font.getBestCmap().items() if chr(cp).isalpha()}
