@@ -8,7 +8,7 @@ from fontTools.ttLib import TTFont
 
 from code_arrowhead_bevel import bevel_arrows
 from code_at_simplification import simplify_at_masters
-from code_binary_ligatures import LEADING_AMPERSAND, trim_leading_ampersand
+from code_binary_ligatures import LEADING_AMPERSAND, fit_question_assignment, trim_leading_ampersand
 from code_comparison_alignment import align_comparison_rule
 from code_foundation import straighten_hash_stems
 from code_hairlining import rebuild_rails
@@ -35,6 +35,7 @@ def apply_glyph_review(font):
     clear_hints(glyph)
     install(font, "at", glyph, build_variations(model, points, expanded_variations(font, "at")))
     changed = {"at", "numbersign"} | bevel_arrows(font, masters, model, default)
+    changed.update(fit_question_assignment(font, locations, model, default))
     changed.update(rebuild_rails(font))
     changed.update(name for aliases in rebuild_receiver_drawings(font).values() for name in aliases)
     if trim_leading_ampersand(font):

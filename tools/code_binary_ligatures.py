@@ -3,10 +3,12 @@
 from copy import deepcopy
 
 from fontTools.misc.roundTools import otRound
+from fontTools.pens.ttGlyphPen import TTGlyphPen
 from fontTools.ttLib.tables._g_l_y_f import GlyphCoordinates
 from fontTools.ttLib.tables.TupleVariation import TupleVariation
 
 from code_boundary_spacing import identifier_glyphs
+from code_outlines import equal_bars
 from code_syntax_build import syntax_names
 from font_feature_tools import add_features, append_glyph, expanded_variations, variation_value
 from italic_returns import raw_outline
@@ -86,6 +88,50 @@ def trim_leading_ampersand(font):
     clear_hints(glyph)
     install(font, LEADING_AMPERSAND, glyph, variations)
     return True
+
+
+def fit_question_assignment(font, locations, model, default):
+    """Cut both equals bars into the open side of the preceding question mark."""
+    names = binary_ligature_names(font)
+    targets = [names[token] for token in ("?=", "??=") if names[token] in font["glyf"]]
+    if not targets:
+        return set()
+
+    component = "operator.questionEqual"
+    outlines = []
+    for location in locations:
+        glyphs = font.getGlyphSet(location=location)
+        pair, _ = glyphs[names["?="]]._getGlyphAndOffset()
+        question, equal = pair.components[-2:]
+        origin = equal.x - question.x
+        clearance = glyphs["space"].width * .065
+        question_edges = ink_extents(raw_outline(glyphs, "question"))
+        pen = TTGlyphPen(None)
+        for left, bottom, right, top in equal_bars(raw_outline(glyphs, "equal")):
+            # Fit a straight bevel to the facing outline, then offset the entire
+            # bevel to clear every slice of the question inside this bar.
+            edges = [(2 * row + .5, edge - origin) for row, (_, edge) in sorted(question_edges.items())
+                     if bottom <= 2 * row + .5 <= top]
+            if len(edges) < 2:
+                raise ValueError("Missing facing contour for question assignment.")
+            low, high = edges[0], edges[-1]
+            slope = (high[1] - low[1]) / (high[0] - low[0])
+            intercept = max(edge - (y - bottom) * slope for y, edge in edges) + clearance
+            lower = min(left, intercept)
+            upper = min(left, intercept + (top - bottom) * slope)
+            pen.moveTo((otRound(lower), otRound(bottom)))
+            pen.lineTo((otRound(upper), otRound(top)))
+            pen.lineTo((otRound(right), otRound(top)))
+            pen.lineTo((otRound(right), otRound(bottom)))
+            pen.closePath()
+        outlines.append(pen.glyph())
+
+    append_glyph(font, component, outlines[default],
+                 build_variations(model, [glyph.coordinates for glyph in outlines]),
+                 font["hmtx"]["equal"][0], metric_source="equal")
+    for name in targets:
+        font["glyf"][name].components[-1].glyphName = component
+    return set(targets)
 
 
 def placements(glyphs, token, parts, gaps=None):
