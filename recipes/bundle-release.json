@@ -1,6 +1,6 @@
 {
-  "version": "1.5.7",
-  "tag": "Transit-1.5.7",
+  "version": "1.5.8",
+  "tag": "Transit-1.5.8",
   "include_proof_site": true,
   "families": [
     "sans",
@@ -10,35 +10,29 @@
   "typography": {
     "sans": {
       "version": "1.3.6",
-      "previous": "1.3.5",
-      "font": "releases/1.5.6/sans/VF/DaikonicTransitSans-VF.ttf",
-      "italic_font": "releases/1.5.6/sans/VF/DaikonicTransitSans-Italic-VF.ttf",
+      "previous": "1.3.6",
+      "font": "releases/1.5.7/sans/VF/DaikonicTransitSans-VF.ttf",
+      "italic_font": "releases/1.5.7/sans/VF/DaikonicTransitSans-Italic-VF.ttf",
       "expected_static_faces": 10,
-      "source_rebuild": {
-        "DaikonicTransitSans-Italic-VF.ttf": "6c89a938502f0cc6248a61e759b6f65a9f74e1df03b6407729f444ad3d96468a",
-        "DaikonicTransitSans-VF.ttf": "34c5a30e08ac62fde7bcecb7e2e2e0b0b80579a54ae272b06a81ddee3aa69d05"
-      }
+      "reuse": true
     },
     "system": {
       "version": "1.4.6",
-      "previous": "1.4.5",
-      "font": "releases/1.5.6/system/VF/DaikonicTransitSystem-VF.ttf",
-      "italic_font": "releases/1.5.6/system/VF/DaikonicTransitSystem-Italic-VF.ttf",
+      "previous": "1.4.6",
+      "font": "releases/1.5.7/system/VF/DaikonicTransitSystem-VF.ttf",
+      "italic_font": "releases/1.5.7/system/VF/DaikonicTransitSystem-Italic-VF.ttf",
       "expected_static_faces": 90,
-      "source_rebuild": {
-        "DaikonicTransitSystem-Italic-VF.ttf": "0eb25e69762faa817607a554856343f290366c6e27a32a864fa7b9950c43a86a",
-        "DaikonicTransitSystem-VF.ttf": "7597d7d66e14ba07171c225cdaa96dc849516b2cc47894f11e1e4eaba04126fc"
-      }
+      "reuse": true
     },
     "code": {
-      "version": "1.5.6",
-      "previous": "1.5.5",
-      "font": "releases/1.5.6/code/VF/DaikonicTransitCode-VF.ttf",
-      "italic_font": "releases/1.5.6/code/VF/DaikonicTransitCode-Italic-VF.ttf",
+      "version": "1.5.7",
+      "previous": "1.5.6",
+      "font": "releases/1.5.7/code/VF/DaikonicTransitCode-VF.ttf",
+      "italic_font": "releases/1.5.7/code/VF/DaikonicTransitCode-Italic-VF.ttf",
       "expected_static_faces": 20,
       "source_rebuild": {
-        "DaikonicTransitCode-Italic-VF.ttf": "4feeb9f487bd85afd77f2a3b00cabbafd262f5cb9a8330bd6277560d64784193",
-        "DaikonicTransitCode-VF.ttf": "57f8f16062f36ed22e521f007f8bd40f25accdc4c75bad7ede89c6641204dea4"
+        "DaikonicTransitCode-Italic-VF.ttf": "566ec1e9686cb1f6ec2140ac5b0bd30bf89f622d29527dd0d63bbdf309f2f3a1",
+        "DaikonicTransitCode-VF.ttf": "6737cb69f2b5c9afaf65adc828bfdbea110c3e2ecb7220bf23ec21dfe0e6ea90"
       },
       "fixed_narrow_grid": true,
       "extended_operators": true,
@@ -51,10 +45,10 @@
     }
   },
   "notes": [
-    "- Adds the approved native TrueType hinting to upright and italic Sans, System and Code, including Regular Tall.",
-    "- Vertical adjustments apply through 28 pixels per em. Upright stem-width adjustments apply through 16 pixels per em.",
-    "- The source build generates instructions after the outlines and variation data are complete. VF and WOFF2 retain variable control values. Static TTF and TTC carry the resolved values.",
-    "- Outlines, layout features and axes match Transit 1.5.6. Choose the TrueType packages for native TrueType hinting.",
+    "- Expands Code’s programming ligatures, including long arrows, functional operators and context-aware punctuation.",
+    "- In Code, arrow ink width follows the number of horizontal characters. With self-alignment on, one horizontal uses two cells and two use three, regardless of the number of heads.",
+    "- Fits the equals bars into the preceding question mark in `?=` and `??=`. Refines `&&`, `&&=` and triple asterisks.",
+    "- Includes the four-font ligature atlas and the self-alignment grid in the specimen package.",
     "- [Interactive proof](https://daikonic-org.github.io/transit-typeface/)"
   ]
 }

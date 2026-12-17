@@ -78,6 +78,8 @@ OPERATOR_FIXES_SCENARIO = (
     "n <<< 2   n >>> 2\nn<<<2    n>>>2\nx := y    x:=y\nVec<Vec<Vec<T>>>",
 )
 OPERATOR_SCENARIOS = (
+    ("arrow-advances", "Arrow advances", "a => b    a =>> b    a <=> b\n"
+     "a ==> b   a ==>> b   a <==> b\nx ?= y    x ??= y   x ?? y"),
     ("assignments", "Compound assignments", "x &&= y    x ||= y    x ??= y\n"
      "n <<= 2    n >>= 2    n >>> 2    n >>>= 2\nx&&=y      n<<=2      n>>=2      n>>>=2"),
     ("haskell", "Haskell operators", 'length <$> Just "abc"\n(,) <$> ma <*> mb\n'

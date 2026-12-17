@@ -2,7 +2,7 @@
 
 Three typefaces adapted from [Metropolitan Line](https://github.com/cyrealtype/metropolitan-line) - an open-source implementation of Johnston (the original London Underground font); for text, interfaces, and code.
 
-[**Download 1.5.7**](https://github.com/daikonic-org/transit-typeface/releases/tag/Transit-1.5.7) · [Interactive proof](https://daikonic-org.github.io/transit-typeface/) · [Editor setup](docs/editor-setup.md)
+[**Download 1.5.8**](https://github.com/daikonic-org/transit-typeface/releases/tag/Transit-1.5.8) · [Interactive proof](https://daikonic-org.github.io/transit-typeface/) · [Editor setup](docs/editor-setup.md)
 
 ![Daikonic Transit Sans, System, and Code](specimens/Transit-Family.png)
 
@@ -65,7 +65,7 @@ Contextual forms of `m`, `w`, and `O` fill some of the space next to narrow lett
 
 Cell-advance of combinations (ligatures) of certain operators is reduced to permit consistent alignment of operands. 
 
-With Self-aligning ligatures on, `->`, `->>`, `=>`, `<-`, `<<-`, `<->`, and `<=>` each advance two cells. The three-character arrows use three cells with the toggle off.
+With self-alignment on, arrows with one typed hyphen or equals sign advance two cells, including `=>>` and `<=>`. Arrows with two advance three cells, including `==>>` and `<==>`. With the toggle off, each typed character takes one cell.
 
 <img src="specimens/features/motion-code-hairline-delimiters.gif" width="720" alt="Code · Hairlining, alternating between off and on. Samples: |w| (x) [x] {x}  a | b">
 

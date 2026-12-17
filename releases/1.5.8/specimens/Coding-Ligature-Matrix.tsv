@@ -1,0 +1,197 @@
+Token	Fira Code effect	JetBrains Mono effect	Cascadia Code effect	Fira Code glyphs	JetBrains Mono glyphs	Cascadia Code glyphs	Daikonic Transit Code effect	Daikonic Transit Code glyphs
+!!	Placement	Placement	Placement	exclam.spacer exclam_exclam.liga	SPC exclam_exclam.liga	exclam_exclam.liga LIG	Placement	exclam exclam
+!.	Plain	Plain	Placement	exclam period	exclam period	exclam_period.liga LIG	Placement	exclam.positioned150 period.positioned151
+!:	Plain	Plain	Placement	exclam colon	exclam colon	exclam_colon.liga LIG	Placement	exclam colon
+!=	Drawn	Drawn	Drawn	exclam.spacer exclam_equal.liga	SPC exclam_equal.liga	exclam_equal.liga LIG	Drawn	exclam_equal.liga
+#!	Drawn	Drawn	Placement	numbersign.spacer numbersign_exclam.liga	SPC numbersign_exclam.liga	numbersign_exclam.liga LIG	Placement	numbersign exclam
+##	Drawn	Drawn	Drawn	numbersign_start.seq numbersign_end.seq	SPC numbersign_numbersign.liga	numbersign_start.seq numbersign_end.seq	Drawn	numbersign_numbersign.liga
+#(	Drawn	Drawn	Drawn	numbersign.spacer numbersign_parenleft.liga	SPC numbersign_parenleft.liga	numbersign_parenleft.liga LIG	Placement	numbersign parenleft
+#:	Drawn	Drawn	Placement	numbersign.spacer numbersign_colon.liga	SPC numbersign_colon.liga	numbersign_colon.liga LIG	Placement	numbersign colon
+#=	Drawn	Drawn	Drawn	numbersign.spacer numbersign_equal.liga	SPC numbersign_equal.liga	numbersign_equal.liga LIG	Placement	numbersign equal
+#?	Drawn	Drawn	Drawn	numbersign.spacer numbersign_question.liga	SPC numbersign_question.liga	numbersign_question.liga LIG	Placement	numbersign question
+#[	Drawn	Drawn	Drawn	numbersign.spacer numbersign_bracketleft.liga	SPC numbersign_bracketleft.liga	numbersign_bracketleft.liga LIG	Placement	numbersign bracketleft
+#_	Drawn	Drawn	Drawn	numbersign.spacer numbersign_underscore.liga	SPC numbersign_underscore.liga	numbersign_underscore.liga LIG	Placement	numbersign underscore
+#{	Drawn	Drawn	Drawn	numbersign.spacer numbersign_braceleft.liga	SPC numbersign_braceleft.liga	numbersign_braceleft.liga LIG	Placement	numbersign braceleft
+$>	Drawn	Drawn	Drawn	dollar.spacer dollar_greater.liga	SPC dollar_greater.liga	dollar_greater.liga LIG	Placement	dollar greater
+%%	Placement	Plain	Drawn	percent.spacer percent_percent.liga	percent percent	percent_percent.liga LIG	Placement	percent percent
+&&	Drawn	Drawn	Drawn	ampersand.spacer ampersand_ampersand.liga	SPC ampersand_ampersand.liga	ampersand_ampersand.liga LIG	Drawn	ampersand_ampersand.liga
+&=	Plain	Drawn	Plain	ampersand equal	SPC ampersand_equal.liga	ampersand equal	Placement	ampersand equal
+(*	Plain	Plain	Drawn	parenleft asterisk	parenleft asterisk	parenleft_asterisk.liga LIG	Placement	parenleft asterisk
+*)	Plain	Plain	Drawn	asterisk parenright	asterisk parenright	asterisk_parenright.liga LIG	Placement	asterisk parenright
+**	Placement	Plain	Placement	asterisk.spacer asterisk_asterisk.liga	asterisk asterisk	asterisk_asterisk.liga LIG	Placement	asterisk asterisk
+*/	Placement	Placement	Placement	asterisk.spacer asterisk_slash.liga	SPC asterisk_slash.liga	asterisk_slash.liga LIG	Placement	asterisk slash
+*>	Drawn	Placement	Placement	asterisk.spacer asterisk_greater.liga	SPC asterisk_greater.liga	asterisk_greater.liga LIG	Placement	asterisk greater
+++	Drawn	Drawn	Placement	plus.spacer plus_plus.liga	SPC plus_plus.liga	plus_plus.liga LIG	Placement	plus plus
++>	Drawn	Drawn	Placement	plus.spacer plus_greater.liga	SPC plus_greater.liga	plus_greater.liga LIG	Placement	plus greater
+--	Drawn	Drawn	Drawn	hyphen.spacer hyphen_hyphen.liga	SPC hyphen_hyphen.liga	hyphen_hyphen.liga LIG	Placement	hyphen hyphen
+-<	Drawn	Drawn	Drawn	hyphen_start.seq less_hyphen_end.seq	SPC hyphen_less.liga	hyphen_start.seq less_hyphen_end.seq	Placement	hyphen less
+->	Drawn	Drawn	Drawn	hyphen_start.seq greater_hyphen_end.seq	SPC hyphen_greater.liga	hyphen_start.seq greater_hyphen_end.seq	Drawn	hyphen_greater.liga
+-|	Drawn	Drawn	Drawn	hyphen_start.seq bar_hyphen_end.seq	SPC hyphen_bar.liga	hyphen_start.seq bar_hyphen_end.seq	Placement	hyphen bar
+-~	Drawn	Drawn	Drawn	hyphen.spacer hyphen_asciitilde.liga	SPC hyphen_asciitilde.liga	hyphen_asciitilde.liga LIG	Placement	hyphen asciitilde
+.-	Plain	Plain	Drawn	period hyphen	period hyphen	period_hyphen.liga LIG	Plain	period hyphen
+..	Placement	Placement	Placement	period.spacer period_period.liga	SPC period_period.liga	period_period.liga LIG	Placement	period.range period.range
+.=	Plain	Drawn	Drawn	period equal	SPC period_equal.liga	period_equal.liga LIG	Placement	period.range equal
+.?	Drawn	Placement	Placement	period.spacer period_question.liga	SPC period_question.liga	period_question.liga LIG	Placement	period question
+/*	Placement	Placement	Placement	slash.spacer slash_asterisk.liga	SPC slash_asterisk.liga	slash_asterisk.liga LIG	Placement	slash asterisk
+//	Placement	Placement	Placement	slash.spacer slash_slash.liga	SPC slash_slash.liga	slash_slash.liga LIG	Placement	slash.positioned157 slash.positioned158
+/=	Drawn	Drawn	Drawn	slash_equal_start.seq equal_end.seq	SPC slash_equal.liga	slash_equal_start.seq equal_end.seq	Placement	slash equal
+/>	Drawn	Drawn	Drawn	slash.spacer slash_greater.liga	SPC slash_greater.liga	slash_greater.liga LIG	Placement	slash greater
+/\	Drawn	Plain	Placement	slash.spacer slash_backslash.liga	slash backslash	slash_backslash.liga LIG	Placement	slash backslash
+::	Placement	Placement	Placement	colon.spacer colon_colon.liga	SPC colon_colon.liga	colon_colon.liga LIG	Plain	colon colon
+:<	Drawn	Placement	Drawn	colon.center less.center	SPC colon_less.liga	colon.center less.center	Placement	colon less
+:=	Drawn	Drawn	Drawn	colon.spacer colon_equal.liga	SPC colon_equal.liga	colon_equal.liga LIG	Placement	colon_equal.liga
+:>	Drawn	Placement	Drawn	colon.center greater.center	SPC colon_greater.liga	colon.center greater.center	Placement	colon greater
+:?	Plain	Placement	Plain	colon question	SPC colon_question.liga	colon question	Placement	colon question
+;;	Placement	Placement	Placement	semicolon.spacer semicolon_semicolon.liga	SPC semicolon_semicolon.liga	semicolon_semicolon.liga LIG	Placement	semicolon semicolon
+<$	Drawn	Drawn	Drawn	less.spacer less_dollar.liga	SPC less_dollar.liga	less_dollar.liga LIG	Placement	less dollar
+<*	Drawn	Placement	Placement	less.spacer less_asterisk.liga	SPC less_asterisk.liga	less_asterisk.liga LIG	Placement	less asterisk
+<+	Drawn	Drawn	Placement	less.spacer less_plus.liga	SPC less_plus.liga	less_plus.liga LIG	Placement	less plus
+<-	Drawn	Drawn	Drawn	less_hyphen_start.seq hyphen_end.seq	SPC less_hyphen.liga	less_hyphen_start.seq hyphen_end.seq	Drawn	less_hyphen.liga
+</	Drawn	Drawn	Drawn	less.spacer less_slash.liga	SPC less_slash.liga	less_slash.liga LIG	Placement	less slash
+<:	Drawn	Placement	Drawn	less.center colon.center	SPC less_colon.liga	less.center colon.center	Placement	less colon
+<<	Drawn	Placement	Drawn	less.spacer less_less.liga	SPC less_less.liga	less_less.liga LIG	Placement	less_less.liga
+<=	Drawn	Drawn	Drawn	less.spacer less_equal.liga	SPC less_equal.liga	less_equal.liga LIG	Drawn	less_equal.liga.compact
+<>	Drawn	Drawn	Drawn	less.spacer less_greater.liga	SPC less_greater.liga	less_greater.liga LIG	Drawn	less.generic greater.generic
+<|	Drawn	Drawn	Drawn	less.spacer less_bar.liga	SPC less_bar.liga	less_bar.liga LIG	Drawn	less_bar.liga.spaced.1.0
+<~	Drawn	Drawn	Drawn	less.spacer less_asciitilde.liga	SPC less_asciitilde.liga	less_asciitilde.liga LIG	Placement	less asciitilde
+=:	Drawn	Drawn	Drawn	equal_start.seq colon	SPC equal_colon.liga	equal_start.seq colon	Placement	equal colon
+==	Drawn	Drawn	Drawn	equal.spacer equal_equal.liga	SPC equal_equal.liga	equal_equal.liga LIG	Drawn	equal_equal.liga
+=>	Drawn	Drawn	Drawn	equal_start.seq greater_equal_end.seq	SPC equal_greater.liga	equal_start.seq greater_equal_end.seq	Drawn	equal_greater.liga
+>-	Drawn	Drawn	Drawn	greater_hyphen_start.seq hyphen_end.seq	SPC greater_hyphen.liga	greater_hyphen_start.seq hyphen_end.seq	Placement	greater hyphen
+>:	Drawn	Placement	Drawn	greater.center colon.center	SPC greater_colon.liga	greater.center colon.center	Placement	greater colon
+>=	Drawn	Drawn	Drawn	greater.spacer greater_equal.liga	SPC greater_equal.liga	greater_equal.liga LIG	Drawn	greater_equal.liga.compact
+>>	Drawn	Placement	Drawn	greater.spacer greater_greater.liga	SPC greater_greater.liga	greater_greater.liga LIG	Placement	greater_greater.liga
+>]	Plain	Placement	Plain	greater bracketright	SPC greater_bracketright.liga	greater bracketright	Placement	greater bracketright
+?.	Drawn	Placement	Placement	question.spacer question_period.liga	SPC question_period.liga	question_period.liga LIG	Placement	question.positioned155 period.positioned156
+?:	Plain	Placement	Placement	question colon	SPC question_colon.liga	question_colon.liga LIG	Placement	question colon
+?=	Drawn	Drawn	Drawn	question.spacer question_equal.liga	SPC question_equal.liga	question_equal.liga LIG	Drawn	question_equal.liga
+??	Drawn	Placement	Placement	question.spacer question_question.liga	SPC question_question.liga	question_question.liga LIG	Placement	question_question.liga
+@_	Plain	Drawn	Plain	at underscore	SPC at_underscore.liga	at underscore	Placement	at underscore
+C#	Plain	Plain	Plain	C numbersign	C numbersign	C numbersign	Plain	C numbersign
+F#	Plain	Plain	Plain	F numbersign	F numbersign	F numbersign	Plain	F numbersign
+[<	Plain	Placement	Plain	bracketleft less	SPC bracketleft_less.liga	bracketleft less	Placement	bracketleft less
+[]	Plain	Plain	Plain	bracketleft bracketright	bracketleft bracketright	bracketleft bracketright	Plain	bracketleft bracketright
+[|	Drawn	Drawn	Drawn	bracketleft.spacer bracketleft_bar.liga	SPC bracketleft_bar.liga	bracketleft_bar.liga LIG	Placement	bracketleft bar
+\/	Drawn	Plain	Placement	backslash.spacer backslash_slash.liga	backslash slash	backslash_slash.liga LIG	Placement	backslash slash
+\\	Plain	Plain	Placement	backslash backslash	backslash backslash	backslash_backslash.liga LIG	Placement	backslash backslash
+]#	Drawn	Drawn	Drawn	bracketright.spacer bracketright_numbersign.liga	SPC bracketright_numbersign.liga	bracketright_numbersign.liga LIG	Placement	bracketright numbersign
+^=	Drawn	Drawn	Drawn	asciicircum.spacer asciicircum_equal.liga	SPC asciicircum_equal.liga	asciicircum_equal.liga LIG	Placement	asciicircum equal
+__	Drawn	Drawn	Drawn	underscore_start.seq underscore_end.seq	SPC underscore_underscore.liga	underscore_start.seq underscore_end.seq	Plain	underscore underscore
+{{	Plain	Placement	Plain	braceleft braceleft	SPC braceleft_braceleft.liga	braceleft braceleft	Placement	braceleft braceleft
+{|	Drawn	Drawn	Drawn	braceleft.spacer braceleft_bar.liga	SPC braceleft_bar.liga	braceleft_bar.liga LIG	Placement	braceleft bar
+|-	Drawn	Drawn	Drawn	bar_hyphen_start.seq hyphen_end.seq	SPC bar_hyphen.liga	bar_hyphen_start.seq hyphen_end.seq	Drawn	bar_hyphen.liga
+|=	Plain	Drawn	Plain	bar equal	SPC bar_equal.liga	bar equal	Drawn	bar_equal.liga
+|>	Drawn	Drawn	Drawn	bar.spacer bar_greater.liga	SPC bar_greater.liga	bar_greater.liga LIG	Drawn	bar_greater.liga.spaced.1.0
+|]	Drawn	Drawn	Drawn	bar.spacer bar_bracketright.liga	SPC bar_bracketright.liga	bar_bracketright.liga LIG	Placement	bar bracketright
+|_	Plain	Plain	Plain	bar underscore	bar underscore	bar underscore	Plain	bar underscore
+||	Placement	Placement	Placement	bar.spacer bar_bar.liga	SPC bar_bar.liga	bar_bar.liga LIG	Plain	bar bar
+|}	Drawn	Drawn	Drawn	bar.spacer bar_braceright.liga	SPC bar_braceright.liga	bar_braceright.liga LIG	Placement	bar braceright
+}#	Plain	Plain	Drawn	braceright numbersign	braceright numbersign	braceright_numbersign.liga LIG	Placement	braceright numbersign
+}}	Plain	Placement	Plain	braceright braceright	SPC braceright_braceright.liga	braceright braceright	Placement	braceright braceright
+~-	Drawn	Drawn	Drawn	asciitilde.spacer asciitilde_hyphen.liga	SPC asciitilde_hyphen.liga	asciitilde_hyphen.liga LIG	Placement	asciitilde hyphen
+~=	Plain	Plain	Placement	asciitilde equal	asciitilde equal	asciitilde_equal.liga LIG	Placement	asciitilde equal
+~>	Drawn	Drawn	Drawn	asciitilde.spacer asciitilde_greater.liga	SPC asciitilde_greater.liga	asciitilde_greater.liga LIG	Placement	asciitilde greater
+~@	Drawn	Drawn	Drawn	asciitilde.spacer asciitilde_at.liga	SPC asciitilde_at.liga	asciitilde_at.liga LIG	Placement	asciitilde at
+~~	Drawn	Drawn	Drawn	asciitilde.spacer asciitilde_asciitilde.liga	SPC asciitilde_asciitilde.liga	asciitilde_asciitilde.liga LIG	Placement	asciitilde asciitilde
+!!.	Drawn	Positioned sub-sequence	Placement	exclam.spacer exclam.spacer exclam_exclam_period.liga	SPC exclam_exclam.liga period	exclam_exclam_period.liga LIG LIG	Placement	exclam exclam.positioned150 period.positioned151
+!!}	Positioned sub-sequence	Placement	Positioned sub-sequence	exclam.spacer exclam_exclam.liga braceright	SPC SPC exclam_exclam_braceright.liga	exclam_exclam.liga LIG braceright	Placement	exclam exclam braceright
+!==	Drawn	Drawn	Drawn	exclam.spacer equal.spacer exclam_equal_equal.liga	SPC SPC exclam_equal_equal.liga	exclam_equal_equal.liga LIG LIG	Drawn	exclam_equal_equal.liga.compact
+###	Drawn	Drawn	Drawn	numbersign_start.seq numbersign_middle.seq numbersign_end.seq	SPC SPC numbersign_numbersign_numbersign.liga	numbersign_start.seq numbersign_middle.seq numbersign_end.seq	Drawn	numbersign_numbersign_numbersign.liga
+#_(	Drawn	Drawn	Drawn	numbersign.spacer underscore.spacer numbersign_underscore_parenleft.liga	SPC SPC numbersign_underscore_parenleft.liga	numbersign_underscore_parenleft.liga LIG LIG	Placement	numbersign underscore parenleft
+&&&	Plain	Drawn	Plain	ampersand ampersand ampersand	SPC SPC ampersand_ampersand_ampersand.liga	ampersand ampersand ampersand	Placement	ampersand ampersand ampersand
+&&=	Drawn sub-sequence	Drawn sub-sequence	Drawn sub-sequence	ampersand.spacer ampersand_ampersand.liga equal	SPC ampersand_ampersand.liga equal	ampersand_ampersand.liga LIG equal	Drawn	ampersand_ampersand_equal.liga
+***	Placement	Placement	Placement	asterisk.spacer asterisk.spacer asterisk_asterisk_asterisk.liga	SPC SPC asterisk_asterisk_asterisk.liga	asterisk_asterisk_asterisk.liga LIG LIG	Placement	asterisk asterisk asterisk
++++	Drawn	Drawn	Drawn	plus.spacer plus.spacer plus_plus_plus.liga	SPC SPC plus_plus_plus.liga	plus_plus_plus.liga LIG LIG	Placement	plus plus plus
+---	Drawn	Drawn	Drawn	hyphen_start.seq hyphen_middle.seq hyphen_end.seq	SPC SPC hyphen_hyphen_hyphen.liga	hyphen_hyphen_hyphen.liga LIG LIG	Placement	hyphen hyphen hyphen
+-->	Drawn	Drawn	Drawn	hyphen_start.seq hyphen_middle.seq greater_hyphen_end.seq	SPC SPC hyphen_hyphen_greater.liga	hyphen_start.seq hyphen_middle.seq greater_hyphen_end.seq	Drawn	hyphen_hyphen_greater.long.liga
+-<<	Drawn	Drawn	Drawn	hyphen_start.seq less.spacer less_less_hyphen_end.seq	SPC SPC hyphen_less_less.liga	hyphen_start.seq less_less_hyphen_end.seq LIG	Placement	hyphen less_less.liga
+->>	Drawn	Drawn	Drawn	hyphen_start.seq greater.spacer greater_greater_hyphen_end.seq	SPC SPC hyphen_greater_greater.liga	hyphen_start.seq greater_greater_hyphen_end.seq LIG	Drawn	hyphen_greater_greater.liga.compact
+...	Placement	Placement	Placement	period.spacer period.spacer period_period_period.liga	SPC SPC period_period_period.liga	period_period_period.liga LIG LIG	Placement	period.positioned152 period.positioned153 period.positioned154
+..<	Placement	Placement	Drawn	period.spacer period.spacer period_period_less.liga	SPC SPC period_period_less.liga	period_period_less.liga LIG LIG	Placement	period.range period.range less
+..=	Drawn	Positioned sub-sequence	Drawn	period.spacer period.spacer period_period_equal.liga	SPC period_period.liga equal	period_period_equal.liga LIG LIG	Placement	period.range period.range equal
+/**	Plain	Placement	Plain	slash asterisk asterisk	SPC SPC slash_asterisk_asterisk.liga	slash asterisk asterisk	Placement	slash asterisk asterisk
+///	Placement	Placement	Placement	slash.spacer slash.spacer slash_slash_slash.liga	SPC SPC slash_slash_slash.liga	slash_slash_slash.liga LIG LIG	Placement	slash slash slash
+//=	Drawn	Drawn	Drawn	slash.spacer slash_slash_equal_start.seq equal_end.seq	SPC SPC slash_slash_equal.liga	slash_slash_equal_start.seq LIG equal_end.seq	Placement	slash.positioned157 slash.positioned158 equal
+/==	Drawn	Drawn	Drawn	slash_equal_start.seq equal_middle.seq equal_end.seq	SPC SPC slash_equal_equal.liga	slash_equal_start.seq equal_middle.seq equal_end.seq	Drawn	slash equal_equal.liga
+1:2	Positioned sub-sequence	Drawn	Plain	one colon.uc two	one colon.case two	one colon two	Plain	one colon two
+2x3	Drawn	Plain	Plain	two x.multiply three	two x three	two x three	Plain	two x three
+30m	Plain	Plain	Plain	three zero m	three zero m	three zero m	Plain	three zero m
+3x4	Drawn	Plain	Plain	three x.multiply four	three x four	three x four	Plain	three x four
+://	Positioned sub-sequence	Positioned sub-sequence	Placement	colon slash.spacer slash_slash.liga	colon SPC slash_slash.liga	colon_slash_slash.liga LIG LIG	Placement	colon slash slash
+:::	Placement	Placement	Placement	colon.spacer colon.spacer colon_colon_colon.liga	SPC SPC colon_colon_colon.liga	colon_colon_colon.liga LIG LIG	Placement	colon colon colon
+::=	Drawn	Placement	Drawn	colon.spacer colon.spacer colon_colon_equal.liga	SPC SPC colon_colon_equal.liga	colon_colon_equal.liga LIG LIG	Placement	colon colon_equal.liga
+:?>	Plain	Drawn	Plain	colon question greater	SPC SPC colon_question_greater.liga	colon question greater	Placement	colon question greater
+;;;	Plain	Placement	Plain	semicolon semicolon semicolon	SPC SPC semicolon_semicolon_semicolon.liga	semicolon semicolon semicolon	Placement	semicolon semicolon semicolon
+<$>	Drawn	Drawn	Drawn	less.spacer dollar.spacer less_dollar_greater.liga	SPC SPC less_dollar_greater.liga	less_dollar_greater.liga LIG LIG	Placement	less_dollar_greater.liga
+<*>	Drawn	Placement	Placement	less.spacer asterisk.spacer less_asterisk_greater.liga	SPC SPC less_asterisk_greater.liga	less_asterisk_greater.liga LIG LIG	Placement	less_asterisk_greater.liga
+<+>	Drawn	Drawn	Placement	less.spacer plus.spacer less_plus_greater.liga	SPC SPC less_plus_greater.liga	less_plus_greater.liga LIG LIG	Placement	less_plus_greater.liga
+<--	Drawn	Drawn	Drawn	less_hyphen_start.seq hyphen_middle.seq hyphen_end.seq	SPC SPC less_hyphen_hyphen.liga	less_hyphen_start.seq hyphen_middle.seq hyphen_end.seq	Drawn	less_hyphen_hyphen.long.liga
+<-<	Drawn	Drawn	Drawn	less_hyphen_start.seq hyphen_middle.seq less_hyphen_end.seq	SPC SPC less_hyphen_less.liga	less_hyphen_start.seq hyphen_middle.seq less_hyphen_end.seq	Drawn	less_hyphen.liga less
+<->	Drawn	Drawn	Drawn	less_hyphen_start.seq hyphen_middle.seq greater_hyphen_end.seq	SPC SPC less_hyphen_greater.liga	less_hyphen_start.seq hyphen_middle.seq greater_hyphen_end.seq	Drawn	less_hyphen_greater.liga.compact
+<-|	Drawn	Drawn	Drawn	less_hyphen_start.seq hyphen_middle.seq bar_hyphen_end.seq	SPC SPC less_hyphen_bar.liga	less_hyphen_start.seq hyphen_middle.seq bar_hyphen_end.seq	Drawn	less_hyphen.liga bar
+</>	Drawn	Drawn	Drawn	less.spacer slash.spacer less_slash_greater.liga	SPC SPC less_slash_greater.liga	less_slash_greater.liga LIG LIG	Drawn	less.generic slash greater.generic
+<:<	Drawn	Placement	Drawn	less.center colon.center less.center	SPC SPC less_colon_less.liga	less.center colon.center less.center	Placement	less colon less
+<<-	Drawn	Drawn	Drawn	less.spacer less_less_hyphen_start.seq hyphen_end.seq	SPC SPC less_less_hyphen.liga	less_less_hyphen_start.seq LIG hyphen_end.seq	Drawn	less_less_hyphen.liga.compact
+<<<	Drawn	Placement	Placement	less.spacer less.spacer less_less_less.liga	SPC SPC less_less_less.liga	less_less_less.liga LIG LIG	Placement	less less less
+<<=	Drawn sub-sequence	Drawn	Drawn	less.spacer less_less.liga equal	SPC SPC less_less_equal.liga	less_less_equal.liga LIG equal	Placement	less_less_equal.liga
+<<~	Drawn sub-sequence	Drawn	Drawn sub-sequence	less.spacer less_less.liga asciitilde	SPC SPC less_less_asciitilde.liga	less_less.liga LIG asciitilde	Placement	less_less.liga asciitilde
+<=<	Drawn	Drawn	Drawn	less_equal_start.seq equal_middle.seq less_equal_end.seq	SPC SPC less_equal_less.liga	less_equal_start.seq equal_middle.seq less_equal_end.seq	Drawn	less_equal.liga.compact less
+<==	Drawn	Drawn	Drawn	less_equal_start.seq equal_middle.seq equal_end.seq	SPC SPC less_equal_equal.liga	less_equal_start.seq equal_middle.seq equal_end.seq	Drawn	less_equal_equal.long.liga
+<=>	Drawn	Drawn	Drawn	less_equal_start.seq equal_middle.seq greater_equal_end.seq	SPC SPC less_equal_greater.liga	less_equal_start.seq equal_middle.seq greater_equal_end.seq	Drawn	less_equal_greater.liga.compact
+<=|	Drawn	Drawn	Drawn	less_equal_start.seq equal_middle.seq bar_equal_end.seq	SPC SPC less_equal_bar.liga	less_equal_start.seq equal_middle.seq bar_equal_end.seq	Drawn	less_equal.liga.compact bar
+<|>	Drawn	Drawn	Placement	less.spacer bar.spacer less_bar_greater.liga	SPC SPC less_bar_greater.liga	less_bar_greater.liga LIG LIG	Placement	less_bar_greater.liga
+<||	Drawn	Drawn	Drawn	less.spacer bar.spacer less_bar_bar.liga	SPC SPC less_bar_bar.liga	less_bar_bar.liga LIG LIG	Drawn	less_bar_bar.liga
+<~>	Drawn	Drawn	Placement	less.spacer asciitilde.spacer less_asciitilde_greater.liga	SPC SPC less_asciitilde_greater.liga	less_asciitilde_greater.liga LIG LIG	Placement	less_asciitilde_greater.liga
+<~~	Drawn	Drawn	Drawn	less.spacer asciitilde.spacer less_asciitilde_asciitilde.liga	SPC SPC less_asciitilde_asciitilde.liga	less_asciitilde_asciitilde.liga LIG LIG	Placement	less asciitilde asciitilde
+=!=	Drawn	Drawn	Drawn	equal_start.seq exclam_equal_middle.seq equal_end.seq	SPC SPC equal_exclam_equal.liga	equal_start.seq exclam_equal_middle.seq equal_end.seq	Drawn	equal exclam_equal.liga
+=/=	Drawn	Drawn	Drawn	equal_start.seq slash_equal_middle.seq equal_end.seq	SPC SPC equal_slash_equal.liga	equal_start.seq slash_equal_middle.seq equal_end.seq	Placement	equal slash equal
+=:=	Drawn	Drawn	Drawn	equal_start.seq colon_equal_middle.seq equal_end.seq	SPC SPC equal_colon_equal.liga	equal_start.seq colon_equal_middle.seq equal_end.seq	Placement	equal colon_equal.liga
+=<<	Drawn	Drawn	Placement	equal_start.seq less.spacer less_less_equal_end.seq	SPC SPC equal_less_less.liga	equal_less_less.liga LIG LIG	Placement	equal_less_less.liga
+===	Drawn	Drawn	Drawn	equal.spacer equal.spacer equal_equal_equal.liga	SPC SPC equal_equal_equal.liga	equal_equal_equal.liga LIG LIG	Drawn	equal_equal_equal.liga.compact
+==>	Drawn	Drawn	Drawn	equal_start.seq equal_middle.seq greater_equal_end.seq	SPC SPC equal_equal_greater.liga	equal_start.seq equal_middle.seq greater_equal_end.seq	Drawn	equal_equal_greater.long.liga
+=>>	Drawn	Drawn	Placement	equal_start.seq greater.spacer greater_greater_equal_end.seq	SPC SPC equal_greater_greater.liga	equal_greater_greater.liga LIG LIG	Drawn	equal_greater_greater.long.liga.compact
+>->	Drawn	Drawn	Drawn	greater_hyphen_start.seq hyphen_middle.seq greater_hyphen_end.seq	SPC SPC greater_hyphen_greater.liga	greater_hyphen_start.seq hyphen_middle.seq greater_hyphen_end.seq	Drawn	greater hyphen_greater.liga
+>=>	Drawn	Drawn	Drawn	greater_equal_start.seq equal_middle.seq greater_equal_end.seq	SPC SPC greater_equal_greater.liga	greater_equal_start.seq equal_middle.seq greater_equal_end.seq	Placement	greater_equal_greater.liga
+>>-	Drawn	Drawn	Drawn	greater.spacer greater_greater_hyphen_start.seq hyphen_end.seq	SPC SPC greater_greater_hyphen.liga	greater_greater_hyphen_start.seq LIG hyphen_end.seq	Placement	greater_greater.liga hyphen
+>>=	Drawn sub-sequence	Drawn	Placement	greater.spacer greater_greater.liga equal	SPC SPC greater_greater_equal.liga	greater_greater_equal.liga LIG LIG	Placement	greater_greater_equal.liga
+>>>	Drawn	Placement	Placement	greater.spacer greater.spacer greater_greater_greater.liga	SPC SPC greater_greater_greater.liga	greater_greater_greater.liga LIG LIG	Placement	greater_greater_greater.liga
+??=	Drawn sub-sequence	Positioned sub-sequence	Drawn	question.spacer question_question.liga equal	SPC question_question.liga equal	question_question_equal.liga LIG LIG	Drawn	question_question_equal.liga
+???	Plain	Placement	Plain	question question question	SPC SPC question_question_question.liga	question question question	Placement	question question question
+[ ]	Plain	Plain	Plain	bracketleft space bracketright	bracketleft space bracketright	bracketleft space bracketright	Plain	bracketleft space bracketright
+[*]	Plain	Plain	Plain	bracketleft asterisk bracketright	bracketleft asterisk bracketright	bracketleft asterisk bracketright	Plain	bracketleft asterisk bracketright
+[>]	Plain	Positioned sub-sequence	Plain	bracketleft greater bracketright	bracketleft SPC greater_bracketright.liga	bracketleft greater bracketright	Placement sub-sequence	bracketleft greater bracketright
+[X]	Plain	Plain	Plain	bracketleft X bracketright	bracketleft X bracketright	bracketleft X bracketright	Plain	bracketleft X bracketright
+[x]	Plain	Plain	Plain	bracketleft x bracketright	bracketleft x bracketright	bracketleft x bracketright	Plain	bracketleft x bracketright
+_|_	Drawn	Drawn	Drawn	underscore_start.seq bar_underscore_middle.seq underscore_end.seq	SPC SPC underscore_bar_underscore.liga	underscore_start.seq bar_underscore_middle.seq underscore_end.seq	Drawn	underscore_bar_underscore.liga
+a-b	Positioned sub-sequence	Plain	Plain	a hyphen.lc b	a hyphen b	a hyphen b	Plain	a hyphen b
+www	Drawn	Plain	Drawn	w.spacer w.spacer w_w_w.liga	w w w	w_w_w.liga LIG LIG	Plain	w w w
+{!!	Positioned sub-sequence	Placement	Positioned sub-sequence	braceleft exclam.spacer exclam_exclam.liga	SPC SPC braceleft_exclam_exclam.liga	braceleft exclam_exclam.liga LIG	Placement	braceleft exclam exclam
+|->	Drawn	Drawn	Drawn	bar_hyphen_start.seq hyphen_middle.seq greater_hyphen_end.seq	SPC SPC bar_hyphen_greater.liga	bar_hyphen_start.seq hyphen_middle.seq greater_hyphen_end.seq	Drawn	bar hyphen_greater.liga
+|=>	Drawn	Drawn	Drawn	bar_equal_start.seq equal_middle.seq greater_equal_end.seq	SPC SPC bar_equal_greater.liga	bar_equal_start.seq equal_middle.seq greater_equal_end.seq	Drawn	bar equal_greater.liga
+||-	Drawn	Drawn	Drawn	bar.spacer bar_bar_hyphen_start.seq hyphen_end.seq	SPC SPC bar_bar_hyphen.liga	bar_bar_hyphen_start.seq LIG hyphen_end.seq	Drawn	bar bar_hyphen.liga
+||=	Positioned sub-sequence	Drawn	Drawn	bar.spacer bar_bar.liga equal	SPC SPC bar_bar_equal.liga	bar_bar_equal_start.seq LIG equal_end.seq	Placement	bar_bar_equal.liga
+||>	Drawn	Drawn	Drawn	bar.spacer bar.spacer bar_bar_greater.liga	SPC SPC bar_bar_greater.liga	bar_bar_greater.liga LIG LIG	Drawn	bar_bar_greater.liga
+|||	Placement	Plain	Placement	bar.spacer bar.spacer bar_bar_bar.liga	bar bar bar	bar_bar_bar.liga LIG LIG	Placement	bar bar bar
+~~>	Drawn	Drawn	Drawn	asciitilde.spacer asciitilde.spacer asciitilde_asciitilde_greater.liga	SPC SPC asciitilde_asciitilde_greater.liga	asciitilde_asciitilde_greater.liga LIG LIG	Placement	asciitilde asciitilde greater
+####	Drawn	Drawn	Drawn	numbersign_start.seq numbersign_middle.seq numbersign_middle.seq numbersign_end.seq	SPC SPC SPC numbersign_numbersign_numbersign_numbersign.liga	numbersign_start.seq numbersign_middle.seq numbersign_middle.seq numbersign_end.seq	Drawn	numbersign_numbersign_numbersign_numbersign.liga
+--}}	Drawn sub-sequence	Drawn	Drawn sub-sequence	hyphen.spacer hyphen_hyphen.liga braceright braceright	SPC SPC SPC hyphen_hyphen_braceright_braceright.liga	hyphen_hyphen.liga LIG braceright braceright	Placement	hyphen hyphen braceright braceright
+0xFF	Drawn sub-sequence	Plain	Plain	zero x.multiply F F	zero x F F	zero x F F	Plain	zero x F F
+<!--	Drawn	Drawn	Drawn	less.spacer exclam.spacer hyphen.spacer less_exclam_hyphen_hyphen.liga	SPC SPC SPC less_exclam_hyphen_hyphen.liga	less_exclam_hyphen_hyphen.liga LIG LIG LIG	Placement	less exclam hyphen hyphen
+<#--	Drawn sub-sequence	Drawn	Drawn sub-sequence	less numbersign hyphen.spacer hyphen_hyphen.liga	SPC SPC SPC less_numbersign_hyphen_hyphen.liga	less numbersign hyphen_hyphen.liga LIG	Placement	less numbersign hyphen hyphen
+<-->	Drawn	Drawn sub-sequence	Drawn	less_hyphen_start.seq hyphen_middle.seq hyphen_middle.seq greater_hyphen_end.seq	less SPC SPC hyphen_hyphen_greater.liga	less_hyphen_start.seq hyphen_middle.seq hyphen_middle.seq greater_hyphen_end.seq	Drawn	less_hyphen_hyphen_greater.long.liga.compact
+<==>	Drawn	Drawn	Drawn	less_equal_start.seq equal_middle.seq equal_middle.seq greater_equal_end.seq	SPC SPC SPC less_equal_equal_greater.liga	less_equal_start.seq equal_middle.seq equal_middle.seq greater_equal_end.seq	Drawn	less_equal_equal_greater.long.liga.compact
+<|||	Drawn	Drawn	Drawn	less.spacer bar.spacer bar.spacer less_bar_bar_bar.liga	SPC SPC SPC less_bar_bar_bar.liga	less_bar_bar_bar.liga LIG LIG LIG	Drawn	less_bar_bar_bar.liga
+==<<	Drawn	Drawn sub-sequence	Drawn	equal_start.seq equal_middle.seq less.spacer less_less_equal_end.seq	SPC equal_equal.liga less less	equal_start.seq equal_middle.seq less_less_equal_end.seq LIG	Drawn sub-sequence	equal_equal.liga less_less.liga
+==>>	Drawn	Plain	Drawn	equal_start.seq equal_middle.seq greater.spacer greater_greater_equal_end.seq	equal equal greater greater	equal_start.seq equal_middle.seq greater_greater_equal_end.seq LIG	Drawn	equal_equal_greater_greater.long.liga.compact
+[==]	Drawn sub-sequence	Drawn sub-sequence	Drawn sub-sequence	bracketleft equal_start.seq equal_end.seq bracketright	bracketleft SPC equal_equal.liga bracketright	bracketleft equal_start.seq equal_end.seq bracketright	Drawn sub-sequence	bracketleft equal_equal.liga bracketright
+{!--	Drawn sub-sequence	Drawn	Drawn sub-sequence	braceleft exclam hyphen.spacer hyphen_hyphen.liga	SPC SPC SPC braceleft_exclam_hyphen_hyphen.liga	braceleft exclam hyphen_hyphen.liga LIG	Placement	braceleft exclam hyphen hyphen
+{{--	Drawn sub-sequence	Drawn	Drawn sub-sequence	braceleft braceleft hyphen.spacer hyphen_hyphen.liga	SPC SPC SPC braceleft_braceleft_hyphen_hyphen.liga	braceleft braceleft hyphen_hyphen.liga LIG	Placement	braceleft braceleft hyphen hyphen
+|||>	Drawn	Drawn	Drawn	bar.spacer bar.spacer bar.spacer bar_bar_bar_greater.liga	SPC SPC SPC bar_bar_bar_greater.liga	bar_bar_bar_greater.liga LIG LIG LIG	Drawn	bar_bar_bar_greater.liga
+#####	Drawn	Plain	Drawn	numbersign_start.seq numbersign_middle.seq numbersign_middle.seq numbersign_middle.seq numbersign_end.seq	numbersign numbersign numbersign numbersign numbersign	numbersign_start.seq numbersign_middle.seq numbersign_middle.seq numbersign_middle.seq numbersign_end.seq	Drawn	numbersign_numbersign_numbersign_numbersign_numbersign.liga
+---->	Drawn	Plain	Drawn	hyphen_start.seq hyphen_middle.seq hyphen_middle.seq hyphen_middle.seq greater_hyphen_end.seq	hyphen hyphen hyphen hyphen greater	hyphen_start.seq hyphen_middle.seq hyphen_middle.seq hyphen_middle.seq greater_hyphen_end.seq	Drawn sub-sequence	hyphen hyphen hyphen_hyphen_greater.long.liga
+|==>>	Drawn	Plain	Drawn	bar_equal_start.seq equal_middle.seq equal_middle.seq greater.spacer greater_greater_equal_end.seq	bar equal equal greater greater	bar_equal_start.seq equal_middle.seq equal_middle.seq greater_greater_equal_end.seq LIG	Drawn sub-sequence	bar equal_equal_greater_greater.long.liga.compact
+----->	Drawn	Plain	Drawn	hyphen_start.seq hyphen_middle.seq hyphen_middle.seq hyphen_middle.seq hyphen_middle.seq greater_hyphen_end.seq	hyphen hyphen hyphen hyphen hyphen greater	hyphen_start.seq hyphen_middle.seq hyphen_middle.seq hyphen_middle.seq hyphen_middle.seq greater_hyphen_end.seq	Drawn sub-sequence	hyphen hyphen hyphen hyphen_hyphen_greater.long.liga
+e-mail	Positioned sub-sequence	Plain	Plain	e hyphen.lc m a i l	e hyphen m a i l	e hyphen m a i l	Plain	e hyphen m a i l
+/==/==/	Drawn	Drawn sub-sequence	Drawn	slash_equal_start.seq equal_middle.seq equal_middle.seq slash_equal_middle.seq equal_middle.seq equal_middle.seq slash_equal_end.seq	SPC SPC slash_equal_equal.liga SPC SPC slash_equal_equal.liga slash	slash_equal_start.seq equal_middle.seq equal_middle.seq slash_equal_middle.seq equal_middle.seq equal_middle.seq slash_equal_end.seq	Drawn sub-sequence	slash equal_equal.liga slash equal_equal.liga slash
+_______	Drawn	Plain	Drawn	underscore_start.seq underscore_middle.seq underscore_middle.seq underscore_middle.seq underscore_middle.seq underscore_middle.seq underscore_end.seq	underscore underscore underscore underscore underscore underscore underscore	underscore_start.seq underscore_middle.seq underscore_middle.seq underscore_middle.seq underscore_middle.seq underscore_middle.seq underscore_end.seq	Plain	underscore underscore underscore underscore underscore underscore underscore
+|==|==|	Drawn	Drawn sub-sequence	Drawn	bar_equal_start.seq equal_middle.seq equal_middle.seq bar_equal_middle.seq equal_middle.seq equal_middle.seq bar_equal_end.seq	bar SPC equal_equal.liga bar SPC equal_equal.liga bar	bar_equal_start.seq equal_middle.seq equal_middle.seq bar_equal_middle.seq equal_middle.seq equal_middle.seq bar_equal_end.seq	Drawn sub-sequence	bar equal_equal.liga bar equal_equal.liga bar
