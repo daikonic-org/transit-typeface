@@ -25,4 +25,4 @@ python tools/code_ligature_coverage.py .build/standard-ligatures/code/DaikonicTr
   --cascadia /path/to/CascadiaCode-Regular.ttf
 ```
 
-The proof uses upright and italic Book with `liga` off and on. Its checks cover advances, carets, and feature toggles at default, Regular Tall, and the extrema of the weight, width, and x-height axes.
+The proof uses upright and italic Book with `liga` off and on. A 14 px sheet shows `&&` and `&&=` with and without spaces, plus `***` in emphasis, parentheses, and comments. The checks also cover one-sided spaces, longer literal runs, advances, carets, and feature toggles at Book, Regular Tall, and the extrema of the weight, width, and x-height axes.

@@ -12,7 +12,7 @@ from fontTools.ttLib import TTFont
 from check_code_rebuild import shape
 from italic_returns import raw_outline
 from code_standard_ligatures import (
-    ARROWS, COMMENT_TOKENS, DELIMITER_TOKENS, OPERATOR_TOKENS, READER_TOKENS, WRAPPED,
+    ARROWS, COMMENT_TOKENS, DELIMITER_TOKENS, OPERATOR_TOKENS, READER_TOKENS, STAR_CONTEXTS, WRAPPED,
 )
 
 
@@ -64,7 +64,7 @@ def main():
     args = parser.parse_args()
     peers = {key: getattr(args, key) for key in ("jetbrains", "fira", "cascadia")}
     tokens = set().union(*(set(named_sequences(path)) for path in peers.values()))
-    tokens.update((*COMMENT_TOKENS, *READER_TOKENS, *DELIMITER_TOKENS, *OPERATOR_TOKENS, *ARROWS, *WRAPPED))
+    tokens.update((*COMMENT_TOKENS, *STAR_CONTEXTS, *READER_TOKENS, *DELIMITER_TOKENS, *OPERATOR_TOKENS, *ARROWS, *WRAPPED))
     tokens.update(("**", "&&", "||", "//", "__", "::", "::=", "==", "===", "!=", "!==", "->", "->>", "=>", "<-", "<<-",
                    "/==", "//=", ">>>=", "<<=", ">>=", "||=", "&&=", "<&>", "[<>]", "<[]>", "::<", "<[_]>"))
     engines = {key: hb.Font(hb.Face(path.read_bytes())) for key, path in peers.items()}

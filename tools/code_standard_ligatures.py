@@ -23,7 +23,10 @@ from system_italic import designspace
 
 # Full-width sequences. Existing single-token compaction still handles the
 # spaced binary operators and the spaces beside comment text.
-COMMENT_TOKENS = ("/*", "*/", "/**", "/*!", "///", "//!", "(*", "*)", "://", "<!--", "<#--", "{!--", "{{--", "--}}")
+COMMENT_TOKENS = ("/*", "*/", "/**", "/***", "***/", "/*!", "///", "//!", "(*", "(**", "*)",
+                  "://", "<!--", "<#--", "{!--", "{{--", "--}}")
+# The parenthesized runs start ahead of the bare star lookup.
+STAR_CONTEXTS = ("(***", "***)", "(***)")
 READER_TOKENS = ("#!", "#(", "#{", "#[", "#:", "#?", "#=", "#_", "#_(")
 DELIMITER_TOKENS = ("</", "/>", "</>", "{|", "|}", "[|", "|]", "]#", "}#", "[<", ">]", "{{", "}}")
 OPERATOR_TOKENS = (
@@ -198,7 +201,7 @@ def add_bottom(font, masters, model, default, cells, metrics):
 def positioning_inputs(font):
     """Match tall delimiters and prior comment/access substitutions where present."""
     glyphs = set(font.getGlyphOrder())
-    for token in (*COMMENT_TOKENS, *READER_TOKENS, *DELIMITER_TOKENS, *OPERATOR_TOKENS):
+    for token in (*COMMENT_TOKENS, *STAR_CONTEXTS, *READER_TOKENS, *DELIMITER_TOKENS, *OPERATOR_TOKENS):
         parts = []
         for char, base in zip(token, token_names(font, token), strict=True):
             names = {base}
@@ -234,18 +237,21 @@ def fit_offsets(glyphs, parts, bounds, spans, token):
         return [(inset, 0, 0), (inset, 0, 0), (-2 * inset, 0, 0)]
     # Keep the assembled token distinguishable from its neighbors. A gap
     # floor prevents heavier or wider masters from tightening into a join.
-    if token in ("**", "***", "%%"):
-        gap = .08 * cell
-    elif token in COMMENT_TOKENS:
-        gap = .18 * cell
-    else:
-        gap = .16 * cell
     close = []
     for left, right in zip(parts, parts[1:]):
         a, b = spans[left], spans[right]
         pitch = max((a[row][1] - b[row][0] for row in a.keys() & b.keys()),
                     default=bounds[left][1] - bounds[right][0])
-        close.append(max(0, min(.24 * cell, glyphs[left].width - pitch - gap)))
+        clearance = glyphs[left].width - pitch
+        if left == right == "asterisk":
+            # Heavy stars already nearly fill the cell. Retain a share of
+            # the available clearance so they can still group visibly.
+            gap = min(.08 * cell, max(.045 * cell, .65 * clearance))
+        elif left == right == "percent":
+            gap = .08 * cell
+        else:
+            gap = (.18 if token in COMMENT_TOKENS else .16) * cell
+        close.append(max(0, min(.24 * cell, clearance - gap)))
     shift = sum(close) / 2
     offsets = [(otRound(shift), 0, 0)]
     for dx in close:
@@ -276,6 +282,10 @@ def fit_sequences(font):
                 if len(set(token)) == 1:
                     edge = parts[0]
                     rules.append(f"ignore pos {edge} {marked}, {marked} {edge};")
+                elif token in (*COMMENT_TOKENS, *STAR_CONTEXTS) and token.startswith("*"):
+                    rules.append(f"ignore pos asterisk {marked};")
+                elif token in (*COMMENT_TOKENS, *STAR_CONTEXTS) and token.endswith("*"):
+                    rules.append(f"ignore pos {marked} asterisk;")
                 elif token in (":<", ":>", ":?"):
                     rules.append(f"ignore pos colon {marked};")
                 elif token == "?:":
