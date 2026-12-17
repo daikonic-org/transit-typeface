@@ -113,7 +113,13 @@ The existing `qa/<family>/native-source-rebuild.json` records the prior independ
 
 ## Editing in Fontra
 
-The active checkout's glyph review builds export upright and italic projects for all three families automatically.
+The full local build compiles Metropolitan Line, rebuilds each Transit family, applies the current drawing and feature edits, and exports upright and italic Fontra projects.
+
+```sh
+python tools/stage_typography.py --review-output .build/current
+```
+
+Use `--donor-reviews PATH` with the six donor review fonts from a checked rebuild to rerun the final edits. To apply the same edits directly to the fonts selected for published specimens, use the family review builds.
 
 ```sh
 python tools/proportional_symbol_review.py .build/proportional-symbols

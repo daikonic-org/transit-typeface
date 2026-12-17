@@ -14,7 +14,7 @@ from bundle_release import OUT, RECIPE
 import code_hairline_study as hairlines
 from code_hairline_toggle import build, default_hairlining, position_lifetime_ampersand, remove_lifetime_toggle, verify, verify_default
 from release_metadata import restore_family_names, stamp_release
-from specimens import DATA, ROOT
+from specimens import DATA, ROOT, specimen_families
 
 
 def stage(key, settings, scratch, code_build=None, metropolitan_build=None, donor_reviews=None):
@@ -213,29 +213,74 @@ def stage(key, settings, scratch, code_build=None, metropolitan_build=None, dono
     return str(selection.relative_to(ROOT))
 
 
-if __name__ == "__main__":
+def build_donor_reviews(output, scratch):
+    from code_donor_review import build_review as build_code_review, build_sources
+    from metropolitan_line_donor import build_donor
+    from sans_donor_review import build_review as build_sans_system_review
+
+    donors = build_donor(scratch / "donor")
+    build_sans_system_review(output, donors, render_proofs=False)
+    sources = scratch / "code-sources"
+    build_sources(sources, donors)
+    build_code_review(output, donors, sources, render_proofs=False)
+
+
+def build_current_review(reviews, output, scratch, *, fontra=True):
+    from code_glyph_review import build_face as review_code
+    from code_punctuation_release import apply_punctuation_release
+    from fontra_source import export_local_projects
+    from proportional_symbol_review import build_face as review_proportional
+
+    binaries = []
+    for key, config in specimen_families().items():
+        stem = config["stem"]
+        inputs = scratch / "review-inputs" / key
+        inputs.mkdir(parents=True)
+        destination = output / key
+        destination.mkdir(parents=True, exist_ok=True)
+        for style in ("", "-Italic"):
+            filename = f"{stem}{style}-VF.ttf"
+            donor = reviews / f"{stem}DonorReview{style}-VF.ttf"
+            reference = (ROOT / config["font"]).with_name(filename)
+            source = inputs / filename
+            with TTFont(donor, recalcTimestamp=False) as font, TTFont(reference) as published:
+                restore_family_names(font, published)
+                stamp_release(font, key, config["version"])
+                if key == "code":
+                    apply_punctuation_release(font)
+                font.save(source)
+            path = destination / filename
+            build_face = review_code if key == "code" else review_proportional
+            build_face(source, path)
+            binaries.append(path)
+            print(path, flush=True)
+    if fontra:
+        export_local_projects(binaries)
+
+
+def main():
     parser = ArgumentParser(description=__doc__)
     parser.add_argument("--code-build", type=Path, help="Use an already verified Code rebuild")
     parser.add_argument("--metropolitan-build", type=Path, help="Use an already verified donor review build")
     parser.add_argument("--donor-reviews", type=Path, help="Use a directory containing the six reviewed variable faces")
+    parser.add_argument("--review-output", type=Path, help="Rebuild the current faces locally from Metropolitan Line")
+    parser.add_argument("--no-fontra", action="store_true", help="build local review binaries only")
     args = parser.parse_args()
     with TemporaryDirectory() as tmp:
         scratch = Path(tmp)
         code_build = args.code_build
         metropolitan_build = args.metropolitan_build
         donor_reviews = args.donor_reviews
+        if args.review_output:
+            if donor_reviews is None:
+                donor_reviews = args.review_output / "donor-reviews"
+                build_donor_reviews(donor_reviews, scratch)
+            build_current_review(donor_reviews, args.review_output, scratch, fontra=not args.no_fontra)
+            return
         if not donor_reviews and any(settings.get("donor_outline_review")
                                      for settings in RECIPE["typography"].values()):
-            from code_donor_review import build_review as build_code_review, build_sources
-            from metropolitan_line_donor import build_donor
-            from sans_donor_review import build_review as build_sans_system_review
-
             donor_reviews = scratch / "donor-reviews"
-            donors = build_donor(scratch / "donor")
-            build_sans_system_review(donor_reviews, donors, render_proofs=False)
-            sources = scratch / "code-sources"
-            build_sources(sources, donors)
-            build_code_review(donor_reviews, donors, sources, render_proofs=False)
+            build_donor_reviews(donor_reviews, scratch)
         if not metropolitan_build and any(settings.get("metropolitan_line_update")
                                           for settings in RECIPE["typography"].values()):
             from metropolitan_line_donor import build_donor
@@ -270,3 +315,7 @@ if __name__ == "__main__":
     selection_path = ROOT / "specimens/font-selections.json"
     existing = json.loads(selection_path.read_text()) if selection_path.exists() else {}
     selection_path.write_text(json.dumps(existing | selections, indent=2) + "\n")
+
+
+if __name__ == "__main__":
+    main()
