@@ -129,7 +129,7 @@ def lowercase(font, source, donors, locations, model, default, *, legacy_y=False
         points = ([GlyphCoordinates((part.x, part.y) for part in item.components) for item in items]
                   if drawing.isComposite() else [item.coordinates for item in items])
         install_masters(font, source, name, drawing, points, model, default)
-    return bases, {name: [widths[loc["wght"]][name] for loc in locations] for name in names}
+    return bases, {name: [widths[loc["wght"]][name] for loc in locations] for name in order}
 
 
 def build(source, *, legacy_y=False):
