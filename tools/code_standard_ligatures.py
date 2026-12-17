@@ -27,6 +27,7 @@ COMMENT_TOKENS = ("/*", "*/", "/**", "/***", "***/", "/*!", "///", "//!", "(*", 
                   "://", "<!--", "<#--", "{!--", "{{--", "--}}")
 # The parenthesized runs start ahead of the bare star lookup.
 STAR_CONTEXTS = ("(***", "***)", "(***)")
+STAR_RISE_EM = .15
 READER_TOKENS = ("#!", "#(", "#{", "#[", "#:", "#?", "#=", "#_", "#_(")
 DELIMITER_TOKENS = ("</", "/>", "</>", "{|", "|}", "[|", "|]", "]#", "}#", "[<", ">]", "{{", "}}")
 OPERATOR_TOKENS = (
@@ -223,7 +224,13 @@ def positioning_inputs(font):
         yield token, tuple((name,) for name in parts)
 
 
-def fit_offsets(glyphs, parts, bounds, spans, token):
+def star_rises(parts, rise):
+    """Raise only the middle of a three-asterisk run."""
+    return tuple(rise if parts[i - 1:i + 2] == ("asterisk",) * 3 else 0
+                 for i in range(len(parts)))
+
+
+def fit_offsets(glyphs, parts, bounds, spans, token, rises):
     cell = glyphs["space"].width
     if token == "@_":
         # Keep the underscore's continuous baseline and move the at-sign
@@ -238,8 +245,8 @@ def fit_offsets(glyphs, parts, bounds, spans, token):
     # Keep the assembled token distinguishable from its neighbors. A gap
     # floor prevents heavier or wider masters from tightening into a join.
     close = []
-    for left, right in zip(parts, parts[1:]):
-        a, b = spans[left], spans[right]
+    for i, (left, right) in enumerate(zip(parts, parts[1:])):
+        a, b = spans[left, rises[i]], spans[right, rises[i + 1]]
         pitch = max((a[row][1] - b[row][0] for row in a.keys() & b.keys()),
                     default=bounds[left][1] - bounds[right][0])
         clearance = glyphs[left].width - pitch
@@ -251,12 +258,16 @@ def fit_offsets(glyphs, parts, bounds, spans, token):
             gap = .08 * cell
         else:
             gap = (.18 if token in COMMENT_TOKENS else .16) * cell
-        close.append(max(0, min(.24 * cell, clearance - gap)))
+        limit = .10 if rises[i] or rises[i + 1] else .24
+        close.append(max(0, min(limit * cell, clearance - gap)))
+    for i, y in enumerate(rises):
+        if y:
+            close[i - 1] = close[i] = min(close[i - 1], close[i])
     shift = sum(close) / 2
-    offsets = [(otRound(shift), 0, 0)]
-    for dx in close:
+    offsets = [(otRound(shift), rises[0], 0)]
+    for dx, y in zip(close, rises[1:], strict=True):
         shift -= dx
-        offsets.append((otRound(shift), 0, 0))
+        offsets.append((otRound(shift), y, 0))
     return offsets
 
 
@@ -266,18 +277,20 @@ def fit_sequences(font):
     inputs = sorted(positioning_inputs(font), key=lambda item: (-len(item[0]), item[0], item[1]))
     names = {name for _, parts in inputs for alternatives in parts for name in alternatives}
     measures = []
+    rise = otRound(STAR_RISE_EM * font["head"].unitsPerEm)
     for master in masters:
         paths = {name: raw_outline(master, name) for name in names}
-        measures.append((
-            {name: path.bounds[::2] for name, path in paths.items()},
-            {name: ink_extents(path) for name, path in paths.items()},
-        ))
+        bounds = {name: path.bounds[::2] for name, path in paths.items()}
+        spans = {(name, 0): ink_extents(path) for name, path in paths.items()}
+        spans["asterisk", rise] = ink_extents(paths["asterisk"].transform(translateY=rise))
+        measures.append((bounds, spans))
     rules = []
     for token, alternatives in inputs:
         for parts in product(*alternatives):
-            offsets = [fit_offsets(master, parts, edges, spans, token)
+            rises = star_rises(parts, rise)
+            offsets = [fit_offsets(master, parts, edges, spans, token, rises)
                        for master, (edges, spans) in zip(masters, measures, strict=True)]
-            if any(x for master in offsets for x, _, _ in master):
+            if any(x or y for master in offsets for x, y, _ in master):
                 marked = " ".join(f"{part}'" for part in parts)
                 if len(set(token)) == 1:
                     edge = parts[0]

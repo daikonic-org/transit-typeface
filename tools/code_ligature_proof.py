@@ -5,6 +5,7 @@ from itertools import product
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
+from fontTools.misc.roundTools import otRound
 from fontTools.ttLib import TTFont
 import uharfbuzz as hb
 
@@ -12,7 +13,7 @@ from build_code import write_comparison
 from check_code_rebuild import shape
 from code_standard_ligatures import (
     ARROWS, COMMENT_TOKENS, COMPOUND_INPUTS, DELIMITER_TOKENS, LOGIC_BOTTOM,
-    OPERATOR_TOKENS, READER_TOKENS, WRAPPED,
+    OPERATOR_TOKENS, READER_TOKENS, STAR_CONTEXTS, STAR_RISE_EM, WRAPPED, star_rises,
 )
 from render_svg import render, render_pdf
 from sans_donor_review import name_review_face
@@ -58,7 +59,7 @@ def advance(result):
     return sum(glyph[2] for glyph in result)
 
 
-def verify_repeated_operators(font, cell, flags):
+def verify_repeated_operators(font, cell, flags, rise):
     contexts = (
         ("", ""), ("a", "b"), ("a ", " b"), ("a ", "b"), ("a", " b"),
         ("a  ", "  b"), ("(", ")"), (" ", " "), (" ", ""), ("", " "),
@@ -85,6 +86,8 @@ def verify_repeated_operators(font, cell, flags):
             assert [(row[0], row[2]) for row in run] == [("asterisk", cell)] * 3, (sample, flags, run)
             a, b, c = (row[4] for row in run)
             assert a > b > c and abs((a - b) - (b - c)) <= 1, (sample, flags, run)
+            low, high, other = (row[5] for row in run)
+            assert low == other and high - low == rise, (sample, flags, run)
 
     for sample in ("* * *", "(****)", "/****/", "a &&&& b"):
         rows = shape(font, sample, flags)
@@ -99,6 +102,7 @@ def verify(reference, candidate):
     before, after = engine(reference), engine(candidate)
     with TTFont(candidate) as font:
         assert font["cvar"].variations and font["glyf"]["H"].program.getBytecode()
+        rise = otRound(STAR_RISE_EM * font["head"].unitsPerEm)
         limits = [(axis.minValue, axis.maxValue) for axis in font["fvar"].axes]
         tags = [axis.axisTag for axis in font["fvar"].axes]
         locations = [{}, {"wght": 350}, {"wght": 400, "wdth": 100, "XHGT": 540}]
@@ -111,7 +115,7 @@ def verify(reference, candidate):
                  for token in (*ARROWS, *WRAPPED, LOGIC_BOTTOM)}
         assert all(counts[name] == len(token) - 1 for token, name in drawn.items()), drawn
 
-    virtual = (*COMMENT_TOKENS, *READER_TOKENS, *DELIMITER_TOKENS, *OPERATOR_TOKENS)
+    virtual = (*COMMENT_TOKENS, *STAR_CONTEXTS, *READER_TOKENS, *DELIMITER_TOKENS, *OPERATOR_TOKENS)
     compounds = tuple(dict.fromkeys(token for token, _ in COMPOUND_INPUTS))
     base_flags = {"liga": True, "kern": False}
     for location in locations:
@@ -121,7 +125,9 @@ def verify(reference, candidate):
         for token in dict.fromkeys((*virtual, *compounds)):
             old = shape(before, token, base_flags)
             new = shape(after, token, base_flags)
-            assert [row[:4] + row[5:] for row in new] == [row[:4] + row[5:] for row in old], (location, token, old, new)
+            assert [row[:4] for row in new] == [row[:4] for row in old], (location, token, old, new)
+            rises = star_rises(tuple(row[0] for row in old), rise)
+            assert [row[5] for row in new] == [row[5] + y for row, y in zip(old, rises, strict=True)], (location, token, old, new)
             if token in virtual:
                 assert advance(new) == len(token) * cell, (location, token, new)
             if not location:
@@ -133,7 +139,7 @@ def verify(reference, candidate):
                 assert advance(rows) == len(token) * cell, (location, token, rows)
         for calt, flip, kern in product((False, True), repeat=3):
             flags = {"calt": calt, "ss09": flip, "kern": kern}
-            verify_repeated_operators(after, cell, flags)
+            verify_repeated_operators(after, cell, flags, rise)
             for text in CONTROLS:
                 assert shape(after, text, flags) == shape(before, text, flags), (location, text, flags)
             samples = (*[text for _, text in SAMPLES], *virtual, *compounds, *drawn)
