@@ -4,13 +4,14 @@ from copy import deepcopy
 
 from fontTools.misc.roundTools import otRound
 from fontTools.ttLib.tables._g_l_y_f import GlyphCoordinates
+from fontTools.ttLib.tables.TupleVariation import TupleVariation
 
 from code_boundary_spacing import identifier_glyphs
 from code_syntax_build import syntax_names
-from font_feature_tools import add_features, append_glyph, variation_value
+from font_feature_tools import add_features, append_glyph, expanded_variations, variation_value
 from italic_returns import raw_outline
 from kern_clearance import ink_extents
-from sans_baseline_trial import build_variations, components
+from sans_baseline_trial import build_variations, clear_hints, components, install
 from system_italic import designspace
 
 
@@ -46,6 +47,45 @@ def shorten_ampersand_exit(font, locations, model, default):
     glyph.coordinates = outlines[default]
     append_glyph(font, LEADING_AMPERSAND, glyph, build_variations(model, outlines),
                  font["hmtx"][donor][0], metric_source=donor)
+
+
+def trim_leading_ampersand(font):
+    """Continue the lower diagonal through the fork in the first ampersand."""
+    if LEADING_AMPERSAND not in font["glyf"]:
+        return False
+
+    donor = font["glyf"]["ampersand"]
+    outer_end = donor.endPtsOfContours[0]
+    center = (donor.xMin + donor.xMax) / 2
+    cap, = [
+        i for i in range(2, outer_end - 2)
+        if all(flag & 1 for flag in donor.flags[i - 2:i + 4])
+        and donor.coordinates[i][0] > center
+        and donor.coordinates[i + 1][0] > donor.coordinates[i][0]
+        and donor.coordinates[i - 1][1] < donor.coordinates[i][1]
+        == donor.coordinates[i + 1][1] > donor.coordinates[i + 2][1]
+    ]
+    start, stop = cap - 1, cap + 3
+    removed = stop - start
+    trimmed_ends = [end - removed for end in donor.endPtsOfContours]
+
+    glyph = deepcopy(font["glyf"][LEADING_AMPERSAND])
+    if glyph.endPtsOfContours == trimmed_ends:
+        return False
+    if glyph.endPtsOfContours != donor.endPtsOfContours:
+        raise ValueError("The leading ampersand must use the donor's contour structure.")
+
+    # Expand interpolated deltas before reindexing, and keep the metric points.
+    variations = [
+        TupleVariation(dict(support), values[:start] + values[stop:])
+        for support, values in expanded_variations(font, LEADING_AMPERSAND).items()
+    ]
+    glyph.coordinates = GlyphCoordinates(glyph.coordinates[:start] + glyph.coordinates[stop:])
+    del glyph.flags[start:stop]
+    glyph.endPtsOfContours = trimmed_ends
+    clear_hints(glyph)
+    install(font, LEADING_AMPERSAND, glyph, variations)
+    return True
 
 
 def placements(glyphs, token, parts, gaps=None):
