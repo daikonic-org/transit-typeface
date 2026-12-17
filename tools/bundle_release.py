@@ -6,6 +6,7 @@ import argparse
 from copy import deepcopy
 import hashlib
 import gzip
+from io import BytesIO
 import json
 import shutil
 import subprocess
@@ -238,6 +239,15 @@ def check_donor_outline_release(key, reference_path, path):
                          affected=affected, reference_path=reference_path)
 
 
+def check_source_rebuild(key, path, settings):
+    from release_metadata import stamp_release
+
+    with TTFont(path, recalcTimestamp=False) as font, BytesIO() as output:
+        stamp_release(font, key, settings["previous"])
+        font.save(output)
+        assert hashlib.sha256(output.getbuffer()).hexdigest() == settings["source_rebuild"][path.name], path
+
+
 def check():
     report = json.loads((OUT / "manifest.json").read_text())
     assert report["version"] == RECIPE["version"] and report["tag"] == RECIPE["tag"]
@@ -251,12 +261,14 @@ def check():
         settings = RECIPE["typography"][key]
         verify_metadata = any(settings.get(mode) for mode in (
             "feature_source", "metadata_source", "rebuild_code", "proportional_fractions", "metropolitan_line_update",
-            "donor_outline_review", "punctuation_release",
+            "donor_outline_review", "punctuation_release", "source_rebuild",
         ))
         if verify_metadata:
             from release_metadata import verify_release_metadata
         check_fractions = settings.get("proportional_fractions") or (
-            key != "code" and any(settings.get(mode) for mode in ("metropolitan_line_update", "donor_outline_review"))
+            key != "code" and any(settings.get(mode) for mode in (
+                "metropolitan_line_update", "donor_outline_review", "source_rebuild",
+            ))
         )
         if check_fractions:
             from proportional_fractions import verify_proportional_fractions, verify_static_fractions
@@ -294,7 +306,9 @@ def check():
             check_repeated_stems(variable, path, key)
             if settings.get("sans_rebuild"):
                 check_sans_coverage(ROOT / settings["italic_font" if "-Italic" in filename else "font"], variable)
-            if settings.get("punctuation_release"):
+            if settings.get("source_rebuild"):
+                check_source_rebuild(key, path, settings)
+            elif settings.get("punctuation_release"):
                 from code_punctuation_release import verify_punctuation_release
 
                 verify_punctuation_release(prior.with_name(filename), path)
@@ -431,6 +445,7 @@ def check():
     code = RECIPE["typography"].get("code", {})
     if "code" in report["families"] and not any(code.get(mode) for mode in (
         "feature_source", "rebuild_code", "metropolitan_line_update", "donor_outline_review", "punctuation_release",
+        "source_rebuild",
     )):
         from code_texture_healing import verify as verify_texture_healing
 
@@ -505,17 +520,17 @@ def package():
                         for p in (OUT / key / fmt).rglob("*")
                         if p.is_file()
                     ]
-                if fmt == "SOURCE" and key == "code":
-                    from fontra_source import EDIT_SOURCE, PROJECT_NAME, export_project
+                if fmt == "SOURCE":
+                    from fontra_source import export_project
 
-                    font = OUT / key / "VF" / (cfg["stem"] + "-VF.ttf")
-                    project = export_project(font, Path(staging) / PROJECT_NAME)
-                    folder = Path(key) / "fontra"
-                    files.append((EDIT_SOURCE / "README.md", folder / "README.md"))
-                    files.extend(
-                        (source, folder / project.name / source.relative_to(project))
-                        for source in sorted(project.rglob("*")) if source.is_file()
-                    )
+                    for style, style_suffix in (("upright", ""), ("italic", "-Italic")):
+                        font = OUT / key / "VF" / (cfg["stem"] + style_suffix + "-VF.ttf")
+                        project = export_project(font, Path(staging) / (cfg["name"] + style_suffix + ".fontra"))
+                        folder = Path(key) / "fontra" / style / project.name
+                        files.extend(
+                            (source, folder / source.relative_to(project))
+                            for source in sorted(project.rglob("*")) if source.is_file()
+                        )
                 for source, member in files:
                     z.write(source, Path(stem) / member)
                 if fmt == "WOFF2":
@@ -632,8 +647,7 @@ def package():
         ]
     if RECIPE.get("notes"):
         notes = [versions + ".", *RECIPE["notes"]] + [line for line in notes if line.startswith("The **VF**")]
-    if "code" in families:
-        notes.append("**SOURCE** includes an editable Fontra project from the release’s upright Code font under `code/fontra`.")
+    notes.append("**SOURCE** includes editable Fontra projects for every upright and italic variable face.")
     if RECIPE.get("include_proof_site"):
         notes.append("**PROOF** contains a local copy of the interactive proof, including all six variable faces and instructions for opening it.")
     (destination / "Release.md").write_text("\n\n".join(notes) + "\n")

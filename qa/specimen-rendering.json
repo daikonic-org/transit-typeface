@@ -3,23 +3,23 @@
   "device_scale_factor": 3,
   "fonts": "selected specimen cuts; see specimens/font-selections.json and manifest.json; actual outlined font paths",
   "files": {
-    "Transit-Family.pdf": "a90fdf4cb64ee900c7a1668184fbdca3dce45da0f8be46a079c4bed7dde40abb",
-    "Transit-Family.png": "6c742cadbde0ca6429fd9dfd4183def3b0e2941b482f6f0ae54ffeeb3e412dc3",
-    "Transit-Family.svg": "b1e5babcb3facd9105136e7c89b6cc9801203177fb9e8e021874debe49909470",
-    "TransitCode-Details.pdf": "cacdc09c8680432e3302526bca521002db1537eb98d8bb7763ab7c090c8ff3b5",
-    "TransitCode-Details.png": "ae54596ba7a496326505367fc1e97254338a06cabcaac30a344b5993113e7503",
-    "TransitCode-Details.svg": "a071fc257c93d1d6cf47186c0e8bac4ffeb0ee89287df0c2a1e32bec3fff1c83",
-    "TransitCode.pdf": "06a6390a62c6dc64daad8c40c823c8964963233335ef78c5b11a8f343e3f12fa",
-    "TransitCode.png": "c47710f60f08cd867ec456abbbe30371e8ef9bdfbdcccfd80d10cb922577b048",
-    "TransitCode.svg": "456780aea736e567c2d36a10c3d1d2514d16ff8c9524bc2899ef8e14762076b1",
-    "TransitSans.pdf": "6d5bf090346d9fee31b6c1880a8b263438dbd70af2886713eec85eaefb23517c",
-    "TransitSans.png": "18af0bda56041dbf80f0f22ecbd7ebbfa4ec10c0a443be5a43bad71ec74ea482",
-    "TransitSans.svg": "22c79f3991c813adf8178a08e3deea21e8b182312728a2c79e96ef8ee14215eb",
-    "TransitSystem.pdf": "3b3c42f99b36882279870201893dd41694746b4e58852a6aa2bc4968e5eaa0eb",
-    "TransitSystem.png": "18b210d00c39612df1f77dd933d1683f4fd8a0a34fd8f0d5909ffe7572ab2231",
-    "TransitSystem.svg": "b0fe5b3bbee53086af5f41f0d39ae114fdd7ab29fcbb7b91d38db90818a4f09c"
+    "Transit-Family.pdf": "0f42dc781baafb8977a761b6895515570cb2ba20b1880f903e6324a0a6a49a7a",
+    "Transit-Family.png": "d793be013500d3e91c11411b0c799a5357e83a97a810c890a2c253a826b93ccd",
+    "Transit-Family.svg": "6af2d58fec85118476136074f794fd7e0c36cd68adcd9109a01d23938f2d9ecd",
+    "TransitCode-Details.pdf": "ee731da26c328f4e78a5b7bfec2c8a43a3d9ab7123be476dd92372f2d27df76f",
+    "TransitCode-Details.png": "cdba48b90761508f3df92cfd42ff4f2284c517e6ccf55d6801c69146cba48b7e",
+    "TransitCode-Details.svg": "9b686ef6c3259a1fde81db5e71e2317da87215d1814fa71a76d3446b7c874ce3",
+    "TransitCode.pdf": "555af0fc6993e94a611bda925e10248d14039dfbff76bb8a47a40bb3f624bff8",
+    "TransitCode.png": "d649d60fedd7279ac942470af6ee4ac53242f855c53396353e25e54f2f813313",
+    "TransitCode.svg": "d75d74774eb1a2bb4bb6fa706b0e58df0b6d2d1062d288f49037b8891855e921",
+    "TransitSans.pdf": "0b63a3f3598441e53e95fa8d457c4ae061a6297a3a42c75fb062994c4faa7241",
+    "TransitSans.png": "d13a0f7b492ca1a7a9de1a4cff2f22b7f2ca3dad46a1856958b1fef665cf2986",
+    "TransitSans.svg": "5cdc479d7d8525628248215529f4e641c1fd2493ccb4bc57e6119c6defca303e",
+    "TransitSystem.pdf": "707e705ac50a27dba0888c1e89001f8fbe4149dac4220024f29ae27b8dbeb433",
+    "TransitSystem.png": "4f0b2b6969a1eb93d40400c511e3066b79644d45aaacdbf0fcc04b5e7811acda",
+    "TransitSystem.svg": "33e201d611d851e334a597b10f7faab6a0ad91ad0cb938348ffec66beed893dc"
   },
-  "revision": "Transit-1.5.5",
+  "revision": "Transit-1.5.6",
   "system_figures": [
     {
       "weight": 300,
@@ -40,8 +40,8 @@
   "main_system_numeral_rows": "tnum disabled; default proportional figures",
   "visual_review": "Matched PNG and PDF exports use the selected release's outlined specimen artwork.",
   "font_versions": {
-    "sans": "1.3.4",
-    "system": "1.4.4",
-    "code": "1.5.3"
+    "sans": "1.3.5",
+    "system": "1.4.5",
+    "code": "1.5.5"
   }
 }

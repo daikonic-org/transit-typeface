@@ -1,6 +1,6 @@
 {
-  "version": "1.5.5",
-  "tag": "Transit-1.5.5",
+  "version": "1.5.6",
+  "tag": "Transit-1.5.6",
   "include_proof_site": true,
   "families": [
     "sans",
@@ -9,45 +9,52 @@
   ],
   "typography": {
     "sans": {
-      "version": "1.3.4",
+      "version": "1.3.5",
       "previous": "1.3.4",
-      "font": "releases/1.5.4/sans/VF/DaikonicTransitSans-VF.ttf",
-      "italic_font": "releases/1.5.4/sans/VF/DaikonicTransitSans-Italic-VF.ttf",
+      "font": "releases/1.5.5/sans/VF/DaikonicTransitSans-VF.ttf",
+      "italic_font": "releases/1.5.5/sans/VF/DaikonicTransitSans-Italic-VF.ttf",
       "expected_static_faces": 10,
-      "reuse": true
+      "source_rebuild": {
+        "DaikonicTransitSans-Italic-VF.ttf": "16c4bd14debd01188f86514867cf993a4bd6dbd0988fef23d6c59047dfa13bcd",
+        "DaikonicTransitSans-VF.ttf": "e4593c33b14b71d058b49e95fba39c86ac1cb35c7d7ac2e0f4f2e4523278826b"
+      }
     },
     "system": {
-      "version": "1.4.4",
+      "version": "1.4.5",
       "previous": "1.4.4",
-      "font": "releases/1.5.4/system/VF/DaikonicTransitSystem-VF.ttf",
-      "italic_font": "releases/1.5.4/system/VF/DaikonicTransitSystem-Italic-VF.ttf",
+      "font": "releases/1.5.5/system/VF/DaikonicTransitSystem-VF.ttf",
+      "italic_font": "releases/1.5.5/system/VF/DaikonicTransitSystem-Italic-VF.ttf",
       "expected_static_faces": 90,
-      "reuse": true
+      "source_rebuild": {
+        "DaikonicTransitSystem-Italic-VF.ttf": "ec46b6657690684c8063147004adc3fcd25872ca04e0d2135668f94849234478",
+        "DaikonicTransitSystem-VF.ttf": "f655faa1ac3dff11f129b6fd9b094aa17a7f164b1db485aa8ca547769425c9dc"
+      }
     },
     "code": {
-      "version": "1.5.4",
-      "font": "releases/1.5.4/code/VF/DaikonicTransitCode-VF.ttf",
-      "italic_font": "releases/1.5.4/code/VF/DaikonicTransitCode-Italic-VF.ttf",
+      "version": "1.5.5",
+      "previous": "1.5.4",
+      "font": "releases/1.5.5/code/VF/DaikonicTransitCode-VF.ttf",
+      "italic_font": "releases/1.5.5/code/VF/DaikonicTransitCode-Italic-VF.ttf",
       "expected_static_faces": 20,
+      "source_rebuild": {
+        "DaikonicTransitCode-Italic-VF.ttf": "558c39e2cb0a582247aea33e736daadadb73316e2bf1665c4c10e08236db4e01",
+        "DaikonicTransitCode-VF.ttf": "4f6aea17bf94ee532c60d67a9c5d627b15e093048b300c73a0e1d2f3e6e7d4f1"
+      },
       "fixed_narrow_grid": true,
       "extended_operators": true,
-      "previous": "1.5.3",
-      "x_height_axis": true,
-      "punctuation_release": true,
       "feature_source": "releases/1.1.5/code/VF",
       "case_positioning": true,
       "boundary_spacing": "releases/1.4.0/code/VF",
       "x_height_alignment": true,
-      "extend_light_weight": true,
-      "x_height_reference": "releases/1.4.3/code/VF",
+      "x_height_axis": true,
       "operator_review_source": "releases/1.5.0/code/VF"
     }
   },
   "notes": [
-    "- **Code punctuation** uses the rounded Component 85 comma across the semicolon and curly quotes. The right point is pulled back by eight design units.",
-    "- **Hash groups** match the connecting bars to the weight and height of the bars in `#`, from `##` through `######`.",
-    "- **Backticks** carry more ink and use paired optical positioning in inline code.",
-    "- **Comment delimiters** use self-alignment to absorb a single adjoining space on the comment side of `//`, `/*` and `*/`. The source text is preserved.",
-    "- Sans and System are included at their existing versions. The [interactive proof](https://daikonic-org.github.io/transit-typeface/) covers all three families."
+    "- **Sans and System** add oldstyle figures and share the revised comma, comparison signs and flat-cut arrowheads.",
+    "- **Sans** rebuilds its hook ligatures and italic returns from the donor curves.",
+    "- **System Italic** retains the joined `fi` and `fl` across weight, width and optical size.",
+    "- **Code** refines the at sign, straightens the hash stems and rebuilds hairlines, texture alternates and italic returns with fewer points.",
+    "- All six variable fonts are staged from the verified Metropolitan Line source rebuild. The [interactive proof](https://daikonic-org.github.io/transit-typeface/) covers all three families."
   ]
 }

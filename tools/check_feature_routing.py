@@ -569,6 +569,13 @@ def check_sans(source, candidate, *, extend_light=False):
 
 
 def check_selected_code(source, candidate, settings):
+    if settings.get("source_rebuild"):
+        from bundle_release import check_source_rebuild
+        from code_lifetime_accent import verify_lifetime_accent
+
+        check_source_rebuild("code", candidate, settings)
+        verify_lifetime_accent(candidate)
+        return
     if settings.get("punctuation_release"):
         from code_punctuation_release import verify_punctuation_release
 

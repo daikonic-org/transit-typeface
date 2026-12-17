@@ -1,8 +1,8 @@
 # Release layout
 
-The 1.5.5 bundle includes Sans 1.3.4, System 1.4.4 and Code 1.5.4, all in upright and italic. Code refines the shared comma, hash-group connectors, backticks and comment spacing. Sans and System offer the original Metropolitan Line horizontal arrows and a single-storey upright `g` as stylistic sets. The release includes variable TTF and WOFF2, named TTF and CFF OTF styles, a TTC for each family and complete editable TTX. The specimen archive includes PNG, PDF and SVG along with full glyph proof PDFs. The separate proof archive contains the interactive site and instructions for serving it locally. [Release downloads](https://github.com/daikonic-org/transit-typeface/releases/tag/Transit-1.5.5) · [Metropolitan Line source notes](metropolitan-line-update.md)
+The 1.5.6 bundle includes Sans 1.3.5, System 1.4.5 and Code 1.5.5, all in upright and italic. Sans and System add oldstyle figures and share revised arrows, comparisons and comma shapes. Code refines the at sign, hash, hairlines and texture alternates. All six faces come from the verified Metropolitan Line source rebuild. [Release downloads](https://github.com/daikonic-org/transit-typeface/releases/tag/Transit-1.5.6) · [Metropolitan Line source notes](metropolitan-line-update.md)
 
-The release recipe selects the fonts in `releases/1.5.5/`. Run `python tools/stage_typography.py` to build and stamp the selected variable faces. Run `python tools/bundle_release.py build` to derive the distribution formats and `python tools/bundle_release.py package` to write the archives and checksums. The **Publish type proofs** workflow builds the same interactive proof for GitHub Pages. Select a family and style, type a sample at different axis settings, or filter the inline glyph rows. [Interactive proof](https://daikonic-org.github.io/transit-typeface/)
+Run `python tools/stage_typography.py` to rebuild and stamp the selected variable faces in `releases/1.5.6/`. To stage the outputs of an already verified source build, pass its output folder with `--source-build`. The release recipe records the expected checksums of all six source builds. Run `python tools/bundle_release.py build` to derive the distribution formats and `python tools/bundle_release.py package` to write the archives and checksums. The **Publish type proofs** workflow serves the interactive proof on GitHub Pages. [Interactive proof](https://daikonic-org.github.io/transit-typeface/)
 
 ## Package formats
 
@@ -13,7 +13,7 @@ The release recipe selects the fonts in `releases/1.5.5/`. Run `python tools/sta
 | **OTF** | Static CFF OpenType fonts with the same glyphs, spacing and layout features | Desktop applications and publishing workflows that prefer CFF outlines. |
 | **TTF** | Individual static TrueType fonts | Applications that use separate font styles. |
 | **WOFF2** | Variable webfont and a CSS example | Websites and web applications. |
-| **SOURCE** | Complete editable TTX snapshots, portable rebuild scripts, and the [Fontra project](../sources/code/fontra-review) generated from the release’s upright Code VF | Rebuilding the released fonts from TTX or editing Code’s variable outlines and components in Fontra Pak. |
+| **SOURCE** | Editable TTX snapshots, portable rebuild scripts and six Fontra projects | Rebuilding the released fonts from TTX or editing the variable outlines and components in Fontra Pak. |
 | **SPECIMEN** | Matching PNG, PDF and SVG specimens, with full glyph proof PDFs | Previewing and comparing the designs. |
 | **PROOF** | Interactive proof for all three typefaces in upright and italic | Typing samples, inspecting glyphs and comparing axes in a browser. |
 | **SHA256SUMS** | Download checksums | Checking that an archive downloaded intact. |

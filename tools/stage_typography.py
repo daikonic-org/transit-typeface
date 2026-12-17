@@ -10,20 +10,29 @@ from fontTools.ttLib import TTFont
 
 from adopt_weighting import stamp
 import code_compact_operators as operators
-from bundle_release import OUT, RECIPE
+from bundle_release import OUT, RECIPE, digest
 import code_hairline_study as hairlines
 from code_hairline_toggle import build, default_hairlining, position_lifetime_ampersand, remove_lifetime_toggle, verify, verify_default
 from release_metadata import restore_family_names, stamp_release
 from specimens import DATA, ROOT, specimen_families
 
 
-def stage(key, settings, scratch, code_build=None, metropolitan_build=None, donor_reviews=None):
+def stage(key, settings, scratch, code_build=None, metropolitan_build=None, donor_reviews=None, source_build=None):
     config = DATA["families"][key]
     stem = config["stem"]
     folder = OUT / key
     destination = folder / "VF"
     source = ROOT / settings["font"]
-    if settings.get("donor_outline_review"):
+    if settings.get("source_rebuild"):
+        destination.mkdir(parents=True, exist_ok=True)
+        for filename, expected in settings["source_rebuild"].items():
+            input_path = source_build / key / filename
+            if digest(input_path) != expected:
+                raise ValueError(f"Source rebuild checksum differs for {input_path}")
+            with TTFont(input_path, recalcTimestamp=False) as font:
+                stamp_release(font, key, settings["version"])
+                font.save(destination / filename)
+    elif settings.get("donor_outline_review"):
         destination.mkdir(parents=True, exist_ok=True)
         for label in ("font", "italic_font"):
             reference = ROOT / settings[label]
@@ -225,14 +234,14 @@ def build_donor_reviews(output, scratch):
     build_code_review(output, donors, sources, render_proofs=False)
 
 
-def build_current_review(reviews, output, scratch, *, fontra=True):
+def build_current_review(reviews, output, scratch, *, fontra=True, families=None):
     from code_glyph_review import build_face as review_code
     from code_punctuation_release import apply_punctuation_release
     from fontra_source import export_local_projects
     from proportional_symbol_review import build_face as review_proportional
 
     binaries = []
-    for key, config in specimen_families().items():
+    for key, config in (families or specimen_families()).items():
         stem = config["stem"]
         inputs = scratch / "review-inputs" / key
         inputs.mkdir(parents=True)
@@ -264,6 +273,7 @@ def main():
     parser.add_argument("--metropolitan-build", type=Path, help="Use an already verified donor review build")
     parser.add_argument("--donor-reviews", type=Path, help="Use a directory containing the six reviewed variable faces")
     parser.add_argument("--review-output", type=Path, help="Rebuild the current faces locally from Metropolitan Line")
+    parser.add_argument("--source-build", type=Path, help="Stage a verified full source rebuild")
     parser.add_argument("--no-fontra", action="store_true", help="build local review binaries only")
     args = parser.parse_args()
     with TemporaryDirectory() as tmp:
@@ -271,12 +281,24 @@ def main():
         code_build = args.code_build
         metropolitan_build = args.metropolitan_build
         donor_reviews = args.donor_reviews
+        source_build = args.source_build
         if args.review_output:
             if donor_reviews is None:
                 donor_reviews = args.review_output / "donor-reviews"
                 build_donor_reviews(donor_reviews, scratch)
             build_current_review(donor_reviews, args.review_output, scratch, fontra=not args.no_fontra)
             return
+        if source_build is None and any(settings.get("source_rebuild")
+                                        for settings in RECIPE["typography"].values()):
+            source_build = scratch / "source-build"
+            if donor_reviews is None:
+                donor_reviews = scratch / "donor-reviews"
+                build_donor_reviews(donor_reviews, scratch)
+            source_families = {
+                key: DATA["families"][key] | {"font": settings["font"], "version": settings["previous"]}
+                for key, settings in RECIPE["typography"].items() if settings.get("source_rebuild")
+            }
+            build_current_review(donor_reviews, source_build, scratch, fontra=False, families=source_families)
         if not donor_reviews and any(settings.get("donor_outline_review")
                                      for settings in RECIPE["typography"].values()):
             donor_reviews = scratch / "donor-reviews"
@@ -309,7 +331,7 @@ def main():
                 apply_compact_classes(recipe, json.loads(SPACING_PATH.read_text()))
             build_code(recipe, None, code_build)
         selections = {
-            key: stage(key, RECIPE["typography"][key], scratch, code_build, metropolitan_build, donor_reviews)
+            key: stage(key, RECIPE["typography"][key], scratch, code_build, metropolitan_build, donor_reviews, source_build)
             for key in RECIPE["families"]
         }
     selection_path = ROOT / "specimens/font-selections.json"
