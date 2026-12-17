@@ -216,9 +216,12 @@ def apply_review(font):
 
 
 def build_face(source, output):
+    from transit_hinting import clear_hinting
+
     if output.resolve() == source.resolve():
         raise ValueError("Choose a separate output directory.")
     with TTFont(source, recalcTimestamp=False) as font:
+        clear_hinting(font)
         apply_review(font)
         sans = font["name"].getBestFamilyName().startswith("Daikonic Transit Sans")
         if font["post"].italicAngle:

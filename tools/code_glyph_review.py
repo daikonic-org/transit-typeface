@@ -45,9 +45,12 @@ def apply_glyph_review(font):
 
 
 def build_face(source, output):
+    from transit_hinting import clear_hinting
+
     if output.resolve() == source.resolve():
         raise ValueError("Choose a separate output directory.")
     with TTFont(source, recalcTimestamp=False) as font:
+        clear_hinting(font)
         apply_glyph_review(font)
         if font["post"].italicAngle:
             with TTFont(source.with_name(source.name.replace("-Italic-VF", "-VF"))) as upright:

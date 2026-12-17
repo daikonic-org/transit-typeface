@@ -1,6 +1,6 @@
 {
-  "version": "1.5.6",
-  "tag": "Transit-1.5.6",
+  "version": "1.5.7",
+  "tag": "Transit-1.5.7",
   "include_proof_site": true,
   "families": [
     "sans",
@@ -9,36 +9,36 @@
   ],
   "typography": {
     "sans": {
-      "version": "1.3.5",
-      "previous": "1.3.4",
-      "font": "releases/1.5.5/sans/VF/DaikonicTransitSans-VF.ttf",
-      "italic_font": "releases/1.5.5/sans/VF/DaikonicTransitSans-Italic-VF.ttf",
+      "version": "1.3.6",
+      "previous": "1.3.5",
+      "font": "releases/1.5.6/sans/VF/DaikonicTransitSans-VF.ttf",
+      "italic_font": "releases/1.5.6/sans/VF/DaikonicTransitSans-Italic-VF.ttf",
       "expected_static_faces": 10,
       "source_rebuild": {
-        "DaikonicTransitSans-Italic-VF.ttf": "16c4bd14debd01188f86514867cf993a4bd6dbd0988fef23d6c59047dfa13bcd",
-        "DaikonicTransitSans-VF.ttf": "e4593c33b14b71d058b49e95fba39c86ac1cb35c7d7ac2e0f4f2e4523278826b"
+        "DaikonicTransitSans-Italic-VF.ttf": "6c89a938502f0cc6248a61e759b6f65a9f74e1df03b6407729f444ad3d96468a",
+        "DaikonicTransitSans-VF.ttf": "34c5a30e08ac62fde7bcecb7e2e2e0b0b80579a54ae272b06a81ddee3aa69d05"
       }
     },
     "system": {
-      "version": "1.4.5",
-      "previous": "1.4.4",
-      "font": "releases/1.5.5/system/VF/DaikonicTransitSystem-VF.ttf",
-      "italic_font": "releases/1.5.5/system/VF/DaikonicTransitSystem-Italic-VF.ttf",
+      "version": "1.4.6",
+      "previous": "1.4.5",
+      "font": "releases/1.5.6/system/VF/DaikonicTransitSystem-VF.ttf",
+      "italic_font": "releases/1.5.6/system/VF/DaikonicTransitSystem-Italic-VF.ttf",
       "expected_static_faces": 90,
       "source_rebuild": {
-        "DaikonicTransitSystem-Italic-VF.ttf": "ec46b6657690684c8063147004adc3fcd25872ca04e0d2135668f94849234478",
-        "DaikonicTransitSystem-VF.ttf": "f655faa1ac3dff11f129b6fd9b094aa17a7f164b1db485aa8ca547769425c9dc"
+        "DaikonicTransitSystem-Italic-VF.ttf": "0eb25e69762faa817607a554856343f290366c6e27a32a864fa7b9950c43a86a",
+        "DaikonicTransitSystem-VF.ttf": "7597d7d66e14ba07171c225cdaa96dc849516b2cc47894f11e1e4eaba04126fc"
       }
     },
     "code": {
-      "version": "1.5.5",
-      "previous": "1.5.4",
-      "font": "releases/1.5.5/code/VF/DaikonicTransitCode-VF.ttf",
-      "italic_font": "releases/1.5.5/code/VF/DaikonicTransitCode-Italic-VF.ttf",
+      "version": "1.5.6",
+      "previous": "1.5.5",
+      "font": "releases/1.5.6/code/VF/DaikonicTransitCode-VF.ttf",
+      "italic_font": "releases/1.5.6/code/VF/DaikonicTransitCode-Italic-VF.ttf",
       "expected_static_faces": 20,
       "source_rebuild": {
-        "DaikonicTransitCode-Italic-VF.ttf": "558c39e2cb0a582247aea33e736daadadb73316e2bf1665c4c10e08236db4e01",
-        "DaikonicTransitCode-VF.ttf": "4f6aea17bf94ee532c60d67a9c5d627b15e093048b300c73a0e1d2f3e6e7d4f1"
+        "DaikonicTransitCode-Italic-VF.ttf": "4feeb9f487bd85afd77f2a3b00cabbafd262f5cb9a8330bd6277560d64784193",
+        "DaikonicTransitCode-VF.ttf": "57f8f16062f36ed22e521f007f8bd40f25accdc4c75bad7ede89c6641204dea4"
       },
       "fixed_narrow_grid": true,
       "extended_operators": true,
@@ -51,10 +51,10 @@
     }
   },
   "notes": [
-    "- **Sans and System** add oldstyle figures and share the revised comma, comparison signs and flat-cut arrowheads.",
-    "- **Sans** rebuilds its hook ligatures and italic returns from the donor curves.",
-    "- **System Italic** retains the joined `fi` and `fl` across weight, width and optical size.",
-    "- **Code** refines the at sign, straightens the hash stems and rebuilds hairlines, texture alternates and italic returns with fewer points.",
-    "- All six variable fonts are staged from the verified Metropolitan Line source rebuild. The [interactive proof](https://daikonic-org.github.io/transit-typeface/) covers all three families."
+    "- Adds the approved native TrueType hinting to upright and italic Sans, System and Code, including Regular Tall.",
+    "- Vertical adjustments apply through 28 pixels per em. Upright stem-width adjustments apply through 16 pixels per em.",
+    "- The source build generates instructions after the outlines and variation data are complete. VF and WOFF2 retain variable control values. Static TTF and TTC carry the resolved values.",
+    "- Outlines, layout features and axes match Transit 1.5.6. Choose the TrueType packages for native TrueType hinting.",
+    "- [Interactive proof](https://daikonic-org.github.io/transit-typeface/)"
   ]
 }

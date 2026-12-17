@@ -239,6 +239,7 @@ def build_current_review(reviews, output, scratch, *, fontra=True, families=None
     from code_punctuation_release import apply_punctuation_release
     from fontra_source import export_local_projects
     from proportional_symbol_review import build_face as review_proportional
+    from transit_hinting import add_hinting
 
     binaries = []
     for key, config in (families or specimen_families()).items():
@@ -261,6 +262,10 @@ def build_current_review(reviews, output, scratch, *, fontra=True, families=None
             path = destination / filename
             build_face = review_code if key == "code" else review_proportional
             build_face(source, path)
+            # Hint the finished topology and its variation deltas.
+            with TTFont(path, recalcTimestamp=False) as font:
+                add_hinting(font, horizontal=not style)
+                font.save(path)
             binaries.append(path)
             print(path, flush=True)
     if fontra:

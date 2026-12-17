@@ -18,10 +18,11 @@ from fontTools.ttLib import TTFont, TTCollection
 from adopt_weighting import instance
 from export_otf import STYLES, convert, optical_styles
 from specimens import ROOT, specimen_families
+from transit_hinting import HINT_TABLES, glyph_programs
 
 RECIPE = json.loads((ROOT / "recipes/bundle-release.json").read_text())
 OUT = ROOT / "releases" / RECIPE["version"]
-TABLES = ["glyf", "hmtx", "cmap", "GSUB", "GPOS", "GDEF", "name", "OS/2"]
+TABLES = ["glyf", "hmtx", "cmap", "GSUB", "GPOS", "GDEF", "name", "OS/2", *HINT_TABLES]
 LICENSE_FILES = ("OFL.txt", "NOTICE.txt", "upstream/AUTHORS.txt", "upstream/OFL.txt", "upstream/PROVENANCE.json")
 
 
@@ -243,6 +244,7 @@ def check_source_rebuild(key, path, settings):
     from release_metadata import stamp_release
 
     with TTFont(path, recalcTimestamp=False) as font, BytesIO() as output:
+        assert font["cvar"].variations and "H" in glyph_programs(font), path
         stamp_release(font, key, settings["previous"])
         font.save(output)
         assert hashlib.sha256(output.getbuffer()).hexdigest() == settings["source_rebuild"][path.name], path
@@ -280,6 +282,7 @@ def check():
             for filename, expected in previous["files"].items():
                 if filename.startswith(key + "/"):
                     assert report["files"][filename] == expected, filename
+        programs_by_style = {}
         for filename in record["variable_files"]:
             path = OUT / key / "VF" / filename
             variable = TTFont(path)
@@ -383,6 +386,12 @@ def check():
             assert variable["head"].unitsPerEm == web["head"].unitsPerEm, filename
             for tag in ("cmap", "GSUB", "GPOS", "GDEF", "fvar", "STAT", "HVAR", "name"):
                 assert variable.getTableData(tag) == web.getTableData(tag), (filename, tag)
+            if "cvar" in variable:
+                programs = glyph_programs(variable)
+                programs_by_style[bool(variable["OS/2"].fsSelection & 1)] = programs
+                assert programs and glyph_programs(web) == programs, filename
+                for tag in HINT_TABLES:
+                    assert variable.getTableData(tag) == web.getTableData(tag), (filename, tag)
             if "MVAR" in variable:
                 assert variable.getTableData("MVAR") == web.getTableData("MVAR"), filename
         path = next((OUT / key / "TTC").glob("*.ttc"))
@@ -400,7 +409,7 @@ def check():
         for face, filename in zip(collection.fonts, record["static_files"]):
             original = TTFont(OUT / key / "TTF" / filename)
             otf = TTFont(OUT / key / "OTF" / Path(filename).with_suffix(".otf"))
-            assert "fvar" not in face
+            assert "fvar" not in face and "cvar" not in face
             assert all(f["head"].unitsPerEm == em for f in (face, original, otf)), filename
             for tag in TABLES:
                 if tag in original:
@@ -411,6 +420,10 @@ def check():
                     )
             for tag in ("cmap", "hmtx", "GSUB", "GPOS", "GDEF"):
                 assert original.getTableData(tag) == otf.getTableData(tag), (filename, tag)
+            if programs_by_style:
+                italic = bool(original["OS/2"].fsSelection & 1)
+                assert glyph_programs(original) == programs_by_style[italic], filename
+                assert "cvt " in original and not any(tag in otf for tag in HINT_TABLES), filename
             if settings.get("fixed_narrow_grid"):
                 style = original["name"].getDebugName(17)
                 expected = 648 if "Wide" in style.split() else 600
@@ -418,7 +431,10 @@ def check():
                 if settings.get("x_height_axis"):
                     from code_x_height_trial import TALL_HEIGHT
 
-                    assert face["OS/2"].sxHeight == (TALL_HEIGHT if "Tall" in style.split() else 506)
+                    height = TALL_HEIGHT if "Tall" in style.split() else 506
+                    assert face["OS/2"].sxHeight == height
+                    if programs_by_style:
+                        assert face["cvt "].values[1] == height, filename
             if verify_metadata:
                 verify_release_metadata(original, record)
                 verify_release_metadata(otf, record)

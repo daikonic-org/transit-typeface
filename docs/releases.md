@@ -1,8 +1,8 @@
 # Release layout
 
-The 1.5.6 bundle includes Sans 1.3.5, System 1.4.5 and Code 1.5.5, all in upright and italic. Sans and System add oldstyle figures and share revised arrows, comparisons and comma shapes. Code refines the at sign, hash, hairlines and texture alternates. All six faces come from the verified Metropolitan Line source rebuild. [Release downloads](https://github.com/daikonic-org/transit-typeface/releases/tag/Transit-1.5.6) · [Metropolitan Line source notes](metropolitan-line-update.md)
+The 1.5.7 bundle includes Sans 1.3.6, System 1.4.6 and Code 1.5.6, all in upright and italic. All three families carry the approved native TrueType hinting in VF, TTF, TTC and WOFF2. Code Regular Tall includes the hints in both styles. The CFF OTF exports carry the same outlines and layout. [Release downloads](https://github.com/daikonic-org/transit-typeface/releases/tag/Transit-1.5.7)
 
-Run `python tools/stage_typography.py` to rebuild and stamp the selected variable faces in `releases/1.5.6/`. To stage the outputs of an already verified source build, pass its output folder with `--source-build`. The release recipe records the expected checksums of all six source builds. Run `python tools/bundle_release.py build` to derive the distribution formats and `python tools/bundle_release.py package` to write the archives and checksums. The **Publish type proofs** workflow serves the interactive proof on GitHub Pages. [Interactive proof](https://daikonic-org.github.io/transit-typeface/)
+Run `python tools/stage_typography.py` to rebuild and stamp the selected variable faces in `releases/1.5.7/`. To stage the outputs of an already verified source build, pass its output folder with `--source-build`. The release recipe records the expected checksums of all six source builds. Run `python tools/bundle_release.py build` to derive the distribution formats and `python tools/bundle_release.py package` to write the archives and checksums. The **Publish type proofs** workflow serves the interactive proof on GitHub Pages. [Interactive proof](https://daikonic-org.github.io/transit-typeface/)
 
 ## Package formats
 
