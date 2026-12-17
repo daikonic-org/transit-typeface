@@ -1,14 +1,12 @@
 """Apply the matched-slant transform to the three round italic letters."""
 
 from copy import deepcopy
-from itertools import product
 from math import radians, tan
 import unicodedata
 
 from fontTools.misc.bezierTools import splitQuadraticAtT
 from fontTools.misc.roundTools import otRound
 from fontTools.misc.transform import Transform
-from fontTools.varLib.models import VariationModel
 
 from code_outlines import component_users, refresh_bounds
 from font_feature_tools import append_glyph, expanded_variations
@@ -16,6 +14,7 @@ from italic_companions import SHEAR, apply_shape, italicize_anchors, shaped_copy
 from italic_returns import (
     Segment, move_return, native_segment_master_drawings, raw_outline, reverse_segments, segments,
 )
+from italic_variations import variation_grid
 from sans_baseline_trial import build_variations, install
 
 ROUND_LETTERS = "ceo"
@@ -109,16 +108,7 @@ def install_swept_e(font, upright, matrix):
     regular = raw_outline(upright.getGlyphSet(location={"wght": 400}), "e")
     sites = [sweep_site(edges, trims) for edges, trims in zip(e_contours(regular), E_SWEEP_TRIMS, strict=True)]
 
-    # Use the source's normalized support knots, including unnamed optical-size stops.
-    knots = {axis.axisTag: {0.0} for axis in upright["fvar"].axes}
-    for support in expanded_variations(upright, "e"):
-        for tag, values in support:
-            knots[tag].update(values)
-    locations = [
-        {tag: value for tag, value in zip(knots, coordinates) if value}
-        for coordinates in product(*(sorted(values) for values in knots.values()))
-    ]
-    model = VariationModel(locations, axisOrder=list(knots))
+    locations, model = variation_grid(upright, "e", lambda name: expanded_variations(upright, name))
     masters = [
         [move_return(edges, matrix.transformPoint) for edges in swept_e(
             raw_outline(upright.getGlyphSet(location=location, normalized=True), "e"), sites

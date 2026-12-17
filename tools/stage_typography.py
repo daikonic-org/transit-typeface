@@ -240,6 +240,7 @@ def build_current_review(reviews, output, scratch, *, fontra=True, families=None
     from code_standard_ligatures import add_standard_ligatures
     from fontra_source import export_local_projects
     from italic_rounds import apply_rounds
+    from italic_stem_joins import apply_stem_joins
     from proportional_symbol_review import build_face as review_proportional
     from transit_hinting import add_hinting
 
@@ -269,6 +270,7 @@ def build_current_review(reviews, output, scratch, *, fontra=True, families=None
                 if style:
                     with TTFont(destination / f"{stem}-VF.ttf") as upright:
                         apply_rounds(font, upright)
+                    apply_stem_joins(font)
                 if key == "code":
                     add_standard_ligatures(font)
                 add_hinting(font, horizontal=not style)
