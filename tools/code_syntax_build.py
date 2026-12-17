@@ -1,5 +1,6 @@
 """Compose the remaining fixed-advance Code syntax ligatures."""
 
+from collections import defaultdict
 from math import isclose
 
 from fontTools.misc.roundTools import otRound
@@ -38,6 +39,49 @@ def hash_rails(outline, cell):
              for lo, hi in left for bottom, top in right if max(lo, bottom) < min(hi, top)]
     assert len(bands) == 2, bands
     return bands
+
+
+def straighten_hash_stems(font):
+    """Carry each diagonal edge between its existing tips through the two rails."""
+    name = "numbersign"
+    points = font["glyf"][name].coordinates
+    rows = defaultdict(list)
+    for index, (_, y) in enumerate(points):
+        rows[y].append(index)
+    rows = [sorted(row, key=lambda index: points[index][0]) for _, row in sorted(rows.items())]
+    if [len(row) for row in rows] != [4, 6, 6, 6, 6, 4]:
+        raise ValueError("Expected four hash stem edges and two rails")
+
+    # Only the four points inside each rail edge are stem intersections.
+    bottom, *rails, top = rows
+    projections = []
+    for low, *middle, high in zip(bottom, *(row[1:-1] for row in rails), top, strict=True):
+        x0, y0 = points[low]
+        x1, y1 = points[high]
+        slope = (x1 - x0) / (y1 - y0)
+        for index in middle:
+            fraction = (points[index][1] - y0) / (y1 - y0)
+            projections.append((index, low, high, fraction, slope))
+
+    def project(coordinates):
+        coordinates = list(coordinates)
+        # Apply the same linear map to the default points and to every delta.
+        # The y term keeps each point on its rail as rail heights vary.
+        for index, low, high, fraction, slope in projections:
+            x0, y0 = coordinates[low]
+            x1, y1 = coordinates[high]
+            _, y = coordinates[index]
+            x = x0 + fraction * (x1 - x0) + slope * (y - y0 - fraction * (y1 - y0))
+            coordinates[index] = (otRound(x), y)
+        return coordinates
+
+    variations = expanded_variations(font, name)
+    points[:] = project(points)
+    font["gvar"].variations[name] = [
+        TupleVariation(dict(support), project(deltas))
+        for support, deltas in variations.items()
+    ]
+    refresh_bounds(font, name)
 
 
 def align_hash_bridge(font):

@@ -12,6 +12,7 @@ from code_comparison_alignment import align_comparison_rule
 from code_hairlining import rebuild_rails
 from code_outlines import component_users, refresh_bounds
 from code_receiver_texture import rebuild_receiver_drawings
+from code_syntax_build import straighten_hash_stems
 from code_weight_width_trial import sanitize
 from font_feature_tools import expanded_variations
 from fontra_source import export_local_projects
@@ -23,13 +24,14 @@ from system_italic import designspace
 
 def apply_glyph_review(font):
     align_comparison_rule(font)
+    straighten_hash_stems(font)
     locations, model, default = designspace(font)
     masters = [font.getGlyphSet(location=location) for location in locations]
     at_masters = [deepcopy(master["at"]._getGlyphAndOffset()[0]) for master in masters]
     glyph, points = simplify_at_masters(at_masters, default)
     clear_hints(glyph)
     install(font, "at", glyph, build_variations(model, points, expanded_variations(font, "at")))
-    changed = {"at"} | bevel_arrows(font, masters, model, default)
+    changed = {"at", "numbersign"} | bevel_arrows(font, masters, model, default)
     changed.update(rebuild_rails(font))
     changed.update(name for aliases in rebuild_receiver_drawings(font).values() for name in aliases)
     pending = set(component_users(font, changed))
