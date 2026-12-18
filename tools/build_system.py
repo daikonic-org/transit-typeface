@@ -26,7 +26,7 @@ from system_accents import bounds, install_masters, rebuild_accents
 from system_caption_spacing import add_spacing, spacing_glyphs
 from system_figures import optical_diamonds, rebuild_figures
 from system_foundation import FAMILY, PROFILES, from_sans
-from system_italic import designspace, keep_ligatures_joined, make_italic, rebuild_ligatures
+from system_italic import crown_span, designspace, keep_ligatures_joined, make_italic, rebuild_ligatures
 from system_marks import reflected_mark_attachment
 from system_metrics import set_advances, set_vertical_metrics
 from system_proportions import FACTOR, enlarge_lowercase, set_ascender
@@ -82,7 +82,26 @@ def primary_y(donors, resized, *, legacy_y=False):
         yield weight, glyph
 
 
-def lowercase(font, source, donors, locations, model, default, *, legacy_y=False):
+def position_f_crown(glyph, donor, top):
+    """Fit the native crown vertically while retaining System's horizontal proportions."""
+    start, end = crown_span(glyph)
+    first, last = crown_span(donor)
+    source = donor.coordinates[first:last]
+    rise = top - max(y for _, y in source)
+    crown = GlyphCoordinates(
+        (x, y + rise)
+        for (x, _), (_, y) in zip(glyph.coordinates[start:end], source, strict=True)
+    )
+    tip = max(x for x, _ in source)
+    terminal = next(i for i, (a, b) in enumerate(zip(source, source[1:])) if a[0] == b[0] == tip)
+    # Keep the inner control inside the tip as the light weight extrapolates.
+    inset = tip - source[terminal + 2][0]
+    control = terminal + 2
+    crown[control] = crown[terminal + 1][0] - inset, crown[control][1]
+    glyph.coordinates[start:end] = crown
+
+
+def lowercase(font, source, donors, locations, model, default, *, legacy_y=False, legacy_f_crown=False):
     cmap = font.getBestCmap()
     bases = {cmap[ord(char)] for char in LETTERS}
     alternates = {target for tag, table in feature_subtables(source) if tag.startswith("ss")
@@ -92,7 +111,10 @@ def lowercase(font, source, donors, locations, model, default, *, legacy_y=False
     masters = {weight: enlarge_lowercase(master, alternates=alternates)[0]
                for weight, master in donors.items()}
     cap = font["OS/2"].sCapHeight
-    ascenders = dict.fromkeys("b d h k l".split(), cap) | {"t": 610, "f": 730}
+    ascenders = dict.fromkeys("b d h k l".split(), cap) | {"t": 610}
+    f_top = 730
+    if legacy_f_crown:
+        ascenders["f"] = f_top
     drawings = {}
     widths = {}
     hooks = dict(primary_y(donors, masters, legacy_y=legacy_y))
@@ -106,6 +128,8 @@ def lowercase(font, source, donors, locations, model, default, *, legacy_y=False
             if not glyf[name].isComposite():
                 glyph = glyf[name]
                 set_ascender(glyph, height, bounds(glyphs, name)[3], top)
+        if not legacy_f_crown:
+            position_f_crown(glyf["f"], donors[weight]["glyf"]["f"], f_top)
         dot, dot_shift = lowercase_dot(glyf, weight, height)
         for name in ("i", "j"):
             for part in glyf[name].components:
@@ -132,13 +156,14 @@ def lowercase(font, source, donors, locations, model, default, *, legacy_y=False
     return bases, {name: [widths[loc["wght"]][name] for loc in locations] for name in order}
 
 
-def build(source, *, legacy_y=False):
+def build(source, *, legacy_y=False, legacy_f_crown=False):
     font = from_sans(source)
     pristine = deepcopy(font)
     locations, model, default = designspace(font)
     donors = {weight: instantiateVariableFont(source, {"wght": weight})
               for weight in sorted({loc["wght"] for loc in locations})}
-    bases, advances = lowercase(font, pristine, donors, locations, model, default, legacy_y=legacy_y)
+    bases, advances = lowercase(font, pristine, donors, locations, model, default,
+                                legacy_y=legacy_y, legacy_f_crown=legacy_f_crown)
     accents = rebuild_accents(font, pristine, donors, locations, model, locations[default], bases, DOT)
     cmap = font.getBestCmap()
     for codepoint in accents:

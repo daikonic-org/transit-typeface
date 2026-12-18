@@ -34,7 +34,7 @@ def face_name(family, style):
 
 def system_faces(sans, *, fixed_ink=(), legacy_y=True, legacy_drawings=False):
     with TTFont(sans) as source:
-        upright, _, _ = build_system(source, legacy_y=legacy_y)
+        upright, _, _ = build_system(source, legacy_y=legacy_y, legacy_f_crown=legacy_drawings)
     italic = make_italic(upright, fixed_ink=fixed_ink, native_returns=not legacy_drawings)
     add_system_width(upright, fixed_ink=fixed_ink)
     for font, style in zip((upright, italic), STYLES, strict=True):
