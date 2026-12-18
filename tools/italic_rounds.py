@@ -1,4 +1,4 @@
-"""Apply the matched-slant transform to the three round italic letters."""
+"""Apply the matched-slant transform to selected round italic letters."""
 
 from copy import deepcopy
 from math import radians, tan
@@ -17,10 +17,11 @@ from italic_returns import (
 from italic_variations import variation_grid
 from sans_baseline_trial import build_variations, install
 
-ROUND_LETTERS = "ceo"
+ROUND_LETTERS = "eo"
 COUNTER_ROTATION = radians(3.6)
 # Trim distance on the bowl, then along the crossbar, at Regular.
 E_SWEEP_TRIMS = ((145, 117), (68, 52))
+E_OPTICAL_SHIFT = 8
 
 
 def round_transform(upright, italic):
@@ -151,6 +152,8 @@ def apply_rounds(font, upright):
     changes = {}
     for name in ROUND_LETTERS:
         matrix = round_transform(raw_outline(raw_glyphs, name), raw_outline(old_glyphs, name))
+        if name == "e":
+            matrix = Transform(dx=E_OPTICAL_SHIFT).transform(matrix)
         changes[name] = matrix.transform(old_slant.inverse())
         if name == "e":
             install_swept_e(font, upright, matrix)
