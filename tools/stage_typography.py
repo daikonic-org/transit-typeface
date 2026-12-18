@@ -234,7 +234,7 @@ def build_donor_reviews(output, scratch):
     build_code_review(output, donors, sources, render_proofs=False)
 
 
-def build_current_review(reviews, output, scratch, *, fontra=True, families=None):
+def build_current_review(reviews, output, scratch, *, fontra=True, families=None, sans_fontra_return=True):
     from code_glyph_review import build_face as review_code
     from code_lifetime_accent import rebuild_lifetime_positioning
     from code_punctuation_release import apply_punctuation_release
@@ -244,6 +244,7 @@ def build_current_review(reviews, output, scratch, *, fontra=True, families=None
     from italic_stem_joins import apply_stem_joins
     from proportional_symbol_review import build_face as review_proportional
     from transit_hinting import add_hinting
+    from upright_g import apply_sans_fontra_return
 
     binaries = []
     for key, config in (families or specimen_families()).items():
@@ -276,6 +277,8 @@ def build_current_review(reviews, output, scratch, *, fontra=True, families=None
                     add_standard_ligatures(font)
                     if style:
                         rebuild_lifetime_positioning(font)
+                if key == "sans" and not style and sans_fontra_return:
+                    apply_sans_fontra_return(font)
                 add_hinting(font, horizontal=not style)
                 font.save(path)
             binaries.append(path)
@@ -315,7 +318,8 @@ def main():
                 key: DATA["families"][key] | {"font": settings["font"], "version": settings["previous"]}
                 for key, settings in RECIPE["typography"].items() if settings.get("source_rebuild")
             }
-            build_current_review(donor_reviews, source_build, scratch, fontra=False, families=source_families)
+            build_current_review(donor_reviews, source_build, scratch, fontra=False, families=source_families,
+                                 sans_fontra_return=RECIPE["typography"].get("sans", {}).get("fontra_return", False))
         if not donor_reviews and any(settings.get("donor_outline_review")
                                      for settings in RECIPE["typography"].values()):
             donor_reviews = scratch / "donor-reviews"

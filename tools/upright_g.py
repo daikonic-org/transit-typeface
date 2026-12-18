@@ -1,7 +1,13 @@
 """Expose the donor-built cursive g as an upright alternate."""
 
+from copy import deepcopy
+import json
+from pathlib import Path
+
 from fontTools import subset  # Registers OpenType feature filtering.
+from fontTools.cu2qu.cu2qu import curves_to_quadratic
 from fontTools.misc.roundTools import otRound
+from fontTools.ttLib.tables._g_l_y_f import GlyphCoordinates
 
 from code_outlines import component_users, refresh_bounds
 from font_feature_tools import (add_features, append_glyph, feature_subtables,
@@ -49,6 +55,61 @@ def rebuild_upright_g(font, family, masters, model, default):
     for name in component_users(font, {ALTERNATE}):
         refresh_bounds(font, name)
 
+
+def apply_sans_fontra_return(font):
+    """Add the authored Regular tail to the donor bowl in every Sans master."""
+    source = Path(__file__).resolve().parents[1] / "sources/sans/fontra-review/g.singleStorey-return.json"
+    edit = json.loads(source.read_text())
+    assert edit["name"] == ALTERNATE
+    locations, model, default = designspace(font)
+    assert locations[default]["wght"] == edit["weight"]
+    glyphs = [font.getGlyphSet(location=location) for location in locations]
+    masters = [master[ALTERNATE]._getGlyphAndOffset()[0].coordinates for master in glyphs]
+    reference = masters[default]
+    outline = edit["return"]
+    # Retain the donor's weight variation at corresponding stem, terminal and
+    # floor points. The two new cubic controls follow the span they bridge.
+    anchors = [(i, i, 0) for i in range(9)] + [(8, 14, .34), (8, 14, .49)]
+    anchors += [(i, i, 0) for i in range(14, 22)]
+    assert len(outline) == len(anchors)
+    tails = []
+    for master in masters:
+        tail = []
+        for (x, y, _), (first, last, fraction) in zip(outline, anchors, strict=True):
+            dx1, dy1 = (new - old for old, new in zip(reference[first], master[first]))
+            dx2, dy2 = (new - old for old, new in zip(reference[last], master[last]))
+            tail.append((x + dx1 + fraction * (dx2 - dx1), y + dy1 + fraction * (dy2 - dy1)))
+        # Keep the second cubic handle horizontal at the tail's low point.
+        tail[10] = tail[10][0], tail[11][1]
+        assert tail[0] == master[0] and tail[-1] == master[21]
+        tails.append(tail)
+
+    cubic_start = next(i for i, (_, _, kind) in enumerate(outline) if kind == "cubic")
+    cubic_end = next(i for i in range(cubic_start, len(outline)) if outline[i][2] != "cubic")
+    quadratics = curves_to_quadratic(
+        [tail[cubic_start - 1:cubic_end + 1] for tail in tails], [.15] * len(tails),
+    )
+    old_glyph = font["glyf"][ALTERNATE]
+    donor_tail_count = anchors[-1][0] + 1
+    points = [
+        GlyphCoordinates([
+            *(tuple(map(otRound, point)) for point in
+              (tail[:cubic_start] + quad[1:-1] + tail[cubic_end:])),
+            *master[donor_tail_count:],
+        ])
+        for tail, quad, master in zip(tails, quadratics, masters, strict=True)
+    ]
+    glyph = deepcopy(old_glyph)
+    controls = len(quadratics[default]) - 2
+    flags = [int(kind == "on") for _, _, kind in outline]
+    glyph.flags = bytearray(
+        flags[:cubic_start] + [0] * controls + flags[cubic_end:] + list(old_glyph.flags[donor_tail_count:]),
+    )
+    delta = len(points[default]) - len(old_glyph.coordinates)
+    glyph.endPtsOfContours = [end + delta for end in glyph.endPtsOfContours]
+    install_masters(font, font, ALTERNATE, glyph, points, model, default)
+    for name in component_users(font, {ALTERNATE}):
+        refresh_bounds(font, name)
 
 def add_upright_g(font, family):
     from metropolitan_line_update import add_alternates, inherit_mark_anchors
