@@ -244,7 +244,7 @@ def build_current_review(reviews, output, scratch, *, fontra=True, families=None
     from italic_stem_joins import apply_stem_joins
     from proportional_symbol_review import build_face as review_proportional
     from transit_hinting import add_hinting
-    from upright_g import apply_sans_fontra_return, apply_sans_italic_fontra_return
+    from upright_g import apply_sans_fontra_return, apply_sans_italic_fontra_g
 
     binaries = []
     for key, config in (families or specimen_families()).items():
@@ -272,9 +272,10 @@ def build_current_review(reviews, output, scratch, *, fontra=True, families=None
                 if style:
                     with TTFont(destination / f"{stem}-VF.ttf") as upright:
                         apply_rounds(font, upright)
-                        if key == "sans" and sans_fontra_return:
-                            apply_sans_italic_fontra_return(font, upright)
                     apply_stem_joins(font)
+                    if key == "sans" and sans_fontra_return:
+                        with TTFont(destination / f"{stem}-VF.ttf") as upright:
+                            apply_sans_italic_fontra_g(font, upright)
                 if key == "code":
                     add_standard_ligatures(font)
                     if style:

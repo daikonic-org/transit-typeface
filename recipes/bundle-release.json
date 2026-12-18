@@ -15,7 +15,7 @@
       "italic_font": "releases/1.5.9/sans/VF/DaikonicTransitSans-Italic-VF.ttf",
       "expected_static_faces": 10,
       "source_rebuild": {
-        "DaikonicTransitSans-Italic-VF.ttf": "d334bfb28ac1917d3f2ce5040e254bd965240142a526f07abb001e4249bd688d",
+        "DaikonicTransitSans-Italic-VF.ttf": "3e6ef31bb58413d7157bb947ee18745d399b06a72029d895e68f641073f8b772",
         "DaikonicTransitSans-VF.ttf": "b0ebceb5b9211e12aa1d21447cd3a5f7d13669c04c06995b845159653487b7c5"
       },
       "fontra_return": true
@@ -55,6 +55,7 @@
   },
   "notes": [
     "- Updates the single-storey `g` in Sans upright (`ss11`) and italic with the approved longer return and angled terminal.",
+    "- Derives the Italic `g` directly from the revised upright outline at the existing 9° slant.",
     "- The accented forms inherit the new return. The update preserves advances and positioning.",
     "- [Interactive proof](https://daikonic-org.github.io/transit-typeface/)"
   ]
