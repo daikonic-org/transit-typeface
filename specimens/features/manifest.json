@@ -1,15 +1,15 @@
 {
   "sources": {
     "sans": {
-      "font": "releases/1.5.10/sans/VF/DaikonicTransitSans-VF.ttf",
+      "font": "releases/1.5.11/sans/VF/DaikonicTransitSans-VF.ttf",
       "sha256": "5d157d9f788adabb8963937e0824bc8b062f63e7196f03e1602dd6ffe57c19fd",
       "location": {
         "wght": 350
       }
     },
     "system": {
-      "font": "releases/1.5.10/system/VF/DaikonicTransitSystem-VF.ttf",
-      "sha256": "ba6476c245ad607f709af7c5f119a1d1561877d6979f9806b150cfe24149d091",
+      "font": "releases/1.5.11/system/VF/DaikonicTransitSystem-VF.ttf",
+      "sha256": "59a17b9afe724ad8ffb652f67a6a94403e23acb33b2515713c6596b3d0168eeb",
       "location": {
         "wght": 350,
         "opsz": 15.272720336914062,
@@ -17,8 +17,8 @@
       }
     },
     "code": {
-      "font": "releases/1.5.10/code/VF/DaikonicTransitCode-VF.ttf",
-      "sha256": "c989e8df487155f44a8bde577b287bbe7a0948a401f970003d4c09a41cb0b275",
+      "font": "releases/1.5.11/code/VF/DaikonicTransitCode-VF.ttf",
+      "sha256": "ea4c3423ee376fdf15d0a55e4d699ffb005a363bb651df048ebdceca37a31f4e",
       "location": {
         "wght": 350,
         "wdth": 100.0,

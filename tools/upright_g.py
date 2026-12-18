@@ -8,15 +8,16 @@ from pathlib import Path
 from fontTools import subset  # Registers OpenType feature filtering.
 from fontTools.cu2qu.cu2qu import curves_to_quadratic
 from fontTools.misc.roundTools import otRound
+from fontTools.ttLib.tables.TupleVariation import TupleVariation
 from fontTools.ttLib.tables._g_l_y_f import GlyphCoordinates
 
 from code_outlines import component_users, refresh_bounds
-from font_feature_tools import (add_features, append_glyph, feature_subtables,
+from font_feature_tools import (add_features, append_glyph, expanded_variations, feature_subtables,
                                 inherit_pair_positioning, label_stylistic_set,
                                 sync_variable_advances)
 from italic_letterforms import donor_g
 from italic_returns import native_master_drawings
-from sans_baseline_trial import build_variations
+from sans_baseline_trial import build_variations, clear_hints, install
 from sans_complete_rebuild import box_center
 from system_accents import bounds, install_masters
 from system_italic import designspace
@@ -112,8 +113,8 @@ def apply_sans_fontra_return(font):
     for name in component_users(font, {ALTERNATE}):
         refresh_bounds(font, name)
 
-def apply_sans_italic_fontra_g(font, upright):
-    """Shear the complete Sans alternate to produce the default italic g."""
+def apply_italic_fontra_g(font, upright):
+    """Shear the complete upright alternate to produce the default italic g."""
     name = "g"
     locations, model, default = designspace(font)
     shear = tan(radians(-font["post"].italicAngle))
@@ -134,6 +135,61 @@ def apply_sans_italic_fontra_g(font, upright):
         ])
         forms.append(glyph)
     install_masters(font, font, name, forms[default], [glyph.coordinates for glyph in forms], model, default)
+    for dependent in component_users(font, {name}):
+        refresh_bounds(font, dependent)
+
+
+def return_exit(glyph):
+    seam = glyph.coordinates[0][1]
+    return max(i for i in range(glyph.endPtsOfContours[0] + 1)
+               if abs(glyph.coordinates[i][1] - seam) < .01)
+
+
+def carry_fontra_return(font, sans, name):
+    """Fit the approved Sans return to a recipient's stem and descender."""
+    locations, model, default = designspace(font)
+    shear = tan(radians(-font["post"].italicAngle))
+    old = font["glyf"][name]
+    exit_index = return_exit(old)
+    donor = sans["glyf"][ALTERNATE]
+    donor_exit = return_exit(donor)
+    tails = []
+    for location in locations:
+        target_set = font.getGlyphSet(location=location)
+        target = target_set[name]._getGlyphAndOffset()[0]
+        source_set = sans.getGlyphSet(location={"wght": location["wght"]})
+        source = source_set[ALTERNATE]._getGlyphAndOffset()[0]
+        sx, sy = source.coordinates[0]
+        tx, ty = target.coordinates[0]
+        stem_scale = (target.coordinates[exit_index][0] - tx) / (source.coordinates[donor_exit][0] - sx)
+        depth_scale = (ty - bounds(target_set, name)[1]) / (sy - bounds(source_set, ALTERNATE)[1])
+        tail = []
+        for x, y in source.coordinates[1:donor_exit]:
+            height = (y - sy) * depth_scale
+            tail.append((otRound(tx + (x - sx) * stem_scale + shear * height), otRound(ty + height)))
+        tails.append(tail)
+
+    # Retain the original variation tuples for the bowl, joins and bearings.
+    # Only the inserted interior points of the return get newly fitted deltas.
+    tail_variations = {
+        tuple(sorted(item.axes.items())): item.coordinates[:-4]
+        for item in build_variations(model, tails)
+    }
+    original = expanded_variations(font, name)
+    zeros = [(0, 0)] * (len(old.coordinates) + 4)
+    tail_zeros = [(0, 0)] * len(tails[default])
+    variations = []
+    for support in sorted(original.keys() | tail_variations.keys()):
+        points = original.get(support, zeros)
+        deltas = [points[0], *tail_variations.get(support, tail_zeros), *points[exit_index:]]
+        variations.append(TupleVariation(dict(support), deltas))
+
+    glyph = deepcopy(old)
+    glyph.coordinates = GlyphCoordinates([old.coordinates[0], *tails[default], *old.coordinates[exit_index:]])
+    glyph.flags = bytearray([old.flags[0], *donor.flags[1:donor_exit], *old.flags[exit_index:]])
+    glyph.endPtsOfContours = [end + donor_exit - exit_index for end in old.endPtsOfContours]
+    clear_hints(glyph)
+    install(font, name, glyph, variations)
     for dependent in component_users(font, {name}):
         refresh_bounds(font, dependent)
 
