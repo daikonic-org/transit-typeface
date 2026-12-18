@@ -20,7 +20,7 @@ from sans_baseline_trial import build_variations, install
 ROUND_LETTERS = "ceo"
 COUNTER_ROTATION = radians(3.6)
 # Trim distance on the bowl, then along the crossbar, at Regular.
-E_SWEEP_TRIMS = ((95, 76), (44, 34))
+E_SWEEP_TRIMS = ((145, 117), (68, 52))
 
 
 def round_transform(upright, italic):
@@ -72,13 +72,23 @@ def sweep_site(edges, distances):
          if edge.operation == "lineTo" and edge.start[1] == edge.end[1] and edge.start[0] > edge.end[0]),
         key=lambda i: edges[i].start[0] - edges[i].end[0],
     )
-    arc, = reverse_segments([edges[bar - 1]])
-    return bar, cut_parameter(arc, distances[0]), cut_parameter(edges[bar], distances[1])
+    bowl_distance, bar_distance = distances
+    for before in range(bar - 1, -1, -1):
+        arc, = reverse_segments([edges[before]])
+        if arc.operation != "qCurveTo":
+            break
+        chord = abs(complex(*arc.end) - complex(*arc.start))
+        if bowl_distance <= .85 * chord:
+            bowl_cut = cut_parameter(arc, bowl_distance)
+            bar_cut = cut_parameter(edges[bar], bar_distance)
+            return before, bar, bowl_cut, bar_cut
+        bowl_distance -= .85 * chord
+    raise ValueError("Italic e sweep reaches beyond its source bowl")
 
 
 def swept_edges(edges, site):
-    bar_index, bowl_cut, bar_cut = site
-    arc, rail = edges[bar_index - 1:bar_index + 1]
+    bowl_index, bar_index, bowl_cut, bar_cut = site
+    arc, rail = edges[bowl_index], edges[bar_index]
     left, _ = splitQuadraticAtT(arc.start, *arc.controls, arc.end, 1 - bowl_cut)
     bowl = Segment(left[0], arc.operation, (left[1],), left[2])
     start, rail_start, rail_end = (complex(*xy) for xy in (bowl.end, rail.start, rail.end))
@@ -90,7 +100,7 @@ def swept_edges(edges, site):
         point(start + incoming / abs(incoming) * length * .50),
         point(end - outgoing / abs(outgoing) * length * .43),
     ), point(end))
-    return [*edges[:bar_index - 1], bowl, join, rail._replace(start=join.end), *edges[bar_index + 1:]]
+    return [*edges[:bowl_index], bowl, join, rail._replace(start=join.end), *edges[bar_index + 1:]]
 
 
 def e_contours(outline):
