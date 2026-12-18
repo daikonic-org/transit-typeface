@@ -2,15 +2,16 @@
 
 from copy import deepcopy
 from functools import lru_cache
+from typing import NamedTuple
 from math import acos, degrees
 import unicodedata
 
-from fontTools.misc.bezierTools import splitQuadraticAtT
+from fontTools.misc.bezierTools import calcQuadraticArcLength, splitQuadraticAtT
 
 from code_outlines import component_users, refresh_bounds
 from font_feature_tools import append_glyph, expanded_variations
 from italic_companions import SHEAR
-from italic_returns import Segment, native_segment_master_drawings, raw_outline, segments
+from italic_returns import Segment, native_segment_master_drawings, raw_outline, reverse_segments, segments
 from italic_variations import variation_grid
 from sans_baseline_trial import build_variations, install
 
@@ -65,30 +66,92 @@ def trimmed(edge, start, end):
     return edge._replace(start=point(a + start*(b-a)), end=point(a + end*(b-a)))
 
 
-def sweep_joins(edges, sites, xheight):
-    def trim_at(edge, at_end):
-        speed = abs(tangent(edge, at_end=at_end))
-        return min(.22, xheight*.085 / max(1, speed))
+class Sweep(NamedTuple):
+    first: int
+    last: int
+    start: float
+    end: float
+    stem_first: bool
 
-    parts = [
-        trimmed(
-            edge, trim_at(edge, False) if i in sites else 0,
-            1 - trim_at(edge, True) if (i + 1) % len(edges) in sites else 1,
-        )
-        for i, edge in enumerate(edges)
-    ]
+
+def arc_cut(edge, distance, limit):
+    """Locate a cut along a quadratic, using the same parameter in each master."""
+    low, high = 0., limit
+    for _ in range(16):
+        t = (low + high) / 2
+        prefix, _ = splitQuadraticAtT(edge.start, *edge.controls, edge.end, t)
+        if calcQuadraticArcLength(*prefix) < distance:
+            low = t
+        else:
+            high = t
+    return (low + high) / 2
+
+
+def sweep_plans(edges, sites, xheight):
+    """Retain a stem run and carry its transition into the adjoining curve."""
+    plans = []
+    size = len(edges)
+    for corner in sorted(sites):
+        stem_first = not edges[corner - 1].controls
+        side = 1 if stem_first else -1
+        stem_index = (corner - 1) % size if stem_first else corner
+        curve_index = corner if stem_first else (corner - 1) % size
+        stem = edges[stem_index]
+        stem_run = min(.44, xheight * .37 / abs(tangent(stem, at_end=stem_first)))
+
+        remaining = xheight * .23
+        while True:
+            curve = edges[curve_index]
+            if not stem_first:
+                curve, = reverse_segments([curve])
+            length = calcQuadraticArcLength(curve.start, *curve.controls, curve.end)
+            boundary = (curve_index + int(stem_first)) % size
+            neighbor = (curve_index + side) % size
+            if remaining <= length or boundary in sites or edges[neighbor].operation != "qCurveTo":
+                limit = .46 if boundary in sites else .90
+                fraction = arc_cut(curve, remaining, limit)
+                break
+            remaining -= length
+            curve_index = neighbor
+
+        if stem_first:
+            plans.append(Sweep(stem_index, curve_index, 1 - stem_run, fraction, True))
+        else:
+            plans.append(Sweep(curve_index, stem_index, 1 - fraction, stem_run, False))
+    return plans
+
+
+def sweep_joins(edges, plans):
+    starts, ends, bridges, removed = {}, {}, {}, set()
+    for first, last, start, end, stem_first in plans:
+        starts[last] = end
+        ends[first] = start
+        bridges[first] = last, stem_first
+        i = (first + 1) % len(edges)
+        while i != last:
+            removed.add(i)
+            i = (i + 1) % len(edges)
+    if removed & (starts.keys() | ends.keys()):
+        raise ValueError("Overlapping italic stem sweeps")
+    parts = {
+        i: trimmed(edge, starts.get(i, 0), ends.get(i, 1))
+        for i, edge in enumerate(edges) if i not in removed
+    }
     stitched = []
-    for i, a in enumerate(parts):
-        b = parts[(i+1) % len(parts)]
+    for i, a in parts.items():
         stitched.append(a)
-        if (i+1) % len(parts) not in sites:
+        if i not in bridges:
             continue
+        last, stem_first = bridges[i]
+        b = parts[last]
         start, end = complex(*a.end), complex(*b.start)
         u, v = tangent(a, at_end=True), tangent(b, at_end=False)
-        run = abs(end-start)*.46
+        # Give the stem more of the run so the curve leaves it gradually.
+        reach = abs(end - start)
+        first_handle, second_handle = (.56, .32) if stem_first else (.32, .56)
         stitched.append(Segment(a.end, "curveTo", (
-            point(start + run*u/abs(u)),
-            point(end - run*v/abs(v)),
+            point(start + first_handle*reach*u/abs(u)),
+            point(end - second_handle*reach*v/abs(v)),
         ), b.start))
     return stitched
 
@@ -133,6 +196,7 @@ def letter_drawings(font):
 def draw_masters(font, name, reference, sites, xheight, expanded):
     locations, model = variation_grid(font, name, expanded)
     expected = [[edge.operation for edge in edges] for edges in reference]
+    plans = [sweep_plans(edges, joins, xheight) for edges, joins in zip(reference, sites, strict=True)]
     masters = []
     for loc in locations:
         outline = raw_outline(font.getGlyphSet(location=loc, normalized=True), name)
@@ -140,8 +204,8 @@ def draw_masters(font, name, reference, sites, xheight, expanded):
         if [[edge.operation for edge in edges] for edges in contours] != expected:
             raise ValueError(f"{name}: incompatible stem-join contour at {loc}")
         masters.append([
-            sweep_joins(edges, joins, xheight) if joins else edges
-            for edges, joins in zip(contours, sites, strict=True)
+            sweep_joins(edges, plan) if plan else edges
+            for edges, plan in zip(contours, plans, strict=True)
         ])
     drawings = native_segment_master_drawings(masters, name, retain_implied=True)
     return drawings[locations.index({})], build_variations(
