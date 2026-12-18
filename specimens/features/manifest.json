@@ -1,15 +1,15 @@
 {
   "sources": {
     "sans": {
-      "font": "releases/1.5.8/sans/VF/DaikonicTransitSans-VF.ttf",
-      "sha256": "d51fd3f01973074d83d646fbee46aa109dc8d217eaba541986f990b45ee8d837",
+      "font": "releases/1.5.9/sans/VF/DaikonicTransitSans-VF.ttf",
+      "sha256": "731a6b1a6b4c139f16f1c82615f1b425748f17d36529d5a2318cd0464e6f02b5",
       "location": {
         "wght": 350
       }
     },
     "system": {
-      "font": "releases/1.5.8/system/VF/DaikonicTransitSystem-VF.ttf",
-      "sha256": "484bfa912f33787956ce6500f59a561e52d98ec172d7bbbe64b30d56187e2731",
+      "font": "releases/1.5.9/system/VF/DaikonicTransitSystem-VF.ttf",
+      "sha256": "ba6476c245ad607f709af7c5f119a1d1561877d6979f9806b150cfe24149d091",
       "location": {
         "wght": 350,
         "opsz": 15.272720336914062,
@@ -17,8 +17,8 @@
       }
     },
     "code": {
-      "font": "releases/1.5.8/code/VF/DaikonicTransitCode-VF.ttf",
-      "sha256": "562a0f35af8adcf2679128320628a7c25fc20ff50bc337238d0170d395c73293",
+      "font": "releases/1.5.9/code/VF/DaikonicTransitCode-VF.ttf",
+      "sha256": "c989e8df487155f44a8bde577b287bbe7a0948a401f970003d4c09a41cb0b275",
       "location": {
         "wght": 350,
         "wdth": 100.0,
@@ -8510,11 +8510,11 @@
     "sans-hooks-on.svg": "fc5a112db26bf612f92ff07d24861114086262d8931bc2e67b737513dfa94b1c",
     "sans-standard-off.svg": "b991143e7e619368a2ed6a111a508b1a6765e34d11f813e693e713d9811b0ad4",
     "sans-standard-on.svg": "fdd13d1060ef6cea9e16dc27c7a17f3ea48d380c543778c4c2eab7eaf7f1cf54",
-    "system-Features.svg": "b1aa651185f2f51bb37e540238b5845f91c6f15ed648bb98862f49370e71a105",
+    "system-Features.svg": "b058b2c0d22e4173b827fafb93bf3354eb35505af2fe6d99098e8922645ca092",
     "system-fractions-off.svg": "d38ee1c65da72e12f062cd5648265db0d62733d6299c56cd90e1039ff6cd4f05",
     "system-fractions-on.svg": "8771038cedf583e111ff9ffd2ff2ef92fcf6bfc66ba6cf7b0fd330906cafc874",
-    "system-standard-off.svg": "c548b909c34bf13919c5ffd41bbc0281b655e29299b8cc19d6e40dc8dded1ea5",
-    "system-standard-on.svg": "1e6b6ce3f66f69d35f977062f2c11a0b28404ae46ec8c00263f1f44038e46a47",
+    "system-standard-off.svg": "9005c3bc1bd5a15bcad64121ef761b55a217a6d2c9d555e043d8c8b3605e6b61",
+    "system-standard-on.svg": "f7dcc0d323489e173d1d53a522cabdd14dbce338253b2462caeb870b31841e5f",
     "system-tabular-off.svg": "4e6a449ebdb009fefb470f64e51252fdd64c369fa8131c30daaa311a237cd59e",
     "system-tabular-on.svg": "52e8cbd095f37528a757e923884670a3a1c9dca63f548e6a6e055284038f1949"
   }

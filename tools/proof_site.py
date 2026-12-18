@@ -60,6 +60,18 @@ FRACTIONS_SCENARIO = (
     "Rates: 14%    14‰\n"
     "Times and quantities: 02:43    34 kg",
 )
+ITALIC_JOINS_SCENARIO = {
+    "id": "italic-joins",
+    "label": "Italic stem joins and round letters",
+    "text": "b h n   d p q   m r u   c e o\n"
+            "Behind the northern arch.\n"
+            "Cocoa · edge · legend · écriture",
+}
+SYSTEM_CROWN_SCENARIO = {
+    "id": "system-f",
+    "label": "System f and its ligatures",
+    "text": "f · fi · fl · ff\nOffice · filing · waffle\nb d h k l t",
+}
 OLDSTYLE_SCENARIO = {
     "id": "oldstyle-figures",
     "label": "Oldstyle figures",
@@ -283,7 +295,13 @@ def build_site(output, *, include_current_code=False, feature_review=False, rela
                     font.save(assets / (source.stem + ".woff2"))
                 features = proof_features(font)
                 groups, comparison = collect_inline_proof(font)
-            face_samples = [*samples, OLDSTYLE_SCENARIO] if any(f["tag"] == "onum" for f in features) else samples
+            face_samples = samples.copy()
+            if variant == "italic":
+                face_samples.append(ITALIC_JOINS_SCENARIO)
+            if key == "system":
+                face_samples.append(SYSTEM_CROWN_SCENARIO)
+            if any(f["tag"] == "onum" for f in features):
+                face_samples.append(OLDSTYLE_SCENARIO)
             if width_review:
                 comparison["defaultAxis"] = "wdth"
                 width_stops = comparison["axes"]["wdth"]["stops"]

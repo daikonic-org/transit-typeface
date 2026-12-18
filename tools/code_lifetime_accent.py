@@ -182,6 +182,21 @@ def apply_lifetime_accent(font):
     parameters.Character = [ord("'")]
     feature.FeatureParams = parameters
 
+    initials = position_lifetime_accent(font, starts, dotless, caret)
+    follow_initial_kerning(font, initials)
+
+
+def rebuild_lifetime_positioning(font):
+    """Recompute mark placement after changes to the target outlines."""
+    _, starts = rust_lifetime_rules(font.getBestCmap(), 32)
+    feature = features(font, "GPOS")[FEATURE]
+    if len(feature.LookupListIndex) != 1:
+        raise ValueError("Expected one lifetime positioning lookup")
+    set_lookups(feature, ())
+    position_lifetime_accent(font, starts, dotless_initials(font), font["hmtx"][ACCENT][0])
+
+
+def position_lifetime_accent(font, starts, dotless, caret):
     _, locations = master_locations(font)
     profiles = defaultdict(list)
     high = font["OS/2"].usWinAscent
@@ -210,8 +225,8 @@ def apply_lifetime_accent(font):
              for offsets, names in profiles.items()]
     add_features(font, f"{LANGUAGES} feature {FEATURE} {{ lookup PlaceLifetimeAccent useExtension {{ "
                  f"{' '.join(rules)} }} PlaceLifetimeAccent; }} {FEATURE};", variable=True)
-    follow_initial_kerning(font, set(targets))
     font["OS/2"].usWinAscent = high
+    return set(targets)
 
 
 def verify_lifetime_accent(path):
