@@ -2,6 +2,7 @@
 
 from copy import deepcopy
 import json
+from math import radians, tan
 from pathlib import Path
 
 from fontTools import subset  # Registers OpenType feature filtering.
@@ -110,6 +111,41 @@ def apply_sans_fontra_return(font):
     install_masters(font, font, ALTERNATE, glyph, points, model, default)
     for name in component_users(font, {ALTERNATE}):
         refresh_bounds(font, name)
+
+def apply_sans_italic_fontra_return(font, upright):
+    """Attach the approved upright return to the Sans italic bowl."""
+    name = "g"
+    locations, model, default = designspace(font)
+    shear = tan(radians(-font["post"].italicAngle))
+    forms = []
+    for location in locations:
+        source = upright.getGlyphSet(location=location)[ALTERNATE]._getGlyphAndOffset()[0]
+        existing = font.getGlyphSet(location=location)[name]._getGlyphAndOffset()[0]
+        # Both source contours carry on-curve points where the vertical stem
+        # meets the return. Use the second point at this height as its exit.
+        join_y = existing.coordinates[0][1]
+        source_exit = max(i for i in range(source.endPtsOfContours[0] + 1) if source.coordinates[i][1] == join_y)
+        target_exit = max(i for i in range(existing.endPtsOfContours[0] + 1) if existing.coordinates[i][1] == join_y)
+        inner = source.coordinates[0][0]
+        outer = source.coordinates[source_exit][0]
+        left = existing.coordinates[0][0]
+        right = existing.coordinates[target_exit][0]
+        ratio = (right - left) / (outer - inner)
+        tail = [(otRound(left + (x - inner) * ratio + shear * (y - join_y)), otRound(y))
+                for x, y in source.coordinates[:source_exit + 1]]
+        assert tail[0] == tuple(map(otRound, existing.coordinates[0]))
+        assert tail[-1] == tuple(map(otRound, existing.coordinates[target_exit]))
+        glyph = deepcopy(existing)
+        glyph.coordinates = GlyphCoordinates([*tail, *existing.coordinates[target_exit + 1:]])
+        glyph.flags = bytearray([*source.flags[:source_exit + 1], *existing.flags[target_exit + 1:]])
+        glyph.endPtsOfContours = [end + source_exit - target_exit for end in existing.endPtsOfContours]
+        forms.append(glyph)
+    assert all(glyph.flags == forms[default].flags and glyph.endPtsOfContours == forms[default].endPtsOfContours
+               for glyph in forms)
+    install_masters(font, font, name, forms[default], [glyph.coordinates for glyph in forms], model, default)
+    for dependent in component_users(font, {name}):
+        refresh_bounds(font, dependent)
+
 
 def add_upright_g(font, family):
     from metropolitan_line_update import add_alternates, inherit_mark_anchors

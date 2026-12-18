@@ -67,6 +67,11 @@ ITALIC_JOINS_SCENARIO = {
             "Behind the northern arch.\n"
             "Cocoa · edge · legend · écriture",
 }
+SANS_G_SCENARIO = {
+    "id": "sans-single-storey-g",
+    "label": "Single-storey g",
+    "text": "going again · growing · gill\ng ğ ĝ ġ ģ · a q l",
+}
 SYSTEM_CROWN_SCENARIO = {
     "id": "system-f",
     "label": "System f and its ligatures",
@@ -298,6 +303,8 @@ def build_site(output, *, include_current_code=False, feature_review=False, rela
             face_samples = samples.copy()
             if variant == "italic":
                 face_samples.append(ITALIC_JOINS_SCENARIO)
+            if key == "sans":
+                face_samples.append(SANS_G_SCENARIO)
             if key == "system":
                 face_samples.append(SYSTEM_CROWN_SCENARIO)
             if any(f["tag"] == "onum" for f in features):

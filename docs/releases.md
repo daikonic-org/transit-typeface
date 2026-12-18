@@ -1,8 +1,8 @@
 # Release layout
 
-The 1.5.9 bundle includes Sans 1.3.7, System 1.4.7 and Code 1.5.8, all in upright and italic. All three families carry the approved native TrueType hinting in VF, TTF, TTC and WOFF2. Code Regular Tall includes the hints in both styles. The CFF OTF exports carry the same outlines and layout. [Release downloads](https://github.com/daikonic-org/transit-typeface/releases/tag/Transit-1.5.9)
+The 1.5.10 bundle includes Sans 1.3.8, System 1.4.7 and Code 1.5.8, all in upright and italic. All three families carry the approved native TrueType hinting in VF, TTF, TTC and WOFF2. Code Regular Tall includes the hints in both styles. The CFF OTF exports carry the same outlines and layout. [Release downloads](https://github.com/daikonic-org/transit-typeface/releases/tag/Transit-1.5.10)
 
-Run `python tools/stage_typography.py` to rebuild and stamp the selected variable faces in `releases/1.5.9/`. To stage the outputs of an already verified source build, pass its output folder with `--source-build`. The release recipe records the expected checksums of all six source builds. Run `python tools/bundle_release.py build` to derive the distribution formats and `python tools/bundle_release.py package` to write the archives and checksums. The **Publish type proofs** workflow serves the interactive proof on GitHub Pages. [Interactive proof](https://daikonic-org.github.io/transit-typeface/)
+Run `python tools/stage_typography.py` to rebuild and stamp the selected variable faces in `releases/1.5.10/`. To stage the outputs of an already verified source build, pass its output folder with `--source-build`. The release recipe records the expected checksums of all six source builds. Run `python tools/bundle_release.py build` to derive the distribution formats and `python tools/bundle_release.py package` to write the archives and checksums. The **Publish type proofs** workflow serves the interactive proof on GitHub Pages. [Interactive proof](https://daikonic-org.github.io/transit-typeface/)
 
 ## Package formats
 
@@ -18,7 +18,7 @@ Run `python tools/stage_typography.py` to rebuild and stamp the selected variabl
 | **PROOF** | Interactive proof for all three typefaces in upright and italic | Typing samples, inspecting glyphs and comparing axes in a browser. |
 | **SHA256SUMS** | Download checksums | Checking that an archive downloaded intact. |
 
-The specimen package includes before-and-after proofs of the italic stem sweeps, italic `e`, and the System `f` crown.
+The specimen package includes proofs of the Sans single-storey `g` across weights in upright and italic.
 
 The release contains 10 Sans, 90 System and 20 Code static styles, including upright and italic. Code includes Regular Tall at normal width.
 
