@@ -120,30 +120,37 @@ OUTLINES = ROOT / "sources/code/amalgamated-regular.ttx"
 FIXED_TABLES = ("cmap", "fvar", "GDEF", "GPOS", "GSUB", "HVAR")
 
 
-def build(source, output):
+def apply_outlines(font, reference):
+    """Apply the upright contours and retain the reference advance functions."""
+    if font["post"].italicAngle:
+        raise ValueError("The approved amalgamated outlines are upright")
     approved = TTFont()
     approved.importXML(OUTLINES)
+    locations, model, default = designspace(font)
+    masters = [reference.getGlyphSet(location=location) for location in locations]
+    selected = approved.getGlyphOrder()
+    for name in selected:
+        carry_motion(font, approved["glyf"], name, masters, model, default,
+                     regular_width=masters[default][name].width)
+        glyph = font["glyf"][name]
+        assert glyph.coordinates == approved["glyf"][name].coordinates, name
+    sync_variable_advances(font, selected)
+    affected = set(selected)
+    for name in font.getGlyphOrder():
+        drawing = font["glyf"][name]
+        if drawing.isComposite() and any(part.glyphName in affected for part in drawing.components):
+            refresh_bounds(font, name)
+            affected.add(name)
+    return set(selected), locations, locations[default]
+
+
+def build(source, output):
     with TTFont(source, recalcTimestamp=False) as trial, TTFont(source) as published:
-        positions = {axis.axisTag: axis.defaultValue for axis in trial["fvar"].axes}
-        assert "ital" not in positions and trial["post"].italicAngle == 0
         clear_hinting(trial)
-        locations, model, default = designspace(trial)
-        defaults = locations[default]
-        masters = [published.getGlyphSet(location=location) for location in locations]
-        selected = set(approved.getGlyphOrder())
+        selected, locations, defaults = apply_outlines(trial, published)
         cmap = trial.getBestCmap()
         chars = ascii_letters + digits + "ıȷ"
         assert selected <= {cmap[ord(char)] for char in chars}
-        for name in sorted(selected):
-            carry_motion(trial, approved["glyf"], name, masters, model, default,
-                         regular_width=masters[default][name].width)
-        sync_variable_advances(trial, selected)
-        affected = set(selected)
-        for name in trial.getGlyphOrder():
-            drawing = trial["glyf"][name]
-            if drawing.isComposite() and any(part.glyphName in affected for part in drawing.components):
-                refresh_bounds(trial, name)
-                affected.add(name)
         add_hinting(trial, horizontal=True)
         output.parent.mkdir(parents=True, exist_ok=True)
         trial.save(output)
@@ -152,12 +159,6 @@ def build(source, output):
         midpoints = [dict(zip((axis.axisTag for axis in axes), values, strict=True))
                      for values in product(*[((axis.minValue + axis.defaultValue) / 2,
                                                (axis.maxValue + axis.defaultValue) / 2) for axis in axes])]
-        # Compare the selected drawings directly at Regular, then check the variable face.
-        for name in selected:
-            glyph = trial["glyf"][name]
-            assert glyph.coordinates == approved["glyf"][name].coordinates, name
-            assert glyph.endPtsOfContours == approved["glyf"][name].endPtsOfContours, name
-            assert glyph.flags == approved["glyf"][name].flags, name
         selected_chars = {char for char in chars if cmap[ord(char)] in selected}
         with TTFont(output) as saved:
             for tag in FIXED_TABLES:

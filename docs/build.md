@@ -119,6 +119,8 @@ The full local build compiles Metropolitan Line, rebuilds each Transit family, a
 python tools/stage_typography.py --review-output .build/current
 ```
 
+The upright Code review applies the approved amalgamated Regular drawings from `sources/code/amalgamated-regular.ttx` across the source-built axes before hinting. It retains the existing layout features and cell advances. Release recipes enable the stage with `typography.code.amalgamated_outlines` and record the resulting source checksums.
+
 The final TrueType build generates hinting from the finished outlines and variation deltas. Vertical hints apply from 8 through 28 pixels per em in both styles. Centered horizontal stem hints apply through 16 pixels per em on upright faces. Variable TrueType and WOFF2 retain the control-value variations. Static TrueType files and collections carry the resolved values for each preset.
 
 Use `--donor-reviews PATH` with the six donor review fonts from a checked rebuild to rerun the final edits. To apply the same edits directly to the fonts selected for published specimens, use the family review builds.
