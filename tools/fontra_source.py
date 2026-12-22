@@ -7,17 +7,19 @@ from dataclasses import replace
 import hashlib
 import json
 from pathlib import Path
+from shutil import copyfile
 from tempfile import TemporaryDirectory
 
 from fontTools.ttLib import TTFont
 
 from specimens import ROOT, specimen_families
+from fontra_reference_overlay import PROJECTS, REFERENCE_FILE, REFERENCE_KEY
 
 EDIT_SOURCE = ROOT / "sources/code/fontra-review"
 PROJECT_NAME = "Daikonic Transit Code.fontra"
 
 
-async def copy_outlines(font_path, project, source_hash):
+async def copy_outlines(font_path, project, custom_data):
     try:
         from fontra.backends import newFileSystemBackend
         from fontra.backends.copy import copyFont
@@ -51,7 +53,7 @@ async def copy_outlines(font_path, project, source_hash):
                 licenseInfoURL=names.getDebugName(14),
             )
         await target.putFontInfo(info)
-        await target.putCustomData({"org.daikonic.transit.sourceSHA256": source_hash})
+        await target.putCustomData(custom_data)
 
         code_family = (info.familyName or "").startswith("Daikonic Transit Code")
         if code_family and "at.simple" not in await source.getGlyphMap():
@@ -68,30 +70,50 @@ async def copy_outlines(font_path, project, source_hash):
             )
 
 
-def export_project(font, output):
+def content_hash(path):
+    return hashlib.sha256(path.read_bytes()).hexdigest()
+
+
+def export_project(font, output, *, reference=None):
     if output.exists():
         raise FileExistsError(output)
     font = font.resolve(strict=True)
-    source_hash = hashlib.sha256(font.read_bytes()).hexdigest()
+    source_hash = content_hash(font)
     output.parent.mkdir(parents=True, exist_ok=True)
     with TemporaryDirectory(dir=output.parent) as work:
         staged = Path(work) / output.name
-        asyncio.run(copy_outlines(font, staged, source_hash))
-        if hashlib.sha256(font.read_bytes()).hexdigest() != source_hash:
+        data = {"org.daikonic.transit.sourceSHA256": source_hash}
+        if reference is not None:
+            data[REFERENCE_KEY] = content_hash(reference)
+        asyncio.run(copy_outlines(font, staged, data))
+        if reference is not None:
+            bundled = staged / REFERENCE_FILE
+            copyfile(reference, bundled)
+            if content_hash(bundled) != data[REFERENCE_KEY]:
+                raise RuntimeError(f"Reference font changed during export: {reference}")
+        if content_hash(font) != source_hash:
             raise RuntimeError(f"Font changed during export: {font}")
         staged.rename(output)
     return output
 
 
 def local_project(font, output):
+    reference = None
+    with TTFont(font) as binary:
+        family = binary["name"].getBestFamilyName() or font.stem
+        if family.startswith("Daikonic Transit Code"):
+            cfg = specimen_families()["code"]
+            reference = ROOT / cfg["font"]
+            if binary["post"].italicAngle:
+                reference = reference.with_name(cfg["stem"] + "-Italic-VF.ttf")
     if output is None:
-        source_hash = hashlib.sha256(font.read_bytes()).hexdigest()
-        with TTFont(font) as binary:
-            family = binary["name"].getBestFamilyName() or font.stem
-        output = ROOT / ".build/fontra" / source_hash[:12] / f"{family}.fontra"
+        key = content_hash(font)[:12]
+        if reference is not None:
+            key += "-" + content_hash(reference)[:12]
+        output = PROJECTS / key / f"{family}.fontra"
         if output.is_dir():
             return output
-    return export_project(font, output)
+    return export_project(font, output, reference=reference)
 
 
 def export_local_projects(fonts):

@@ -134,6 +134,8 @@ Open the printed `.fontra` paths in Fontra Pak. Projects live in `.build/fontra/
 
 To export a specific variable font, run `python tools/fontra_source.py --font path/to/Font-VF.ttf`. Add `--output path/to/fresh.fontra` to make a separate editing copy. The projects carry outlines, components and axes. Use the TTF to test compiled shaping and hinting.
 
+Local Code exports include the corresponding published variable font. To compare contours in Fontra, run `python tools/fontra_reference_overlay.py` and add `http://127.0.0.1:5247` once in **Application Settings → Plugins**. Keep the helper running while you review. Double-click a glyph to see the published outline in orange at the current axis settings. New exports under `.build/fontra/` are picked up automatically. For a project exported elsewhere, pass `--project path/to/fresh.fontra` to the helper.
+
 ## Panel exports
 
 `specimens.py` uses HarfBuzz shaping and paths extracted from the actual distributed variable TTFs; no fallback fonts or synthetic styles are used. It creates editable outlined SVGs and a family board. The PNG exports are1500×1860 per panel; the PDF exports preserve vector paths. The board is4500×1860. SVG/PDF and PNG show the same composition.
