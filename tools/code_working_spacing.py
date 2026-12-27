@@ -42,14 +42,24 @@ def glyph_class(font, characters):
                     if name.partition(".texture.")[0] in bases)
 
 
-def add_wide_spacing(font, face, amount):
+def add_wide_spacing(font, face, amount, *, rebuild_classes=False):
     classes = {label: glyph_class(font, chars) for label, chars in face["classes"].items()}
     shared = amount // 2
+    feature = "kern" if rebuild_classes else "calt"
+    def triplets(label, middle):
+        return [
+            f"lookup {label} {{",
+            *(f"pos @{left} @{middle}' <{offset} 0 0 0> @{right};"
+              for left, _, right, offset in face["rules"] if classes[left] and classes[right]),
+            f"}} {label};",
+        ]
+
     add_features(font, "\n".join([
         "languagesystem DFLT dflt;",
         "languagesystem latn dflt;",
-        *(f"@{label} = [{names}];" for label, names in classes.items()),
-        "feature calt {",
+        *(f"@{label} = [{names}];" for label, names in classes.items() if names),
+        f"feature {feature} {{",
+        *(triplets("EdgeClassSpacing", "WidthMovable") if rebuild_classes else []),
         "lookup WideNeighborSpacing {",
         # When both letters move into one gap, they share the allowance.
         f"pos @WidthWide @WidthMovable' <{shared} 0 0 0> @WidthMovable @WidthWide;",
@@ -57,11 +67,8 @@ def add_wide_spacing(font, face, amount):
         f"pos @WidthWide @WidthMovable' <{amount} 0 0 0> @WidthMovable;",
         f"pos @WidthMovable @WidthMovable' <-{amount} 0 0 0> @WidthWide;",
         "} WideNeighborSpacing;",
-        "lookup WidePlacement {",
-        *(f"pos @{left} @WidthWide' <{offset} 0 0 0> @{right};"
-          for left, _, right, offset in face["rules"]),
-        "} WidePlacement;",
-        "} calt;",
+        *triplets("WidePlacement", "WidthWide"),
+        f"}} {feature};",
     ]))
 
 

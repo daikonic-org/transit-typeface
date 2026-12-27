@@ -8,6 +8,7 @@ from pathlib import Path
 from string import ascii_lowercase
 
 from fontTools.ttLib import TTFont
+from fontTools.ttLib.tables import otTables
 import uharfbuzz as hb
 
 from code_boundary_spacing import add_inward_boundary_spacing
@@ -27,32 +28,35 @@ STEM_SHIFT = 36
 CLEARANCE_WITH_EXISTING_FIT = 76
 
 
-def remove_released_passes(font, refinement):
-    """Recognize the two released edge-lookup pairs by their lookup structure."""
+def remove_released_passes(font, refinement, *, strengths=None):
+    """Recognize the released edge-lookup pairs by their structure and shifts."""
     layout = font["GPOS"].table
     lookups = layout.LookupList.Lookup
     kern = features(font, "GPOS")["kern"]
 
+    def tables(index):
+        return [getattr(t, "ExtSubTable", t) for t in lookups[index].SubTable]
+
     def is_edge_lookup(index, direction, amounts):
-        lookup = lookups[index]
-        if lookup.LookupType != 8 or any(sub.Format != 3 for sub in lookup.SubTable):
+        subs = tables(index)
+        if any(not isinstance(sub, otTables.ChainContextPos) or sub.Format != 3 for sub in subs):
             return False
-        refs = {item.LookupListIndex for item in layout_lookup_records(lookup.SubTable)}
-        if len(refs) != 2 or any(lookups[ref].LookupType != 1 for ref in refs):
+        refs = {item.LookupListIndex for item in layout_lookup_records(subs)}
+        if len(refs) < 2:
             return False
         shifts = set()
         for ref in refs:
-            for sub in lookups[ref].SubTable:
-                if sub.Format != 1 or sub.ValueFormat != 1:
+            for sub in tables(ref):
+                if not isinstance(sub, otTables.SinglePos) or sub.Format != 1 or sub.ValueFormat not in (1, 17):
                     return False
                 shifts.add(sub.Value.XPlacement * direction)
         return shifts == amounts and any(
             not sub.PosCount and (sub.BacktrackGlyphCount, sub.LookAheadGlyphCount) == (1, 1)
-            for sub in lookup.SubTable
+            for sub in subs
         )
 
     old = set()
-    strengths = (refinement["narrow_boundary_shift"], refinement["directional_boundaries"]["shift"])
+    strengths = strengths or (refinement["narrow_boundary_shift"], refinement["directional_boundaries"]["shift"])
     for sign, amount in product((-1, 1), set(strengths)):
         matches = {index for index in kern.LookupListIndex
                    if is_edge_lookup(index, sign, {amount, amount // 2})}

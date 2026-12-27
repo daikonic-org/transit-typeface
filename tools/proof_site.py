@@ -118,6 +118,7 @@ CASE_SCENARIO = (
 BOUNDARY_SCENARIO = (
     "boundary-spacing", "Identifier boundaries",
     "string  const  stencil  list\nitem  exit  visit  transit\nst  it  (st)  [it]\n"
+    "snake  snakes  snake_case  make  key\n"
     "write  listen  assist  mistake\nconst item = list[i];\nreturn string?.trim();",
 )
 X_HEIGHT_SCENARIO = (

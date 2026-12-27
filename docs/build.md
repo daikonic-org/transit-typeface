@@ -125,6 +125,10 @@ Texture healing selects from three widths of M, W, m and w and two widths of I, 
 
 Run `python tools/check_code_texture.py .build/current/code/*.ttf` to verify the feature switches, cell advances and edge clearances.
 
+The Code review build recalculates the six lowercase spacing classes from the finished Regular outlines in each style, using the width bands from the alphabet recipe. A short foot is distinguished from a crossbar by measuring the upper three quarters of the lowercase body. Empty classes contribute no triplet or boundary rules.
+
+The builder measures the gap between facing lowercase outlines in three horizontal bands at Regular, separately for upright and italic. The extra `kern` pass groups similar residual gaps after existing spacing. It moves the exposed letter at an identifier boundary and shares the correction within identifiers and in two-letter words. Stem-class letters retain their existing optical fit. For projecting crossbars, the closest band limits the adjustment. Run `python tools/check_code_optical_edges.py releases/1.5.12/code/VF .build/current/code/*.ttf` to compare layout and clearance against the release. Set `typography.code.optical_edges` to `true` when promoting these review fonts to a new bundle. Earlier bundles keep their original layout.
+
 The final TrueType build generates hinting from the finished outlines and variation deltas. Vertical hints apply from 8 through 28 pixels per em in both styles. Centered horizontal stem hints apply through 16 pixels per em on upright faces. Variable TrueType and WOFF2 retain the control-value variations. Static TrueType files and collections carry the resolved values for each preset.
 
 Use `--donor-reviews PATH` with the six donor review fonts from a checked rebuild to rerun the final edits. To apply the same edits directly to the fonts selected for published specimens, use the family review builds.

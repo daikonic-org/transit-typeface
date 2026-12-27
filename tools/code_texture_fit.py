@@ -155,7 +155,7 @@ def low_center(upper, actual, base):
     return GlyphCoordinates(result)
 
 
-def apply_texture(f, upright, sans, config):
+def apply_texture(f, upright, sans, config, *, measured_spacing=False):
     old = deepcopy(f)
     locs, model, d = designspace(f)
     masters = [
@@ -274,6 +274,10 @@ def apply_texture(f, upright, sans, config):
             target = n + ".texture." + mode
             make(n, target, points)
 
+    if measured_spacing:
+        from code_optical_edges import refresh_classes
+
+        refresh_classes(f, config)
     inherited_positions(f, aliases)
 
     probe = deepcopy(f)

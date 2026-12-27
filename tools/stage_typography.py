@@ -235,9 +235,10 @@ def build_donor_reviews(output, scratch):
 
 
 def build_current_review(reviews, output, scratch, *, fontra=True, families=None,
-                         sans_fontra_return=True, downstream_fontra_return=True):
+                         sans_fontra_return=True, downstream_fontra_return=True, optical_edges=True):
     from code_capital_fit import fit_capitals
     from code_texture_fit import apply_texture
+    from code_optical_edges import apply_optical_edges
     from copy import deepcopy
     from code_glyph_review import build_face as review_code
     from code_lifetime_accent import rebuild_lifetime_positioning
@@ -303,7 +304,9 @@ def build_current_review(reviews, output, scratch, *, fontra=True, families=None
                     if not style:
                         upright_caps = deepcopy(font)
                     with TTFont(output / "sans" / f'{DATA["families"]["sans"]["stem"]}-VF.ttf') as sans:
-                        apply_texture(font, upright_caps, sans, config_code)
+                        apply_texture(font, upright_caps, sans, config_code, measured_spacing=optical_edges)
+                    if optical_edges:
+                        apply_optical_edges(font)
                 add_hinting(font, horizontal=not style)
                 font.save(path)
             binaries.append(path)
@@ -345,7 +348,8 @@ def main():
             }
             build_current_review(donor_reviews, source_build, scratch, fontra=False, families=source_families,
                                  sans_fontra_return=RECIPE["typography"].get("sans", {}).get("fontra_return", False),
-                                 downstream_fontra_return=RECIPE.get("downstream_fontra_return", False))
+                                 downstream_fontra_return=RECIPE.get("downstream_fontra_return", False),
+                                 optical_edges=RECIPE["typography"].get("code", {}).get("optical_edges", False))
         if not donor_reviews and any(settings.get("donor_outline_review")
                                      for settings in RECIPE["typography"].values()):
             donor_reviews = scratch / "donor-reviews"
