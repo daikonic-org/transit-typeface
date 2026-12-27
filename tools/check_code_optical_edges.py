@@ -91,8 +91,12 @@ def check(reference, candidate):
             elif text in ("slim", "WIDTH", "IWI"):
                 assert [r[0] for r in new_run] == [r[0] for r in old_run]
             else:
-                edge = 0 if text == "string" else -1
-                assert abs(new_run[edge][4] - old_run[edge][4]) <= 10, (text, loc, new_run)
+                # Both letters can move after reclassification. Check the
+                # resulting gap, including the variable placement deltas.
+                i = text.index("st")
+                previous = old_run[i + 1][4] - old_run[i][4]
+                current = new_run[i + 1][4] - new_run[i][4]
+                assert abs(current - previous) <= 4, (text, loc, previous, current)
     print(candidate, len(cases), "cases,", len(locations), "masters, smallest tightened gap", worst)
     assert worst[0] >= CLEARANCE, worst
 

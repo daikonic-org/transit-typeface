@@ -9,6 +9,7 @@ from string import ascii_lowercase
 from code_boundary_spacing import facing_gap, identifier_glyphs
 from code_crossbar_alignment import profile
 from code_trim_spacing import engine
+from code_working_spacing import SPACING_PATH
 from check_code_rebuild import RECIPE_PATH, shape
 from font_feature_tools import add_features, layout_lookup_records
 
@@ -56,6 +57,7 @@ def edge_gaps(font):
 def corrections(font):
     gaps, bodies, optical = edge_gaps(font)
     groups = measured_classes(font, json.loads(RECIPE_PATH.read_text())["alphabet_review"])
+    directions = json.loads(SPACING_PATH.read_text())["directional_boundaries"]
     typical = median(min(row) for row in gaps.values())
     hb = engine(font)
     hb.set_variations({"wght": 400})
@@ -67,7 +69,9 @@ def corrections(font):
         # Crossbars and open sides can leave a large void in one band. Use
         # only the closest band there, so the open space cannot pull the pair
         # together beyond the clearance at its projecting terminal.
-        if min(bodies[c] for c in pair) < typical or max(widths) - min(widths) > typical / 2:
+        recessed = max(widths) - min(widths) > typical / 2
+        facing = pair[0] in directions["convex_right"] and pair[1] in directions["concave_left"]
+        if min(bodies[c] for c in pair) < typical or recessed:
             gap = min(widths)
         else:
             gap = min(optical[pair], min(widths) + typical / 4)
@@ -84,6 +88,10 @@ def corrections(font):
             # an identifier. Close half the excess in 8-unit steps.
             excess = gap + b[4] - a[4] - typical
             shift = min(40, round(excess / 16) * 8)
+            # At an exposed convex-to-concave join, a deep opening can
+            # absorb more of the excess. Still measure at the closest band.
+            if facing and recessed and not (before and after):
+                shift = max(shift, min(36, round(excess * 0.8 / 4) * 4))
             if shift > 0:
                 result[(a[0], b[0]), bool(before), bool(after)] = shift
     return result
@@ -157,7 +165,7 @@ def refresh_classes(font, config):
     """Rebuild the class lookups and any affected exposed-edge passes."""
     from code_boundary_trial import (STEM_SHIFT, WIDTH_SHIFT, add_boundary_pass,
                                      remove_released_passes, spacing_passes)
-    from code_working_spacing import SPACING_PATH, add_wide_spacing
+    from code_working_spacing import add_wide_spacing
     from feature_routing import features, set_lookups
 
     groups = measured_classes(font, config)
