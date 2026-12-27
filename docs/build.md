@@ -119,7 +119,11 @@ The full local build compiles Metropolitan Line, rebuilds each Transit family, a
 python tools/stage_typography.py --review-output .build/current
 ```
 
-The upright Code review applies the approved amalgamated Regular drawings from `sources/code/amalgamated-regular.ttx` across the source-built axes before hinting. It retains the existing layout features and cell advances. Release recipes enable the stage with `typography.code.amalgamated_outlines` and record the resulting source checksums.
+Code measures the full lowercase cohort, then applies the width adjustments to the roots in `recipes/code-rebuild.json`. The `a` follows `s`, and the builder cuts the `r` shoulder from the fitted `n`. Both styles share the upright capital adjustments. The high-center W remains available through `ss10`.
+
+Texture healing selects from three widths of M, W, m and w and two widths of I, i, j and l. At the start or end of a shaping run, or beside a space or period, a wide letter next to a stem can expand into the opening. The build measures clearance at every master, including shared stems in words like `mim`. It writes any required movement into the texture positioning rules. Optical spacing (`kern`) independently balances the trimmed stems. A shaping run can also end at a change of style or syntax highlighting.
+
+Run `python tools/check_code_texture.py .build/current/code/*.ttf` to verify the feature switches, cell advances and edge clearances.
 
 The final TrueType build generates hinting from the finished outlines and variation deltas. Vertical hints apply from 8 through 28 pixels per em in both styles. Centered horizontal stem hints apply through 16 pixels per em on upright faces. Variable TrueType and WOFF2 retain the control-value variations. Static TrueType files and collections carry the resolved values for each preset.
 

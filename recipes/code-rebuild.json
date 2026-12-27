@@ -9,6 +9,8 @@
     "code_weight": 500
   },
   "alphabet_review": {
+    "width_adjustments": "sc",
+    "capital_reductions": {"C": 14.465, "D": 33.572, "H": 55.514, "M": 50.009, "N": 65.492, "U": 55.784, "V": 4.883},
     "weights": {"350": 278, "400": 343, "500": 400},
     "units_per_em": 1043,
     "cell": 600,

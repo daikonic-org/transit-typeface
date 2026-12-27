@@ -144,7 +144,8 @@ def build_review(output, donors, sources, *, render_proofs=True):
               TTFont(sources / "control" / "code" / name) as before,
               TTFont(sources / "rebuilt" / "code" / name) as after):
             report = project_rebuild(font, before, after, "code", retired=RETIRED)
-            if report["retained_code_drawings"]:
+            # The released lifetime mark has an independent accent drawing.
+            if set(report["retained_code_drawings"]) - {"quotesingle.lifetime"}:
                 raise ValueError(f"Unreconciled release drawings in {name}: {report['retained_code_drawings']}")
             changed = report["updated_outlines_or_metrics"]
             affected = with_dependents(font, changed)

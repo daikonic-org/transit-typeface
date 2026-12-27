@@ -235,9 +235,10 @@ def build_donor_reviews(output, scratch):
 
 
 def build_current_review(reviews, output, scratch, *, fontra=True, families=None,
-                         sans_fontra_return=True, downstream_fontra_return=True,
-                         amalgamated_code_outlines=True):
-    from code_amalgam_outline_review import apply_outlines
+                         sans_fontra_return=True, downstream_fontra_return=True):
+    from code_capital_fit import fit_capitals
+    from code_texture_fit import apply_texture
+    from copy import deepcopy
     from code_glyph_review import build_face as review_code
     from code_lifetime_accent import rebuild_lifetime_positioning
     from code_punctuation_release import apply_punctuation_release
@@ -293,9 +294,16 @@ def build_current_review(reviews, output, scratch, *, fontra=True, families=None
                     add_standard_ligatures(font)
                     if style:
                         rebuild_lifetime_positioning(font)
-                    elif amalgamated_code_outlines:
-                        with TTFont(path) as reference:
-                            apply_outlines(font, reference)
+                    # Both styles take horizontal deltas from the same upright.
+                    # Preserve its pre-edit geometry for the italic pass.
+                    if not style:
+                        upright_base = deepcopy(font)
+                    config_code = json.loads((ROOT / "recipes/code-rebuild.json").read_text())["alphabet_review"]
+                    fit_capitals(font, upright_base, config_code["capital_reductions"])
+                    if not style:
+                        upright_caps = deepcopy(font)
+                    with TTFont(output / "sans" / f'{DATA["families"]["sans"]["stem"]}-VF.ttf') as sans:
+                        apply_texture(font, upright_caps, sans, config_code)
                 add_hinting(font, horizontal=not style)
                 font.save(path)
             binaries.append(path)
@@ -337,9 +345,7 @@ def main():
             }
             build_current_review(donor_reviews, source_build, scratch, fontra=False, families=source_families,
                                  sans_fontra_return=RECIPE["typography"].get("sans", {}).get("fontra_return", False),
-                                 downstream_fontra_return=RECIPE.get("downstream_fontra_return", False),
-                                 amalgamated_code_outlines=RECIPE["typography"].get("code", {}).get(
-                                     "amalgamated_outlines", False))
+                                 downstream_fontra_return=RECIPE.get("downstream_fontra_return", False))
         if not donor_reviews and any(settings.get("donor_outline_review")
                                      for settings in RECIPE["typography"].values()):
             donor_reviews = scratch / "donor-reviews"

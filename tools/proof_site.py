@@ -44,6 +44,9 @@ SAMPLE_SCENARIOS = {
          "Foo<Bar<Baz<T>>>=x   fn trim_width<'a>(input: &'a str)\n"
          "([{x}])   [[...items]]   f(x,...rest)   f(x, ...rest)\n"
          "path::value   ${name}   $[index]   map(|x| x)"),
+        ("wide-forms", "Wide letters and trimmed stems", "slim\nslim  slim.  slim_  slime\n"
+         "WIDTH  MAX_WIDTH  WIDE  WINDOW\nIWI  IMI  mim  wim  lml  jwj\n"
+         "minimum  swim  milk  window.innerWidth"),
         ("identifiers", "Identifiers and texture healing", "exit  hexit  window  windows  sweep\n"
          "string  other  last  clash  staffing\nimi  imx  xmi  xmx  iwi  .w.  minimum\n"
          "HTTPServer  ParseResponse  Read  Key  Index  fileI\nFMF  JWF  WiW  MMM  WWW\n"

@@ -279,6 +279,16 @@ def width_class_scales(masters, recipe):
     scales = {name: (report[group]["factor"], report[group]["stem_width_scale"])
               for name, group in assignments.items() if group is not None and report[group]["sample"]}
     deferred = "".join(sorted(char for char, name in cohort.items() if assignments[name] is None))
+    # Select roots after measuring the full cohort. Followers (a from s)
+    # and constructed letters (r from the final n) are handled downstream.
+    roots = config.get("width_adjustments")
+    if roots is not None:
+        retained = {cmap[ord(c)] for c in roots}
+        for name in scales:
+            glyph = glyf[name]
+            if glyph.isComposite() and glyph.components[0].glyphName in retained:
+                retained.add(name)
+        scales = {name: value for name, value in scales.items() if name in retained}
     return scales, stems, {"classes": report, "deferred": deferred}
 
 

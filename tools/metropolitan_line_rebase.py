@@ -50,6 +50,8 @@ def code_faces(sans, *, released_drawings=False, italic_component_names=None, le
     recipe["fonts"]["sans"] = str(sans).removesuffix("-VF.ttf")
     recipe["alphabet_review"]["legacy_hash_stems"] = legacy_drawings
     recipe["layout_review"]["legacy_italic_returns"] = legacy_drawings
+    if legacy_drawings:
+        recipe["alphabet_review"].pop("width_adjustments", None)
     if released_drawings:
         recipe["layout_review"]["delimiter_revision"] = True
     cell = recipe["alphabet_review"]["cell"]
