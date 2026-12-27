@@ -251,7 +251,7 @@ def build_current_review(reviews, output, scratch, *, fontra=True, families=None
     from proportional_symbol_review import build_face as review_proportional
     from transit_hinting import add_hinting
     from upright_g import (ALTERNATE, add_upright_g, apply_sans_fontra_return,
-                           apply_italic_fontra_g, carry_fontra_return)
+                           apply_italic_fontra_g, carry_fontra_return, pair_single_storeys)
 
     binaries = []
     configs = families or specimen_families()
@@ -293,7 +293,7 @@ def build_current_review(reviews, output, scratch, *, fontra=True, families=None
                     sans_path = output / "sans" / f'{DATA["families"]["sans"]["stem"]}-VF.ttf'
                     with TTFont(sans_path) as sans:
                         carry_fontra_return(font, sans, ALTERNATE if key == "system" else "g",
-                                            follow_bowl=key == "code" and revised_forms)
+                                            follow_bowl=aligned_g or (key == "code" and revised_forms))
                 if key == "code":
                     add_standard_ligatures(font)
                     if style:
@@ -311,10 +311,13 @@ def build_current_review(reviews, output, scratch, *, fontra=True, families=None
                                       revised_forms=revised_forms)
                     if optical_edges:
                         apply_optical_edges(font)
+                if aligned_g and not style and key != "code":
+                    pair_single_storeys(font, key)
                 if key == "code" and aligned_g and style:
                     upright_path = destination / f"{stem}-VF.ttf"
                     with TTFont(upright_path, recalcTimestamp=False) as upright:
                         add_upright_g(upright, "code", italic=font)
+                        pair_single_storeys(upright, key)
                         add_hinting(upright, horizontal=True)
                         upright.save(upright_path)
                 if not (key == "code" and aligned_g and not style):

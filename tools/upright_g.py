@@ -23,7 +23,8 @@ from system_accents import bounds, install_masters
 from system_italic import designspace
 
 
-FEATURE = "ss11"
+FEATURE = "ss11"  # Historical donor feature, removed in the paired release.
+SINGLE_STOREY = "cv01"
 LABEL = "Single-storey g"
 ALTERNATE = "g.singleStorey"
 ACCENTS = ("gbreve", "gcircumflex", "gdotaccent", "uni0123")
@@ -268,3 +269,35 @@ def add_upright_g(font, family, *, italic=None):
     add_alternates(font, rules, masters, model, default, include_aalt=False)
     label_stylistic_set(font, FEATURE, LABEL)
     return [ALTERNATE, *(rule["target"] for rule in rules)]
+
+def pair_single_storeys(font, family):
+    """Expose the two lowercase alternates without activating the full ss01 set."""
+    from feature_routing import label_variant
+    from metropolitan_line_update import add_alternates
+
+    remove_upright_g(font)
+    glyphs = font["glyf"]
+    accents = [name for name in font.getGlyphOrder()
+               if glyphs[name].isComposite() and len(glyphs[name].components) == 2
+               and glyphs[name].components[0].glyphName == "a"]
+    if family == "code":
+        from code_receiver_texture import inherited_positions
+
+        locations, model, default = designspace(font)
+        masters = [font.getGlyphSet(location=loc) for loc in locations]
+        # Code's marks are already placed for equal advances. Keep their
+        # position relative to the center of the replacement drawing.
+        rules = [dict(feature=SINGLE_STOREY, source=n, target=n + ".ss01", body="a.ss01",
+                      mark_delta=(0, 0), donor_width=font["hmtx"]["a"][0], center_on_body=True)
+                 for n in accents]
+        add_alternates(font, rules, masters, model, default, include_aalt=False)
+        inherited_positions(font, {"a": ["a.ss01"]})
+    # Preserve the original Sans a lookup before the discretionary ai ligature.
+    mapping = {n: n + ".singleStorey" for n in ("g", *ACCENTS)}
+    if family != "sans":
+        mapping["a"] = "a.ss01"
+    if family == "system":
+        mapping.update({n: n + ".ss01" for n in accents})
+    substitutions = " ".join(f"sub {a} by {b};" for a, b in mapping.items())
+    add_features(font, f"feature {SINGLE_STOREY} {{ {substitutions} }} {SINGLE_STOREY};")
+    label_variant(font, SINGLE_STOREY, "Single-storey a and g", "ag")

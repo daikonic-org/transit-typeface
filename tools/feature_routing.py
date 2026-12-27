@@ -471,6 +471,17 @@ def operator_advances(font):
     return "\n".join(full_width), "\n".join(substitutions)
 
 
+def label_variant(font, tag, label, characters):
+    params = otTables.FeatureParamsCharacterVariants()
+    params.Format = 0
+    params.FeatUILabelNameID = font["name"].addName(label)
+    params.FeatUITooltipTextNameID = params.SampleTextNameID = params.FirstParamUILabelNameID = 0
+    params.NumNamedParameters = 0
+    params.Character = sorted(map(ord, characters))
+    params.CharCount = len(params.Character)
+    features(font, "GSUB")[tag].FeatureParams = params
+
+
 def route_code_variants(font):
     variants = (
         ("ss02", LOGIC, "Logic", "!<>[]"),
@@ -478,14 +489,7 @@ def route_code_variants(font):
     )
     for source, tag, label, characters in variants:
         share_feature(font, "GSUB", source, tag)
-        params = otTables.FeatureParamsCharacterVariants()
-        params.Format = 0
-        params.FeatUILabelNameID = font["name"].addName(label)
-        params.FeatUITooltipTextNameID = params.SampleTextNameID = params.FirstParamUILabelNameID = 0
-        params.NumNamedParameters = 0
-        params.Character = sorted(map(ord, characters))
-        params.CharCount = len(params.Character)
-        features(font, "GSUB")[tag].FeatureParams = params
+        label_variant(font, tag, label, characters)
         positions = features(font, "GPOS").get(source)
         if positions and positions.LookupListIndex:
             share_feature(font, "GPOS", source, tag)

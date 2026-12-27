@@ -29,9 +29,9 @@ const sampleDrafts = new Map();
 const featureOverrides = new Map();
 const configurationPresets = new Map();
 const primaryFeatures = {
-  code: ["liga", "ss09", "kern", "case", "ss04", "ss07", "ss03", "ss10", "ss11", "cv02", "cv03", "cv04", "frac", "ss02", "ss06", "calt"],
+  code: ["liga", "ss09", "kern", "case", "ss04", "ss07", "ss03", "ss10", "cv01", "ss11", "cv02", "cv03", "cv04", "frac", "ss02", "ss06", "calt"],
   sans: ["liga", "ss11", "dlig", "swsh", "cv01", "salt", "kern", "onum", "frac"],
-  system: ["liga", "ss11", "tnum", "kern", "onum", "frac"],
+  system: ["liga", "cv01", "ss11", "tnum", "kern", "onum", "frac"],
 };
 const reviewCodeLabels = {kern: "Optical spacing", liga: "Code ligatures", calt: "Contextual features"};
 const directionalFeatures = {
