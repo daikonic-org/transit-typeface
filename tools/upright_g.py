@@ -145,7 +145,7 @@ def return_exit(glyph):
                if abs(glyph.coordinates[i][1] - seam) < .01)
 
 
-def carry_fontra_return(font, sans, name):
+def carry_fontra_return(font, sans, name, *, follow_bowl=False):
     """Fit the approved Sans return to a recipient's stem and descender."""
     locations, model, default = designspace(font)
     shear = tan(radians(-font["post"].italicAngle))
@@ -163,10 +163,22 @@ def carry_fontra_return(font, sans, name):
         tx, ty = target.coordinates[0]
         stem_scale = (target.coordinates[exit_index][0] - tx) / (source.coordinates[donor_exit][0] - sx)
         depth_scale = (ty - bounds(target_set, name)[1]) / (sy - bounds(source_set, ALTERNATE)[1])
+        reach_scale = stem_scale
+        slope = shear
+        if follow_bowl:
+            # Map the return to the bowl span on the left of the seam.
+            # Keep the stem itself on its original two edges.
+            slope *= location["wdth"] / 100
+            def span(glyph, end, lean):
+                x0, y0 = glyph.coordinates[0]
+                return x0 - min(x - lean * (y - y0) for x, y in
+                                glyph.coordinates[end + 1:glyph.endPtsOfContours[0] + 1])
+            reach_scale = span(target, exit_index, slope) / span(source, donor_exit, 0)
         tail = []
         for x, y in source.coordinates[1:donor_exit]:
             height = (y - sy) * depth_scale
-            tail.append((otRound(tx + (x - sx) * stem_scale + shear * height), otRound(ty + height)))
+            scale = reach_scale if x < sx else stem_scale
+            tail.append((otRound(tx + (x - sx) * scale + slope * height), otRound(ty + height)))
         tails.append(tail)
 
     # Retain the original variation tuples for the bowl, joins and bearings.

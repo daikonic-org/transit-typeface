@@ -235,7 +235,7 @@ def build_donor_reviews(output, scratch):
 
 
 def build_current_review(reviews, output, scratch, *, fontra=True, families=None,
-                         sans_fontra_return=True, downstream_fontra_return=True, optical_edges=True):
+                         sans_fontra_return=True, downstream_fontra_return=True, optical_edges=True, revised_forms=True):
     from code_capital_fit import fit_capitals
     from code_texture_fit import apply_texture
     from code_optical_edges import apply_optical_edges
@@ -290,7 +290,8 @@ def build_current_review(reviews, output, scratch, *, fontra=True, families=None
                 if downstream_fontra_return and ((key == "system" and not style) or (key == "code" and style)):
                     sans_path = output / "sans" / f'{DATA["families"]["sans"]["stem"]}-VF.ttf'
                     with TTFont(sans_path) as sans:
-                        carry_fontra_return(font, sans, ALTERNATE if key == "system" else "g")
+                        carry_fontra_return(font, sans, ALTERNATE if key == "system" else "g",
+                                            follow_bowl=key == "code" and revised_forms)
                 if key == "code":
                     add_standard_ligatures(font)
                     if style:
@@ -304,7 +305,8 @@ def build_current_review(reviews, output, scratch, *, fontra=True, families=None
                     if not style:
                         upright_caps = deepcopy(font)
                     with TTFont(output / "sans" / f'{DATA["families"]["sans"]["stem"]}-VF.ttf') as sans:
-                        apply_texture(font, upright_caps, sans, config_code, measured_spacing=optical_edges)
+                        apply_texture(font, upright_caps, sans, config_code, measured_spacing=optical_edges,
+                                      revised_forms=revised_forms)
                     if optical_edges:
                         apply_optical_edges(font)
                 add_hinting(font, horizontal=not style)
@@ -349,7 +351,8 @@ def main():
             build_current_review(donor_reviews, source_build, scratch, fontra=False, families=source_families,
                                  sans_fontra_return=RECIPE["typography"].get("sans", {}).get("fontra_return", False),
                                  downstream_fontra_return=RECIPE.get("downstream_fontra_return", False),
-                                 optical_edges=RECIPE["typography"].get("code", {}).get("optical_edges", False))
+                                 optical_edges=RECIPE["typography"].get("code", {}).get("optical_edges", False),
+                                 revised_forms=RECIPE["typography"].get("code", {}).get("revised_forms", False))
         if not donor_reviews and any(settings.get("donor_outline_review")
                                      for settings in RECIPE["typography"].values()):
             donor_reviews = scratch / "donor-reviews"

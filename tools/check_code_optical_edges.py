@@ -45,8 +45,26 @@ def check(reference, candidate):
     font = TTFont(candidate)
     check_classes(font)
     with TTFont(reference) as old:
-        for tag in ("glyf", "gvar", "hmtx", "GSUB", "HVAR"):
-            assert font.getTableData(tag) == old.getTableData(tag), tag
+        revised_forms = "ss03" in features(font, "GSUB") and "ss03" not in features(old, "GSUB")
+        if revised_forms:
+            assert old.getGlyphOrder() == font.getGlyphOrder()
+            assert old.getBestCmap() == font.getBestCmap()
+            assert set(features(old, "GSUB")) - {"ss10"} == set(features(font, "GSUB")) - {"ss03"}
+            changed = {"dotlessi", "uni0237", "dotlessi.trim", "uni0237.trim"}
+            if font["post"].italicAngle:
+                changed.add("g")
+            for name in font.getGlyphOrder():
+                assert old["hmtx"][name][0] == font["hmtx"][name][0], name
+                if name not in changed:
+                    assert old["gvar"].variations[name] == font["gvar"].variations[name], name
+                    a, b = old["glyf"][name], font["glyf"][name]
+                    if a.isComposite():
+                        assert a.components == b.components, name
+                    elif a.numberOfContours:
+                        assert a.coordinates == b.coordinates and a.flags == b.flags, name
+        else:
+            for tag in ("glyf", "gvar", "hmtx", "GSUB", "HVAR"):
+                assert font.getTableData(tag) == old.getTableData(tag), tag
 
     # Separate runs keep both boundaries real. Check every overlapping triplet,
     # then probe internal pairs with identifier characters on each side.
@@ -55,13 +73,17 @@ def check(reference, candidate):
     cases += ["snake", "snake_case", "snakes", "string", "const", "slim", "WIDTH", "IWI"]
     tightened = {}
     for text in cases:
-        original, revised = (shape(h, text, {}) for h in (before, after))
+        # Texture clearance is regenerated for the longer hooks. Isolate
+        # optical positioning there and exercise texture in check_code_texture.
+        flags = {"ss04": True} if revised_forms and any(c in text for c in "ij") and any(c in text for c in "mwMW") else {}
+        original, revised = (shape(h, text, flags) for h in (before, after))
         assert len(original) == len(revised), text
         for a, b in zip(original, revised):
             assert a[:4] == b[:4] and a[5:] == b[5:], text
         if original == revised:
             continue
-        assert shape(before, text, {"kern": False}) == shape(after, text, {"kern": False}), text
+        disabled = dict(flags, kern=False)
+        assert shape(before, text, disabled) == shape(after, text, disabled), text
         for i, (a, b) in enumerate(zip(revised, revised[1:])):
             shift = b[4] - a[4]
             if shift < original[i + 1][4] - original[i][4]:

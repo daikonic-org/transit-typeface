@@ -155,7 +155,30 @@ def low_center(upper, actual, base):
     return GlyphCoordinates(result)
 
 
-def apply_texture(f, upright, sans, config, *, measured_spacing=False):
+def align_hook(gs, name, italic, width):
+    """Extend the terminal and tighten the turn in unslanted coordinates."""
+    points = pts(gs, name)
+    shear = tan(radians(9)) * width / 100 if italic else 0
+    xs = [x - shear * y for x, y in points]
+    if name == "uni0237":
+        hook, tip, target, stem = range(2, 20), 8, xs[32], xs[2]
+    elif italic:
+        # The italic foot only projects to the right. Reflect its reach
+        # across the stem to recover the missing left terminal.
+        hook, tip, target, stem = (*range(33), *range(47, len(xs))), 9, xs[35] + xs[44] - xs[38], xs[35]
+    else:
+        hook, tip, target, stem = range(4, 22), 10, xs[0], xs[4]
+    result = GlyphCoordinates(points)
+    for i in hook:
+        t = min(1, max(0, (stem - xs[i]) / (stem - xs[tip])))
+        # Keep the tangent at the stem and bring the bend a little closer
+        # to it. The extra reach goes into the near-horizontal terminal.
+        shift = (target - xs[tip]) * t ** 3 + (stem - xs[tip]) * .3 * t * (1 - t)
+        result[i] = otRound(points[i][0] + shift), points[i][1]
+    return result
+
+
+def apply_texture(f, upright, sans, config, *, measured_spacing=False, revised_forms=True):
     old = deepcopy(f)
     locs, model, d = designspace(f)
     masters = [
@@ -212,6 +235,15 @@ def apply_texture(f, upright, sans, config, *, measured_spacing=False):
             install(f, target, g, vs)
         else:
             copy(n, target, g, vs)
+
+    if revised_forms:
+        for n in ("dotlessi", "uni0237"):
+            make(n, n, [align_hook(gs, n, bool(f["post"].italicAngle), loc["wdth"])
+                        for gs, loc in zip(alt, locs, strict=True)])
+        from code_outlines import component_users, refresh_bounds
+        for name in component_users(f, {"dotlessi", "uni0237"}):
+            refresh_bounds(f, name)
+        alt = [f.getGlyphSet(location=l) for l in locs]
 
     for n in ("I", "dotlessi", "uni0237", "l"):
         make(
@@ -281,14 +313,15 @@ def apply_texture(f, upright, sans, config, *, measured_spacing=False):
     inherited_positions(f, aliases)
 
     probe = deepcopy(f)
-    route(probe, restore, None)
+    w_tag = "ss03" if revised_forms else "ss10"
+    route(probe, restore, None, w_tag)
     rooms = measure_rooms(probe, RECEIVERS, STEMS)
-    route(f, restore, rooms)
-    label_stylistic_set(f, "ss10", "Original high-center W")
+    route(f, restore, rooms, w_tag)
+    label_stylistic_set(f, w_tag, "Original high-center W")
     balance(f, engine(f), RECEIVERS, STEMS)
 
 
-def route(f, restore, rooms):
+def route(f, restore, rooms, w_tag):
     table = f["GSUB"].table
     flags = {r.FeatureTag: r.Feature for r in table.FeatureList.FeatureRecord}
     insert = flags["ss04"].LookupListIndex[-1]
@@ -369,6 +402,8 @@ def route(f, restore, rooms):
             promote.append(f"sub {match} by {name};")
             if rooms is None:
                 continue
+            if w_tag == "ss03" and name in restore:
+                name = f"[{name} {restore[name]}]"
             for c in STEMS:
                 # Move only as far as needed for the worst master. The opposite
                 # side is open, so no extra drawing or advance is needed.
@@ -404,11 +439,16 @@ def route(f, restore, rooms):
         feature.LookupListIndex = sorted(perm[i] for i in feature.LookupListIndex)
     add_features(
         f,
-        "feature ss10 {"
+        f"feature {w_tag} {{"
         + " ".join(f"sub {a} by {b};" for a, b in restore.items())
-        + "} ss10;",
+        + f"}} {w_tag};",
     )
     ones = " ".join(n + ".texture.middle" for n in RECEIVERS)
+    if w_tag == "ss03":
+        # The W substitution runs before Crop and Place. Include the
+        # substituted texture forms in the same receiver classes.
+        receivers += " " + " ".join(restore[n] for n in W_FORMS[1:])
+        ones += " " + restore["W.texture.middle"]
     add_features(
         f,
         f"""@trimmed=[{trimmed}];

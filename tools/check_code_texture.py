@@ -2,6 +2,7 @@
 
 from argparse import ArgumentParser
 from itertools import product
+from math import radians, tan
 from pathlib import Path
 
 import uharfbuzz as hb
@@ -10,6 +11,18 @@ from code_texture_fit import CLEARANCE, RECEIVERS, STEMS
 from code_trim_spacing import gap_function
 from fontTools.ttLib import TTFont
 from system_italic import designspace
+
+
+def check_terminals(glyphs, slope):
+    def xs(name):
+        return [x - slope * y for x, y in glyphs[name]._getGlyphAndOffset()[0].coordinates]
+
+    for suffix in ("", ".trim"):
+        i = xs("dotlessi" + suffix)
+        j = xs("uni0237" + suffix)
+        # In italic, compare the opposing terminal projections from the stem.
+        error = (i[35] - i[9]) - (i[38] - i[44]) if slope else i[10] - i[0]
+        assert abs(error) <= 2 and abs(j[8] - j[32]) <= 2, (suffix, error, j[8] - j[32])
 
 
 def check(path):
@@ -33,7 +46,15 @@ def check(path):
                 ):
                     expected = c + ".texture.wide" if calt != flip else c
                     assert rows[i][0] == expected, (text, rows, calt, flip)
-    assert shape(engine, "W", {"ss10": True})[0][0] == "W.original"
+    tags = {entry.FeatureTag for entry in font["GSUB"].table.FeatureList.FeatureRecord}
+    assert "ss03" in tags and "ss10" not in tags
+    for text in ("W", "Ŵ", "IWI", "iWi", "jW", "Wi", "iWa"):
+        for flip in (False, True):
+            base = shape(engine, text, {"ss04": flip})
+            alt = shape(engine, text, {"ss04": flip, "ss03": True})
+            for a, b in zip(base, alt, strict=True):
+                assert b[0] == a[0] + (".original" if a[0].startswith("W") else ""), (text, a, b)
+                assert b[1:4] == a[1:4], (text, a, b)
     assert shape(engine, "slim_", {})[3][0] == "m"
     assert shape(engine, "slima", {})[3][0] == "m.texture.middle"
     assert (
@@ -43,11 +64,12 @@ def check(path):
     for location in locations:
         engine.set_variations(location)
         glyphs = font.getGlyphSet(location=location)
+        check_terminals(glyphs, tan(radians(-font["post"].italicAngle)) * location["wdth"] / 100)
         clearance = gap_function(glyphs)
         for text in sorted(cases):
             base = shape(engine, text, {"ss04": True})
-            for kern in (True, False):
-                rows = shape(engine, text, {"kern": kern})
+            for kern, original in product((True, False), (False, True) if "W" in text else (False,)):
+                rows = shape(engine, text, {"kern": kern, "ss03": original})
                 assert [row[2] for row in rows] == [row[2] for row in base], (
                     text,
                     location,
