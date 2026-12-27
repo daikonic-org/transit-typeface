@@ -1,8 +1,8 @@
 # Release layout
 
-The 1.5.11 bundle includes Sans 1.3.8, System 1.4.8 and Code 1.5.9, all in upright and italic. All three families carry the approved native TrueType hinting in VF, TTF, TTC and WOFF2. Code Regular Tall includes the hints in both styles. The CFF OTF exports carry the same outlines and layout. [Release downloads](https://github.com/daikonic-org/transit-typeface/releases/tag/Transit-1.5.11)
+The 1.5.12 bundle includes Sans 1.3.8, System 1.4.8 and Code 1.5.10, all in upright and italic. All three families carry the approved native TrueType hinting in VF, TTF, TTC and WOFF2. Code Regular Tall includes the hints in both styles. The CFF OTF exports carry the same outlines and layout. [Release downloads](https://github.com/daikonic-org/transit-typeface/releases/tag/Transit-1.5.12)
 
-Run `python tools/stage_typography.py` to rebuild and stamp the selected variable faces in `releases/1.5.11/`. To stage the outputs of an already verified source build, pass its output folder with `--source-build`. The release recipe records the expected checksums of all six source builds. Run `python tools/bundle_release.py build` to derive the distribution formats and `python tools/bundle_release.py package` to write the archives and checksums. The **Publish type proofs** workflow serves the interactive proof on GitHub Pages. [Interactive proof](https://daikonic-org.github.io/transit-typeface/)
+Run `python tools/stage_typography.py` to rebuild and stamp the selected variable faces in `releases/1.5.12/`. To stage the outputs of an already verified source build, pass its output folder with `--source-build`. The release recipe records the expected checksums of all six source builds. Run `python tools/bundle_release.py build` to derive the distribution formats and `python tools/bundle_release.py package` to write the archives and checksums. The **Publish type proofs** workflow serves the interactive proof on GitHub Pages. [Interactive proof](https://daikonic-org.github.io/transit-typeface/)
 
 ## Package formats
 
