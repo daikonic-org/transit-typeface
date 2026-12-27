@@ -58,7 +58,10 @@ def rebuild_upright_g(font, family, masters, model, default):
         refresh_bounds(font, name)
 
 
-def apply_sans_fontra_return(font):
+TERMINAL = (7, 8)
+
+
+def apply_sans_fontra_return(font, *, aligned_g=False):
     """Add the authored Regular tail to the donor bowl in every Sans master."""
     source = Path(__file__).resolve().parents[1] / "sources/sans/fontra-review/g.singleStorey-return.json"
     edit = json.loads(source.read_text())
@@ -84,6 +87,15 @@ def apply_sans_fontra_return(font):
         # Keep the second cubic handle horizontal at the tail's low point.
         tail[10] = tail[10][0], tail[11][1]
         assert tail[0] == master[0] and tail[-1] == master[21]
+        if aligned_g:
+            # Cut the upright donor once, sliding both endpoints along
+            # their tangents. All later shears inherit the resulting edge.
+            top, bottom = TERMINAL
+            cut = otRound((tail[top][0] + tail[bottom][0]) / 2)
+            for tip, control in ((top, top - 1), (bottom, bottom + 1)):
+                x, y = tail[tip]
+                cx, cy = tail[control]
+                tail[tip] = cut, otRound(y + (cy - y) * (cut - x) / (cx - x))
         tails.append(tail)
 
     cubic_start = next(i for i, (_, _, kind) in enumerate(outline) if kind == "cubic")
@@ -206,16 +218,41 @@ def carry_fontra_return(font, sans, name, *, follow_bowl=False):
         refresh_bounds(font, dependent)
 
 
-def add_upright_g(font, family):
+def code_upright_drawings(italic, locations, masters):
+    """Recover the upright Code drawing from the fitted italic bowl and return."""
+    shear = tan(radians(-italic["post"].italicAngle))
+    drawings = []
+    for loc, master in zip(locations, masters, strict=True):
+        g = deepcopy(italic.getGlyphSet(location=loc)["g"]._getGlyphAndOffset()[0])
+        slope = shear * loc["wdth"] / 100
+        xs = [x - slope * y for x, y in g.coordinates]
+        # Undo rounding of the two sheared copies of the same donor x.
+        top, bottom = TERMINAL
+        xs[top] = xs[bottom] = (xs[top] + xs[bottom]) / 2
+        bowl = xs[return_exit(g):g.endPtsOfContours[0] + 1]
+        offset = box_center(bounds(master, "q"), 0) - (min(bowl) + max(bowl)) / 2
+        g.coordinates = GlyphCoordinates((otRound(x + offset), otRound(y))
+                                         for x, (_, y) in zip(xs, g.coordinates, strict=True))
+        clear_hints(g)
+        drawings.append(g)
+    return drawings
+
+
+def add_upright_g(font, family, *, italic=None):
     from metropolitan_line_update import add_alternates, inherit_mark_anchors
 
     locations, model, default = designspace(font)
     masters = [font.getGlyphSet(location=location) for location in locations]
-    drawings = upright_g_drawings(masters, family)
+    drawings = (code_upright_drawings(italic, locations, masters) if family == "code"
+                else upright_g_drawings(masters, family))
     variations = build_variations(model, [drawing.coordinates for drawing in drawings])
     append_glyph(font, ALTERNATE, drawings[default], variations, font["hmtx"]["q"][0], "q")
     sync_variable_advances(font, [ALTERNATE])
-    inherit_pair_positioning(font, {"q": [ALTERNATE]}, replace=True)
+    if family == "code":
+        from code_receiver_texture import inherited_positions
+        inherited_positions(font, {"g": [ALTERNATE]})
+    else:
+        inherit_pair_positioning(font, {"q": [ALTERNATE]}, replace=True)
     anchor_shift = box_center(bounds(masters[default], ALTERNATE), 0) - box_center(bounds(masters[default], "g"), 0)
     inherit_mark_anchors(font, [("g", ALTERNATE, (otRound(anchor_shift), 0))])
 

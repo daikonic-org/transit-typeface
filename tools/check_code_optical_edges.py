@@ -15,6 +15,7 @@ from feature_routing import features
 from code_texture_fit import CLEARANCE
 from code_trim_spacing import gap_function
 from system_italic import designspace
+from upright_g import ACCENTS, ALTERNATE, FEATURE as G_FEATURE
 
 
 def check_classes(font):
@@ -47,13 +48,16 @@ def check(reference, candidate):
     with TTFont(reference) as old:
         revised_forms = "ss03" in features(font, "GSUB") and "ss03" not in features(old, "GSUB")
         if revised_forms:
-            assert old.getGlyphOrder() == font.getGlyphOrder()
+            extra = []
+            if G_FEATURE in features(font, "GSUB"):
+                extra = [ALTERNATE, *(c + ".singleStorey" for c in ACCENTS)]
+            assert old.getGlyphOrder() + extra == font.getGlyphOrder()
             assert old.getBestCmap() == font.getBestCmap()
-            assert set(features(old, "GSUB")) - {"ss10"} == set(features(font, "GSUB")) - {"ss03"}
+            assert set(features(old, "GSUB")) - {"ss10"} == set(features(font, "GSUB")) - {"ss03", G_FEATURE}
             changed = {"dotlessi", "uni0237", "dotlessi.trim", "uni0237.trim"}
             if font["post"].italicAngle:
                 changed.add("g")
-            for name in font.getGlyphOrder():
+            for name in old.getGlyphOrder():
                 assert old["hmtx"][name][0] == font["hmtx"][name][0], name
                 if name not in changed:
                     assert old["gvar"].variations[name] == font["gvar"].variations[name], name

@@ -123,6 +123,8 @@ Code measures the full lowercase cohort, then applies the width adjustments to t
 
 Texture healing selects from three widths of M, W, m and w and two widths of I, i, j and l. At the start or end of a shaping run, or beside a space or period, a wide letter next to a stem can expand into the opening. The build measures clearance at every master, including shared stems in words like `mim`. It writes any required movement into the texture positioning rules. Optical spacing (`kern`) independently balances the trimmed stems. A shaping run can also end at a change of style or syntax highlighting.
 
+The single-storey `g` uses a vertical cut in the upright Sans donor. System and Code inherit the return, and the italic cut follows the normal shear. All three families expose the upright form and its accents through `ss11`. Set `aligned_g` in the release recipe for this construction. Check the finished fonts with `python tools/check_single_storey_g.py .build/current/{sans,system,code}/*.ttf`.
+
 Run `python tools/check_code_texture.py .build/current/code/*.ttf` to verify the feature switches, cell advances and edge clearances.
 
 The Code review build recalculates the six lowercase spacing classes from the finished Regular outlines in each style, using the width bands from the alphabet recipe. A short foot is distinguished from a crossbar by measuring the upper three quarters of the lowercase body. Empty classes contribute no triplet or boundary rules.

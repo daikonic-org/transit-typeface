@@ -235,7 +235,8 @@ def build_donor_reviews(output, scratch):
 
 
 def build_current_review(reviews, output, scratch, *, fontra=True, families=None,
-                         sans_fontra_return=True, downstream_fontra_return=True, optical_edges=True, revised_forms=True):
+                         sans_fontra_return=True, downstream_fontra_return=True, optical_edges=True, revised_forms=True,
+                         aligned_g=True):
     from code_capital_fit import fit_capitals
     from code_texture_fit import apply_texture
     from code_optical_edges import apply_optical_edges
@@ -249,7 +250,8 @@ def build_current_review(reviews, output, scratch, *, fontra=True, families=None
     from italic_stem_joins import apply_stem_joins
     from proportional_symbol_review import build_face as review_proportional
     from transit_hinting import add_hinting
-    from upright_g import ALTERNATE, apply_sans_fontra_return, apply_italic_fontra_g, carry_fontra_return
+    from upright_g import (ALTERNATE, add_upright_g, apply_sans_fontra_return,
+                           apply_italic_fontra_g, carry_fontra_return)
 
     binaries = []
     configs = families or specimen_families()
@@ -286,7 +288,7 @@ def build_current_review(reviews, output, scratch, *, fontra=True, families=None
                         with TTFont(destination / f"{stem}-VF.ttf") as upright:
                             apply_italic_fontra_g(font, upright)
                 if key == "sans" and not style and sans_fontra_return:
-                    apply_sans_fontra_return(font)
+                    apply_sans_fontra_return(font, aligned_g=aligned_g)
                 if downstream_fontra_return and ((key == "system" and not style) or (key == "code" and style)):
                     sans_path = output / "sans" / f'{DATA["families"]["sans"]["stem"]}-VF.ttf'
                     with TTFont(sans_path) as sans:
@@ -309,7 +311,14 @@ def build_current_review(reviews, output, scratch, *, fontra=True, families=None
                                       revised_forms=revised_forms)
                     if optical_edges:
                         apply_optical_edges(font)
-                add_hinting(font, horizontal=not style)
+                if key == "code" and aligned_g and style:
+                    upright_path = destination / f"{stem}-VF.ttf"
+                    with TTFont(upright_path, recalcTimestamp=False) as upright:
+                        add_upright_g(upright, "code", italic=font)
+                        add_hinting(upright, horizontal=True)
+                        upright.save(upright_path)
+                if not (key == "code" and aligned_g and not style):
+                    add_hinting(font, horizontal=not style)
                 font.save(path)
             binaries.append(path)
             print(path, flush=True)
@@ -352,7 +361,8 @@ def main():
                                  sans_fontra_return=RECIPE["typography"].get("sans", {}).get("fontra_return", False),
                                  downstream_fontra_return=RECIPE.get("downstream_fontra_return", False),
                                  optical_edges=RECIPE["typography"].get("code", {}).get("optical_edges", False),
-                                 revised_forms=RECIPE["typography"].get("code", {}).get("revised_forms", False))
+                                 revised_forms=RECIPE["typography"].get("code", {}).get("revised_forms", False),
+                                 aligned_g=RECIPE.get("aligned_g", False))
         if not donor_reviews and any(settings.get("donor_outline_review")
                                      for settings in RECIPE["typography"].values()):
             donor_reviews = scratch / "donor-reviews"
