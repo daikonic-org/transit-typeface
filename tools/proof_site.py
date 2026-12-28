@@ -55,10 +55,15 @@ SAMPLE_SCENARIOS = {
          "∀x   ∃y   ¬p\n\\forall   \\exists   \\not   \\box   \\diamond"),
     ),
 }
+UNICODE_OPERATORS = (
+    "↞ ↠    x ≡ y    x ≢ y    x ≔ f y    x ≠ y\n"
+    "f ∷ a → b    P ⊢ Q    P ⊨ Q    ◇p    □p\n"
+    "∀x   ∃y   ¬p"
+)
 FRACTIONS_SCENARIO = (
     "fractions", "Fractions and rates",
-    "Typed: 2 3/8 kg    1/10 L\n"
-    "Pasted: 2 ⅜ kg    ⅒ L\n"
+    "Typed: 2 3/8 kg    1/10 L    0/3\n"
+    "Pasted: 2 ⅜ kg    ⅒ L    ↉\n"
     "Longer fractions: 123/345    32/12\n"
     "Rates: 14%    14‰\n"
     "Times and quantities: 02:43    34 kg",
@@ -107,8 +112,8 @@ OPERATOR_SCENARIOS = (
     ("fsharp", "F# pipelines", "value |> normalize    f <| value\nvalue|>normalize      f<|value\n"
      "(x, y) ||> f          f <|| (x, y)\n(x, y, z) |||> f      f <||| (x, y, z)"),
     ("fractions", "Fractions and Unicode symbols", "2 ⅜    2⅜    12 ½    2 3/8\n"
-     "1/2    12/345    123/345    123/456\n¼ ½ ¾ ⅓ ⅔ ⅛ ⅜ ⅝ ⅞ ⅒    14%    14‰\n"
-     "↞ ↠    x ≡ y    x ≢ y    x ≔ f y\nf ∷ a → b    P ⊢ Q    P ⊨ Q    ◇p    □p"),
+     "1/2    12/345    123/345    123/456\n¼ ½ ¾ ⅓ ⅔ ⅛ ⅜ ⅝ ⅞ ⅒ ↉    14%    14‰\n"
+     + UNICODE_OPERATORS),
 )
 CASE_SCENARIO = (
     "case", "Vertical alignment",
@@ -249,6 +254,8 @@ def build_site(output, *, include_current_code=False, feature_review=False, rela
             scenarios = (FRACTIONS_SCENARIO, *scenarios)
         elif released_fractions and not width_review:
             scenarios = (*scenarios, FRACTIONS_SCENARIO)
+        if released_fractions:
+            scenarios += (("unicode-operators", "Unicode operators", UNICODE_OPERATORS),)
         if operator_fixes or (reviewed_code and not operator_review):
             scenarios = (LIFETIME_ACCENT_SCENARIO, OPERATOR_FIXES_SCENARIO, *scenarios)
         if width_review:

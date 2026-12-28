@@ -1,16 +1,16 @@
 {
   "sources": {
     "sans": {
-      "font": "releases/1.6.0/sans/VF/DaikonicTransitSans-VF.ttf",
-      "sha256": "3631c7ccea948b37b2316b76c0c0a5dc4994c3709a7b539e851df4429dcbe36b",
+      "font": "releases/1.6.1/sans/VF/DaikonicTransitSans-VF.ttf",
+      "sha256": "fb1067e90058a768d3920ad5c60a638652f0c9a5fe271c079f1aed2df40d1a23",
       "location": {
         "wght": 350,
         "wdth": 100.0
       }
     },
     "system": {
-      "font": "releases/1.6.0/system/VF/DaikonicTransitSystem-VF.ttf",
-      "sha256": "cbb09a067580eb67c48650d5c6395473f21fd79650d1afaf4e0c7a5343ce8b36",
+      "font": "releases/1.6.1/system/VF/DaikonicTransitSystem-VF.ttf",
+      "sha256": "91737ce11fcde4714001cb458f173810ab4e5c604ac31dd967db9512cc86bac4",
       "location": {
         "wght": 350,
         "opsz": 15.272720336914062,
@@ -18,8 +18,8 @@
       }
     },
     "code": {
-      "font": "releases/1.6.0/code/VF/DaikonicTransitCode-VF.ttf",
-      "sha256": "3148375596149c5c0454522cc83922ef46ef734a07ef8e62e41d9b6623d5edbe",
+      "font": "releases/1.6.1/code/VF/DaikonicTransitCode-VF.ttf",
+      "sha256": "381aaff4fc1dd0a79886a191b111da2fc1cb0837144696d26bc766d23fa55c78",
       "location": {
         "wght": 350,
         "wdth": 100.0,
@@ -1163,13 +1163,13 @@
         [
           "c",
           600,
-          4,
+          0,
           0
         ],
         [
           "o",
           600,
-          -4,
+          0,
           0
         ],
         [
@@ -1199,13 +1199,13 @@
         [
           "l",
           600,
-          40,
+          20,
           0
         ],
         [
           "e",
           600,
-          -4,
+          0,
           0
         ],
         [
@@ -1255,31 +1255,31 @@
         [
           "c",
           600,
-          8,
+          0,
           0
         ],
         [
           "o",
           600,
-          12,
+          0,
           0
         ],
         [
           "f",
           600,
-          -8,
+          0,
           0
         ],
         [
           "f",
           600,
-          12,
+          0,
           0
         ],
         [
           "e",
           600,
-          -20,
+          0,
           0
         ],
         [
@@ -1297,17 +1297,11 @@
         [
           "l",
           600,
-          44,
+          20,
           0
         ],
         [
           "e",
-          600,
-          -4,
-          0
-        ],
-        [
-          "t",
           600,
           -12,
           0
@@ -1315,13 +1309,19 @@
         [
           "t",
           600,
-          12,
+          0,
+          0
+        ],
+        [
+          "t",
+          600,
+          0,
           0
         ],
         [
           "e",
           600,
-          -8,
+          0,
           0
         ],
         [
@@ -1357,7 +1357,7 @@
         [
           "l",
           600,
-          -52,
+          -56,
           0
         ]
       ]
@@ -1374,7 +1374,7 @@
         [
           "i.trim",
           600,
-          -8,
+          0,
           0
         ],
         [
@@ -1398,13 +1398,13 @@
         [
           "i.trim",
           600,
-          -8,
+          0,
           0
         ],
         [
           "m.texture.middle",
           600,
-          -28,
+          -32,
           0
         ],
         [
@@ -1422,13 +1422,13 @@
         [
           "x",
           600,
-          -8,
+          0,
           0
         ],
         [
           "m.texture.middle",
           600,
-          28,
+          32,
           0
         ],
         [
@@ -1538,7 +1538,7 @@
         [
           "i",
           600,
-          -8,
+          0,
           0
         ],
         [
@@ -1550,7 +1550,7 @@
         [
           "i",
           600,
-          -36,
+          0,
           0
         ],
         [
@@ -1562,13 +1562,13 @@
         [
           "i",
           600,
-          -8,
+          0,
           0
         ],
         [
           "m",
           600,
-          -8,
+          -12,
           0
         ],
         [
@@ -1586,19 +1586,19 @@
         [
           "x",
           600,
-          -8,
+          0,
           0
         ],
         [
           "m",
           600,
-          8,
+          12,
           0
         ],
         [
           "i",
           600,
-          -36,
+          0,
           0
         ],
         [
@@ -1988,25 +1988,25 @@
         [
           "p",
           600,
-          24,
+          0,
           0
         ],
         [
           "a",
           600,
-          4,
+          0,
           0
         ],
         [
           "t",
           600,
-          -8,
+          0,
           0
         ],
         [
           "h",
           600,
-          0,
+          -8,
           0
         ],
         [
@@ -2024,13 +2024,13 @@
         [
           "i",
           600,
-          52,
+          56,
           0
         ],
         [
           "t",
           600,
-          -4,
+          -12,
           0
         ],
         [
@@ -2080,25 +2080,25 @@
         [
           "p",
           600,
-          24,
+          0,
           0
         ],
         [
           "a",
           600,
-          4,
+          0,
           0
         ],
         [
           "t",
           600,
-          -8,
+          0,
           0
         ],
         [
           "h",
           600,
-          0,
+          -8,
           0
         ],
         [
@@ -2116,13 +2116,13 @@
         [
           "i",
           600,
-          52,
+          56,
           0
         ],
         [
           "t",
           600,
-          -4,
+          -12,
           0
         ],
         [
@@ -6147,13 +6147,13 @@
         [
           "i",
           600,
-          52,
+          56,
           0
         ],
         [
           "t",
           600,
-          -4,
+          -12,
           0
         ],
         [
@@ -6165,7 +6165,7 @@
         [
           "m",
           600,
-          4,
+          0,
           0
         ],
         [
@@ -6243,13 +6243,13 @@
         [
           "e",
           600,
-          16,
+          0,
           0
         ],
         [
           "s",
           600,
-          -12,
+          0,
           0
         ],
         [
@@ -6333,13 +6333,13 @@
         [
           "e",
           600,
-          16,
+          0,
           0
         ],
         [
           "s",
           600,
-          -12,
+          0,
           0
         ],
         [
@@ -7006,25 +7006,25 @@
         [
           "t",
           600,
-          -4,
+          0,
           0
         ],
         [
           "a",
           600,
-          4,
+          0,
           0
         ],
         [
           "t",
           600,
-          4,
+          12,
           0
         ],
         [
           "i",
           600,
-          8,
+          0,
           0
         ],
         [
@@ -7128,25 +7128,25 @@
         [
           "t",
           600,
-          -4,
+          0,
           0
         ],
         [
           "a",
           600,
-          4,
+          0,
           0
         ],
         [
           "t",
           600,
-          4,
+          12,
           0
         ],
         [
           "i",
           600,
-          8,
+          0,
           0
         ],
         [
@@ -7499,21 +7499,21 @@
           0
         ],
         [
-          "m.texture.middle",
+          "m.texture.wide",
           600,
-          0,
+          -99,
           0
         ],
         [
           "a",
           600,
-          20,
+          16,
           0
         ],
         [
           "p",
           600,
-          -8,
+          0,
           0
         ],
         [
@@ -7789,7 +7789,7 @@
         [
           "c",
           600,
-          -8,
+          0,
           0
         ],
         [
@@ -7831,7 +7831,7 @@
         [
           "c",
           600,
-          -8,
+          0,
           0
         ],
         [
@@ -7855,7 +7855,7 @@
         [
           "c",
           600,
-          -8,
+          0,
           0
         ],
         [
@@ -8059,7 +8059,7 @@
         [
           "t",
           600,
-          -8,
+          0,
           0
         ],
         [
@@ -8083,7 +8083,7 @@
         [
           "g",
           600,
-          -24,
+          0,
           0
         ],
         [
@@ -8095,19 +8095,19 @@
         [
           "e",
           600,
-          48,
+          40,
           0
         ],
         [
           "x",
           600,
-          -4,
+          0,
           0
         ],
         [
           "t",
           600,
-          -8,
+          0,
           0
         ],
         [
@@ -8119,7 +8119,7 @@
         [
           "a",
           600,
-          -16,
+          -20,
           0
         ],
         [
@@ -8131,19 +8131,19 @@
         [
           "t",
           600,
-          16,
+          20,
           0
         ],
         [
           "e",
           600,
-          28,
+          0,
           0
         ],
         [
           "x",
           600,
-          -24,
+          0,
           0
         ],
         [
@@ -8427,83 +8427,83 @@
     }
   },
   "files": {
-    "Code-Characters.svg": "59485203e1fb52d8550e6c5cb899f23bb1435040e4fba3af0990ebf60ce6cf38",
-    "code-Features.svg": "dd3d44ef379b5d93ed087d53550730a5497550c42f5159657eef1fdca33eb416",
+    "Code-Characters.svg": "8c28aeffb82bf7a3a2c42787291a18bcd2b639e5b1d5dde217aef8926483a5ec",
+    "code-Features.svg": "60efced99e86935ff87b0a6069d52b2ef216255599d43cfe10054209889007d1",
     "code-access-off.svg": "989053afe40b5552b9a9207c9d32e9f2379a32f7f89d866d0cdc0ca0a0919f93",
-    "code-access-on.svg": "fe45d728ec22373ed82b946fe0350b00cfe338207f3e4b8bf75b5fb35e31746d",
+    "code-access-on.svg": "aae0afa1209df63c08ae74944a5edb782105c0bf3d115a54ec006fde95fab2a5",
     "code-arrows-off.svg": "1b32eb3258c89b9fcea04df24719c6958b0e0baaf113cb62818145381677a50f",
-    "code-arrows-on.svg": "0b7eb33dccbe250cf6033dcf71973fc4d61c21593277dab79bfd3f38ddbb3100",
+    "code-arrows-on.svg": "7ce6e1bbc713d72309d94fa95bb2ad5e2c1f966efbbc2f88ebc2f50d210f72c5",
     "code-assignment-off.svg": "bce08e466705555662288bf6b0dca4a42b2e1392b8295f07b1a3a97b258229ed",
-    "code-assignment-on.svg": "8e04658a163b9c9f886f6289bbe7e2d3fb64b94f4c6f48eeddb7b7bd5eceb0ff",
+    "code-assignment-on.svg": "2887ceb3a5fbc15e39d9ce903f396ecbc587e2b1bf01776a209df6105eac85e0",
     "code-at-repeat-off.svg": "a72172647c7d0be7d4c41bb3772fb2c41fdfa5804f99156f377f350be08ea409",
-    "code-at-repeat-on.svg": "0289b4e9b0d5a6cdaf17fb45f80cca863357b0cfc7b495e0b6389e654c9778f9",
-    "code-binary-off.svg": "b4ac0ffd227168a5ebaa0827bc8e0e942d8a921635b11dbbf5b30cc69a11fd8f",
-    "code-binary-on.svg": "e77a79de45b946fc8150b92f591a965c69f8774ab9e08a88a17269e65eeffc09",
+    "code-at-repeat-on.svg": "40cec8753fdb5a86ac11f97a31725854a300785d1e7d321119529830ec9bef38",
+    "code-binary-off.svg": "2f6eac2c22b3247016b6915b70c28247f9423c4e8d255d3c700163e3b313e28b",
+    "code-binary-on.svg": "bf1402b65c914d19c5d1b3d4307abc83ca292e791d42a68378f772bffe33f350",
     "code-case-off.svg": "dd4218ce50a9487c4a390639d40b3075fdf8c0b55ba4004d840320cc227f8a8b",
     "code-case-on.svg": "ddcb398000fa42fc88afe0d96576025e78a5b3f019fa95a706530c3aaa432c3f",
-    "code-command-box.svg": "56fae098d6dcb2562aa00659c1eca868f0ed5e72904b0b8b20469020c66d20bf",
-    "code-command-diamond.svg": "be8203bcaa2951abd7c8909b385262dc7c120d7a335fd40d239a88ceda1e10b8",
-    "code-command-exists.svg": "5683309d93bb06257f14c76bc33caef5156f5e10ff1a76ba277ac8e001de118e",
-    "code-command-forall.svg": "10e0668cb4697edc16e588d25b5e73a13ac3de5d4cad54c2b510653d12ec29aa",
-    "code-command-not.svg": "2867212c37ed1b73a4775b53f4559dbf00b98ec4289d976ed71e39aeeab93fdd",
+    "code-command-box.svg": "4978574e05e999e54e2ba4fd967912baca5b8972e9ed75e5fd23e5ec2ac9b0da",
+    "code-command-diamond.svg": "698d4eabd6b9b5076ac04e36494d17080e5c8e7fb186e99779557084e3c63913",
+    "code-command-exists.svg": "86f6447bb091c0c9ae4f1b2238e1c07003b5d285b186aaa19689d8c951c2b339",
+    "code-command-forall.svg": "bffd6d430df01ef3d19bf2f92da595ab80090e7610104ed244eb82f7ea09b924",
+    "code-command-not.svg": "279a6bdd37f70067caebd6404e11ff37518f299ed4b728d25d997df689e37b86",
     "code-comparisons-off.svg": "ef534a21166377550cf1e3c8a3dd55e519c485727b4c0a36cfed2ef90668aaba",
-    "code-comparisons-on.svg": "810923f9fef76472fe68d627b42050d5c76cd0e7cf4c7a43dc2528a6a802bc22",
+    "code-comparisons-on.svg": "bccad3f4d4ae2c9e95bd890f573d377af901fb2ee7d8ccaf36f60a32d01f0e15",
     "code-ellipsis-off.svg": "14598b5277d6e71fc1dcf389d421b23dd346ca482483522e99b367bc7f3a97fd",
-    "code-ellipsis-on.svg": "15ef680ef36d27082ba5a37e6fe4c9f8a408fbef953d98f584dc9a875e5316bb",
-    "code-fractions-off.svg": "b405bf9719a824537ab198b2fb66e57c90e54cf9218912642e496744adc49831",
-    "code-fractions-on.svg": "247b9945638858c473b58711a7c0a9069eafd7266db7f189826529af2fc46307",
-    "code-fsharp-off.svg": "f2fa19d8e223761163fb1ba74ad166657af6f940a99ca35a87f5f1aa1b8a9ca8",
-    "code-fsharp-on.svg": "fa1bc8389321f7461f8fe3b4b3154ebdc85ca520ba9a59c763d01a68b36b35b1",
-    "code-generics-off.svg": "cd872a9059e9d342c9058f1f7c70fb35c29a4ad4b4356d7141661f86371e6243",
-    "code-generics-on.svg": "991ba96374f5e60acf1cda224859fc8587e5f2d3e08dc079164031579c6ecc88",
-    "code-hairline-delimiters-off.svg": "29b71b141899ffbc9021622daaa55cf81e95869a958bb18587680aac4beca08d",
-    "code-hairline-delimiters-on.svg": "2591d49793b8352c6fc66c8e8462c1060707fc1f9664fb25882f90f532cfd0b6",
-    "code-hairline-scope-off.svg": "88820a2d1df3a37a7bb31144a479a9bea8b70591f439ffbe8a3868db4df50b30",
-    "code-hairline-scope-on.svg": "ee9fc595e15b857c3a57135453ae52d0cdcb87f720efd6ba732398a61752625a",
+    "code-ellipsis-on.svg": "b2e02e9026e4ddca8c38fc34fec2f9e897c17ce6d1c564d7d12de8a1d57fd77a",
+    "code-fractions-off.svg": "270122a8b286d7ef61c4921b197a9150fc8038f527e1b15ebb79c6dc967a1b2f",
+    "code-fractions-on.svg": "8242c4905202286c43d28f781b9443e13aa584a64fefadbaac489297c34cdc04",
+    "code-fsharp-off.svg": "4aeab001a489484c38c56917b8d919b5137aa39526cb7ef39164eb774f67019d",
+    "code-fsharp-on.svg": "323b92954cdcaffb193755a58b59a10f1fff44c1dfa0c0a36a2bd31f9cd39423",
+    "code-generics-off.svg": "006dc52ec86ac69000875790d63759265e59cb071fa5cfc42f6c26e573795314",
+    "code-generics-on.svg": "10838e76ab2e744e987215faee9bbef6b61b5de233859b227594c09d8fc65590",
+    "code-hairline-delimiters-off.svg": "ae97f824cd1d0e2623317fc5ca99091e2d38d3624e9562e07d3c67478218956f",
+    "code-hairline-delimiters-on.svg": "1e5df2fa774676500eeebd8a0210a53f3c4151273a14d06a23d8d31030646bcf",
+    "code-hairline-scope-off.svg": "3319c958f5c8d6d14d370bc8067fb6590db2b4bd3d9e0cedb1eebe5c7e561606",
+    "code-hairline-scope-on.svg": "02a1fea36744160d075698e2d289c5df5c5a4c59602e3085cb9d2924188fcf35",
     "code-hashes-off.svg": "9cb0b541d95f8e8074d31b0a7c67b4ea2791fa01cee386c88fbf0362fe877666",
-    "code-hashes-on.svg": "e15353c4efd5035e6dd4c190831546b75e575d3d75c03d1e798af61db72c177e",
-    "code-haskell-off.svg": "fff3d8746107c3991b7ffe0d4a7bf49f7cfc4d3bbe84906e981f62b98c7ceded",
-    "code-haskell-on.svg": "cd3f35c1bd6f50e328b79d2cc610e4d28a05fbe0a8a3409933439333ea2544d8",
+    "code-hashes-on.svg": "00206486b0fbe1207e26cc294c26da4e3d1a4d40e1e7f95d9e851e37df72717b",
+    "code-haskell-off.svg": "b3ae649d46b12a8bb4447ce936f9ff96b5fc01e81f493349b31a29acc817fe76",
+    "code-haskell-on.svg": "221fd7f62e0ebfab9850a2c47444f06619f5c38e032c5721b61f9574fd04b9a6",
     "code-interpolation-off.svg": "09eb7cad7db65aff6b9584cc829660ff8723c2946a6ef04800c794851e3d1303",
-    "code-interpolation-on.svg": "0b1b028d31903e0a1b5a4d44dfc75a08cc1686f8e5f63d20f8c38fdf9b251c78",
+    "code-interpolation-on.svg": "fd5e4dec0a21f1927155f3a5c255625b6ba529b2d196d4ad7e76e61cfd5ad920",
     "code-lifetime-literals-off.svg": "bb7e201ad01554d66662125aea559782be6f05dc01d5bc986ae72c3859d927bc",
-    "code-lifetime-literals-on.svg": "e73aaf02ad6b305006e6b95517996f26974da6e3f3a48e5033283d4070daa09f",
-    "code-lifetimes-off.svg": "31b745535d1aa0b2d8c34aee665c9aae2ff6ea1911885634702d148891ecf934",
-    "code-lifetimes-on.svg": "136a420284ba8aa74da244d8df9ccd482c0248fa5496e98096e15d6fe0de4eba",
-    "code-logic-not-off.svg": "fd870cef76df5774c348002a82ddd8498ba6e1d19f2d9c797d07d6159b6a9864",
-    "code-logic-not-on.svg": "7a51542e44151bf877ab39d1c1de5a788570c04bbad2d687cd9f927076a966b3",
-    "code-logic-off.svg": "43d40b04a8fce58a1d6619dd17435c7bc73bd865b0396ac2657d339f6c1298e6",
-    "code-logic-on.svg": "d7fe40a977e2ab2342d86ad6bc001b45258df9c4c09c60a53c8c559daaf354c9",
-    "code-logic-order-off.svg": "d40da4de2424c25e75e38cb8e5614f4c209b4aa787444593af21f896830541ea",
-    "code-logic-order-on.svg": "de836207a6faa656bcfdd3a26870c6e68d5e647c12a124cf736a69bb05799646",
-    "code-mixed-fractions-off.svg": "221028f4fe07e56fb8d9f3ba02a28797878ed44b8412b56f429553bd9f524d69",
-    "code-mixed-fractions-on.svg": "6290ede71ed742e66fa91d145bed73fbeed75d963acb41494b780d47df4dc79b",
+    "code-lifetime-literals-on.svg": "22eb025e6454ac05e7cdc0065464db62b86d11f8be4ab842e621461e3db53c4f",
+    "code-lifetimes-off.svg": "e4d1dfcc02a2ec50a22e68b9126e6e48ab4820717597d98ebcc7bf87af06df5a",
+    "code-lifetimes-on.svg": "8dd510610cf8cddb0d80cbf7620aba20fd0a20698d76f8b60547f8f6d61bbd5b",
+    "code-logic-not-off.svg": "fe8faee629bdb6046ee5643bf0f0b35341df4861e7c20570425cbfe51e0101c1",
+    "code-logic-not-on.svg": "b2d36ac4ef99330b4d3b91333c9f2015beedbdaf1241f42692998d1b4ec58923",
+    "code-logic-off.svg": "858d706abe0e299233f2c4263629180d0eb7f1d872120f5306e52883124ce933",
+    "code-logic-on.svg": "5b8384ab7df89065a4169e301eecb4b69cf149ca96788bd23db73fb283dda3e1",
+    "code-logic-order-off.svg": "8152bc080f2b653b89fe7095aa7f52d7b8c39391da581d9d89d2b5527bd3fb6f",
+    "code-logic-order-on.svg": "63f334bbb4f6a8b08fa587d7b53f1beddf5f87b0c52fd38e8af3f0461dcb57ed",
+    "code-mixed-fractions-off.svg": "817e513d5f96e5ac4161a0d1f79c70dc6c09a852aaca7fc221bcebb629c5814f",
+    "code-mixed-fractions-on.svg": "9cd56bac27d3ebfaff9ceed8a1e77f56c3b58b4fa769ce02448aa098003ff329",
     "code-nested-delimiters-off.svg": "d852d3be591e20765837a85451667cc96d26ba6ba65d6aba9b76af57e5ca3878",
     "code-nested-delimiters-on.svg": "2bdab9f8f69f9d16c93647370381df0c64baff3dd4caf1216af81fb16d723a2b",
-    "code-optical-off.svg": "98a6e158957d197ea3f7f21ef6efc6748c903b80a5281e26bba5bd3b1fc721ee",
-    "code-optical-on.svg": "4aa11c32dbd6535e3b13bb90a9c2c45af7227b0716e167999e286229f24374c6",
-    "code-paired-stems-off.svg": "35ea5758001403fce216941140cbc10d519e6a00619199db0a4fcecdb600edd4",
-    "code-paired-stems-on.svg": "8438a2fe295ca1a3155819d9c8bfd4b3a8a6afbefc1afc82246737160031f827",
+    "code-optical-off.svg": "82f7a0625f62e016acd597b6fd38f15c884799c9dfddccb94aa511882089809d",
+    "code-optical-on.svg": "78315187a6368e82ca29d293b021fd65f436793fb329612fb2d902a54e437afd",
+    "code-paired-stems-off.svg": "cf0b453e6ceba25220c61e959ba9236a88761120241a650dad68b940fcd96e68",
+    "code-paired-stems-on.svg": "7a09ada69b292bb9a50da099ca44f84246a537a2cf4cba340edc9fc5fdbaf46e",
     "code-pipe-delimiters-off.svg": "ddfdff8259fa005aa0158d8316aa1738924053f9a461a42f0ff4106dedd32590",
-    "code-pipe-delimiters-on.svg": "88431b6b5e140faba0661c46fe2b80d6060819e02ab51fcdcbb686c62772f8cd",
-    "code-ranges-off.svg": "f6e6488b9bc17647a5ab05a90bb6f7295419fbc791bffd3b01e88c6bb434bf86",
-    "code-ranges-on.svg": "bd548f5899451b12433f7ab7ee8a06ed1a0569d7758d14ae9e9aa584cde35fd0",
+    "code-pipe-delimiters-on.svg": "637aa982a793a173777bccd0251cccb019ba5dea3aae6c46870bfc987cb4b95a",
+    "code-ranges-off.svg": "8bd91f0f4514fe6265d37974124ae7ee5d384dbbb0b865f299b775d6fb8aa9f1",
+    "code-ranges-on.svg": "2d929cf6a4dc04b1e83ab432da6a9b8dcfd5ced5af777714e5da02607c24e897",
     "code-rust-inference-off.svg": "7ff0a59a539e8947ce1cb5761a7d0c5e8e52306d440aab0434b9c3cfb5e1dad8",
-    "code-rust-inference-on.svg": "a8b7a1477b2f1980e4876f1f464203d5b11eeb692c615a5cd7c0df795b1b1e70",
+    "code-rust-inference-on.svg": "d360eff6b39c91e31b7c11312ccbb17146c3211b4226d1f681833ea62fe0fd7a",
     "code-rust-turbofish-off.svg": "9eed4007350b39c69a6f2954d284c172137f5abf7d899df8ec42f399ac87ca6b",
-    "code-rust-turbofish-on.svg": "ddbcdd5101373d63adc8766b4b3d6ef6892a6051867c1c9aa00a98f75a2ccd3a",
+    "code-rust-turbofish-on.svg": "f7a23cb6765cb8a7f67d247b42c62c8f084122bada81b6ed710d141c800d9590",
     "code-scope-off.svg": "9187d6bc58c9ecd5eb3ffc13e2f56931643b671ca1dc03ee50291097fbbf5b58",
     "code-scope-on.svg": "2f52c0ce53b8bcfc77ab22b512fcb0591b92c23f58488a05511861934435cb8a",
-    "code-shift-assignment-off.svg": "58ff0316cf21442ff87bd2fc700db4b5c0c1aacf0761e0730ef17a1badcb2e7b",
-    "code-shift-assignment-on.svg": "6164180b0cadd628c174232a7ac67de23ae12a1664453d5f66065198d15e33c7",
-    "code-shifts-off.svg": "1b719ee4236a7fd53554bd4848c570c4936d39a5c5251ecf8f2becd9595a6407",
-    "code-shifts-on.svg": "544cf92aa0f8b27f7fafbf315b63d4067256c3b7fda802e41cab4e9757d7d5a2",
-    "code-spaced-reductions-off.svg": "5306be2259e24220b0b5e2ad825533840f4cef1ed9cbcab059ebfc282ccb48f1",
-    "code-spaced-reductions-on.svg": "516e7ae693526ab71b9a6231d1a2de1a38ec15ea1054d836c7b2c270163ceb6d",
-    "code-spread-off.svg": "857fff0e291b2445ec83ba25950b0a79264293c97b3903cb4c9249c87f58b1d9",
-    "code-spread-on.svg": "9584ce2e7b8d794186bd4eea3291c0c86e2c2adbfb0f77c87a8d14274d2bbf95",
-    "code-texture-healing-off.svg": "ce3e86538651e62870b3ea031dce0ee19c8912cfb63074ce791cff177f87d74c",
-    "code-texture-healing-on.svg": "e970782450dafcde27243593c943081e12cb770c2badf51cd5a82e5e315cbf00",
+    "code-shift-assignment-off.svg": "b2b861e20a1b2e98a1642a311db199efef802a442bbda1dd056676e93d2b6547",
+    "code-shift-assignment-on.svg": "8343bbd83cb272542c9ad8c1c6dcb5601360c42c94341645a6131a61ce1e8fa6",
+    "code-shifts-off.svg": "9dff3cd2a59183c5589646e907f625fa3b26681f35a3911b40cebf28ad0d260e",
+    "code-shifts-on.svg": "50d3559f4454cc038154bdf099e961d47b9baca9f581abee7c52309cf5ce1574",
+    "code-spaced-reductions-off.svg": "f9c026176a73c3722e1d290469fb369114fecd5392b58fcf830f79584e09e025",
+    "code-spaced-reductions-on.svg": "05107e6cd589c433fbcb5fc796ab2b52a92cfb87a4f636094e809d96c3a588e8",
+    "code-spread-off.svg": "7038ac764a57a262ddb253a7576bc1d7ef42d093c07cb8dba5ada3fa5d8035a4",
+    "code-spread-on.svg": "cbee93c3a5faabcf5952d08fa25fd28a25ccfdced28cf8bf70221b12a5794b7e",
+    "code-texture-healing-off.svg": "4c54ffbb9a6da994055b40d481c033738d424b0eed56ecf3ccb325367e4152a9",
+    "code-texture-healing-on.svg": "19d8b654156b89d527257ba1b4fb81e771e04592eca2d7b0f58d259851311a23",
     "sans-Features.svg": "1a056026d1930d09b7d1d40fe7a1f73aed24fbda21618c58185819714923bc61",
     "sans-fractions-off.svg": "edb33cd199f766586b9499b540376b8ba8202724a2fad91c0035106aba3015fd",
     "sans-fractions-on.svg": "bc5f6ebc177b28988bfed5aaaaaf2a6eda90ee56eeb4deae9982950d24bf492f",
@@ -8511,11 +8511,11 @@
     "sans-hooks-on.svg": "fc5a112db26bf612f92ff07d24861114086262d8931bc2e67b737513dfa94b1c",
     "sans-standard-off.svg": "b991143e7e619368a2ed6a111a508b1a6765e34d11f813e693e713d9811b0ad4",
     "sans-standard-on.svg": "fdd13d1060ef6cea9e16dc27c7a17f3ea48d380c543778c4c2eab7eaf7f1cf54",
-    "system-Features.svg": "d98827ac92031f629ef97122cb308f25297932bac1063aac7f7bbc0c9922877a",
+    "system-Features.svg": "c382767bb5d9ba88f221782e6044a85fd39b99721dbee9c4c1286ceffae23226",
     "system-fractions-off.svg": "d38ee1c65da72e12f062cd5648265db0d62733d6299c56cd90e1039ff6cd4f05",
     "system-fractions-on.svg": "8771038cedf583e111ff9ffd2ff2ef92fcf6bfc66ba6cf7b0fd330906cafc874",
     "system-standard-off.svg": "9005c3bc1bd5a15bcad64121ef761b55a217a6d2c9d555e043d8c8b3605e6b61",
-    "system-standard-on.svg": "f7dcc0d323489e173d1d53a522cabdd14dbce338253b2462caeb870b31841e5f",
+    "system-standard-on.svg": "2d28999aa6d1afb09027a12d6b273c172cd5f1df9bd3668de18c44f792130066",
     "system-tabular-off.svg": "4e6a449ebdb009fefb470f64e51252fdd64c369fa8131c30daaa311a237cd59e",
     "system-tabular-on.svg": "52e8cbd095f37528a757e923884670a3a1c9dca63f548e6a6e055284038f1949"
   }

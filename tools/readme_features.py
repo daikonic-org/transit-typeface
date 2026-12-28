@@ -43,6 +43,7 @@ AXIS_DURATIONS = (850, *AXIS_SWEEP, 1000, *AXIS_SWEEP)
 FEATURE_DEMOS = (
     ("sans", "hooks", "Hooked ligatures"),
     ("system", "tabular", "Tabular figures"),
+    ("system", "fractions", "Fractions"),
     ("code", "coding-ligatures", "Coding ligatures"),
     ("code", "optical", "Contextual spacing"),
     ("code", "texture-healing", "Texture healing"),
@@ -58,7 +59,9 @@ SELF_ALIGNING_GROUPS = (
 ARROW_DEMO_TOKENS = ("->", "->>", "=>", "<-", "<<-", "<->", "<=>")
 DEMO_COLUMNS = {
     "coding-ligatures": (("  ".join(ARROW_DEMO_TOKENS), "==  !=  ===  !==  <=  >="),),
-    "texture-healing": (("emit   window   VOID",),),
+    "texture-healing": (("emit   window   VOID", "maximum;   maximum,  window."),),
+    "fractions": (("3/8   1/10   0/3   123/345",),),
+    "optical": (("string  const  text  snake_case",),),
     "spaced-reductions": tuple(samples for _, _, samples in SELF_ALIGNING_GROUPS),
 }
 DEMO_FLAGS = {
