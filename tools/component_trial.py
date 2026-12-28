@@ -136,21 +136,26 @@ def assemble(font, family):
             refresh_bounds(font, n)
 
 
+def review_locations(font):
+    locations = designspace(font)[0]
+    for axis in font["fvar"].axes:
+        tag = axis.axisTag
+        values = sorted({l[tag] for l in locations})
+        locations.extend(
+            [
+                l | {tag: (a + b) / 2}
+                for a, b in pairwise(values)
+                for l in locations
+                if l[tag] == a
+            ]
+        )
+    return locations
+
+
 def verify(path, original, family, *, compare_letters=""):
     with TTFont(path) as font, TTFont(original) as old:
-        locations = designspace(font)[0]
+        locations = review_locations(font)
         cmap = font.getBestCmap()
-        for axis in font["fvar"].axes:
-            tag = axis.axisTag
-            values = sorted({l[tag] for l in locations})
-            locations.extend(
-                [
-                    l | {tag: (a + b) / 2}
-                    for a, b in pairwise(values)
-                    for l in locations
-                    if l[tag] == a
-                ]
-            )
         changes = {}
         for l in locations:
             gs, ref = (f.getGlyphSet(location=l) for f in (font, old))
