@@ -1,7 +1,9 @@
 """Proof the component trial at matching locations against its source fonts."""
 
 from argparse import ArgumentParser
+from itertools import product
 from pathlib import Path
+from string import ascii_lowercase, ascii_uppercase
 
 from audit import shape_from_glyphs
 from component_trial import LETTERS
@@ -10,20 +12,31 @@ from render_svg import render, render_pdf
 from weight_junction_proof import face
 
 
-def proof(source, trial, output, *, rmx=False):
+def proof(source, trial, output, *, rmx=False, alphabet=False):
     title = "RMX width trial" if rmx else "Component trial"
     output.mkdir(parents=True, exist_ok=True)
     pages = []
-    for family in ("System", "Code", "Sans"):
+    groups = [LETTERS]
+    if alphabet:
+        title = "RMX alphabet"
+        groups = [
+            case[i : i + 13]
+            for case in (ascii_uppercase, ascii_lowercase)
+            for i in (0, 13)
+        ]
+    for family in ("System", "Code") if alphabet else ("System", "Code", "Sans"):
+        if alphabet:
+            pages = []
         weights = [400, 250, 300, 350, 500]
         if family != "Code":
             weights.append(600)
         widths = [108, 100, 94] if family != "Sans" else [100]
         for width in widths:
-            for weight in weights:
+            for weight, letters in product(weights, groups):
+                page_width = 1600 + 153 * (len(letters) - len(LETTERS))
                 out = [
-                    '<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="1170">',
-                    '<rect width="1600" height="1170" fill="#fafbf8"/>',
+                    f'<svg xmlns="http://www.w3.org/2000/svg" width="{page_width}" height="1170">',
+                    f'<rect width="{page_width}" height="1170" fill="#fafbf8"/>',
                 ]
 
                 def text(x, y, t, size=19, color="#184b51", out=out):
@@ -46,8 +59,10 @@ def proof(source, trial, output, *, rmx=False):
                     + (f"     Width {width}%" if family != "Sans" else ""),
                     23,
                 )
-                text(1220, 50, "−  Removed", 21, "#bf4615")
-                text(1402, 50, "+  Added", 21, "#007d72")
+                text(page_width - 380, 50, "−  Removed", 21, "#bf4615")
+                text(page_width - 198, 50, "+  Added", 21, "#007d72")
+                if alphabet:
+                    text(1250, 52, f"{letters[0]} – {letters[-1]}", 23)
                 for index, italic in enumerate((False, True)):
                     top = 92 + index * 510
                     text(34, top + 33, "Italic" if italic else "Upright", 22)
@@ -65,7 +80,7 @@ def proof(source, trial, output, *, rmx=False):
                         )
                         for root in (source, trial)
                     ]
-                    for col, char in enumerate(LETTERS):
+                    for col, char in enumerate(letters):
                         name = face(source, family, italic).getBestCmap()[ord(char)]
                         p, q = [shape_from_glyphs(gs, name) for gs in (a, b)]
                         cx = 244 + col * 153
@@ -75,12 +90,14 @@ def proof(source, trial, output, *, rmx=False):
                         )
                         left = min(p.bounds[0], q.bounds[0])
                         right = max(p.bounds[2], q.bounds[2])
-                        scale = min(0.158, 139 / (right - left))
+                        scale = min(0.134 if alphabet else 0.158, 139 / (right - left))
                         x = cx - (left + right) * scale / 2
                         for row, s in enumerate((p, q)):
                             draw(s, x, top + 166 + 154 * row, scale, "#102c33")
                         y = top + 474
                         draw(p, x, y, scale, "#dce5e2")
+                        if list(p) == list(q):
+                            continue
                         key = f"d{len(pages)}-{index}-{col}"
                         pen = SVGPathPen(None)
                         p.draw(pen)
@@ -106,17 +123,22 @@ def proof(source, trial, output, *, rmx=False):
                     17,
                 )
                 text(
-                    1032,
+                    page_width - 568,
                     1143,
                     "Matched origins   /   Default optical size and x-height",
                     17,
                 )
-                page = output / f"{family}-{weight}-{width}.svg"
+                case_name = "lower" if letters.islower() else "upper"
+                suffix = f"-{case_name}-{letters[0]}-{letters[-1]}" if alphabet else ""
+                page = output / f"{family}-{weight}-{width}{suffix}.svg"
                 page.write_text("".join(out) + "</svg>")
                 pages.append(page)
                 if width == widths[0] and weight == 400:
                     render(page, scale=1, pdf=False)
-    render_pdf(pages, output / (title + ".pdf"))
+        if alphabet:
+            render_pdf(pages, output / f"{title} {family}.pdf")
+    if not alphabet:
+        render_pdf(pages, output / (title + ".pdf"))
     if not rmx:
         detail(source, trial, output)
 

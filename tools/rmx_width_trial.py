@@ -6,6 +6,7 @@ from bisect import bisect_left
 from itertools import pairwise, product
 from math import radians, tan
 from pathlib import Path
+from string import ascii_letters
 
 from audit import shape_from_glyphs
 from code_weight_width_trial import name_trial
@@ -33,14 +34,34 @@ def bracket(stems, target):
     return hi - 1, hi, (target - stems[hi - 1]) / (stems[hi] - stems[hi - 1])
 
 
-def remix(font):
+def donors(font, letters):
+    """Follow the default alphabet to its full-cell drawings, once per part."""
+    cmap, glyf = font.getBestCmap(), font["glyf"]
+    parts = {}
+    for char in letters:
+        name = cmap[ord(char)]
+        glyph = glyf[name]
+        if glyph.isComposite():
+            for component in glyph.components:
+                part = component.glyphName
+                # Dots retain their own width behavior and placement.
+                if part.startswith(("diamond.dot", "uni0307")):
+                    continue
+                assert not glyf[part].isComposite(), part
+                parts.setdefault(part, char.islower())
+        else:
+            parts[name] = char.islower()
+    return parts
+
+
+def remix(font, letters):
     locations, model, default = designspace(font)
     assert locations[default]["wdth"] == 100
     weights = sorted({loc["wght"] for loc in locations})
     masters = [font.getGlyphSet(location=loc) for loc in locations]
     normal = [locations.index(loc | {"wdth": 100}) for loc in locations]
     slope = tan(radians(-font["post"].italicAngle))
-    cmap = font.getBestCmap()
+    parts = donors(font, letters)
     for lower in (False, True):
         stem = "n" if lower else "H"
         thickness = {
@@ -56,10 +77,9 @@ def remix(font):
                 [thickness[i] for i in indices], thickness[normal[j]] / scale
             )
             plans[j] = (indices[lo], indices[hi], ratio, scale)
-        for char in LETTERS + "Oo":
-            if char.islower() != lower:
+        for name, is_lower in parts.items():
+            if is_lower != lower:
                 continue
-            name = cmap[ord(char)]
             rows = [gs[name]._getGlyphAndOffset()[0].coordinates for gs in masters]
             trial = []
             for j, base in enumerate(rows):
@@ -105,7 +125,8 @@ def remix(font):
             ]
 
 
-def build(root, baseline, output):
+def build(root, baseline, output, alphabet=False):
+    letters = LETTERS + (ascii_letters if alphabet else "Oo")
     if output.resolve() in (root.resolve(), baseline.resolve()):
         raise ValueError("Use a separate trial folder")
     for family, style in product(("Sans", "System", "Code"), ("", "-Italic")):
@@ -117,11 +138,16 @@ def build(root, baseline, output):
             continue
         with TTFont(root / file) as font:
             clear_hinting(font)
-            remix(font)
+            remix(font, letters)
             assemble(font, family)
             name_trial(font, f"Transit {family} RMX Trial", variable=True)
             font.save(target)
-        verify(target, root / file, family)
+        verify(
+            target,
+            baseline / file if alphabet else root / file,
+            family,
+            compare_letters=ascii_letters if alphabet else "",
+        )
         with TTFont(target) as candidate, TTFont(baseline / file) as original:
             for tag in ("GSUB", "GPOS", "HVAR", "fvar"):
                 assert candidate.getTableData(tag) == original.getTableData(tag), tag
@@ -129,12 +155,12 @@ def build(root, baseline, output):
                 if loc["wdth"] != 100:
                     continue
                 old, new = [f.getGlyphSet(location=loc) for f in (original, candidate)]
-                for char in LETTERS + "Oo":
+                for char in letters:
                     n = candidate.getBestCmap()[ord(char)]
                     assert list(shape_from_glyphs(old, n)) == list(
                         shape_from_glyphs(new, n)
                     ), (n, loc)
-    proof(baseline, output, output / "proof", rmx=True)
+    proof(baseline, output, output / "proof", rmx=True, alphabet=alphabet)
     overview(baseline, output)
 
 
@@ -192,4 +218,5 @@ if __name__ == "__main__":
     parser = ArgumentParser(description=__doc__)
     for arg in ("root", "baseline", "output"):
         parser.add_argument(arg, type=Path)
+    parser.add_argument("--alphabet", action="store_true")
     build(**vars(parser.parse_args()))

@@ -136,7 +136,7 @@ def assemble(font, family):
             refresh_bounds(font, n)
 
 
-def verify(path, original, family):
+def verify(path, original, family, *, compare_letters=""):
     with TTFont(path) as font, TTFont(original) as old:
         locations = designspace(font)[0]
         cmap = font.getBestCmap()
@@ -151,8 +151,22 @@ def verify(path, original, family):
                     if l[tag] == a
                 ]
             )
+        changes = {}
         for l in locations:
             gs, ref = (f.getGlyphSet(location=l) for f in (font, old))
+            for char in compare_letters:
+                n = cmap[ord(char)]
+                assert gs[n].width == ref[n].width, (path, n, l)
+                before, after = [
+                    sorted(c.area for c in shape_from_glyphs(s, n).contours)
+                    for s in (ref, gs)
+                ]
+                delta = len(after) - len(before)
+                if delta:
+                    extra = (after if delta > 0 else before)[: abs(delta)]
+                    key = (n, "added" if delta > 0 else "removed")
+                    count, largest = changes.get(key, (0, 0))
+                    changes[key] = (count + 1, max(largest, max(extra)))
             for char in LETTERS:
                 n = cmap[ord(char)]
                 donor = "o" if family == "System" and n == "oslash" else n
@@ -167,6 +181,15 @@ def verify(path, original, family):
                 }.get(n, 1)
                 assert count == expected, (path.name, n, l, count, expected)
         print(path, len(locations), flush=True)
+        for (name, action), (count, area) in sorted(changes.items()):
+            print(
+                name,
+                action,
+                count,
+                "locations, largest unmatched contour area",
+                round(area, 3),
+                flush=True,
+            )
 
 
 def build(root, output):
