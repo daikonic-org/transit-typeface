@@ -113,6 +113,19 @@ def trace(font, words, ids):
         yield word, rows
 
 
+def review_ids(source, italic):
+    assert (
+        sha256(source.getTableData("GPOS")).hexdigest()
+        == (
+            "d9c99506372f1cce9910741b7cfb793943af72a3fd8cf3548774d87e02cfaf3c",
+            "f511057e92e6b4abe764c5417746c1c1cd6e85dfd05716f1c906cc141ab28bd9",
+        )[italic]
+    ), "Recheck lookup labels against this build before tracing"
+    return {
+        n: label for label, nums in zip(LABELS, IDS[italic], strict=True) for n in nums
+    }
+
+
 def report(folder, out):
     data = {}
     with (out / "Boundary-pairs.csv").open("w", newline="") as handle:
@@ -135,19 +148,8 @@ def report(folder, out):
                 "DaikonicTransitCode" + ("-Italic" if italic else "") + "-VF.ttf"
             )
             with TTFont(path) as source:
-                assert (
-                    sha256(source.getTableData("GPOS")).hexdigest()
-                    == (
-                        "d9c99506372f1cce9910741b7cfb793943af72a3fd8cf3548774d87e02cfaf3c",
-                        "f511057e92e6b4abe764c5417746c1c1cd6e85dfd05716f1c906cc141ab28bd9",
-                    )[italic]
-                ), "Recheck lookup labels against this build before tracing"
+                ids = review_ids(source, italic)
             font = hb.Font(hb.Face(path.read_bytes()))
-            ids = {
-                n: label
-                for label, nums in zip(LABELS, IDS[italic], strict=True)
-                for n in nums
-            }
             for w, d, h in product(
                 (400, 250, 300, 350, 500), (100, 94, 108), (506, 480, 540, 570)
             ):

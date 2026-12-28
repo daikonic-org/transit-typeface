@@ -14,23 +14,23 @@ from check_code_rebuild import RECIPE_PATH, shape
 from font_feature_tools import add_features, layout_lookup_records
 
 
-def regular_profiles(font):
+def regular_profiles(font, alternates=()):
     glyphs = font.getGlyphSet(location={"wght": 400})
     height = font["OS/2"].sxHeight
-    for char in ascii_lowercase:
-        name = font.getBestCmap()[ord(char)]
+    for char in (*ascii_lowercase, *alternates):
+        name = font.getBestCmap()[ord(char)] if len(char) == 1 else char
         rows = {y: row for y, row in profile(glyphs, name).items() if 0 <= y < height}
         spans = {y: r - l for y, (l, r) in rows.items()}
         yield char, name, glyphs[name].width, height, rows, spans
 
 
-def edge_gaps(font):
+def edge_gaps(font, alternates=()):
     """Use the Regular outline of each style, measuring italic edges at equal y."""
     advances = {}
     bodies = {}
     bands = {}
     optical = {}
-    for char, _, advance, height, rows, spans in regular_profiles(font):
+    for char, _, advance, height, rows, spans in regular_profiles(font, alternates):
         advances[char] = advance
         bodies[char] = median(spans.values())
         bands[char] = [
@@ -43,10 +43,11 @@ def edge_gaps(font):
         widths = [facing_gap(left, right, advance, height)
                   for left, right in zip(bands[a], bands[b]) if left.keys() & right.keys()]
         if len(widths) == 3:
-            gaps[a + b] = widths
+            key = (a, b) if alternates else a + b
+            gaps[key] = widths
             # Measure the visible channel too. Closest approaches miss the
             # space left by a bowl receding from a neighboring vertical.
-            optical[a + b] = median(
+            optical[key] = median(
                 advance + right[y][0] - left[y][1]
                 for left, right in zip(bands[a], bands[b])
                 for y in left.keys() & right.keys()
@@ -129,7 +130,10 @@ def corrections(font):
 
 
 def apply_optical_edges(font):
-    moves = corrections(font)
+    install_optical_moves(font, corrections(font))
+
+
+def install_optical_moves(font, moves):
     pairs = sorted({key[0] for key in moves})
     continued = " ".join(sorted(identifier_glyphs(font, contextual=True)))
     rules = [f"@OpticalContinue = [{continued}];"]
