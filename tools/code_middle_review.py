@@ -1,4 +1,4 @@
-"""Proof an optical credit for recessed middle bands at exposed Code edges."""
+"""Compare Code spacing trials for exposed edges and interior pairs."""
 
 from argparse import ArgumentParser
 from collections import defaultdict
@@ -29,14 +29,49 @@ def apply_trial(font):
         )
 
 
-def proof(folder, target):
+def boundary_only(font):
+    """Retain the optical lookups as guards, suppressing only interior moves."""
+    from feature_routing import features
+
+    # OpticalLeft and OpticalRight are the final two kern lookups in this
+    # build. Interior pairs have a continuation on both sides. The lifetime
+    # copy moves the target to the mark, keeping the same context length.
+    indices = features(font, "GPOS")["kern"].LookupListIndex[-2:]
+    for index, context in zip(indices, ({(1, 2), (0, 3)}, {(2, 1)}), strict=True):
+        count = 0
+        for wrapper in font["GPOS"].table.LookupList.Lookup[index].SubTable:
+            sub = getattr(wrapper, "ExtSubTable", wrapper)
+            if sub.BacktrackGlyphCount + sub.LookAheadGlyphCount == 3:
+                assert (sub.BacktrackGlyphCount, sub.LookAheadGlyphCount) in context
+                assert sub.InputGlyphCount == 1
+                count += sub.PosCount
+                sub.PosLookupRecord = []
+                sub.PosCount = 0
+        assert count
+
+
+def proof(folder, target, *, edges=False):
     pdf = Canvas(str(target), pagesize=(1000, 680))
-    pdf.setTitle("Transit Code / Middle clearance")
+    pdf.setTitle(
+        "Transit Code / Boundary optics" if edges else "Transit Code / Middle clearance"
+    )
     for suffix in ("", "-Italic"):
         f = TTFont(folder / f"DaikonicTransitCode{suffix}-VF.ttf")
         base = engine(f)
-        apply_trial(f)
+        if edges:
+            boundary_only(f)
+        else:
+            apply_trial(f)
         trial = engine(f)
+        if edges:
+            from string import ascii_lowercase
+
+            for a, b in product(ascii_lowercase, repeat=2):
+                for sample in (a + b, a + b + "_", "_" + a + b):
+                    assert shape(base, sample, {}) == shape(trial, sample, {}), sample
+            if not suffix:
+                trial.set_variations({"wght": 400})
+                assert [r[4] for r in shape(trial, "text", {})] == [16, 8, -4, 0]
         for weight, width, height in product(
             (400, 250, 300, 350, 500), (100, 94, 108), (506, 480, 540, 570)
         ):
@@ -54,12 +89,23 @@ def proof(folder, target):
                 x = 35 + 480 * col
                 pdf.setFont("Helvetica-Bold", 15)
                 pdf.drawString(
-                    x, 596, ("Current", "Both sides of t  /  middle clearance")[col]
+                    x,
+                    596,
+                    (
+                        "Current",
+                        "Boundary optics + width triplets"
+                        if edges
+                        else "Both sides of t  /  middle clearance",
+                    )[col],
                 )
                 for y, size, s in [
                     (455, 142, "text"),
                     (339, 45, "test  exit  next"),
-                    (270, 42, "type  toast  get"),
+                    (
+                        270,
+                        36 if edges else 42,
+                        "string  const  snake" if edges else "type  toast  get",
+                    ),
                     (207, 34, "texture  context  it"),
                     (143, 21, "const text = getText(input);"),
                     (103, 21, 'return text.trim().split(" ");'),
@@ -106,5 +152,6 @@ if __name__ == "__main__":
     p = ArgumentParser(description=__doc__)
     p.add_argument("folder", type=Path)
     p.add_argument("target", type=Path)
+    p.add_argument("--boundary-only", action="store_true")
     args = p.parse_args()
-    proof(args.folder, args.target)
+    proof(args.folder, args.target, edges=args.boundary_only)
