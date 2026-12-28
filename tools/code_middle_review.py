@@ -50,7 +50,8 @@ def boundary_only(font):
         assert count
 
 
-def proof(folder, target, *, edges=False):
+def proof(folder, target, *, edges=False, refit=None):
+    edges = edges or bool(refit)
     pdf = Canvas(str(target), pagesize=(1000, 680))
     pdf.setTitle(
         "Transit Code / Boundary optics" if edges else "Transit Code / Middle clearance"
@@ -63,7 +64,10 @@ def proof(folder, target, *, edges=False):
         else:
             apply_trial(f)
         trial = engine(f)
-        if edges:
+        if refit:
+            base = trial
+            trial = engine(TTFont(refit / Path(f.reader.file.name).name))
+        elif edges:
             from string import ascii_lowercase
 
             for a, b in product(ascii_lowercase, repeat=2):
@@ -92,21 +96,31 @@ def proof(folder, target, *, edges=False):
                     x,
                     596,
                     (
-                        "Current",
-                        "Boundary optics + width triplets"
+                        "Previous boundary trial" if refit else "Current",
+                        "Measured triplets and edges"
+                        if refit
+                        else "Boundary optics + width triplets"
                         if edges
                         else "Both sides of t  /  middle clearance",
                     )[col],
                 )
                 for y, size, s in [
-                    (455, 142, "text"),
-                    (339, 45, "test  exit  next"),
+                    (455, 124, "snake") if refit else (455, 142, "text"),
+                    (339, 45, "text  exit  next" if refit else "test  exit  next"),
                     (
                         270,
                         36 if edges else 42,
-                        "string  const  snake" if edges else "type  toast  get",
+                        "string  const  test"
+                        if refit
+                        else "string  const  snake"
+                        if edges
+                        else "type  toast  get",
                     ),
-                    (207, 34, "texture  context  it"),
+                    (
+                        207,
+                        34,
+                        "snake_case  context" if refit else "texture  context  it",
+                    ),
                     (143, 21, "const text = getText(input);"),
                     (103, 21, 'return text.trim().split(" ");'),
                     (54, 16, 'let text = format!("{}", context);'),
@@ -123,7 +137,7 @@ def proof(folder, target, *, edges=False):
                         pdf.drawPath(path, stroke=0, fill=1, fillMode=1)
                         pdf.restoreState()
                         origin += advance * factor
-                    if s == "text":
+                    if y == 455:
                         offsets = [r[4] for r in run]
                         pdf.setFont("Helvetica", 13)
                         pdf.drawString(
@@ -132,7 +146,7 @@ def proof(folder, target, *, edges=False):
                             "Pair gap changes      "
                             + "        ".join(
                                 f"{s[i : i + 2]}  {offsets[i + 1] - offsets[i]:+}"
-                                for i in range(3)
+                                for i in range(len(s) - 1)
                             ),
                         )
                         if (weight, width, height) == (400, 100, 506):
@@ -153,5 +167,6 @@ if __name__ == "__main__":
     p.add_argument("folder", type=Path)
     p.add_argument("target", type=Path)
     p.add_argument("--boundary-only", action="store_true")
+    p.add_argument("--refit", type=Path)
     args = p.parse_args()
-    proof(args.folder, args.target, edges=args.boundary_only)
+    proof(args.folder, args.target, edges=args.boundary_only, refit=args.refit)

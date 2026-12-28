@@ -10,7 +10,7 @@ from fontTools.ttLib import TTFont
 import uharfbuzz as hb
 
 from check_code_rebuild import RECIPE_PATH, shape
-from code_optical_edges import measured_classes
+from code_optical_edges import measured_classes, edge_gaps, triplet_rules, SPACING_PATH
 from feature_routing import features
 from code_texture_fit import CLEARANCE
 from code_trim_spacing import gap_function
@@ -24,17 +24,25 @@ def check_classes(font):
     print({k: v for k, v in groups.items() if k != "WidthMovable"})
     bases = {frozenset(v) for k, v in groups.items() if v and k != "WidthMovable"}
     assert sorted(c for group in bases for c in group) == list(ascii_lowercase)
-    expected = {(a, b) for a, b in product(bases, repeat=2) if a != b}
+    limit = json.loads(SPACING_PATH.read_text())["wide_neighbor_shift"]
+    expected = {(frozenset(groups[a]), frozenset(groups[b])): shift
+                for a, _, b, shift in triplet_rules(groups, edge_gaps(font)[0], limit)}
+    assert expected and all(expected[b, a] == -v for (a, b), v in expected.items())
     matrices = []
     for index in features(font, "GPOS")["kern"].LookupListIndex:
         lookup = font["GPOS"].table.LookupList.Lookup[index]
-        rules = set()
+        rules = {}
         for wrapped in lookup.SubTable:
             sub = getattr(wrapped, "ExtSubTable", wrapped)
             if not hasattr(sub, "InputCoverage") or len(sub.BacktrackCoverage) != 1 or len(sub.LookAheadCoverage) != 1:
                 break
             left, right = sub.BacktrackCoverage[0], sub.LookAheadCoverage[0]
-            rules.add(tuple(frozenset(c.glyphs).intersection(ascii_lowercase) for c in (left, right)))
+            key = tuple(frozenset(c.glyphs).intersection(ascii_lowercase) for c in (left, right))
+            if key not in expected or sub.PosCount != 1:
+                break
+            selector = font["GPOS"].table.LookupList.Lookup[sub.PosLookupRecord[0].LookupListIndex]
+            table = selector.SubTable[0]
+            rules[key] = getattr(getattr(getattr(table, "ExtSubTable", table), "Value", None), "XPlacement", None)
         else:
             if rules == expected:
                 matrices.append(index)
@@ -125,21 +133,25 @@ def check(reference, candidate):
             old_run, new_run = (shape(h, text, {}) for h in (before, after))
             assert [r[2] for r in new_run] == [r[2] for r in old_run], (text, loc)
             if text.startswith("snake"):
-                # At the boundary only e moves. An underscore continues the
-                # identifier, so the same correction is shared by k and e.
-                k, e = (new_run[i][4] - old_run[i][4] for i in (3, 4))
-                assert e - k <= -20, (text, loc)
-                assert new_run[2][4] - new_run[1][4] < old_run[2][4] - old_run[1][4]
-                assert new_run[0][4] > 0
+                offsets = [r[4] for r in new_run]
+                # The inherited variable edge shift rounds by one unit at Wide.
+                assert abs(offsets[0]) <= 1 and offsets[1:4] == [0] * 3, (text, loc, offsets)
+                if text == "snake":
+                    assert offsets[4] < 0, (text, loc, offsets)
+                else:
+                    assert offsets[4] == 0, (text, loc, offsets)
             elif text in ("slim", "WIDTH", "IWI"):
                 assert [r[0] for r in new_run] == [r[0] for r in old_run]
             else:
-                # Both letters can move after reclassification. Check the
-                # resulting gap, including the variable placement deltas.
+                # Exposed st tightens from the boundary only. Its interior
+                # neighbor no longer contributes an optical pair adjustment.
                 i = text.index("st")
-                previous = old_run[i + 1][4] - old_run[i][4]
-                current = new_run[i + 1][4] - new_run[i][4]
-                assert abs(current - previous) <= 4, (text, loc, previous, current)
+                outer, inner = (i, i + 1) if not i else (i + 1, i)
+                assert new_run[inner][4] == 0, (text, loc, new_run)
+                assert (1 if not i else -1) * new_run[outer][4] > 0, (text, loc, new_run)
+                other = "const" if not i else "string"
+                opposite = shape(after, other, {})[-1 if not i else 0][4]
+                assert new_run[outer][4] == -opposite, (text, loc, new_run, opposite)
     print(candidate, len(cases), "cases,", len(locations), "masters, smallest tightened gap", worst)
     assert worst[0] >= CLEARANCE, worst
 

@@ -54,11 +54,36 @@ def edge_gaps(font):
     return gaps, bodies, optical
 
 
+def gap_stats(gaps):
+    nearest = [min(row) for row in gaps.values()]
+    typical = median(nearest)
+    return typical, median(abs(width - typical) for width in nearest)
+
+
+def triplet_rules(groups, gaps, limit):
+    """Balance differences larger than ordinary variation in the fitted alphabet."""
+    _, spread = gap_stats(gaps)
+    # Use both sides so reversing the two neighbors reverses the movement.
+    clearance = {
+        name: median(min(row) for pair, row in gaps.items() for c in pair if c in members)
+        for name, members in groups.items() if members and name != "WidthMovable"
+    }
+    for left, right in product(clearance, repeat=2):
+        if left == right:
+            continue
+        difference = clearance[right] - clearance[left]
+        # Move halfway toward the roomier side, using the existing GPOS step
+        # and maximum to retain the variable-width placement adjustments.
+        shift = min(limit, 4 * round(max(0, abs(difference) - spread) / 8))
+        if shift:
+            yield [left, "WidthMovable", right, shift if difference > 0 else -shift]
+
+
 def corrections(font):
     gaps, bodies, optical = edge_gaps(font)
     groups = measured_classes(font, json.loads(RECIPE_PATH.read_text())["alphabet_review"])
     directions = json.loads(SPACING_PATH.read_text())["directional_boundaries"]
-    typical = median(min(row) for row in gaps.values())
+    typical, spread = gap_stats(gaps)
     hb = engine(font)
     hb.set_variations({"wght": 400})
     result = {}
@@ -75,9 +100,9 @@ def corrections(font):
             gap = min(widths)
         else:
             gap = min(optical[pair], min(widths) + typical / 4)
-        if gap <= typical:
-            continue
         for before, after in product(("", "_"), repeat=2):
+            if before and after:
+                continue
             run = shape(hb, before + pair + after, {})
             if len(run) != len(before + pair + after):
                 continue
@@ -86,6 +111,12 @@ def corrections(font):
                 continue
             # Probe the existing boundary moves separately from the inside of
             # an identifier. Close half the excess in 8-unit steps.
+            # On a normal, non-recessed edge, undo the inherited uniform
+            # boundary nudge when the nearest gap is already typical.
+            if not recessed and abs(min(widths) - typical) <= spread:
+                if before != after and a[4] - b[4] == directions["shift"]:
+                    result[(a[0], b[0]), bool(before), bool(after)] = b[4] - a[4]
+                continue
             excess = gap + b[4] - a[4] - typical
             shift = min(40, round(excess / 16) * 8)
             # At an exposed convex-to-concave join, a deep opening can
@@ -201,7 +232,8 @@ def refresh_classes(font, config):
         raise ValueError(f"Expected three Code width lookups, matched {replace}")
     set_lookups(kern, set(kern.LookupListIndex) - set(replace))
     start = len(lookups)
-    add_wide_spacing(font, face | {"classes": groups}, move, rebuild_classes=True)
+    rules = list(triplet_rules(groups, edge_gaps(font)[0], move))
+    add_wide_spacing(font, {"rules": rules, "classes": groups}, move, rebuild_classes=True)
     # Keep the variable placement deltas on the replacement class rules.
     for lookup in lookups[start:]:
         if lookup.LookupType == 1:
