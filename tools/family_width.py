@@ -4,11 +4,11 @@ from copy import deepcopy
 from math import radians, tan
 from string import ascii_letters
 
-from fontTools.misc.roundTools import otRound
-from fontTools.ttLib import TTFont
-
 from audit import shape_from_glyphs
 from component_trial import LETTERS, assemble
+from family_height import code_height, proportional_joins
+from fontTools.misc.roundTools import otRound
+from fontTools.ttLib import TTFont
 from g_quote_trial import adjust_spacing
 from rmx_width_trial import donors, remix
 from sans_rmx_trial import width_axis
@@ -100,7 +100,10 @@ def finish_family(path):
         remix(font, LETTERS + ascii_letters)
         assemble(font, family)
         preserve(font, donors(font, ascii_letters))
-        if family != "Code":
+        if family == "Code":
+            code_height(font)
+        else:
+            proportional_joins(font)
             preserve_return(font, italic)
             adjust_spacing(font, family, italic)
         if italic:

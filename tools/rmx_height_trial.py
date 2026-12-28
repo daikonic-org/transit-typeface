@@ -35,6 +35,10 @@ RED = "#bd482d"
 
 
 def drawing(gs, name):
+    if not gs.font["glyf"][name].isComposite():
+        glyph = deepcopy(gs[name]._getGlyphAndOffset()[0])
+        glyph.coordinates.toInt()
+        return glyph
     recording = DecomposingRecordingPen(gs)
     gs[name].draw(recording)
     pen = TTGlyphPen(None)
@@ -60,10 +64,11 @@ class Outline:
 
 class Comparison:
     def __init__(self, path, width, opsz=None):
-        self.font = TTFont(path)
-        self.code = "Code" in path.name
+        supplied = isinstance(path, TTFont)
+        self.font = path if supplied else TTFont(path)
+        self.code = any(axis.axisTag == "XHGT" for axis in self.font["fvar"].axes)
         self.base = self.font["OS/2"].sxHeight
-        self.engine = hb.Font(hb.Face(path.read_bytes()))
+        self.engine = None if supplied else hb.Font(hb.Face(path.read_bytes()))
         self.loc = {"wdth": width}
         if opsz is not None:
             self.loc["opsz"] = opsz
@@ -83,7 +88,8 @@ class Comparison:
         if self.code:
             loc["XHGT"] = self.target
         self.shipped = self.font.getGlyphSet(location=loc)
-        self.engine.set_variations(loc)
+        if self.engine is not None:
+            self.engine.set_variations(loc)
         self.lo, self.hi, self.mix = bracket(
             self.strokes, ring(drawing(self.native, "o")) / self.scale
         )

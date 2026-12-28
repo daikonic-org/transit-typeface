@@ -28,6 +28,7 @@ from rmx_height_trial import (
     run,
     text,
 )
+from terminal_preservation import cuts, inward, repair
 
 BLUE = "#3459a1"
 
@@ -178,6 +179,10 @@ class Hybrid(Comparison):
             for i in group:
                 x, y = base.coordinates[i]
                 candidate.coordinates[i] = otRound(x + self.slant * dy), y + dy
+        for sides in cuts(base):
+            sign = inward(base.coordinates, sides) or inward(current.coordinates, sides)
+            if sign:
+                repair(candidate.coordinates, sides, sign, margin=1)
         if inspect(candidate) != inspect(base):
             for fallback in (lean, current):
                 if inspect(fallback) == inspect(base):

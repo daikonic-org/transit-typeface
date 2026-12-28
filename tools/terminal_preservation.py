@@ -62,7 +62,7 @@ def inward(points, sides):
     return copysign(1, x)
 
 
-def repair(points, sides, sign):
+def repair(points, sides, sign, *, margin=0):
     (a, _, _), (b, _, _) = sides
     edge = complex(*points[b]) - complex(*points[a])
     if not edge:
@@ -77,9 +77,9 @@ def repair(points, sides, sign):
         def depth(i, start=start):
             return ((complex(*points[i]) - start) * normal.conjugate()).real
 
-        if min(map(depth, run)) > 0:
+        if min(map(depth, run)) > margin:
             continue
-        for pos, i in enumerate(run, 1):
+        for pos, i in enumerate(run, 1 + margin):
             d = depth(i)
             if d >= pos:
                 continue
@@ -87,7 +87,7 @@ def repair(points, sides, sign):
             points[i] = (otRound(z.real), otRound(z.imag))
 
 
-def preserve(font, names):
+def preserve(font, names, *, margin=0):
     locations, model, default = designspace(font)
     masters = [font.getGlyphSet(location=loc) for loc in locations]
     changed = set()
@@ -103,7 +103,7 @@ def preserve(font, names):
             if len(signs) != 1:
                 continue
             for row in rows:
-                repair(row, sides, next(iter(signs)))
+                repair(row, sides, next(iter(signs)), margin=margin)
         offsets = [row - base for row, base in zip(rows, originals)]
         if not any(any(x or y for x, y in off) for off in offsets):
             continue
