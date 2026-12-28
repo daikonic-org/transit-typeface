@@ -321,6 +321,21 @@ def apply_texture(f, upright, sans, config, *, measured_spacing=False, revised_f
     balance(f, engine(f), RECEIVERS, STEMS)
 
 
+def insert_texture_lookups(table, start, insert):
+    """Run newly appended rules while disabled texture forms are still masked."""
+    end = len(table.LookupList.Lookup)
+    indices = list(range(start))
+    indices[insert:insert] = range(start, end)
+    perm = {old: new for new, old in enumerate(indices)}
+    ll = table.LookupList
+    ll.Lookup = [ll.Lookup[i] for i in indices]
+    for r in layout_lookup_records(ll):
+        r.LookupListIndex = perm[r.LookupListIndex]
+    for entry in table.FeatureList.FeatureRecord:
+        feature = entry.Feature
+        feature.LookupListIndex = sorted(perm[i] for i in feature.LookupListIndex)
+
+
 def route(f, restore, rooms, w_tag):
     table = f["GSUB"].table
     flags = {r.FeatureTag: r.Feature for r in table.FeatureList.FeatureRecord}
@@ -426,17 +441,7 @@ def route(f, restore, rooms, w_tag):
     feature ss04 {{lookup Room; lookup Edge0; lookup Edge1;}} ss04;
     """,
     )
-    end = len(table.LookupList.Lookup)
-    indices = list(range(start))
-    indices[insert:insert] = range(start, end)
-    perm = {old: new for new, old in enumerate(indices)}
-    ll = table.LookupList
-    ll.Lookup = [ll.Lookup[i] for i in indices]
-    for r in layout_lookup_records(ll):
-        r.LookupListIndex = perm[r.LookupListIndex]
-    for entry in table.FeatureList.FeatureRecord:
-        feature = entry.Feature
-        feature.LookupListIndex = sorted(perm[i] for i in feature.LookupListIndex)
+    insert_texture_lookups(table, start, insert)
     add_features(
         f,
         f"feature {w_tag} {{"
