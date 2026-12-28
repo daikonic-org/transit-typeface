@@ -165,8 +165,8 @@ def width_names(font):
     stat = font["STAT"].table
     names = font["name"]
     axis_id = next(i for i, axis in enumerate(stat.DesignAxisRecord.Axis) if axis.AxisTag == "wdth")
-    opsz = next(axis.defaultValue for axis in font["fvar"].axes if axis.axisTag == "opsz")
-    text_instances = [item for item in font["fvar"].instances if isclose(item.coordinates["opsz"], opsz)]
+    opsz = next((axis.defaultValue for axis in font["fvar"].axes if axis.axisTag == "opsz"), None)
+    text_instances = [item for item in font["fvar"].instances if opsz is None or isclose(item.coordinates["opsz"], opsz)]
     for width, label in ((94, "Narrow"), (100, "Normal"), (108, "Wide")):
         value = otTables.AxisValue()
         value.Format, value.AxisIndex, value.Flags = 1, axis_id, 2 if width == 100 else 0
@@ -187,11 +187,16 @@ def width_names(font):
 
 def add_system_width(font, *, fixed_ink=()):
     font["glyf"].ensureDecompiled()
-    deferred = width_corrections(font, fixed_ink=fixed_ink)
     pairs = tabular_substitutions(font)
     cmap = font.getBestCmap()
     grids = {pairs[cmap[ord(char)]]: 2 for char in digits}
     grids.update({pairs[cmap[ord(char)]]: 1 for char in ".,:"})
+    add_proportional_width(font, grids=grids, fixed_ink=fixed_ink)
+
+
+def add_proportional_width(font, *, grids=None, fixed_ink=()):
+    font["glyf"].ensureDecompiled()
+    deferred = width_corrections(font, fixed_ink=fixed_ink)
     add_width(font, scale_layout=scale_layout, grids=grids, fixed_ink=fixed_ink)
     for name, tuples in deferred.items():
         font["gvar"].variations[name].extend(tuples)

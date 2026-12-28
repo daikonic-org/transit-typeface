@@ -28,7 +28,7 @@ def proof(
         ]
     families = ("System", "Code") if alphabet else ("System", "Code", "Sans")
     if sans:
-        title = "Terminal preservation"
+        title = "RMX width" if rmx else "Terminal preservation"
         families = ("Sans",)
     for family in families:
         if alphabet:
@@ -36,7 +36,7 @@ def proof(
         weights = [400, 250, 300, 350, 500]
         if family != "Code":
             weights.append(600)
-        widths = [108, 100, 94] if family != "Sans" else [100]
+        widths = [108, 100, 94] if family != "Sans" or (sans and rmx) else [100]
         for width in widths:
             for weight, letters in product(weights, groups):
                 page_width = 1600 + 153 * (len(letters) - len(LETTERS))
@@ -62,7 +62,7 @@ def proof(
                     768,
                     52,
                     f"Weight {weight}"
-                    + (f"     Width {width}%" if family != "Sans" else ""),
+                    + (f"     Width {width}%" if len(widths) > 1 else ""),
                     23,
                 )
                 text(page_width - 380, 50, "−  Removed", 21, "#bf4615")
@@ -74,14 +74,22 @@ def proof(
                     text(34, top + 33, "Italic" if italic else "Upright", 22)
                     for row, label in enumerate(
                         (
-                            "Before"
+                            "Normal 100%"
+                            if sans and rmx
+                            else "Before"
                             if sans
                             else "RMX"
                             if terminals
                             else "Current"
                             if rmx
                             else "Before",
-                            "Repaired" if terminals else "RMX" if rmx else "Components",
+                            f"RMX {width}%"
+                            if sans and rmx
+                            else "Repaired"
+                            if terminals
+                            else "RMX"
+                            if rmx
+                            else "Components",
                             "Difference",
                         )
                     ):
@@ -124,7 +132,9 @@ def proof(
                     35,
                     1143,
                     (
-                        "No width axis   /   Unchanged reference"
+                        "Normal width against RMX   /   Terminal preservation on both"
+                        if sans and rmx
+                        else "No width axis   /   Unchanged reference"
                         if family == "Sans"
                         else "Same RMX widths and advances   /   Terminal preservation"
                         if terminals
@@ -141,7 +151,9 @@ def proof(
                 text(
                     page_width - 568,
                     1143,
-                    "Matched origins   /   Weight axis"
+                    "Matched origins   /   Weight and width"
+                    if sans and rmx
+                    else "Matched origins   /   Weight axis"
                     if sans
                     else "Matched origins   /   Default optical size and x-height",
                     17,
