@@ -92,7 +92,11 @@ def finish_family(path):
         clear_hinting(font)
         italic = bool(font["post"].italicAngle)
         if family == "Sans":
+            from proportional_fractions import add_per_mille
+
             width_axis(font)
+            # The extra ring follows the scaled percent, with a constant gap.
+            add_per_mille(font)
         remix(font, LETTERS + ascii_letters)
         assemble(font, family)
         preserve(font, donors(font, ascii_letters))
