@@ -19,6 +19,8 @@ def face(root, family, italic):
 
 def drawing(font, name, weight, width, axes):
     gs = font.getGlyphSet(location={"wght": weight, "wdth": width, **axes})
+    if name == "comma":
+        name = font.getBestCmap()[ord(",")]
     g, dx = gs[name]._getGlyphAndOffset()
     pen = SVGPathPen(gs)
     gs[name].draw(pen)
@@ -52,7 +54,7 @@ def page(roots, rows, title, subtitle, target, axes):
         focus = (p[index] + q[index]) / 2
         label(24, y-44, family, 19)
         label(24, y-14, name, 12 if len(name) > 12 else 18)
-        if name in ("a_i", "semicolon.diamondBody"):
+        if name == "a_i":
             label(24, y+71, "Unused outline", 14, "#a04824")
         label(24, y+17, str(weight) + (" Italic" if italic else " Upright"), 15)
         if family != "Sans":
@@ -89,7 +91,7 @@ def proof(before, after, output):
     for family, topic, cases in (
         ("System", "Width", (("ampersand", 600, 108, 26), ("A", 500, 108, 10),
                              ("X", 500, 108, 10), ("numbersign", 600, 108, 29))),
-        ("System", "Weight", (("g", 600, 108, 4), ("semicolon.diamondBody", 250, 108, 25),
+        ("System", "Weight", (("g", 600, 108, 4), ("comma", 250, 108, 1),
                               ("AE", 600, 108, 18), ("two", 250, 108, 1))),
         ("Code", "x-height", (("oslash", 500, 94, 10), ("x", 250, 100, 10),
                               ("y", 350, 108, 10), ("g.singleStorey", 500, 108, 24))),
