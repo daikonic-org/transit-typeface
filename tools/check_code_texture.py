@@ -64,10 +64,6 @@ def check(path):
         for flags in ({}, {"ss04": True}):
             run = shape(engine, word, flags)
             assert run[word.index("g")][4] == 0, (word, flags, run)
-    for mark in ",.":
-        for word in ("maximum", "window"):
-            run = shape(engine, word + mark, {})
-            assert run[-2][0] == word[-1] + ".texture.middle", run
 
     regular = gap_function(font.getGlyphSet(location={"wght": 400}))
     engine.set_variations({"wght": 400})
@@ -81,11 +77,18 @@ def check(path):
         assert abs(before - after) <= 1, (text, before, after)
         assert all(r[2] == 600 for r in rows)
         assert shape(engine, text, {"ss04": True})[i][0] == "m"
-    cases.update(("emit", "time", "omit", "emir", "emil", "remit", "maximum,", "maximum."))
+    cases.update(("window.", "window,", "window.innerWidth", "emit", "time", "omit", "emir", "emil", "remit", "maximum,", "maximum."))
     worst = (float("inf"),)
     for location in locations:
         engine.set_variations(location)
         glyphs = font.getGlyphSet(location=location)
+        window = shape(engine, "window", {})
+        assert window[0][4] < 0 and window[-1][0] == "w.texture.wide", window
+        for suffix in (".", ",", ".innerWidth"):
+            run = shape(engine, "window" + suffix, {})
+            assert run[:6] == window, (location, suffix, run)
+            assert shape(engine, "maximum" + suffix, {})[6][0] == "m.texture.middle"
+            assert shape(engine, "window" + suffix, {"ss04": True})[5][0] == "w"
         check_terminals(glyphs, tan(radians(-font["post"].italicAngle)) * location["wdth"] / 100)
         clearance = gap_function(glyphs)
         for text in sorted(cases):

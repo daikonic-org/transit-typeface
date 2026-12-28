@@ -143,14 +143,14 @@ def recover_texture(f, ids):
     )
 
 
-def apply_measured_edges(f, ids, moves, *, recovery=True, respect_interior=False):
+def apply_measured_edges(f, ids, moves, *, enhanced=True, recovery=False, respect_interior=False):
     kern = features(f, "GPOS")["kern"]
     drop = {"Base", "Optical", "Directional", "Stem"}
     remove = {i for i, label in ids.items() if label in drop}
     assert remove <= set(kern.LookupListIndex)
     set_lookups(kern, set(kern.LookupListIndex) - remove)
     rules = {
-        (pair, before, after): shift + (4 if recovery else 0)
+        (pair, before, after): shift + (4 if enhanced else 0)
         for pair, (_, shift) in moves.items()
         for before, after in ((True, False), (False, True), (False, False))
     }
@@ -162,14 +162,14 @@ def apply_measured_edges(f, ids, moves, *, recovery=True, respect_interior=False
 
         guards = boundary_guards(f, moves)
     install_optical_moves(
-        f, rules, visual_boundaries=("underscore",) if recovery else (), guards=guards
+        f, rules, visual_boundaries=("underscore",) if enhanced else (), guards=guards
     )
     assert not remove.intersection(kern.LookupListIndex)
 
 
 def candidate(path, ids, moves, target=None):
     with TTFont(path) as f:
-        apply_measured_edges(f, ids, moves, recovery=bool(target))
+        apply_measured_edges(f, ids, moves, enhanced=bool(target), recovery=bool(target))
         if target:
             f.save(target)
         return engine(f)

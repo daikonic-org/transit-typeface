@@ -53,7 +53,11 @@ def expand(f):
     inside.update(n for n in f.getGlyphOrder() if n.partition(".texture.")[0] in inside)
     closed = set(f.getGlyphOrder()) - {cmap[c] for c in (32, 160) if c in cmap}
     locations = designspace(f)[0]
+    # The outside diagonal of a final w clears low punctuation. Reuse
+    # the open-end projection so its inner edge stays put at every width.
+    w_closed = closed - {cmap[ord(c)] for c in ".,"}
     rules = [
+        f"@WClosed=[{' '.join(sorted(w_closed))}];",
         f"@EdgeClosed=[{' '.join(sorted(closed))}];",
         f"@Body=[{' '.join(sorted(inside))}];",
     ]
@@ -63,11 +67,11 @@ def expand(f):
         def context(target, leading=leading):
             return target + " @Body" if leading else "@Body " + target
 
-        def guard(target, leading=leading, context=context):
+        def guard(target, letter, leading=leading, context=context):
             return (
                 "@EdgeClosed " + context(target)
                 if leading
-                else context(target) + " @EdgeClosed"
+                else context(target) + (" @WClosed" if letter == "w" else " @EdgeClosed")
             )
 
         for n in "mw":
@@ -75,7 +79,7 @@ def expand(f):
             group = f"[{n} {n}.texture.middle]'"
             label = f"Open{n}{int(leading)}"
             rules.append(
-                f"lookup {label} {{ignore sub {guard(group)}; sub {context(group)} by {wide};}} {label};"
+                f"lookup {label} {{ignore sub {guard(group, n)}; sub {context(group)} by {wide};}} {label};"
             )
             values = []
             for loc in locations:
@@ -86,7 +90,7 @@ def expand(f):
             target = wide + "'"
             placed = target + " <(" + " ".join(values) + ") 0 0 0>"
             rules.append(
-                f"lookup {label}Pos {{ignore pos {guard(target)}; pos {context(placed)};}} {label}Pos;"
+                f"lookup {label}Pos {{ignore pos {guard(target, n)}; pos {context(placed)};}} {label}Pos;"
             )
             calls.extend([f"lookup {label};", f"lookup {label}Pos;"])
     for tag in ("calt", "ss04"):
