@@ -33,7 +33,7 @@ LINES = [
 ]
 
 
-def fit(f):
+def fit(f, mixed=False):
     table, start, restore = texture_slot(f)
     cmap = f.getBestCmap()
     bodies = [cmap[ord(c)] for c in ascii_letters + digits if c not in STEMS + "MWmw"]
@@ -51,16 +51,25 @@ def fit(f):
 
     # Measure both side bearings at every master, retaining the least
     # available space on each side. Context shifts are in fixed font units.
+    full = {cmap[ord(c)] for c in ",."} if mixed else set(marks)
+
+    def variant(n, mark):
+        return n + (".texture.wide" if mark in full else ".texture.middle")
+
     rooms = {}
     for loc in designspace(f)[0]:
         gap = gap_function(f.getGlyphSet(location=loc))
-        for n, other, lead in product("mw", bodies + marks, [False, True]):
-            wide = n + ".texture.wide"
-            key = n, other, lead
-            names = forms[other]
+        for n, other, lead, width in product(
+            "mw",
+            bodies + marks,
+            [False, True],
+            ("wide", "middle") if mixed else ("wide",),
+        ):
+            drawing = n + ".texture." + width
+            key = drawing, other, lead
             rooms[key] = min(
                 rooms.get(key, 1000),
-                *(gap(o, wide) if lead else gap(wide, o) for o in names),
+                *(gap(o, drawing) if lead else gap(drawing, o) for o in forms[other]),
             )
     # Keep operator strings under their own existing substitutions.
     operators = " ".join(cmap[ord(c)] for c in ":.|=><!?+-&/*'\"`")
@@ -70,12 +79,12 @@ def fit(f):
         subs = []
         positions = []
         label = f"Punct{n}{int(lead)}"
-        wide = n + ".texture.wide"
         for mark in marks:
+            drawing = variant(n, mark)
             groups = defaultdict(list)
             for body in bodies:
-                inner = rooms[n, body, not lead]
-                outer = rooms[n, mark, lead]
+                inner = rooms[drawing, body, not lead]
+                outer = rooms[drawing, mark, lead]
                 shift = round((outer - inner) / 8) * 4
                 if shift <= 0 or min(inner + shift, outer - shift) < 32:
                     continue
@@ -89,10 +98,13 @@ def fit(f):
                 if mark in operators.split():
                     guard = "@OpMarks " + ctx if lead else ctx + " @OpMarks"
                     subs.append("ignore sub " + guard + ";")
-                subs.append(f"sub {ctx} by {wide};")
+                    positions.append(
+                        "ignore pos " + guard.replace(group, drawing + "'") + ";"
+                    )
+                subs.append(f"sub {ctx} by {drawing};")
                 value = -shift if lead else shift
                 positions.append(
-                    "pos " + ctx.replace(group, f"{wide}' <{value} 0 0 0>") + ";"
+                    "pos " + ctx.replace(group, f"{drawing}' <{value} 0 0 0>") + ";"
                 )
         for suffix, rows in [("", subs), ("Place", positions)]:
             name = label + suffix
@@ -156,16 +168,42 @@ def verify(before, f):
     print(len(cases), "punctuation cases passed")
 
 
-def main(source, out):
+def main(source, out, reference=None):
     out.mkdir(parents=True, exist_ok=True)
     pdf = Canvas(str(out / "Punctuation.pdf"), pagesize=(1220, 830))
     for file in sorted(source.glob("*.ttf"), reverse=True):
         with TTFont(file) as f:
-            fit(f)
+            fit(f, mixed=bool(reference))
             f.save(out / file.name)
         with TTFont(file) as old, TTFont(out / file.name) as new:
             verify(old, new)
-            compare(old, new, pdf, LINES)
+            if reference:
+                with TTFont(reference / file.name) as wide:
+                    a, b = engine(wide), engine(new)
+                    for word in [
+                        "maximum,",
+                        "maximum.",
+                        "window,",
+                        "window.",
+                        "maximum",
+                        "window",
+                        "maximum window",
+                    ]:
+                        assert shape(a, word, {}) == shape(b, word, {}), word
+                    for mark in ";:|":
+                        assert (
+                            shape(b, "maximum" + mark, {})[-2][0] == "m.texture.middle"
+                        )
+                    samples = [*LINES[:5], ("maximum,  window.", 40, 213), *LINES[6:]]
+                    compare(
+                        wide,
+                        new,
+                        pdf,
+                        samples,
+                        ("Full width", "Intermediate except comma and period"),
+                    )
+            else:
+                compare(old, new, pdf, LINES)
     pdf.save()
 
 
@@ -173,5 +211,6 @@ if __name__ == "__main__":
     p = ArgumentParser()
     p.add_argument("source", type=Path)
     p.add_argument("out", type=Path)
+    p.add_argument("--compare-wide", type=Path)
     args = p.parse_args()
-    main(args.source, args.out)
+    main(args.source, args.out, args.compare_wide)
