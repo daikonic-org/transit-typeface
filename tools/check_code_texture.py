@@ -17,7 +17,9 @@ def check_terminals(glyphs, slope):
     def xs(name):
         return [x - slope * y for x, y in glyphs[name]._getGlyphAndOffset()[0].coordinates]
 
-    for suffix in ("", ".trim"):
+    for suffix in ("", ".trim", ".trim.light"):
+        if suffix == ".trim.light" and "i.trim.light" not in glyphs:
+            continue
         i = xs("dotlessi" + suffix)
         j = xs("uni0237" + suffix)
         # In italic, compare the opposing terminal projections from the stem.
@@ -29,6 +31,7 @@ def check(path):
     font = TTFont(path)
     engine = hb.Font(hb.Face(path.read_bytes()))
     locations = designspace(font)[0]
+    trial = "i.trim.light" in font["glyf"]
     cases = set()
     for receiver, stem in product(RECEIVERS, STEMS):
         for edge in ("", " ", "."):
@@ -44,7 +47,8 @@ def check(path):
                 if c in RECEIVERS and any(
                     text[j] in STEMS for j in (i - 1, i + 1) if 0 <= j < len(text)
                 ):
-                    expected = c + ".texture.wide" if calt != flip else c
+                    form = "middle" if trial and c == "m" else "wide"
+                    expected = c + ".texture." + form if calt != flip else c
                     assert rows[i][0] == expected, (text, rows, calt, flip)
     tags = {entry.FeatureTag for entry in font["GSUB"].table.FeatureList.FeatureRecord}
     assert "ss03" in tags and "ss10" not in tags
@@ -77,6 +81,17 @@ def check(path):
         assert abs(before - after) <= 1, (text, before, after)
         assert all(r[2] == 600 for r in rows)
         assert shape(engine, text, {"ss04": True})[i][0] == "m"
+    if trial:
+        cases.update(("master", "step", "string", "const", "text", "snake_case", "minimum", "maximum"))
+        # The same trio occurs at the edge and inside a word.
+        assert shape(engine, "master", {})[3][4] < 0
+        assert shape(engine, "step", {})[1][4] == 0
+        assert shape(engine, "master", {"kern": False})[3][4] == 0
+        assert shape(engine, "const", {})[2][4] > 0
+        for c in STEMS:
+            assert shape(engine, "m" + c, {})[1][0] == c + ".trim.light"
+            assert shape(engine, c + "m", {})[0][0] == c + ".trim.light"
+            assert shape(engine, "m" + c + "w", {})[1][0] == c + ".trim"
     cases.update(("window.", "window,", "window.innerWidth", "emit", "time", "omit", "emir", "emil", "remit", "maximum,", "maximum."))
     worst = (float("inf"),)
     for location in locations:
@@ -100,7 +115,7 @@ def check(path):
                     location,
                 )
                 for a, b in zip(rows, rows[1:]):
-                    if not (a[0].endswith(".trim") or b[0].endswith(".trim")):
+                    if not (".trim" in a[0] or ".trim" in b[0]):
                         continue
                     gap = clearance(a[0], b[0]) + b[4] - a[4]
                     if gap < worst[0]:

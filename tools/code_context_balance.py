@@ -23,6 +23,8 @@ def balance_contexts(font):
     for receiver, stem, reverse in product(RECEIVERS, STEMS, (False, True)):
         middle = receiver + ".texture.middle"
         trimmed = stem + ".trim"
+        if receiver == "m" and trimmed + ".light" in font["glyf"]:
+            trimmed += ".light"
         base = defaultdict(list)
         samples = []
         for outer, far in product(flank, repeat=2):

@@ -124,7 +124,7 @@ def finish_family(path):
     print("Finished", path, flush=True)
 
 
-def finish_code_spacing(path):
+def finish_code_spacing(path, *, neighbor_trial=False):
     """Use the reviewed lookup order, including compiled extension lookups."""
     from code_context_balance import balance_contexts
     from code_outward_review import expand
@@ -134,19 +134,31 @@ def finish_code_spacing(path):
     with TTFont(path, recalcTimestamp=False) as font:
         ids = review_ids(font, bool(font["post"].italicAngle))
         moves = measure(font)
-        expand(font)
+        if neighbor_trial:
+            from code_neighbor_trial import cap_texture, lighter_trims, measured_triplets, pack_contexts, remove_triplets
+            cap_texture(font)
+        expand(font, cap_m=neighbor_trial)
         font.save(path)
     with TTFont(path, recalcTimestamp=False) as font:
         fit(font)
         apply_measured_edges(font, ids, moves, respect_interior=True)
+        if neighbor_trial:
+            # Freeze the reviewed boundary guards before swapping interior spacing.
+            remove_triplets(font, ids)
         # Retire unreachable spacing lookups before adding contextual rules.
         import fontTools.subset  # Registers prune_lookups on OpenType tables.
         font["GPOS"].prune_lookups()
+        if neighbor_trial:
+            lighter_trims(font)
         balance_contexts(font)
+        if neighbor_trial:
+            measured_triplets(font)
         if not font["post"].italicAngle:
             # cv01 was built before the final boundary lookups existed.
             from code_receiver_texture import inherited_positions
             from upright_g import ALTERNATE
 
             inherited_positions(font, {"a": ["a.ss01"], "g": [ALTERNATE]})
+        if neighbor_trial:
+            pack_contexts(font)
         font.save(path)

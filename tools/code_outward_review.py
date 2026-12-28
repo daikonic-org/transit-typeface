@@ -20,13 +20,13 @@ from code_unified_review import (
 )
 
 
-def projection(gs, n, leading):
+def projection(gs, n, leading, form="wide"):
     axis = 2 if leading else 0
 
     def edge(name):
         return gs[name]._getGlyphAndOffset()[0].coordinates.calcBounds()[axis]
 
-    return round(edge(n) - edge(n + ".texture.wide"))
+    return round(edge(n) - edge(n + ".texture." + form))
 
 
 def texture_slot(f):
@@ -46,7 +46,7 @@ def texture_slot(f):
     return table,start,restore
 
 
-def expand(f):
+def expand(f, *, cap_m=False):
     table,start,restore=texture_slot(f)
     cmap = f.getBestCmap()
     inside = {cmap[ord(c)] for c in ascii_letters + digits if c not in STEMS}
@@ -75,7 +75,8 @@ def expand(f):
             )
 
         for n in "mw":
-            wide = n + ".texture.wide"
+            form = "middle" if cap_m and n == "m" else "wide"
+            wide = n + ".texture." + form
             group = f"[{n} {n}.texture.middle]'"
             label = f"Open{n}{int(leading)}"
             rules.append(
@@ -85,7 +86,7 @@ def expand(f):
             for loc in locations:
                 if loc["XHGT"] != 506:
                     continue
-                dx = projection(f.getGlyphSet(location=loc), n, leading)
+                dx = projection(f.getGlyphSet(location=loc), n, leading, form)
                 values.append(f"wght={int(loc['wght'])},wdth={int(loc['wdth'])}:{dx}")
             target = wide + "'"
             placed = target + " <(" + " ".join(values) + ") 0 0 0>"
