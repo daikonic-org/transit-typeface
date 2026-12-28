@@ -97,6 +97,9 @@ class Comparison:
         self.cache = {}
         self.repairs = []
 
+    def uses_trial(self, name):
+        return name.partition(".")[0] in ascii_lowercase
+
     def forms(self, name):
         if name not in self.cache:
             self.cache[name] = self.transform(name)
@@ -170,8 +173,8 @@ def inspect(glyph):
 
 
 class Pen(BasePen):
-    def __init__(self, path):
-        super().__init__(None)
+    def __init__(self, path, glyphs=None):
+        super().__init__(glyphs)
         self.path = path
 
     def _moveTo(self, p):
@@ -209,11 +212,19 @@ def run(c, case, line, x, y, size, index, color, grid=0):
         if name != "space":
             glyph = (
                 case.forms(name)[index]
-                if name.partition(".")[0] in ascii_lowercase
+                if case.uses_trial(name)
                 else drawing(case.shipped, name)
             )
             path = c.beginPath()
-            glyph.draw(Pen(path), None)
+            components = (
+                {
+                    part.glyphName: Outline(case.forms(part.glyphName)[index])
+                    for part in glyph.components
+                }
+                if glyph.isComposite()
+                else None
+            )
+            glyph.draw(Pen(path, components), None)
             c.saveState()
             c.translate(dx + (cell - advance) / 2, dy)
             c.drawPath(path, stroke=0, fill=1, fillMode=1)

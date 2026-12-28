@@ -2,12 +2,10 @@
 
 import json
 from argparse import ArgumentParser
-from copy import deepcopy
 from itertools import product
 from pathlib import Path
 
-from fontTools.misc.roundTools import otRound
-from hybrid_height_trial import BLUE, Hybrid
+from hybrid_height_trial import BLUE, Hybrid, split_bar
 from reportlab.lib.colors import HexColor
 from reportlab.pdfgen.canvas import Canvas
 from rmx_height_trial import (
@@ -18,32 +16,9 @@ from rmx_height_trial import (
     ROOT,
     SIZES,
     WIDTHS,
-    inspect,
     run,
     text,
 )
-
-
-def split_bar(glyph):
-    """Find the two arms by their shared horizontal edges on one contour."""
-    points = glyph.coordinates
-    assert len(glyph.endPtsOfContours) == 1
-    edges = {}
-    for i, (_, y) in enumerate(points):
-        j = (i + 1) % len(points)
-        if glyph.flags[i] & glyph.flags[j] & 1 and points[j][1] == y:
-            edges.setdefault(y, []).extend((i, j))
-    bottom, top = sorted(y for y, ids in edges.items() if len(ids) == 4)
-    bar = set(edges[top] + edges[bottom])
-    hook = {i for i, (_, y) in enumerate(points) if y > top}
-    joins = {
-        j
-        for i in edges[top]
-        for j in ((i - 1) % len(points), (i + 1) % len(points))
-        if j in hook
-    }
-    assert len(joins) == 2
-    return bar, top, bottom, min(points[i][1] for i in joins) - top
 
 
 class Trial(Hybrid):
@@ -51,21 +26,9 @@ class Trial(Hybrid):
         native, old, _, hybrid = super().transform(name)
         if name != "f":
             return native, hybrid, hybrid
-        bar, top, bottom, room = split_bar(old)
-        assert self.code and self.delta < room
-        g = deepcopy(old)
-        for i in bar:
-            x, y = old.coordinates[i]
-            g.coordinates[i] = otRound(x + self.slant * self.delta), y + self.delta
-        assert inspect(g) == inspect(old)
-        assert split_bar(g)[1:3] == (top + self.delta, bottom + self.delta)
-        self.report = {
-            "top": top,
-            "thickness": top - bottom,
-            "room": room,
-            "shift": self.delta,
-        }
-        return native, old, g
+        _, top, bottom, room = split_bar(old)
+        self.report = {"thickness": top - bottom, "room": room, "shift": self.delta}
+        return native, old, hybrid
 
 
 def page(pdf, family, cases, w, width):

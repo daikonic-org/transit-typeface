@@ -9,6 +9,7 @@ from pathlib import Path
 from string import ascii_lowercase
 
 from fontTools.misc.roundTools import otRound
+from fontTools.pens.ttGlyphPen import TTGlyphPen
 from reportlab.lib.colors import HexColor
 from reportlab.pdfgen.canvas import Canvas
 from rmx_height_trial import (
@@ -21,6 +22,7 @@ from rmx_height_trial import (
     WIDTHS,
     Comparison,
     Pen,
+    drawing,
     inspect,
     ring,
     run,
@@ -72,8 +74,82 @@ def bar_groups(g, height):
                 yield i, j, a, b
 
 
+def split_bar(glyph, contour=0):
+    """Find the two arms by their shared horizontal edges on one contour."""
+    points = glyph.coordinates
+    start = glyph.endPtsOfContours[contour - 1] + 1 if contour else 0
+    end = glyph.endPtsOfContours[contour]
+    edges = {}
+    for i in range(start, end + 1):
+        y = points[i][1]
+        j = i + 1 if i < end else start
+        if glyph.flags[i] & glyph.flags[j] & 1 and points[j][1] == y:
+            edges.setdefault(y, []).extend((i, j))
+    bottom, top = sorted(y for y, ids in edges.items() if len(ids) == 4)
+    bar = set(edges[top] + edges[bottom])
+    hook = {i for i, (_, y) in enumerate(points) if y > top}
+    joins = {
+        j
+        for i in edges[top]
+        for j in (i - 1 if i > start else end, i + 1 if i < end else start)
+        if j in hook
+    }
+    assert len(joins) == 2
+    return bar, top, bottom, min(points[i][1] for i in joins) - top
+
+
+BAR_FORMS = {"f", "fi", "fl"}
+PAIRS = {"f_f": "f", "t_t": "t"}
+
+
+def doubled(name, cell):
+    pen = TTGlyphPen({name: None})
+    for x in (0, cell):
+        pen.addComponent(name, (1, 0, 0, 1, x, 0))
+    return pen.glyph()
+
+
+def move_bars(native, name, target, slant):
+    result = deepcopy(native)
+    indices, top, bottom, room = split_bar(native)
+    dy = target - top
+    assert dy < room, (name, room, dy)
+    for i in indices:
+        x, y = native.coordinates[i]
+        result.coordinates[i] = otRound(x + slant * dy), y + dy
+    assert split_bar(result)[1:3] == (target, bottom + dy)
+    if name == "fi":
+        # Keep the dotless i attached to the bar in the decomposed ligature.
+        start = native.endPtsOfContours[0] + 1
+        high = max(y for _, y in native.coordinates[start:])
+        for i in range(start, len(native.coordinates)):
+            x, y = native.coordinates[i]
+            if y == high:
+                result.coordinates[i] = otRound(x + slant * (target - y)), target
+    return result
+
+
 class Hybrid(Comparison):
+    def uses_trial(self, name):
+        return (
+            self.code and (name in BAR_FORMS or name in PAIRS)
+        ) or super().uses_trial(name)
+
     def transform(self, name):
+        if self.code and name in PAIRS:
+            letter = PAIRS[name]
+            current = drawing(self.shipped, name)
+            pair = doubled(letter, otRound(self.shipped[letter].width))
+            return drawing(self.native, name), current, current, pair
+        if self.code and name in BAR_FORMS:
+            base = drawing(self.native, name)
+            current = drawing(self.shipped, name)
+            return (
+                base,
+                current,
+                current,
+                move_bars(base, name, self.target, self.slant),
+            )
         base, current, rmx = super().transform(name)
         lean = deepcopy(current)
         for i, ((x, y), (_, v)) in enumerate(
