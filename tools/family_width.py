@@ -113,6 +113,30 @@ def finish_family(path):
 
             rebuild_lifetime_positioning(font)
             unjoin_code_letters(font)
+        else:
+            from proportional_unicode import extend_coverage
+
+            extend_coverage(font)
         add_hinting(font, horizontal=not italic)
         font.save(path)
+    if family == "Code":
+        finish_code_spacing(path)
     print("Finished", path, flush=True)
+
+
+def finish_code_spacing(path):
+    """Use the reviewed lookup order, including compiled extension lookups."""
+    from code_outward_review import expand
+    from code_punctuation_texture_review import fit
+    from code_unified_review import apply_measured_edges, measure, review_ids
+
+    with TTFont(path, recalcTimestamp=False) as font:
+        ids = review_ids(font, bool(font["post"].italicAngle))
+        apply_measured_edges(font, ids, measure(font))
+        font.save(path)
+    with TTFont(path, recalcTimestamp=False) as font:
+        expand(font)
+        font.save(path)
+    with TTFont(path, recalcTimestamp=False) as font:
+        fit(font, mixed=True)
+        font.save(path)

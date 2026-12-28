@@ -143,24 +143,28 @@ def recover_texture(f, ids):
     )
 
 
+def apply_measured_edges(f, ids, moves, *, recovery=True):
+    kern = features(f, "GPOS")["kern"]
+    drop = {"Base", "Optical", "Directional", "Stem"}
+    remove = {i for i, label in ids.items() if label in drop}
+    assert remove <= set(kern.LookupListIndex)
+    set_lookups(kern, set(kern.LookupListIndex) - remove)
+    rules = {
+        (pair, before, after): shift + (4 if recovery else 0)
+        for pair, (_, shift) in moves.items()
+        for before, after in ((True, False), (False, True), (False, False))
+    }
+    if recovery:
+        recover_texture(f, ids)
+    install_optical_moves(
+        f, rules, visual_boundaries=("underscore",) if recovery else ()
+    )
+    assert not remove.intersection(kern.LookupListIndex)
+
+
 def candidate(path, ids, moves, target=None):
     with TTFont(path) as f:
-        kern = features(f, "GPOS")["kern"]
-        drop = {"Base", "Optical", "Directional", "Stem"}
-        remove = {i for i, label in ids.items() if label in drop}
-        assert remove <= set(kern.LookupListIndex)
-        set_lookups(kern, set(kern.LookupListIndex) - remove)
-        rules = {
-            (pair, before, after): shift + (4 if target else 0)
-            for pair, (_, shift) in moves.items()
-            for before, after in ((True, False), (False, True), (False, False))
-        }
-        if target:
-            recover_texture(f, ids)
-        install_optical_moves(
-            f, rules, visual_boundaries=("underscore",) if target else ()
-        )
-        assert not remove.intersection(kern.LookupListIndex)
+        apply_measured_edges(f, ids, moves, recovery=bool(target))
         if target:
             f.save(target)
         return engine(f)

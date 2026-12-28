@@ -61,9 +61,13 @@ def rebuild_fraction_drawings(font):
             append_glyph(font, name, components([(base, (0, dy))]), [], font["hmtx"][base][0], base)
             aliases[name] = base
     sync_variable_advances(font, aliases)
+    assemble_fractions(font, masters, model, default, VULGAR_FRACTIONS)
+
+
+def assemble_fractions(font, masters, model, default, fractions):
     codepoints = {"⁄": "fraction"}
     advances = {}
-    for codepoint, (numerator, denominator) in VULGAR_FRACTIONS.items():
+    for codepoint, (numerator, denominator) in fractions.items():
         parts = [*(DIGITS[int(d)] + ".numr" for d in numerator), "fraction",
                  *(DIGITS[int(d)] + ".dnom" for d in denominator)]
         positions, widths = [], []
@@ -128,14 +132,14 @@ def add_per_mille(font):
     inherit_pair_positioning(font, {percent: PER_MILLE}, replace=replacing)
 
 
-def add_common_fractions(font):
+def add_common_fractions(font, fractions=VULGAR_FRACTIONS):
     cmap = font.getBestCmap()
     digits = {char: cmap[ord(char)] for char in '0123456789'}
     numerators = glyph_class(digits.values(), ".numr")
     denominators = glyph_class(digits.values(), ".dnom")
     assemblies = defaultdict(list)
     carets = []
-    for codepoint, (n, d) in VULGAR_FRACTIONS.items():
+    for codepoint, (n, d) in fractions.items():
         parts = [*(digits[x] + ".numr" for x in n), "fraction", *(digits[x] + ".dnom" for x in d)]
         fraction = cmap[codepoint]
         assemblies[len(d)].append((parts, fraction))
