@@ -42,7 +42,7 @@ def width_axis(font):
                 shears.append((name, idx, part.transform, yx))
                 del part.transform
     helpers = normalize_component_matrices(font)
-    add_proportional_width(font)
+    add_proportional_width(font, grids={"f_f": 2, "t_t": 2})
     for name, idx, matrix, yx in shears:
         parts = font["glyf"][name].components
         part = parts[idx]

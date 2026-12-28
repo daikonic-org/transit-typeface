@@ -119,6 +119,8 @@ The full local build compiles Metropolitan Line, rebuilds each Transit family, a
 python tools/stage_typography.py --review-output .build/current
 ```
 
+The `width_review` release step adds the Sans width axis, adjusts the alphabet across all three families and assembles the shared strokes before hinting. It preserves terminal cuts and the advance of paired stems, then applies the proportional spacing corrections and italic diamond lean. The width review on the proof site uses these same release fonts.
+
 Code measures the full lowercase cohort, then applies the width adjustments to the roots in `recipes/code-rebuild.json`. The `a` follows `s`, and the builder cuts the `r` shoulder from the fitted `n`. Both styles share the upright capital adjustments. The review build keeps the low-center W as default and selects the high-center W with `ss03`. Both forms share the texture rules. The upper hooks on i and j align with the lower terminals before slanting. Italic i uses the reflected reach of the right foot. The italic g maps the Sans return to the bowl width and keeps the stem edges fixed.
 
 Texture healing selects from three widths of M, W, m and w and two widths of I, i, j and l. At the start or end of a shaping run, or beside a space or period, a wide letter next to a stem can expand into the opening. The build measures clearance at every master, including shared stems in words like `mim`. It writes any required movement into the texture positioning rules. Optical spacing (`kern`) independently balances the trimmed stems. A shaping run can also end at a change of style or syntax highlighting.

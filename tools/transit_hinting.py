@@ -153,7 +153,10 @@ def add_hinting(font, *, horizontal=False):
         raise ValueError("Expected unhinted TrueType input")
     glyf = font["glyf"]
     measurements = [(0, {})]
-    for name in ("x", "H"):
+    # Component-built x has the same cap on each diagonal. Its parent
+    # contains placements only, so measure the actual stroke.
+    x_strokes = [p.glyphName for p in glyf["x"].components] if glyf["x"].isComposite() else ["x"]
+    for name in (x_strokes[0], "H"):
         point = flat_edges(glyf[name])[glyf[name].yMax][0]
         measurements.append(measurement(glyf[name], expanded_variations(font, name), point))
 
@@ -184,7 +187,7 @@ def add_hinting(font, *, horizontal=False):
     # Only flat outer edges with the same variation as a reference share a
     # zone. Preserve curved overshoots and unrelated crossbars.
     eligible = {name for cp, name in font.getBestCmap().items() if chr(cp).isascii()
-                and chr(cp).isalnum()} | bar_sites.keys()
+                and chr(cp).isalnum()} | bar_sites.keys() | set(x_strokes)
     count = max_program = 0
     for name in sorted((eligible - cross_axis_parts(font, 2)) | stems.keys()):
         glyph = glyf[name]

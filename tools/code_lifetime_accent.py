@@ -69,7 +69,7 @@ def kern_first_values(lookup, first, following):
             raise ValueError(f"Unexpected lifetime kerning action: {type(table).__name__}")
 
 
-def follow_initial_kerning(font, initials):
+def follow_initial_kerning(font, initials, *, first_lookup=0):
     """Give the macron the same horizontal movement as its following initial."""
     listing = font["GPOS"].table.LookupList
     lookups = listing.Lookup
@@ -93,6 +93,8 @@ def follow_initial_kerning(font, initials):
     # Mirror each rule on the preceding accent in the same lookup, so the
     # adjustment follows the original kerning toggle and precedence.
     for index in features(font, "GPOS")["kern"].LookupListIndex:
+        if index < first_lookup:
+            continue
         lookup = lookups[index]
         copied = []
         for source in subtables(lookup):

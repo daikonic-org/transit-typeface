@@ -14,7 +14,7 @@ from rmx_width_trial import name_trial
 from system_italic import fit_cursive_g
 
 
-def adjust(font, family, italic):
+def adjust_spacing(font, family, italic):
     if family == "Sans" and italic:
         fit_cursive_g(font)
     base = "g" if italic else "g.singleStorey"
@@ -41,6 +41,10 @@ def adjust(font, family, italic):
         + " ".join(pairs)
         + " } kern;",
     )
+
+
+def adjust(font, family, italic):
+    adjust_spacing(font, family, italic)
     name_trial(font, f"Transit {family} Spacing Trial", variable=True)
 
 

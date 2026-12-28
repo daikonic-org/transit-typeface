@@ -132,6 +132,7 @@ MATH_SCENARIO = (
     "(1.5)  [0]  ((a))\n(n + 1) × 4\nx × x   a + b   u8 + 2",
 )
 WIDTH_REVIEW_SCENARIOS = {
+    "sans": ("width-review", "Proportions", "Finding the right fit.\nGoing wide again."),
     "system": ("width-review", "Ligature joins", "Finish the fitting.\nNotify the office."),
     "code": ("width-review", "Stems and diamonds", "sign   fishing   signal\nemit   window   profile"),
 }
@@ -149,7 +150,7 @@ FEATURE_LABELS = {
     "case": "Cap-height alignment",
     "ccmp": "Glyph composition",
     "clig": "Contextual ligatures",
-    "cv01": "Single-storey a",
+    "cv01": "Single-storey a and g",
     "dlig": "Discretionary ligatures",
     "dnom": "Denominators",
     "frac": "Fractions",
@@ -227,11 +228,6 @@ def build_site(output, *, include_current_code=False, feature_review=False, rela
     families = release_families()
     if include_current_code:
         families["code"] = specimen_families()["code"]
-    if width_review:
-        from width_axis_review import compensate_code, join_fi
-
-        candidates = {"system": join_fi, "code": compensate_code}
-        families = {key: config for key, config in families.items() if key in candidates}
     for key, config in families.items():
         upright = ROOT / config["font"]
         italic = upright.with_name(config["stem"] + "-Italic-VF.ttf")
@@ -269,15 +265,11 @@ def build_site(output, *, include_current_code=False, feature_review=False, rela
             scenarios += (MATH_SCENARIO,)
         samples = [{"id": name, "label": label, "text": text} for name, label, text in scenarios]
         variants = (("upright", upright), ("italic", italic))
-        if width_review and key == "code":
-            variants = variants[:1]
         for variant, source in variants:
             directory = output / key / variant
             directory.mkdir(parents=True, exist_ok=True)
             origin = ROOT / settings["feature_source"] / source.name if operator_review else source
             with TTFont(origin, recalcTimestamp=False) as font:
-                if width_review:
-                    candidates[key](font)
                 if downloadable_review:
                     if fractions_review and not released_fractions:
                         from proportional_fractions import add_proportional_fractions
@@ -307,8 +299,7 @@ def build_site(output, *, include_current_code=False, feature_review=False, rela
             face_samples = samples.copy()
             if variant == "italic":
                 face_samples.append(ITALIC_JOINS_SCENARIO)
-            if key != "code" or variant == "italic":
-                face_samples.append(SINGLE_STOREY_G_SCENARIO)
+            face_samples.append(SINGLE_STOREY_G_SCENARIO)
             if key == "system":
                 face_samples.append(SYSTEM_CROWN_SCENARIO)
             if any(f["tag"] == "onum" for f in features):
@@ -342,8 +333,7 @@ def build_site(output, *, include_current_code=False, feature_review=False, rela
         elif feature_review and key == "code":
             label += " · Feature review"
         selected = " selected" if key == "system" else ""
-        upright_only = ' data-italic="false"' if width_review and key == "code" else ""
-        choices.append(f'<option value="{key}"{selected}{upright_only}>{escape(label)}</option>')
+        choices.append(f'<option value="{key}"{selected}>{escape(label)}</option>')
     (output / "README.txt").write_text(
         "Daikonic Transit interactive proof\n\n"
         "To open the downloaded proof, run python3 -m http.server 8000 from "
@@ -353,7 +343,7 @@ def build_site(output, *, include_current_code=False, feature_review=False, rela
     proof_links = " ".join(f'<a href="{escape(href)}">{escape(label)}</a>' for href, label in related_proofs)
     page_title = "Width review" if width_review else "Try Daikonic Transit"
     page_note = (
-        "<p>Review the System <code>fi</code> join and upright Code stem and diamond adjustments.</p>"
+        "<p>Compare all three families at five widths, from Narrow to Wide.</p>"
         if width_review else
         "<p>Choose Sans or System and turn on <strong>Fractions</strong> to compare typed and pasted fractions. "
         "The same sample shows <code>14%</code> beside <code>14‰</code>.</p>"

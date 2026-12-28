@@ -54,7 +54,12 @@ def check(reference, candidate):
                 extra.extend(n + ".ss01" for n in old.getGlyphOrder()
                              if old["glyf"][n].isComposite() and len(old["glyf"][n].components) == 2
                              and old["glyf"][n].components[0].glyphName == "a")
-            assert old.getGlyphOrder() + extra == font.getGlyphOrder()
+            # Separate stroke components are appended by the width pass.
+            strokes = [n for n in font.getGlyphOrder() if ".stroke" in n and n not in old.getGlyphOrder()]
+            assert old.getGlyphOrder() + extra + strokes == font.getGlyphOrder()
+            for stroke in strokes:
+                parent = stroke.split(".stroke")[0]
+                assert stroke in font["glyf"][parent].getComponentNames(font["glyf"]), stroke
             assert old.getBestCmap() == font.getBestCmap()
             assert set(features(old, "GSUB")) - {"ss10"} == set(features(font, "GSUB")) - {"ss03", SINGLE_STOREY}
             changed = {"dotlessi", "uni0237", "dotlessi.trim", "uni0237.trim"}
@@ -62,7 +67,7 @@ def check(reference, candidate):
                 changed.add("g")
             for name in old.getGlyphOrder():
                 assert old["hmtx"][name][0] == font["hmtx"][name][0], name
-                if name not in changed:
+                if not strokes and name not in changed:
                     assert old["gvar"].variations[name] == font["gvar"].variations[name], name
                     a, b = old["glyf"][name], font["glyf"][name]
                     if a.isComposite():

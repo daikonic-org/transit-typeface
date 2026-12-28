@@ -76,7 +76,7 @@ def check(path, sans=None):
             (x, y), (u, v) = (glyph.coordinates[i] for i in TERMINAL)
             assert y > v and all(glyph.flags[i] & 1 for i in TERMINAL)
             slope = tan(radians(-font["post"].italicAngle))
-            if code:
+            if "wdth" in loc:
                 slope *= loc["wdth"] / 100
             if sans is not None:
                 donor = sans.getGlyphSet(location={"wght": loc["wght"]})[ALTERNATE]._getGlyphAndOffset()[0]

@@ -129,7 +129,11 @@ def apply_optical_edges(font):
                 rules.append(("pos " if shift else "ignore pos ") + " ".join(context) + ";")
         rules.append(f"}} {label};")
     if moves:
+        from code_lifetime_accent import follow_initial_kerning
+
+        start = len(font["GPOS"].table.LookupList.Lookup)
         add_features(font, "feature kern {\n" + "\n".join(rules) + "\n} kern;")
+        follow_initial_kerning(font, {a for a, _ in pairs}, first_lookup=start)
 
 
 def measured_classes(font, config):

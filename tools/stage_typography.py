@@ -236,7 +236,7 @@ def build_donor_reviews(output, scratch):
 
 def build_current_review(reviews, output, scratch, *, fontra=True, families=None,
                          sans_fontra_return=True, downstream_fontra_return=True, optical_edges=True, revised_forms=True,
-                         aligned_g=True):
+                         aligned_g=True, width_review=True):
     from scaled_junctions import preserve_scaled_junctions
     from code_capital_fit import fit_capitals
     from code_texture_fit import apply_texture
@@ -328,6 +328,10 @@ def build_current_review(reviews, output, scratch, *, fontra=True, families=None
                 font.save(path)
             binaries.append(path)
             print(path, flush=True)
+    if width_review:
+        from family_width import finish_family
+        for path in binaries:
+            finish_family(path)
     if fontra:
         export_local_projects(binaries)
 
@@ -347,11 +351,16 @@ def main():
         metropolitan_build = args.metropolitan_build
         donor_reviews = args.donor_reviews
         source_build = args.source_build
+        source_families = {
+            key: DATA["families"][key] | {"font": settings["font"], "version": settings["previous"]}
+            for key, settings in RECIPE["typography"].items() if settings.get("source_rebuild")
+        }
         if args.review_output:
             if donor_reviews is None:
                 donor_reviews = args.review_output / "donor-reviews"
                 build_donor_reviews(donor_reviews, scratch)
-            build_current_review(donor_reviews, args.review_output, scratch, fontra=not args.no_fontra)
+            build_current_review(donor_reviews, args.review_output, scratch, fontra=not args.no_fontra,
+                                 families=source_families if RECIPE.get("width_review") else None)
             return
         if source_build is None and any(settings.get("source_rebuild")
                                         for settings in RECIPE["typography"].values()):
@@ -359,16 +368,13 @@ def main():
             if donor_reviews is None:
                 donor_reviews = scratch / "donor-reviews"
                 build_donor_reviews(donor_reviews, scratch)
-            source_families = {
-                key: DATA["families"][key] | {"font": settings["font"], "version": settings["previous"]}
-                for key, settings in RECIPE["typography"].items() if settings.get("source_rebuild")
-            }
             build_current_review(donor_reviews, source_build, scratch, fontra=False, families=source_families,
                                  sans_fontra_return=RECIPE["typography"].get("sans", {}).get("fontra_return", False),
                                  downstream_fontra_return=RECIPE.get("downstream_fontra_return", False),
                                  optical_edges=RECIPE["typography"].get("code", {}).get("optical_edges", False),
                                  revised_forms=RECIPE["typography"].get("code", {}).get("revised_forms", False),
-                                 aligned_g=RECIPE.get("aligned_g", False))
+                                 aligned_g=RECIPE.get("aligned_g", False),
+                                 width_review=RECIPE.get("width_review", False))
         if not donor_reviews and any(settings.get("donor_outline_review")
                                      for settings in RECIPE["typography"].values()):
             donor_reviews = scratch / "donor-reviews"
