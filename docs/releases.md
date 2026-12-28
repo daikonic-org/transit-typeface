@@ -1,15 +1,15 @@
 # Release layout
 
-The 1.5.12 bundle includes Sans 1.3.8, System 1.4.8 and Code 1.5.10, all in upright and italic. All three families carry the approved native TrueType hinting in VF, TTF, TTC and WOFF2. Code Regular Tall includes the hints in both styles. The CFF OTF exports carry the same outlines and layout. [Release downloads](https://github.com/daikonic-org/transit-typeface/releases/tag/Transit-1.5.12)
+The 1.6.0 bundle includes Sans, System and Code, all in upright and italic. All three families carry the approved native TrueType hinting in VF, TTF, TTC and WOFF2. Code Regular Tall includes the hints in both styles. The CFF OTF exports carry the same outlines and layout. [Release downloads](https://github.com/daikonic-org/transit-typeface/releases/tag/Transit-1.6.0)
 
-Run `python tools/stage_typography.py` to rebuild and stamp the selected variable faces in `releases/1.5.12/`. To stage the outputs of an already verified source build, pass its output folder with `--source-build`. The release recipe records the expected checksums of all six source builds. Run `python tools/bundle_release.py build` to derive the distribution formats and `python tools/bundle_release.py package` to write the archives and checksums. The **Publish type proofs** workflow serves the interactive proof on GitHub Pages. [Interactive proof](https://daikonic-org.github.io/transit-typeface/)
+Run `python tools/stage_typography.py` to rebuild and stamp the selected variable faces in `releases/1.6.0/`. To stage the outputs of an already verified source build, pass its output folder with `--source-build`. The release recipe records the expected checksums of all six source builds. Run `python tools/bundle_release.py build` to derive the distribution formats and `python tools/bundle_release.py package` to write the archives and checksums. The **Publish type proofs** workflow serves the interactive proof on GitHub Pages. [Interactive proof](https://daikonic-org.github.io/transit-typeface/)
 
 ## Package formats
 
 | Package | Contents | Use |
 | --- | --- | --- |
-| **VF** | Variable TrueType fonts | Adjustable weights in applications that support variable fonts. System adds width and optical size. Code adds width and x-height. |
-| **TTC** | One TrueType collection per family, containing all named static styles | Install all weights together, including System and Code width presets and System optical-size presets. |
+| **VF** | Variable TrueType fonts | Adjustable weight and width. System adds optical size. Code adds x-height. |
+| **TTC** | One TrueType collection per family, containing all named static styles | Install all weights together, including width presets for each family and System optical-size presets. |
 | **OTF** | Static CFF OpenType fonts with the same glyphs, spacing and layout features | Desktop applications and publishing workflows that prefer CFF outlines. |
 | **TTF** | Individual static TrueType fonts | Applications that use separate font styles. |
 | **WOFF2** | Variable webfont and a CSS example | Websites and web applications. |

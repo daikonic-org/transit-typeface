@@ -1,6 +1,6 @@
 {
-  "version": "1.5.12",
-  "tag": "Transit-1.5.12",
+  "version": "1.6.0",
+  "tag": "Transit-1.6.0",
   "include_proof_site": true,
   "families": [
     "sans",
@@ -9,39 +9,37 @@
   ],
   "typography": {
     "sans": {
-      "version": "1.3.8",
+      "version": "1.6.0",
       "previous": "1.3.8",
-      "font": "releases/1.5.11/sans/VF/DaikonicTransitSans-VF.ttf",
-      "italic_font": "releases/1.5.11/sans/VF/DaikonicTransitSans-Italic-VF.ttf",
-      "expected_static_faces": 10,
+      "font": "releases/1.5.12/sans/VF/DaikonicTransitSans-VF.ttf",
+      "italic_font": "releases/1.5.12/sans/VF/DaikonicTransitSans-Italic-VF.ttf",
+      "expected_static_faces": 30,
       "source_rebuild": {
-        "DaikonicTransitSans-Italic-VF.ttf": "6f1193de8971cee8e5439bcace92afbde105b2d2f8859bdf858b9d04226da9ed",
-        "DaikonicTransitSans-VF.ttf": "5d157d9f788adabb8963937e0824bc8b062f63e7196f03e1602dd6ffe57c19fd"
+        "DaikonicTransitSans-Italic-VF.ttf": "81da306bee681d0b0e86ce346f3a9b8f96de743e3e6dfcf3e7fe5d365ea5ec5d",
+        "DaikonicTransitSans-VF.ttf": "cda5e04a2a1ddaa335cb591a1a884c5df4f02a796888962393af6248887875ad"
       },
-      "fontra_return": true,
-      "reuse": true
+      "fontra_return": true
     },
     "system": {
-      "version": "1.4.8",
+      "version": "1.6.0",
       "previous": "1.4.8",
-      "font": "releases/1.5.11/system/VF/DaikonicTransitSystem-VF.ttf",
-      "italic_font": "releases/1.5.11/system/VF/DaikonicTransitSystem-Italic-VF.ttf",
+      "font": "releases/1.5.12/system/VF/DaikonicTransitSystem-VF.ttf",
+      "italic_font": "releases/1.5.12/system/VF/DaikonicTransitSystem-Italic-VF.ttf",
       "expected_static_faces": 90,
       "source_rebuild": {
-        "DaikonicTransitSystem-Italic-VF.ttf": "56a63dc40a3941556930559f48ea381df554e9097fbab9e7002c2319eb0dafa4",
-        "DaikonicTransitSystem-VF.ttf": "59a17b9afe724ad8ffb652f67a6a94403e23acb33b2515713c6596b3d0168eeb"
-      },
-      "reuse": true
+        "DaikonicTransitSystem-Italic-VF.ttf": "e27e52458da3e3e920c2df7f9b4207c21ba27d01c580bba7ecea3dd2acfa265a",
+        "DaikonicTransitSystem-VF.ttf": "7ee3d5265eb24f29f28ca13ef71490d41188558a260f93620c9bb53b202eb22b"
+      }
     },
     "code": {
-      "version": "1.5.10",
-      "previous": "1.5.9",
-      "font": "releases/1.5.11/code/VF/DaikonicTransitCode-VF.ttf",
-      "italic_font": "releases/1.5.11/code/VF/DaikonicTransitCode-Italic-VF.ttf",
+      "version": "1.6.0",
+      "previous": "1.5.10",
+      "font": "releases/1.5.12/code/VF/DaikonicTransitCode-VF.ttf",
+      "italic_font": "releases/1.5.12/code/VF/DaikonicTransitCode-Italic-VF.ttf",
       "expected_static_faces": 20,
       "source_rebuild": {
-        "DaikonicTransitCode-Italic-VF.ttf": "c7b4930de6bf08edd4d5275c4f4789fe319980018936300935f846201bad4063",
-        "DaikonicTransitCode-VF.ttf": "cf31c48cc125aec4f2bb0736407765df5c507713050ff108271f170a3435bc37"
+        "DaikonicTransitCode-Italic-VF.ttf": "a9071cd8fe65c1dfa8b741b9490a1951257985e17d43d8eaa4105dba78d5e797",
+        "DaikonicTransitCode-VF.ttf": "8e1eb35f54298e8fdfa700b3dbed49c6da74022a8efb240f15bb389c46084055"
       },
       "fixed_narrow_grid": true,
       "extended_operators": true,
@@ -50,14 +48,19 @@
       "boundary_spacing": "releases/1.4.0/code/VF",
       "x_height_alignment": true,
       "x_height_axis": true,
-      "operator_review_source": "releases/1.5.0/code/VF"
+      "operator_review_source": "releases/1.5.0/code/VF",
+      "optical_edges": true,
+      "revised_forms": true
     }
   },
   "notes": [
-    "- Code uses revised proportions for lowercase and capital letters. The low-center W is now the default. Enable `ss10` for the original W.",
-    "- Texture healing gives M, W, m and w more room next to I, i, j and l at word edges. Optical spacing balances the shortened stems while preserving the grid.",
-    "- Sans and System are unchanged from 1.5.11.",
+    "- Sans gains a width axis. All three families now span 94% to 108% with revised stroke and terminal handling.",
+    "- Enable `cv01` for single-storey a and g in all three upright families. Italics use both forms by default.",
+    "- Sans and System have more room around the single-storey g and tighter spacing between quotes and s.",
+    "- Code refines optical spacing, texture healing and the hooks on i and j. Use `ss03` for the high-center W.",
     "- [Interactive proof](https://daikonic-org.github.io/transit-typeface/)"
   ],
-  "downstream_fontra_return": true
+  "downstream_fontra_return": true,
+  "aligned_g": true,
+  "width_review": true
 }

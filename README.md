@@ -2,7 +2,7 @@
 
 Three typefaces adapted from [Metropolitan Line](https://github.com/cyrealtype/metropolitan-line) - an open-source implementation of Johnston (the original London Underground font); for text, interfaces, and code.
 
-[**Download 1.5.12**](https://github.com/daikonic-org/transit-typeface/releases/tag/Transit-1.5.12) · [Interactive proof](https://daikonic-org.github.io/transit-typeface/) · [Editor setup](docs/editor-setup.md)
+[**Download 1.6.0**](https://github.com/daikonic-org/transit-typeface/releases/tag/Transit-1.6.0) · [Interactive proof](https://daikonic-org.github.io/transit-typeface/) · [Editor setup](docs/editor-setup.md)
 
 ![Daikonic Transit Sans, System, and Code](specimens/Transit-Family.png)
 
@@ -14,7 +14,7 @@ Three typefaces adapted from [Metropolitan Line](https://github.com/cyrealtype/m
 
 All three families have upright and italic styles and variable weights starting at 250.
 
-Sans and System offer the original Metropolitan Line left and right arrows (`ss10`) and a single-storey upright `g` (`ss11`). In Code, `ss10` restores the original high-center `W`.
+Use `cv01` for single-storey `a` and `g` in all three upright faces. Italics use them by default. Sans and System offer the original Metropolitan Line arrows (`ss10`). In Code, `ss03` restores the high-center `W`.
 
 ## Variation axes
 
@@ -25,9 +25,9 @@ Each animation shows the upright families that support the axis at a fixed text 
 
 All three families share a weight scale. Presets are provided for Extra Light (250), Light (300), Book (350), Regular (400), Medium (500) and Semibold (600); Code stops at 500 (Medium). 
 
-<img src="specimens/features/motion-axis-wdth.gif" width="720" alt="Width sweeps through these ranges at a fixed text size: System 94–108, Code 94–108. Sample: finish  shift  signal">
+<img src="specimens/features/motion-axis-wdth.gif" width="720" alt="Width sweeps through these ranges at a fixed text size: Sans 94–108, System 94–108, Code 94–108. Sample: finish  shift  signal">
 
-The width axis changes the horizontal fit of System and Code, _without changing the weight_. Narrow and Wide presets shipped at 94% and 108%, respectively.  
+The width axis changes the horizontal fit of all three families, _without changing the weight_. Narrow and Wide presets are set at 94% and 108%, respectively.
 
 <img src="specimens/features/motion-axis-opsz.gif" width="720" alt="Optical size sweeps through these ranges at a fixed text size: System 10.9–39.3. Sample: Open the settings menu.">
 
