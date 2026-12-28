@@ -7,6 +7,7 @@ from pathlib import Path
 
 from fontTools import subset  # Registers OpenType feature filtering.
 from fontTools.cu2qu.cu2qu import curves_to_quadratic
+from fontTools.misc.bezierTools import splitQuadraticAtT
 from fontTools.misc.roundTools import otRound
 from fontTools.ttLib.tables.TupleVariation import TupleVariation
 from fontTools.ttLib.tables._g_l_y_f import GlyphCoordinates
@@ -62,6 +63,23 @@ def rebuild_upright_g(font, family, masters, model, default):
 TERMINAL = (7, 8)
 
 
+def parallel_return(tail):
+    """Copy the inside sweep from its minimum to the terminal, in reverse."""
+    top, bottom = TERMINAL
+    start, handle, tip = tail[top - 2:top + 1]
+    t = (start[1] - handle[1]) / (start[1] - 2 * handle[1] + tip[1])
+    assert 0 < t < 1
+    _, (low, control, _) = splitQuadraticAtT(start, handle, tip, t)
+    floor = tail[bottom + 3][1]
+    tail[bottom] = tip[0], tip[1] + floor - low[1]
+    # Keep the donor controls going back up the stem. TrueType inserts
+    # tangential midpoints between consecutive quadratic controls, even
+    # when the bowl and stem are subsequently scaled by different amounts.
+    tail[bottom + 1:bottom + 9] = [
+        (control[0], floor), (low[0], floor), *tail[bottom + 4:bottom + 9:2],
+    ]
+
+
 def apply_sans_fontra_return(font, *, aligned_g=False):
     """Add the authored Regular tail to the donor bowl in every Sans master."""
     source = Path(__file__).resolve().parents[1] / "sources/sans/fontra-review/g.singleStorey-return.json"
@@ -89,37 +107,33 @@ def apply_sans_fontra_return(font, *, aligned_g=False):
         tail[10] = tail[10][0], tail[11][1]
         assert tail[0] == master[0] and tail[-1] == master[21]
         if aligned_g:
-            # Cut the upright donor once, sliding both endpoints along
-            # their tangents. All later shears inherit the resulting edge.
             top, bottom = TERMINAL
             cut = otRound((tail[top][0] + tail[bottom][0]) / 2)
-            for tip, control in ((top, top - 1), (bottom, bottom + 1)):
-                x, y = tail[tip]
-                cx, cy = tail[control]
-                tail[tip] = cut, otRound(y + (cy - y) * (cut - x) / (cx - x))
+            x, y = tail[top]
+            cx, cy = tail[top - 1]
+            tail[top] = cut, otRound(y + (cy - y) * (cut - x) / (cx - x))
+            parallel_return(tail)
         tails.append(tail)
 
-    cubic_start = next(i for i, (_, _, kind) in enumerate(outline) if kind == "cubic")
-    cubic_end = next(i for i in range(cubic_start, len(outline)) if outline[i][2] != "cubic")
-    quadratics = curves_to_quadratic(
-        [tail[cubic_start - 1:cubic_end + 1] for tail in tails], [.15] * len(tails),
-    )
+    flags = [int(kind == "on") for _, _, kind in outline]
+    if aligned_g:
+        flags[bottom + 1:bottom + 9] = [0, 1, 0, 0, 0]
+    else:
+        # Keep earlier releases reproducible from the authored cubic.
+        start = next(i for i, (_, _, kind) in enumerate(outline) if kind == "cubic")
+        end = next(i for i in range(start, len(outline)) if outline[i][2] != "cubic")
+        quadratics = curves_to_quadratic([tail[start - 1:end + 1] for tail in tails], [.15] * len(tails))
+        flags[start:end] = [0] * (len(quadratics[default]) - 2)
+        for tail, quad in zip(tails, quadratics, strict=True):
+            tail[start:end] = quad[1:-1]
     old_glyph = font["glyf"][ALTERNATE]
     donor_tail_count = anchors[-1][0] + 1
     points = [
-        GlyphCoordinates([
-            *(tuple(map(otRound, point)) for point in
-              (tail[:cubic_start] + quad[1:-1] + tail[cubic_end:])),
-            *master[donor_tail_count:],
-        ])
-        for tail, quad, master in zip(tails, quadratics, masters, strict=True)
+        GlyphCoordinates([*(tuple(map(otRound, p)) for p in tail), *master[donor_tail_count:]])
+        for tail, master in zip(tails, masters, strict=True)
     ]
     glyph = deepcopy(old_glyph)
-    controls = len(quadratics[default]) - 2
-    flags = [int(kind == "on") for _, _, kind in outline]
-    glyph.flags = bytearray(
-        flags[:cubic_start] + [0] * controls + flags[cubic_end:] + list(old_glyph.flags[donor_tail_count:]),
-    )
+    glyph.flags = bytearray(flags + list(old_glyph.flags[donor_tail_count:]))
     delta = len(points[default]) - len(old_glyph.coordinates)
     glyph.endPtsOfContours = [end + delta for end in glyph.endPtsOfContours]
     install_masters(font, font, ALTERNATE, glyph, points, model, default)

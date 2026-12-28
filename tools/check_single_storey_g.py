@@ -1,7 +1,7 @@
 """Verify the shared upright cut, inherited lean and single-storey substitutions."""
 
 from argparse import ArgumentParser
-from math import radians, tan
+from math import atan2, degrees, radians, tan
 from pathlib import Path
 
 import uharfbuzz as hb
@@ -21,6 +21,22 @@ def reach(glyph, slope=0):
     return (xs[0] - xs[TERMINAL[0]]) / (xs[0] - left)
 
 
+def check_sweep(glyph):
+    """The cut has parallel shoulders and both joins at the floor are horizontal."""
+    top, bottom = TERMINAL
+    pts = glyph.coordinates
+    assert [flag & 1 for flag in glyph.flags[bottom:bottom + 7]] == [1, 0, 1, 0, 0, 0, 1]
+    floor = [y for _, y in pts[bottom + 1:bottom + 4]]
+    assert max(floor) - min(floor) < .001
+
+    def tangent(endpoint, control):
+        x, y = pts[endpoint]
+        u, v = pts[control]
+        return degrees(atan2(v - y, u - x))
+
+    return abs(tangent(top, top - 1) - tangent(bottom, bottom + 1))
+
+
 def check(path, sans=None):
     engine = hb.Font(hb.Face(path.read_bytes()))
     with TTFont(path) as font:
@@ -35,7 +51,7 @@ def check(path, sans=None):
             assert font["glyf"][accent].components[0].glyphName == name, accent
         assert "cvar" in font
         locations = designspace(font)[0]
-        worst = 0
+        worst = worst_angle = 0
         for loc in locations:
             engine.set_variations(loc)
             base = shape(engine, "gğĝġģ", {})
@@ -54,6 +70,9 @@ def check(path, sans=None):
                     selected = shape(engine, text, {SINGLE_STOREY: True})
                     assert [r[1:] for r in normal] == [r[1:] for r in selected], (loc, text)
             glyph = font.getGlyphSet(location=loc)[name]._getGlyphAndOffset()[0]
+            angle = check_sweep(glyph)
+            assert angle < 1, (path, loc, angle)
+            worst_angle = max(worst_angle, angle)
             (x, y), (u, v) = (glyph.coordinates[i] for i in TERMINAL)
             assert y > v and all(glyph.flags[i] & 1 for i in TERMINAL)
             slope = tan(radians(-font["post"].italicAngle))
@@ -65,7 +84,8 @@ def check(path, sans=None):
             error = abs(x - u - slope * (y - v))
             assert error <= (1.2 if italic else .001), (path, loc, error)
             worst = max(error, worst)
-        print(path.name, len(locations), "masters, maximum cut error", round(worst, 3))
+        print(path.name, len(locations), "masters, maximum cut error", round(worst, 3),
+              "maximum tangent difference in degrees", round(worst_angle, 3))
 
 
 if __name__ == "__main__":
