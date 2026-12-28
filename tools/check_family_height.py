@@ -142,7 +142,7 @@ def page(pdf, family, faces, location):
                 pdf, gs, hbfont, "filter  flatten  offset  letter", x, y - 55, 26, INK
             )
             if code:
-                print_run(pdf, gs, hbfont, "cafe  effect", x, y - 133, 58, INK)
+                print_run(pdf, gs, hbfont, "cafe  effect", x, y - 133, 47, INK)
                 print_run(pdf, gs, hbfont, "ﬁ ﬂ", x + 400, y - 133, 43, color)
             else:
                 print_run(pdf, gs, hbfont, "office flight", x, y - 148, 74, INK)
