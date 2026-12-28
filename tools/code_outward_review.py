@@ -29,7 +29,7 @@ def projection(gs, n, leading):
     return round(edge(n) - edge(n + ".texture.wide"))
 
 
-def expand(f):
+def texture_slot(f):
     table = f["GSUB"].table
     start = len(table.LookupList.Lookup)
     (restore,) = [
@@ -43,6 +43,11 @@ def expand(f):
             for w in table.LookupList.Lookup[i].SubTable
         )
     ]
+    return table,start,restore
+
+
+def expand(f):
+    table,start,restore=texture_slot(f)
     cmap = f.getBestCmap()
     inside = {cmap[ord(c)] for c in ascii_letters + digits if c not in STEMS}
     inside.update(n for n in f.getGlyphOrder() if n.partition(".texture.")[0] in inside)
@@ -109,7 +114,7 @@ def line(pdf, gs, run, x, y, scale):
     pdf.line(x, y - scale * 215, x, y + scale * 740)
 
 
-def compare(before, after, pdf):
+def compare(before, after, pdf, punctuation=None):
     faces = [engine(f) for f in (before, after)]
     samples = [
         ("maximum", 104, 604),
@@ -120,6 +125,8 @@ def compare(before, after, pdf):
         ("let maximum = window.width;", 26, 111),
         ("return maximum;", 26, 63),
     ]
+    if punctuation:
+        samples=punctuation
     for w, d, h in product(
         (400, 250, 300, 350, 500), (100, 94, 108), (506, 480, 540, 570)
     ):
@@ -140,8 +147,8 @@ def compare(before, after, pdf):
             735, 790, "Teal = full width     /     Vertical lines = cell boundaries"
         )
         pdf.setFont("Helvetica-Bold", 20)
-        pdf.drawString(48, 739, "Previous trial")
-        pdf.drawString(658, 739, "Outward expansion")
+        pdf.drawString(48,739,"Outward expansion" if punctuation else "Previous trial")
+        pdf.drawString(658,739,"Punctuation fit" if punctuation else "Outward expansion")
         for text, size, y in samples:
             a, b = (shape(face, text, {}) for face in faces)
             assert [r[1:4] for r in a] == [r[1:4] for r in b]
@@ -166,7 +173,7 @@ def compare(before, after, pdf):
                     )
         for text in ("wi", "slim", "im", "xmx", "xwx", "(maximum)", "window;", "_wow_"):
             for flags in ({"calt": False}, {"ss04": True}, {}):
-                if text == "window;" and not flags:
+                if (text=="window;" or (punctuation and text=="(maximum)")) and not flags:
                     continue
                 assert shape(faces[0], text, flags) == shape(faces[1], text, flags), (
                     text,
