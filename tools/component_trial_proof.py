@@ -10,7 +10,8 @@ from render_svg import render, render_pdf
 from weight_junction_proof import face
 
 
-def proof(source, trial, output):
+def proof(source, trial, output, *, rmx=False):
+    title = "RMX width trial" if rmx else "Component trial"
     output.mkdir(parents=True, exist_ok=True)
     pages = []
     for family in ("System", "Code", "Sans"):
@@ -37,7 +38,7 @@ def proof(source, trial, output):
                         f'<path transform="translate({x} {y}) scale({scale} {-scale})" d="{pen.getCommands()}" fill="{color}"/>'
                     )
 
-                text(36, 54, "Transit " + family + "   /   Component trial", 32)
+                text(36, 54, "Transit " + family + "   /   " + title, 32)
                 text(
                     768,
                     52,
@@ -50,7 +51,13 @@ def proof(source, trial, output):
                 for index, italic in enumerate((False, True)):
                     top = 92 + index * 510
                     text(34, top + 33, "Italic" if italic else "Upright", 22)
-                    for row, label in enumerate(("Before", "Components", "Difference")):
+                    for row, label in enumerate(
+                        (
+                            "Current" if rmx else "Before",
+                            "RMX" if rmx else "Components",
+                            "Difference",
+                        )
+                    ):
                         text(34, top + 136 + row * 154, label, 17)
                     a, b = [
                         face(root, family, italic).getGlyphSet(
@@ -87,7 +94,13 @@ def proof(source, trial, output):
                 text(
                     35,
                     1143,
-                    "System ø takes the bowl and advance of o."
+                    (
+                        "No width axis   /   Unchanged reference"
+                        if family == "Sans"
+                        else "Same components and advances   /   Width compensation only"
+                    )
+                    if rmx
+                    else "System ø takes the bowl and advance of o."
                     if family == "System"
                     else "Original advances retained.",
                     17,
@@ -103,8 +116,9 @@ def proof(source, trial, output):
                 pages.append(page)
                 if width == widths[0] and weight == 400:
                     render(page, scale=1, pdf=False)
-    render_pdf(pages, output / "Component trial.pdf")
-    detail(source, trial, output)
+    render_pdf(pages, output / (title + ".pdf"))
+    if not rmx:
+        detail(source, trial, output)
 
 
 def detail(source, trial, output):
