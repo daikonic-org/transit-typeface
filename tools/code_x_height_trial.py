@@ -39,12 +39,16 @@ STRAIGHT_QUOTE_EXTRA_GAP = 40
 
 
 def add_axis(font):
+    low, high = [height for height, _ in ENDPOINTS]
+    return append_design_axis(font, AXIS_TAG, "X-height", low, font["OS/2"].sxHeight, high)
+
+
+def append_design_axis(font, tag, name, low, default, high, *, hidden=False):
     axis = Axis()
-    axis.axisTag = AXIS_TAG
-    axis.minValue, axis.maxValue = [height for height, _ in ENDPOINTS]
-    axis.defaultValue = font["OS/2"].sxHeight
-    axis.axisNameID = font["name"].addName("X-height")
-    axis.flags = 0
+    axis.axisTag = tag
+    axis.minValue, axis.defaultValue, axis.maxValue = low, default, high
+    axis.axisNameID = font["name"].addName(name)
+    axis.flags = int(hidden)
     font["fvar"].axes.append(axis)
     for instance in font["fvar"].instances:
         instance.coordinates[axis.axisTag] = axis.defaultValue

@@ -283,6 +283,11 @@ def master_locations(font):
     }
     values = []
     for a in font["fvar"].axes:
+        # A hidden, derived coordinate is supplied by avar2. Sweeping it as
+        # an independent input can produce duplicate normalized locations.
+        if a.flags & 1 and "avar" in font and font["avar"].majorVersion == 2:
+            values.append([a.defaultValue])
+            continue
         values.append(
             sorted(
                 {a.minValue, a.defaultValue, a.maxValue}

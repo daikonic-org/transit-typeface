@@ -232,6 +232,7 @@ def main():
     from family_width import finish_code_spacing
 
     parser = ArgumentParser(description=__doc__)
+    parser.add_argument("--optical-size", action="store_true", help="vary wide w edge spacing with opsz")
     parser.add_argument("source", type=Path)
     parser.add_argument("output", type=Path)
     args = parser.parse_args()
@@ -245,6 +246,9 @@ def main():
             parser.error("Use a separate trial directory")
         copyfile(source, target)
         finish_code_spacing(target, neighbor_trial=True)
+        if args.optical_size:
+            from code_optical_size import build
+            build(target, target)
         print(target, flush=True)
 
 

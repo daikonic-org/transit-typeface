@@ -310,6 +310,8 @@ def axis_comparison(font, display, location, weights, rows):
     font.save(data)
     axes = {}
     for axis in font["fvar"].axes:
+        if axis.flags & 1:
+            continue
         tag = axis.axisTag
         low, default, high = axis.minValue, axis.defaultValue, axis.maxValue
         labels, unit = {
