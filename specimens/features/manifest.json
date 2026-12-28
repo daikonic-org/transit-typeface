@@ -1,16 +1,16 @@
 {
   "sources": {
     "sans": {
-      "font": "releases/1.6.1/sans/VF/DaikonicTransitSans-VF.ttf",
-      "sha256": "fb1067e90058a768d3920ad5c60a638652f0c9a5fe271c079f1aed2df40d1a23",
+      "font": "releases/1.6.2/sans/VF/DaikonicTransitSans-VF.ttf",
+      "sha256": "151f6e7c6eb9db286083016a0b21af25fbecc77a209d2688c714d21a3743cad1",
       "location": {
         "wght": 350,
         "wdth": 100.0
       }
     },
     "system": {
-      "font": "releases/1.6.1/system/VF/DaikonicTransitSystem-VF.ttf",
-      "sha256": "91737ce11fcde4714001cb458f173810ab4e5c604ac31dd967db9512cc86bac4",
+      "font": "releases/1.6.2/system/VF/DaikonicTransitSystem-VF.ttf",
+      "sha256": "fe21e9e1ac796e4c2b9754f8670421d3717faedd0aa97451ffa84ead7c248885",
       "location": {
         "wght": 350,
         "opsz": 15.272720336914062,
@@ -18,8 +18,8 @@
       }
     },
     "code": {
-      "font": "releases/1.6.1/code/VF/DaikonicTransitCode-VF.ttf",
-      "sha256": "352126e6c84fdd555d3830e31937c239af20695fc915980cbb450be990015fc3",
+      "font": "releases/1.6.2/code/VF/DaikonicTransitCode-VF.ttf",
+      "sha256": "c22298c0ea9523f137c598c4b72b22d23531201602d3670fbaa0c9b4e6de8058",
       "location": {
         "wght": 350,
         "wdth": 100.0,
@@ -8427,7 +8427,7 @@
     }
   },
   "files": {
-    "Code-Characters.svg": "caa458d4aee04cc5442de0603f4acce2c50f09eba01b221b6ac3ab5c5d4b935e",
+    "Code-Characters.svg": "f471a7d18707d17c20c73b39be9866942053a3ce586f07522bfc0a57fedf20ee",
     "code-Features.svg": "5321fa411508678557959c3e6318867db0a6355f3434ea7475f74f18d43be220",
     "code-access-off.svg": "989053afe40b5552b9a9207c9d32e9f2379a32f7f89d866d0cdc0ca0a0919f93",
     "code-access-on.svg": "aae0afa1209df63c08ae74944a5edb782105c0bf3d115a54ec006fde95fab2a5",
