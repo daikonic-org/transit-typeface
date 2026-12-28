@@ -12,13 +12,13 @@ from render_svg import render, render_pdf
 from weight_junction_proof import face
 
 
-def proof(source, trial, output, *, rmx=False, alphabet=False):
+def proof(source, trial, output, *, rmx=False, alphabet=False, terminals=False):
     title = "RMX width trial" if rmx else "Component trial"
     output.mkdir(parents=True, exist_ok=True)
     pages = []
     groups = [LETTERS]
     if alphabet:
-        title = "RMX alphabet"
+        title = "RMX terminals" if terminals else "RMX alphabet"
         groups = [
             case[i : i + 13]
             for case in (ascii_uppercase, ascii_lowercase)
@@ -68,8 +68,8 @@ def proof(source, trial, output, *, rmx=False, alphabet=False):
                     text(34, top + 33, "Italic" if italic else "Upright", 22)
                     for row, label in enumerate(
                         (
-                            "Current" if rmx else "Before",
-                            "RMX" if rmx else "Components",
+                            "RMX" if terminals else "Current" if rmx else "Before",
+                            "Repaired" if terminals else "RMX" if rmx else "Components",
                             "Difference",
                         )
                     ):
@@ -114,6 +114,8 @@ def proof(source, trial, output, *, rmx=False, alphabet=False):
                     (
                         "No width axis   /   Unchanged reference"
                         if family == "Sans"
+                        else "Same RMX widths and advances   /   Terminal preservation"
+                        if terminals
                         else "Same components and advances   /   Width compensation only"
                     )
                     if rmx

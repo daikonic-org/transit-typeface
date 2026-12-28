@@ -63,7 +63,7 @@ def examples(rows):
         yield max(groups[key], key=lambda r: max(r[-1] + r[-2])[0])
 
 
-def page(roots, row, index, out):
+def page(roots, row, index, out, terminals=False):
     family, it, n, loc, b, a = row
     svg = [
         '<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="825"><rect width="1280" height="825" fill="#f7f8f5"/>'
@@ -88,7 +88,16 @@ def page(roots, row, index, out):
         ),
     )
     label(
-        36, 94, category(row) + "    /    Small contours at this setting", 20, "#9c4120"
+        36,
+        94,
+        (
+            category(row).replace("RMX only", "After only")
+            if terminals
+            else category(row)
+        )
+        + "    /    Small contours at this setting",
+        20,
+        "#9c4120",
     )
     sets = [face(root, family, it).getGlyphSet(location=loc) for root in roots]
     _, x, y, u, v = max(b + a)
@@ -113,7 +122,16 @@ def page(roots, row, index, out):
     scale = 398 / span
     for i, (gs, rec, small, (cx, cy)) in enumerate(zip(sets, records, (b, a), centers)):
         left = 36 + i * 620
-        label(left, 150, ["Before   /   Components", "After   /   RMX"][i], 26)
+        label(
+            left,
+            150,
+            (
+                ["Before   /   RMX", "After   /   Preserved"]
+                if terminals
+                else ["Before   /   Components", "After   /   RMX"]
+            )[i],
+            26,
+        )
         label(
             left,
             186,
@@ -172,16 +190,26 @@ def page(roots, row, index, out):
     return path
 
 
+def details(roots, output, terminals=False):
+    output.mkdir(exist_ok=True, parents=True)
+    rows = list(scan(roots))
+    (output / "audit.json").write_text(json.dumps(rows))
+    pages = [
+        page(roots, r, i, output, terminals) for i, r in enumerate(examples(rows), 1)
+    ]
+    render_pdf(
+        pages,
+        output
+        / ("RMX terminal details.pdf" if terminals else "RMX contour details.pdf"),
+    )
+    for path in pages[:3]:
+        render(path, scale=1, pdf=False)
+    return rows
+
+
 if __name__ == "__main__":
     parser = ArgumentParser(description=__doc__)
     for name in ("baseline", "trial", "output"):
         parser.add_argument(name, type=Path)
     args = parser.parse_args()
-    roots = (args.baseline, args.trial)
-    args.output.mkdir(exist_ok=True, parents=True)
-    rows = list(scan(roots))
-    (args.output / "audit.json").write_text(json.dumps(rows))
-    pages = [page(roots, r, i, args.output) for i, r in enumerate(examples(rows), 1)]
-    render_pdf(pages, args.output / "RMX contour details.pdf")
-    for path in pages[:3]:
-        render(path, scale=1, pdf=False)
+    details((args.baseline, args.trial), args.output)
