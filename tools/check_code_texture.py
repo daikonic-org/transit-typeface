@@ -60,6 +60,28 @@ def check(path):
     assert (
         shape(engine, "WIDTH", {})[1][4] > shape(engine, "WIDTH", {"kern": False})[1][4]
     )
+    for word in ("msg", "(msg)", "msg_", "msg,"):
+        for flags in ({}, {"ss04": True}):
+            run = shape(engine, word, flags)
+            assert run[word.index("g")][4] == 0, (word, flags, run)
+    for mark in ",.":
+        for word in ("maximum", "window"):
+            run = shape(engine, word + mark, {})
+            assert run[-2][0] == word[-1] + ".texture.middle", run
+
+    regular = gap_function(font.getGlyphSet(location={"wght": 400}))
+    engine.set_variations({"wght": 400})
+    for text in ("emit", "time", "omit", "emir"):
+        rows = shape(engine, text, {})
+        i = text.index("m")
+        left, middle, right = rows[i-1:i+2]
+        assert middle[0] == "m.texture.middle", rows
+        before = regular(left[0], middle[0]) + middle[4] - left[4]
+        after = regular(middle[0], right[0]) + right[4] - middle[4]
+        assert abs(before - after) <= 1, (text, before, after)
+        assert all(r[2] == 600 for r in rows)
+        assert shape(engine, text, {"ss04": True})[i][0] == "m"
+    cases.update(("emit", "time", "omit", "emir", "emil", "remit", "maximum,", "maximum."))
     worst = (float("inf"),)
     for location in locations:
         engine.set_variations(location)

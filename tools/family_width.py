@@ -126,19 +126,23 @@ def finish_family(path):
 
 def finish_code_spacing(path):
     """Use the reviewed lookup order, including compiled extension lookups."""
+    from code_context_balance import balance_contexts
     from code_outward_review import expand
     from code_punctuation_texture_review import fit
     from code_unified_review import apply_measured_edges, measure, review_ids
 
     with TTFont(path, recalcTimestamp=False) as font:
         ids = review_ids(font, bool(font["post"].italicAngle))
-        apply_measured_edges(font, ids, measure(font))
-        font.save(path)
-    with TTFont(path, recalcTimestamp=False) as font:
+        moves = measure(font)
         expand(font)
         font.save(path)
     with TTFont(path, recalcTimestamp=False) as font:
         fit(font)
+        apply_measured_edges(font, ids, moves, respect_interior=True)
+        # Retire unreachable spacing lookups before adding contextual rules.
+        import fontTools.subset  # Registers prune_lookups on OpenType tables.
+        font["GPOS"].prune_lookups()
+        balance_contexts(font)
         if not font["post"].italicAngle:
             # cv01 was built before the final boundary lookups existed.
             from code_receiver_texture import inherited_positions

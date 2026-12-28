@@ -143,7 +143,7 @@ def recover_texture(f, ids):
     )
 
 
-def apply_measured_edges(f, ids, moves, *, recovery=True):
+def apply_measured_edges(f, ids, moves, *, recovery=True, respect_interior=False):
     kern = features(f, "GPOS")["kern"]
     drop = {"Base", "Optical", "Directional", "Stem"}
     remove = {i for i, label in ids.items() if label in drop}
@@ -156,8 +156,13 @@ def apply_measured_edges(f, ids, moves, *, recovery=True):
     }
     if recovery:
         recover_texture(f, ids)
+    guards = None
+    if respect_interior:
+        from code_context_balance import boundary_guards
+
+        guards = boundary_guards(f, moves)
     install_optical_moves(
-        f, rules, visual_boundaries=("underscore",) if recovery else ()
+        f, rules, visual_boundaries=("underscore",) if recovery else (), guards=guards
     )
     assert not remove.intersection(kern.LookupListIndex)
 

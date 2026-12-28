@@ -133,13 +133,15 @@ def apply_optical_edges(font):
     install_optical_moves(font, corrections(font))
 
 
-def install_optical_moves(font, moves, *, visual_boundaries=()):
+def install_optical_moves(font, moves, *, visual_boundaries=(), guards=None):
     pairs = sorted({key[0] for key in moves})
     continued = " ".join(sorted(identifier_glyphs(font, contextual=True) - set(visual_boundaries)))
     rules = [f"@OpticalContinue = [{continued}];"]
     for side in (0, 1):
         label = ("OpticalLeft", "OpticalRight")[side]
         rules.append(f"lookup {label} {{")
+        if guards:
+            rules.extend(guards[side])
         # Most specific contexts go first, including zero corrections. Otherwise
         # a word-end rule would also apply in the middle of an identifier.
         for before, after in ((True, True), (True, False), (False, True), (False, False)):
