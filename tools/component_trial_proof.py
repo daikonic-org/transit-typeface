@@ -12,7 +12,9 @@ from render_svg import render, render_pdf
 from weight_junction_proof import face
 
 
-def proof(source, trial, output, *, rmx=False, alphabet=False, terminals=False):
+def proof(
+    source, trial, output, *, rmx=False, alphabet=False, terminals=False, sans=False
+):
     title = "RMX width trial" if rmx else "Component trial"
     output.mkdir(parents=True, exist_ok=True)
     pages = []
@@ -24,7 +26,11 @@ def proof(source, trial, output, *, rmx=False, alphabet=False, terminals=False):
             for case in (ascii_uppercase, ascii_lowercase)
             for i in (0, 13)
         ]
-    for family in ("System", "Code") if alphabet else ("System", "Code", "Sans"):
+    families = ("System", "Code") if alphabet else ("System", "Code", "Sans")
+    if sans:
+        title = "Terminal preservation"
+        families = ("Sans",)
+    for family in families:
         if alphabet:
             pages = []
         weights = [400, 250, 300, 350, 500]
@@ -68,7 +74,13 @@ def proof(source, trial, output, *, rmx=False, alphabet=False, terminals=False):
                     text(34, top + 33, "Italic" if italic else "Upright", 22)
                     for row, label in enumerate(
                         (
-                            "RMX" if terminals else "Current" if rmx else "Before",
+                            "Before"
+                            if sans
+                            else "RMX"
+                            if terminals
+                            else "Current"
+                            if rmx
+                            else "Before",
                             "Repaired" if terminals else "RMX" if rmx else "Components",
                             "Difference",
                         )
@@ -119,6 +131,8 @@ def proof(source, trial, output, *, rmx=False, alphabet=False, terminals=False):
                         else "Same components and advances   /   Width compensation only"
                     )
                     if rmx
+                    else "Same advances   /   Terminal preservation"
+                    if sans
                     else "System ø takes the bowl and advance of o."
                     if family == "System"
                     else "Original advances retained.",
@@ -127,7 +141,9 @@ def proof(source, trial, output, *, rmx=False, alphabet=False, terminals=False):
                 text(
                     page_width - 568,
                     1143,
-                    "Matched origins   /   Default optical size and x-height",
+                    "Matched origins   /   Weight axis"
+                    if sans
+                    else "Matched origins   /   Default optical size and x-height",
                     17,
                 )
                 case_name = "lower" if letters.islower() else "upper"
@@ -135,13 +151,13 @@ def proof(source, trial, output, *, rmx=False, alphabet=False, terminals=False):
                 page = output / f"{family}-{weight}-{width}{suffix}.svg"
                 page.write_text("".join(out) + "</svg>")
                 pages.append(page)
-                if width == widths[0] and weight == 400:
+                if not sans and width == widths[0] and weight == 400:
                     render(page, scale=1, pdf=False)
         if alphabet:
             render_pdf(pages, output / f"{title} {family}.pdf")
     if not alphabet:
         render_pdf(pages, output / (title + ".pdf"))
-    if not rmx:
+    if not rmx and not terminals:
         detail(source, trial, output)
 
 

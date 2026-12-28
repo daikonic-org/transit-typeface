@@ -126,17 +126,22 @@ def preserve(font, names):
     return sorted(changed)
 
 
-def build(source, output):
+def build(source, output, sans=False):
     if source.resolve() == output.resolve():
         raise ValueError("Use a separate trial directory")
-    for family, style in product(("System", "Code"), ("", "-Italic")):
+    families = ("Sans",) if sans else ("System", "Code")
+    for family, style in product(families, ("", "-Italic")):
         file = Path(family.lower()) / f"DaikonicTransit{family}{style}-VF.ttf"
         target = output / file
         target.parent.mkdir(parents=True, exist_ok=True)
         with TTFont(source / file) as font:
             names = donors(font, ascii_letters)
             print(file, preserve(font, names), flush=True)
-            name_trial(font, f"Transit {family} RMX Terminals", variable=True)
+            name_trial(
+                font,
+                "Transit Sans Terminals" if sans else f"Transit {family} RMX Terminals",
+                variable=True,
+            )
             font.save(target)
         with TTFont(source / file) as old, TTFont(target) as new:
             for tag in ("GSUB", "GPOS", "HVAR", "fvar"):
@@ -148,17 +153,28 @@ def build(source, output):
             assert all(
                 old["hmtx"][n][0] == new["hmtx"][n][0] for n in old.getGlyphOrder()
             )
-    rows = details((source, output), output / "proof", terminals=True)
+    rows = details((source, output), output / "proof", terminals=True, sans=sans)
     print(
         "Small contours, before/after",
         *[sum(bool(row[i]) for row in rows) for i in (-2, -1)],
         flush=True,
     )
-    proof(source, output, output / "proof", rmx=True, alphabet=True, terminals=True)
+    proof(
+        source,
+        output,
+        output / "proof",
+        rmx=not sans,
+        alphabet=True,
+        terminals=True,
+        sans=sans,
+    )
 
 
 if __name__ == "__main__":
     parser = ArgumentParser(description=__doc__)
     for name in ("source", "output"):
         parser.add_argument(name, type=Path)
+    parser.add_argument(
+        "--sans", action="store_true", help="Run on the Sans weight axis alone"
+    )
     build(**vars(parser.parse_args()))

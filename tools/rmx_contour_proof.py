@@ -30,10 +30,17 @@ def fragments(gs, n):
     )
 
 
-def scan(roots):
-    for family, italic in product(("System", "Code"), (False, True)):
+def scan(roots, sans=False):
+    families = ("Sans",) if sans else ("System", "Code")
+    for family, italic in product(families, (False, True)):
         fonts = [face(root, family, italic) for root in roots]
-        for loc in review_locations(fonts[0]):
+        locations = review_locations(fonts[0])
+        if sans:
+            weights = [loc["wght"] for loc in locations]
+            locations = (
+                {"wght": w} for w in range(int(min(weights)), int(max(weights)) + 1)
+            )
+        for loc in locations:
             sets = [f.getGlyphSet(location=loc) for f in fonts]
             for n in ascii_letters:
                 pair = [fragments(gs, n) for gs in sets]
@@ -50,7 +57,7 @@ def examples(rows):
     for row in rows:
         family, it, n = row[:3]
         groups[family, it, n, category(row)].append(row)
-    for width in (94, 100, 108):
+    for width in (94, 100, 108) if any(r[0] == "System" for r in rows) else ():
         yield next(
             r
             for r in rows
@@ -80,7 +87,9 @@ def page(roots, row, index, out, terminals=False):
     label(
         752,
         49,
-        f"Weight {loc['wght']:g}     Width {loc['wdth']:g}%     "
+        f"Weight {loc['wght']:g}"
+        if family == "Sans"
+        else f"Weight {loc['wght']:g}     Width {loc['wdth']:g}%     "
         + (
             f"Optical size {loc['opsz']:.2f}"
             if family == "System"
@@ -126,7 +135,10 @@ def page(roots, row, index, out, terminals=False):
             left,
             150,
             (
-                ["Before   /   RMX", "After   /   Preserved"]
+                [
+                    "Before   /   Sans" if family == "Sans" else "Before   /   RMX",
+                    "After   /   Preserved",
+                ]
                 if terminals
                 else ["Before   /   Components", "After   /   RMX"]
             )[i],
@@ -190,9 +202,9 @@ def page(roots, row, index, out, terminals=False):
     return path
 
 
-def details(roots, output, terminals=False):
+def details(roots, output, terminals=False, sans=False):
     output.mkdir(exist_ok=True, parents=True)
-    rows = list(scan(roots))
+    rows = list(scan(roots, sans))
     (output / "audit.json").write_text(json.dumps(rows))
     pages = [
         page(roots, r, i, output, terminals) for i, r in enumerate(examples(rows), 1)
@@ -200,9 +212,15 @@ def details(roots, output, terminals=False):
     render_pdf(
         pages,
         output
-        / ("RMX terminal details.pdf" if terminals else "RMX contour details.pdf"),
+        / (
+            "Sans terminal details.pdf"
+            if sans
+            else "RMX terminal details.pdf"
+            if terminals
+            else "RMX contour details.pdf"
+        ),
     )
-    for path in pages[:3]:
+    for path in pages[:3] if not sans else ():
         render(path, scale=1, pdf=False)
     return rows
 
