@@ -196,14 +196,16 @@ def text(c, x, y, label, size=13, color=INK):
 def run(c, case, line, x, y, size, index, color, grid=0):
     c.saveState()
     c.translate(x, y)
-    c.scale(size / 1000, size / 1000)
     c.setFillColor(HexColor(color))
     rows = (
         shape(case.engine, line, {"liga": False, "calt": False, "kern": False})
         if grid
         else shape(case.engine, line, {})
     )
-    for name, _, advance, _, dx, dy in rows:
+    cells = [max(grid, advance) if grid else advance for _, _, advance, *_ in rows]
+    size = min(size, (1200000 if grid else 640000) / sum(cells))
+    c.scale(size / 1000, size / 1000)
+    for (name, _, advance, _, dx, dy), cell in zip(rows, cells, strict=True):
         if name != "space":
             glyph = (
                 case.forms(name)[index]
@@ -213,10 +215,10 @@ def run(c, case, line, x, y, size, index, color, grid=0):
             path = c.beginPath()
             glyph.draw(Pen(path), None)
             c.saveState()
-            c.translate(dx + ((grid - advance) / 2 if grid else 0), dy)
+            c.translate(dx + (cell - advance) / 2, dy)
             c.drawPath(path, stroke=0, fill=1, fillMode=1)
             c.restoreState()
-        c.translate(grid or advance, 0)
+        c.translate(cell, 0)
     c.restoreState()
 
 
@@ -263,7 +265,7 @@ def page(c, family, cases, w, width, reference):
                 c.setStrokeColor(HexColor("#cbd5ce"))
                 c.setLineWidth(0.5)
                 c.line(190, baseline + 0.066 * line, 1405, baseline + 0.066 * line)
-            run(c, case, ascii_lowercase, 190, baseline, 66, i, col, 705)
+            run(c, case, ascii_lowercase, 190, baseline, 66, i, col, 550)
         for i, (x, col, label) in enumerate(
             (
                 (45, RED, "Code 1.6.0" if case.code else "Zone model"),
@@ -272,7 +274,16 @@ def page(c, family, cases, w, width, reference):
             1,
         ):
             text(c, x, y - 296, label + "   /   same target height", 14, col)
-            run(c, case, "high jump   open type", x, y - 376, 58, i, INK)
+            run(
+                c,
+                case,
+                "high jump   open type",
+                x,
+                y - 376,
+                46 if case.code else 52,
+                i,
+                INK,
+            )
             run(
                 c,
                 case,
