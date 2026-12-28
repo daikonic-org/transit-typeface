@@ -237,6 +237,7 @@ def build_donor_reviews(output, scratch):
 def build_current_review(reviews, output, scratch, *, fontra=True, families=None,
                          sans_fontra_return=True, downstream_fontra_return=True, optical_edges=True, revised_forms=True,
                          aligned_g=True):
+    from scaled_junctions import preserve_scaled_junctions
     from code_capital_fit import fit_capitals
     from code_texture_fit import apply_texture
     from code_optical_edges import apply_optical_edges
@@ -318,9 +319,11 @@ def build_current_review(reviews, output, scratch, *, fontra=True, families=None
                     with TTFont(upright_path, recalcTimestamp=False) as upright:
                         add_upright_g(upright, "code", italic=font)
                         pair_single_storeys(upright, key)
+                        preserve_scaled_junctions(upright)
                         add_hinting(upright, horizontal=True)
                         upright.save(upright_path)
                 if not (key == "code" and aligned_g and not style):
+                    preserve_scaled_junctions(font)
                     add_hinting(font, horizontal=not style)
                 font.save(path)
             binaries.append(path)

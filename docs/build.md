@@ -131,6 +131,17 @@ The Code review build recalculates the six lowercase spacing classes from the fi
 
 The builder measures the gap between facing lowercase outlines in three horizontal bands at Regular, separately for upright and italic. The extra `kern` pass groups similar residual gaps after existing spacing. It moves the exposed letter at an identifier boundary and shares the correction within identifiers and in two-letter words. Stem-class letters retain their existing optical fit. For projecting crossbars, the closest band limits the adjustment. At an identifier edge, convex-to-concave pairs with a deep opening close up to 80% of the excess gap, measured at the closest band. Internal pairs retain the ordinary fit. Run `python tools/check_code_optical_edges.py releases/1.5.12/code/VF .build/current/code/*.ttf` to compare layout and clearance against the release. Set `typography.code.optical_edges` and `typography.code.revised_forms` to `true` when promoting these review fonts to a new bundle. Earlier bundles keep their original layout.
 
+Before hinting, Sans, System and Code use the Regular drawing at each combination of width, optical size and x-height to identify interrupted strokes and smooth quadratic joins. The build corrects the other weights at those same settings, including the final custom drawings. It leaves the Regular reference and the advance widths in place. A change that splits a contour or closes a counter is skipped for that glyph across the family member's weight range.
+
+To compare two full builds with the same layout settings, keep the earlier output under `.build/before` and run
+
+```sh
+python tools/check_weight_junctions.py .build/before .build/current
+python tools/weight_junction_proof.py .build/before .build/current .build/weight-proof
+```
+
+The PDF starts with four enlarged details and the original scaling review cases. The remaining pages compare the same glyphs across weights and widths in both styles.
+
 The final TrueType build generates hinting from the finished outlines and variation deltas. Vertical hints apply from 8 through 28 pixels per em in both styles. Centered horizontal stem hints apply through 16 pixels per em on upright faces. Variable TrueType and WOFF2 retain the control-value variations. Static TrueType files and collections carry the resolved values for each preset.
 
 Use `--donor-reviews PATH` with the six donor review fonts from a checked rebuild to rerun the final edits. To apply the same edits directly to the fonts selected for published specimens, use the family review builds.

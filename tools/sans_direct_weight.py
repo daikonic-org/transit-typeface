@@ -1,6 +1,9 @@
 """Apply weight directly to the stored TrueType control points."""
 
 from collections import defaultdict
+from itertools import combinations
+from math import sqrt
+from statistics import median
 
 from fontTools.misc.roundTools import otRound
 from fontTools.ttLib.tables._g_l_y_f import GlyphCoordinates
@@ -184,7 +187,120 @@ def on_curve_edges(glyph):
         start = end + 1
 
 
-def keep_junctions(glyph, points, reach):
+def straight_runs(glyph, source):
+    """Find consecutive pieces of the same directed edge, even across counters."""
+    edges = [(a, b) for _, a, b in on_curve_edges(glyph) if source[a] != source[b]]
+    groups = {edge: {edge} for edge in edges}
+    starts = {a for a, _ in edges}
+    ends = {b for _, b in edges}
+    for first, second in combinations(edges, 2):
+        a, b = first
+        c, d = second
+        if len({a, b, c, d}) != 4:
+            continue
+        u, v = source[b] - source[a], source[d] - source[c]
+        # Both ends of a rounded coordinate can be half a grid step off.
+        if (u.conjugate() * v).real <= 0:
+            continue
+        if (u.conjugate() * (source[c] - source[b])).real < 0:
+            a, b, c, d = c, d, a, b
+            u, v = v, u
+        # Two isolated cuts facing an open aperture are not a crossing.
+        if b not in starts and c not in ends:
+            continue
+        gap = source[c] - source[b]
+        if (u.conjugate() * gap).real <= 0:
+            continue
+        span = source[d] - source[a]
+        if abs(gap) > abs(u) + abs(v) or not span:
+            continue
+        if max(abs(((source[i] - source[a]) / span).imag) for i in (b, c)) * abs(span) > sqrt(2):
+            continue
+        group = groups[first] | groups[second]
+        for edge in group:
+            groups[edge] = group
+    for group in sorted({tuple(sorted(g)) for g in groups.values() if len(g) > 1}):
+        a, b = group[0]
+        direction = source[b] - source[a]
+        yield tuple(sorted((i for edge in group for i in edge),
+                           key=lambda i: (source[i] / direction).real))
+
+
+def smooth_knots(glyph, source):
+    start = 0
+    for end in glyph.endPtsOfContours:
+        for i in range(start, end + 1):
+            a = i - 1 if i > start else end
+            b = i + 1 if i < end else start
+            if not glyph.flags[i] & 1 or (glyph.flags[a] | glyph.flags[b]) & 1:
+                continue
+            span = source[b] - source[a]
+            if not span:
+                continue
+            ratio = (source[i] - source[a]) / span
+            if 0 < ratio.real < 1 and abs(ratio.imag) * abs(span) <= 1:
+                yield a, i, b, ratio.real
+        start = end + 1
+
+
+def weight_constraints(glyph):
+    """Record stroke relationships once at Regular, at fixed non-weight axes."""
+    source = [complex(*p) for p in glyph.coordinates]
+    runs = list(straight_runs(glyph, source))
+    knots = list(smooth_knots(glyph, source))
+    if not runs and not knots:
+        return None
+    neighbors = defaultdict(list)
+    for _, a, b in on_curve_edges(glyph):
+        neighbors[a].append(b)
+        neighbors[b].append(a)
+    return source, runs, knots, neighbors
+
+
+def restore_weight_geometry(points, constraints):
+    source, runs, knots, neighbors = constraints
+    for run in runs:
+        a, *inside, d = run
+        span = points[d] - points[a]
+        if not span:
+            continue
+        # Parallel horizontal or vertical spans can also lose alignment at
+        # their outer ends. Use the common coordinate of the intact stem.
+        vertical = all(source[i].real == source[a].real for i in run)
+        horizontal = all(source[i].imag == source[a].imag for i in run)
+        if vertical or horizontal:
+            axis = 1 if vertical else 1j
+            at = median((points[i] / axis).real for i in run)
+            for i in run:
+                shift = axis * (at - (points[i] / axis).real)
+                if abs(shift) <= 1:
+                    continue
+                # Carry a short end cap intact to avoid folding over its tip.
+                for j in neighbors[i]:
+                    if j not in run and abs(points[j] - points[i]) <= 2 * abs(shift):
+                        points[j] += shift
+                points[i] += shift
+        else:
+            for i in inside:
+                at = (points[i] - points[a]) / span
+                if 0 < at.real < 1 and abs(at.imag) * abs(span) > sqrt(2):
+                    # Keep the level of the crossing bar on the dominant axis.
+                    if abs(span.imag) >= abs(span.real):
+                        points[i] = points[a] + span * ((points[i] - points[a]).imag / span.imag)
+                    else:
+                        points[i] = points[a] + span * ((points[i] - points[a]).real / span.real)
+    for a, i, b, ratio in knots:
+        span = points[b] - points[a]
+        if not span:
+            continue
+        at = (points[i] - points[a]) / span
+        if not 0 < at.real < 1:
+            points[i] = points[a] + ratio * span
+        elif abs(at.imag) * abs(span) > sqrt(2):
+            points[i] = points[a] + at.real * span
+
+
+def keep_local_edges(glyph, points, reach):
     """Preserve shared knots and stop short contour edges from reversing."""
     source = [complex(x, y) for x, y in glyph.coordinates]
     edges = list(on_curve_edges(glyph))
@@ -229,6 +345,16 @@ def keep_junctions(glyph, points, reach):
             for i in indices:
                 points[i] += axis * 1j * (common - across(points[i]))
 
+
+def keep_junctions(glyph, points, reach, *, weighted=None):
+    """Repair local offsets or completed weight masters and keep shared knots."""
+    if weighted is None:
+        keep_local_edges(glyph, points, reach)
+        source = [complex(*p) for p in glyph.coordinates]
+    else:
+        # Only already-coincident knots should be locked in a finished master.
+        source = points.copy()
+        restore_weight_geometry(points, weighted)
     knots = defaultdict(list)
     for i, (point, flag) in enumerate(zip(source, glyph.flags)):
         if flag & 1:
