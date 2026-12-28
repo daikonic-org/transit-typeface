@@ -33,7 +33,7 @@ LINES = [
 ]
 
 
-def fit(f, mixed=False):
+def fit(f, *, intermediate=True):
     table, start, restore = texture_slot(f)
     cmap = f.getBestCmap()
     bodies = [cmap[ord(c)] for c in ascii_letters + digits if c not in STEMS + "MWmw"]
@@ -51,21 +51,12 @@ def fit(f, mixed=False):
 
     # Measure both side bearings at every master, retaining the least
     # available space on each side. Context shifts are in fixed font units.
-    full = {cmap[ord(c)] for c in ",."} if mixed else set(marks)
-
-    def variant(n, mark):
-        return n + (".texture.wide" if mark in full else ".texture.middle")
-
+    texture_suffix = ".texture.middle" if intermediate else ".texture.wide"
     rooms = {}
     for loc in designspace(f)[0]:
         gap = gap_function(f.getGlyphSet(location=loc))
-        for n, other, lead, width in product(
-            "mw",
-            bodies + marks,
-            [False, True],
-            ("wide", "middle") if mixed else ("wide",),
-        ):
-            drawing = n + ".texture." + width
+        for n, other, lead in product("mw", bodies + marks, (False, True)):
+            drawing = n + texture_suffix
             key = drawing, other, lead
             rooms[key] = min(
                 rooms.get(key, 1000),
@@ -80,7 +71,7 @@ def fit(f, mixed=False):
         positions = []
         label = f"Punct{n}{int(lead)}"
         for mark in marks:
-            drawing = variant(n, mark)
+            drawing = n + texture_suffix
             groups = defaultdict(list)
             for body in bodies:
                 inner = rooms[drawing, body, not lead]
@@ -173,7 +164,7 @@ def main(source, out, reference=None):
     pdf = Canvas(str(out / "Punctuation.pdf"), pagesize=(1220, 830))
     for file in sorted(source.glob("*.ttf"), reverse=True):
         with TTFont(file) as f:
-            fit(f, mixed=bool(reference))
+            fit(f, intermediate=bool(reference))
             f.save(out / file.name)
         with TTFont(file) as old, TTFont(out / file.name) as new:
             verify(old, new)
@@ -181,16 +172,12 @@ def main(source, out, reference=None):
                 with TTFont(reference / file.name) as wide:
                     a, b = engine(wide), engine(new)
                     for word in [
-                        "maximum,",
-                        "maximum.",
-                        "window,",
-                        "window.",
                         "maximum",
                         "window",
                         "maximum window",
                     ]:
                         assert shape(a, word, {}) == shape(b, word, {}), word
-                    for mark in ";:|":
+                    for mark in ",.;:|":
                         assert (
                             shape(b, "maximum" + mark, {})[-2][0] == "m.texture.middle"
                         )
@@ -200,7 +187,7 @@ def main(source, out, reference=None):
                         new,
                         pdf,
                         samples,
-                        ("Full width", "Intermediate except comma and period"),
+                        ("Full width", "Intermediate beside punctuation"),
                     )
             else:
                 compare(old, new, pdf, LINES)

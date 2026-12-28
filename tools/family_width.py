@@ -138,7 +138,7 @@ def finish_code_spacing(path):
         expand(font)
         font.save(path)
     with TTFont(path, recalcTimestamp=False) as font:
-        fit(font, mixed=True)
+        fit(font)
         if not font["post"].italicAngle:
             # cv01 was built before the final boundary lookups existed.
             from code_receiver_texture import inherited_positions

@@ -63,7 +63,7 @@ Small shifts balance the gaps between letters in identifiers while keeping each 
 
 <img src="specimens/features/motion-code-texture-healing.gif" width="720" alt="Code · Texture healing, alternating between off and on. Samples: emit   window   VOID, maximum;   maximum,  window.">
 
-Wide letters can borrow space from narrow neighbors. At the end of a word, `m` and `w` can expand further beside a comma or period than beside a semicolon.
+Wide letters can borrow space from narrow neighbors. The letters `m` and `w` can expand to an intermediate width next to punctuation and to their full width next to a space.
 
 <img src="specimens/features/motion-code-spaced-reductions.gif" width="720" alt="Code · Self-aligning ligatures, alternating between off and on. Samples: x == y, x === y / x != y, x !== y / x = y, x := y, x &lt;= y / x ??= y, n &gt;&gt;&gt; 2. Arrow samples are -&gt;, -&gt;&gt;, =&gt;, &lt;-, &lt;&lt;-, &lt;-&gt;, &lt;=&gt;. Off shows Equality at 2 or 3 cells, Inequality at 2 or 3 cells, Assignment / ≤ at 1 or 2 cells, Coalescing / shift at 3 cells each, Arrows at 2 or 3 cells. On shows Equality at 2 cells each, Inequality at 2 cells each, Assignment / ≤ at 1 cell each, Coalescing / shift at 2 cells each, Arrows at 2 cells each.">
 
