@@ -4,12 +4,13 @@ from copy import deepcopy
 from string import ascii_lowercase
 
 from audit import shape_from_glyphs, spans
+from code_gpos_lateral import retire_lateral_drawings
 from code_outlines import component_users, refresh_bounds
 from code_x_height_trial import lowercase_parts
 from font_feature_tools import append_glyph
 from fontTools.misc.roundTools import otRound
 from fontTools.ttLib.tables._g_l_y_f import OVERLAP_COMPOUND
-from hybrid_height_trial import PAIRS, Hybrid, doubled, move_bars, split_bar
+from hybrid_height_trial import PAIRS, Hybrid, doubled, split_bar
 from sans_baseline_trial import build_variations, components
 from system_accents import install_masters
 from system_italic import designspace
@@ -30,7 +31,7 @@ def code_height(font):
         and not n.endswith(".joined")
     )
     cases = {w: Hybrid(font, w) for w in sorted({l["wdth"] for l in locations})}
-    rows = {n: [] for n in (*names, *PAIRS, "f.joined", "i", "j")}
+    rows = {n: [] for n in (*names, *PAIRS, "i", "j")}
     for loc in locations:
         case = cases[loc["wdth"]]
         case.select(loc["wght"], loc["XHGT"])
@@ -49,49 +50,53 @@ def code_height(font):
                     for i, p in enumerate(parts)
                 ]
             )
-        # The legacy joined f is raised inside both encoded composites.
-        offset = case.native["fi"]._getGlyphAndOffset()[0].components[0].y
-        joined = case.native["f.joined"]._getGlyphAndOffset()[0]
-        rows["f.joined"].append(
-            move_bars(joined, "f", case.target - offset, case.slant).coordinates
-        )
     for n, points in rows.items():
         g = doubled(PAIRS[n], 0) if n in PAIRS else deepcopy(glyf[n])
         install_masters(font, font, n, g, points, model, default)
-    preserve(font, [*names, "f.joined"], margin=1)
-    for name in ("fi", "fl"):
-        points = []
-        for loc in locations:
-            gs = font.getGlyphSet(location=loc)
-            first, second = gs[name]._getGlyphAndOffset()[0].components
-            with gs.pushDepth():
-                offset = fit_join(
-                    gs,
-                    first.glyphName,
-                    second.glyphName,
-                    second.y - first.y,
-                    name == "fl",
-                )
-            points.append([(first.x, first.y), (first.x + offset, second.y)])
-        install_masters(font, font, name, deepcopy(glyf[name]), points, model, default)
+    preserve(font, names, margin=1)
     for n in component_users(font, rows):
         refresh_bounds(font, n)
 
 
-def fit_join(gs, first, second, dy, hook):
-    f = gs[first]._getGlyphAndOffset()[0]
+def unjoin_code_letters(font):
+    """Keep Unicode compatibility inputs readable even with ccmp disabled."""
+    # Reuse the two-cell metrics and component placements of ff at every master.
+    # The existing ccmp lookup expands these inputs to ordinary letters.
+    names = {"fi": "uniFB01", "fl": "uniFB02"}
+    source = "f_f"
+    for name in names:
+        pair = deepcopy(font["glyf"][source])
+        pair.components[1].glyphName = name[1]
+        append_glyph(
+            font,
+            name,
+            pair,
+            deepcopy(font["gvar"].variations[source]),
+            font["hmtx"][source][0],
+            source,
+        )
+    # dotlessi.joined and l.joined are still donors for ij and ldot.
+    # FontTools otherwise drops unreferenced custom names above ID 255.
+    records = font["name"].names[:]
+    retire_lateral_drawings(font, {*names, "f.joined"}, keep=names)
+    font["name"].names = records
+    font["post"].mapping.update(names)
+
+
+def fit_join(gs, second, hook):
+    f = gs["f"]._getGlyphAndOffset()[0]
     _, top, bottom, _ = split_bar(f)
-    head = shape_from_glyphs(gs, first)
+    head = shape_from_glyphs(gs, "f")
     stem = shape_from_glyphs(gs, second)
 
     def fit(y):
-        left, right = spans(stem, y - dy, 1)[0]
+        left, right = spans(stem, y, 1)[0]
         reach = spans(head, y, 1)[-1][1]
         return reach - left - max(4, (right - left) / 20)
 
     x = fit((top + bottom) / 2)
     if hook:
-        roof = min(stem.bounds[3] + dy, head.bounds[3])
+        roof = min(stem.bounds[3], head.bounds[3])
         x = min(
             x,
             max(
@@ -123,7 +128,7 @@ def proportional_joins(font):
                     coords[i] = x, top
             tips.append(coords)
             for n, donor in (("fi", "dotlessi"), ("fl", "l")):
-                offsets[n].append([(0, 0), (fit_join(gs, "f", donor, 0, n == "fl"), 0)])
+                offsets[n].append([(0, 0), (fit_join(gs, donor, n == "fl"), 0)])
     tip = deepcopy(glyf["dotlessi"])
     tip.coordinates = tips[default]
     append_glyph(

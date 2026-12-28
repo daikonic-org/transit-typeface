@@ -5,7 +5,7 @@ from copy import deepcopy
 from itertools import product
 from pathlib import Path
 
-from hybrid_height_trial import BAR_FORMS, PAIRS, Hybrid, split_bar
+from hybrid_height_trial import PAIRS, Hybrid, split_bar
 from reportlab.lib.colors import HexColor
 from reportlab.pdfgen.canvas import Canvas
 from rmx_height_trial import (
@@ -16,7 +16,6 @@ from rmx_height_trial import (
     ROOT,
     SIZES,
     WIDTHS,
-    Pen,
     inspect,
     run,
     shape,
@@ -67,7 +66,7 @@ def verify(c):
         "f_f",
         "t_t",
     ]
-    for n in sorted(BAR_FORMS | PAIRS.keys()):
+    for n in sorted({"f", *PAIRS}):
         original, _, _, g, joined = c.forms(n)
         count = 1
         if n in PAIRS:
@@ -86,11 +85,6 @@ def verify(c):
             assert top == c.target and top - bottom == a - b
         if count == 2:
             assert inspect(joined) == (1, 0), (n, inspect(joined))
-        if n == "fi":
-            assert (
-                max(y for x, y in g.coordinates[g.endPtsOfContours[0] + 1 :])
-                == c.target
-            )
 
 
 def page(pdf, cases, w, width):
@@ -128,19 +122,8 @@ def page(pdf, cases, w, width):
                 index,
                 INK,
             )
-        text(
-            pdf, x, 139, "Direct glyphs     fi    fl     /     Released and hybrid", 15
-        )
-        for i, index in enumerate((1, 3)):
-            for k, n in enumerate(("fi", "fl")):
-                pdf.saveState()
-                pdf.translate(x + 275 * i + 115 * k, 43)
-                pdf.scale(0.096, 0.096)
-                path = pdf.beginPath()
-                c.forms(n)[index].draw(Pen(path), None)
-                pdf.setFillColor(HexColor(RED if i == 0 else GREEN))
-                pdf.drawPath(path, stroke=0, fill=1, fillMode=1)
-                pdf.restoreState()
+        text(pdf, x, 139, "Pasted Unicode characters with default shaping", 15)
+        run(pdf, c, "ﬁ ﬂ", x, 43, 78, 3, INK)
     pdf.showPage()
 
 

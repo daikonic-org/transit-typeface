@@ -123,7 +123,7 @@ The `width_review` release step adds the Sans width axis, adjusts the alphabet a
 
 Code builds its `XHGT` masters after width fitting. The hybrid scaler preserves the strokes around the baseline and x-height, interpolates interior curves between compatible weight masters, and moves slanted outlines along their original lean. A final terminal check protects the handles at cut edges from rounding. The crossbar of `f` travels independently of its hook. The separate `ff` and `tt` pairs reuse the base glyph twice, with the second component placed at the current cell advance.
 
-Sans and System fit the `fi` and `fl` joins at each master. The stem of `fi` ends at the bar, and the `l` in `fl` meets both the bar and the hook. Code normally positions separate letters for these two sequences. Its encoded forms are checked independently.
+Sans and System fit the `fi` and `fl` joins at each master. The stem of `fi` ends at the bar, and the `l` in `fl` meets both the bar and the hook. Code always uses separate letters for `fi` and `fl`. The Unicode compatibility characters `ﬁ` and `ﬂ` decompose into the same letters through `ccmp`. With composition disabled, each uses two ordinary letter components at the current cell width.
 
 Run `python tools/check_family_height.py .build/current .build/height-proof` on the finished variable fonts to verify these joins, pair advances and terminal contours at the masters and intermediate settings. The command also generates a short comparison and a proof of every master against 1.6.0.
 

@@ -6,7 +6,7 @@ from string import ascii_letters
 
 from audit import shape_from_glyphs
 from component_trial import LETTERS, assemble
-from family_height import code_height, proportional_joins
+from family_height import code_height, proportional_joins, unjoin_code_letters
 from fontTools.misc.roundTools import otRound
 from fontTools.ttLib import TTFont
 from g_quote_trial import adjust_spacing
@@ -112,6 +112,7 @@ def finish_family(path):
             from code_lifetime_accent import rebuild_lifetime_positioning
 
             rebuild_lifetime_positioning(font)
+            unjoin_code_letters(font)
         add_hinting(font, horizontal=not italic)
         font.save(path)
     print("Finished", path, flush=True)

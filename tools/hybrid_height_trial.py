@@ -99,7 +99,6 @@ def split_bar(glyph, contour=0):
     return bar, top, bottom, min(points[i][1] for i in joins) - top
 
 
-BAR_FORMS = {"f", "fi", "fl"}
 PAIRS = {"f_f": "f", "t_t": "t"}
 
 
@@ -110,31 +109,23 @@ def doubled(name, cell):
     return pen.glyph()
 
 
-def move_bars(native, name, target, slant):
+def move_bars(native, target, slant):
     result = deepcopy(native)
     indices, top, bottom, room = split_bar(native)
     dy = target - top
-    assert dy < room, (name, room, dy)
+    assert dy < room, (room, dy)
     for i in indices:
         x, y = native.coordinates[i]
         result.coordinates[i] = otRound(x + slant * dy), y + dy
     assert split_bar(result)[1:3] == (target, bottom + dy)
-    if name == "fi":
-        # Keep the dotless i attached to the bar in the decomposed ligature.
-        start = native.endPtsOfContours[0] + 1
-        high = max(y for _, y in native.coordinates[start:])
-        for i in range(start, len(native.coordinates)):
-            x, y = native.coordinates[i]
-            if y == high:
-                result.coordinates[i] = otRound(x + slant * (target - y)), target
     return result
 
 
 class Hybrid(Comparison):
     def uses_trial(self, name):
-        return (
-            self.code and (name in BAR_FORMS or name in PAIRS)
-        ) or super().uses_trial(name)
+        return (self.code and (name == "f" or name in PAIRS)) or super().uses_trial(
+            name
+        )
 
     def transform(self, name):
         if self.code and name in PAIRS:
@@ -142,14 +133,14 @@ class Hybrid(Comparison):
             current = drawing(self.shipped, name)
             pair = doubled(letter, otRound(self.shipped[letter].width))
             return drawing(self.native, name), current, current, pair
-        if self.code and name in BAR_FORMS:
+        if self.code and name == "f":
             base = drawing(self.native, name)
             current = drawing(self.shipped, name)
             return (
                 base,
                 current,
                 current,
-                move_bars(base, name, self.target, self.slant),
+                move_bars(base, self.target, self.slant),
             )
         base, current, rmx = super().transform(name)
         lean = deepcopy(current)

@@ -43,6 +43,7 @@ def verify(font, path):
     assert font["cvar"].variations and "H" in glyph_programs(font)
     engine = hb.Font(hb.Face(path.read_bytes()))
     if code:
+        assert {"fi", "fl", "f.joined"}.isdisjoint(font.getGlyphOrder())
         for pair, letter in PAIRS.items():
             assert font["glyf"][pair].getComponentNames(font["glyf"]) == [
                 letter,
@@ -55,34 +56,47 @@ def verify(font, path):
         assert [r[0] for r in run[: 4 if code else 2]] == (
             list("fifl") if code else ["fi", "fl"]
         ), (path, loc, run)
-        for n, expected in (("fi", 1), ("fl", 2)):
-            g = drawing(gs, n)
-            assert inspect(g) == (expected, 0), (path, n, loc, inspect(g))
-            top = split_bar(g)[1]
-            if n == "fi":
-                assert top == max(
-                    y for _, y in g.coordinates[g.endPtsOfContours[0] + 1 :]
-                ), (path, loc)
-            if code:
-                assert abs(top - loc["XHGT"]) <= 1
-        if code:
-            assert [r[0] for r in run[-2:]] == list(PAIRS)
-            for pair, letter in PAIRS.items():
-                assert abs(gs[pair].width - 2 * gs[letter].width) < 0.01
-                parts = gs[pair]._getGlyphAndOffset()[0].components
-                assert abs(parts[1].x - gs[letter].width) < 1
-                assert inspect(drawing(gs, pair)) == (2, 0), (pair, loc)
-            for n in ("f", "t"):
-                assert abs(split_bar(drawing(gs, n))[1] - loc["XHGT"]) <= 1
-            assert inspect(drawing(gs, "c")) == (1, 0), (path, loc)
-            # Match the crossbar to the design at the same width and weight.
-            neutral = font.getGlyphSet(location=loc | {"XHGT": font["OS/2"].sxHeight})
-            for n in ("f", "t"):
-                assert (
-                    abs(thickness(drawing(gs, n)) - thickness(drawing(neutral, n))) <= 1
+        if not code:
+            for n, expected in (("fi", 1), ("fl", 2)):
+                g = drawing(gs, n)
+                assert inspect(g) == (expected, 0), (path, n, loc, inspect(g))
+                if n == "fi":
+                    assert split_bar(g)[1] == max(
+                        y for _, y in g.coordinates[g.endPtsOfContours[0] + 1 :]
+                    ), (path, loc)
+            continue
+        for typed, pasted in (("fi", "ﬁ"), ("fl", "ﬂ")):
+            for flags in ({}, {"liga": False}, {"kern": False}):
+                letters = shape(engine, typed, flags)
+                assert [r[0] for r in letters] == list(typed)
+                assert [(r[0], *r[2:]) for r in letters] == [
+                    (r[0], *r[2:]) for r in shape(engine, pasted, flags)
+                ]
+            fallback = font.getBestCmap()[ord(pasted)]
+            assert font["glyf"][fallback].getComponentNames(font["glyf"]) == list(typed)
+            assert abs(gs[fallback].width - 2 * gs["f"].width) < 0.01
+            assert (
+                abs(
+                    gs[fallback]._getGlyphAndOffset()[0].components[1].x - gs["f"].width
                 )
-            assert abs(slope(drawing(gs, "n")) - slope(drawing(neutral, "n"))) < 0.25
-            assert abs(middle_bar(gs) - middle_bar(neutral)) < 1.5
+                < 1
+            )
+            assert shape(engine, pasted, {"ccmp": False})[0][0] == fallback
+        assert [r[0] for r in run[-2:]] == list(PAIRS)
+        for pair, letter in PAIRS.items():
+            assert abs(gs[pair].width - 2 * gs[letter].width) < 0.01
+            parts = gs[pair]._getGlyphAndOffset()[0].components
+            assert abs(parts[1].x - gs[letter].width) < 1
+            assert inspect(drawing(gs, pair)) == (2, 0), (pair, loc)
+        for n in ("f", "t"):
+            assert abs(split_bar(drawing(gs, n))[1] - loc["XHGT"]) <= 1
+        assert inspect(drawing(gs, "c")) == (1, 0), (path, loc)
+        # Match the crossbar to the design at the same width and weight.
+        neutral = font.getGlyphSet(location=loc | {"XHGT": font["OS/2"].sxHeight})
+        for n in ("f", "t"):
+            assert abs(thickness(drawing(gs, n)) - thickness(drawing(neutral, n))) <= 1
+        assert abs(slope(drawing(gs, "n")) - slope(drawing(neutral, "n"))) < 0.25
+        assert abs(middle_bar(gs) - middle_bar(neutral)) < 1.5
 
     print(path.name, count, "settings verified", flush=True)
 
@@ -92,11 +106,7 @@ def print_run(pdf, gs, engine, line, x, y, size, color):
     pdf.translate(x, y)
     pdf.scale(size / 1000, size / 1000)
     pdf.setFillColor(HexColor(color))
-    rows = (
-        shape(engine, line, {})
-        if isinstance(line, str)
-        else [(n, 0, gs[n].width + 100, 0, 0, 0) for n in line]
-    )
+    rows = shape(engine, line, {})
     for name, _, advance, _, dx, dy in rows:
         pdf.saveState()
         pdf.translate(dx, dy)
@@ -133,14 +143,14 @@ def page(pdf, family, faces, location):
             )
             if code:
                 print_run(pdf, gs, hbfont, "cafe  effect", x, y - 133, 58, INK)
-                print_run(pdf, gs, hbfont, ["fi", "fl"], x + 452, y - 133, 58, color)
+                print_run(pdf, gs, hbfont, "ﬁ ﬂ", x + 400, y - 133, 43, color)
             else:
                 print_run(pdf, gs, hbfont, "office flight", x, y - 148, 74, INK)
     text(
         pdf,
         45,
         28,
-        "Code uses positioned letters for fi and fl. The colored glyphs show their direct forms."
+        "Code uses positioned letters for fi and fl. The colored samples use pasted Unicode characters."
         if code
         else "Default shaping with standard ligatures enabled.",
         14,

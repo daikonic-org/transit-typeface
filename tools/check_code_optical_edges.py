@@ -56,16 +56,25 @@ def check(reference, candidate):
                              and old["glyf"][n].components[0].glyphName == "a")
             # Separate stroke components are appended by the width pass.
             strokes = [n for n in font.getGlyphOrder() if ".stroke" in n and n not in old.getGlyphOrder()]
-            assert old.getGlyphOrder() + extra + strokes == font.getGlyphOrder()
+            # Code's Unicode-only fallbacks use two normal cells and no joined f.
+            aliases = {"fi": "uniFB01", "fl": "uniFB02"} if "uniFB01" in font["glyf"] else {}
+            retired = {"f.joined"} if aliases else set()
+            retained = [n for n in old.getGlyphOrder() if n not in retired]
+            assert [aliases.get(n, n) for n in retained] + extra + strokes == font.getGlyphOrder()
             for stroke in strokes:
                 parent = stroke.split(".stroke")[0]
                 assert stroke in font["glyf"][parent].getComponentNames(font["glyf"]), stroke
-            assert old.getBestCmap() == font.getBestCmap()
+            assert {cp: aliases.get(n, n) for cp, n in old.getBestCmap().items()} == font.getBestCmap()
             assert set(features(old, "GSUB")) - {"ss10"} == set(features(font, "GSUB")) - {"ss03", SINGLE_STOREY}
             changed = {"dotlessi", "uni0237", "dotlessi.trim", "uni0237.trim"}
             if font["post"].italicAngle:
                 changed.add("g")
-            for name in old.getGlyphOrder():
+            for name in retained:
+                if name in aliases:
+                    fallback = aliases[name]
+                    assert font["glyf"][fallback].getComponentNames(font["glyf"]) == list(name)
+                    assert font["hmtx"][fallback][0] == sum(font["hmtx"][c][0] for c in name)
+                    continue
                 assert old["hmtx"][name][0] == font["hmtx"][name][0], name
                 if not strokes and name not in changed:
                     assert old["gvar"].variations[name] == font["gvar"].variations[name], name
