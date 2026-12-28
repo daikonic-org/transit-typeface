@@ -18,18 +18,29 @@ from code_optical_edges import (
     shape,
 )
 from code_spacing_trace import WORDS, review_ids
+
+SAMPLES = WORDS + [
+    "wi",
+    "win",
+    "get_text",
+    "snake.case",
+    "snake__case",
+    "snake_",
+    "_snake",
+]
 from code_trim_spacing import gap_function
 from feature_routing import features, set_lookups
+from font_feature_tools import add_features
 from rmx_height_trial import INK, Canvas, HexColor, Pen, TTFont, designspace
 
-LABELS = ("Current", "One measured pass", "Separate stem rule")
+LABELS = ("Current", "Unified", "Unified +4 / texture recovery")
 LINES = [
     (94, "snake"),
     (43, "text  exit  next"),
     (35, "string  const  test"),
-    (32, "snake_case  context"),
+    (30, "snake_case  get_text"),
     (37, "it  slim  window"),
-    (31, "trim  split  input"),
+    (30, "wi  win  trim  split"),
     (19, "const text = getText(input);"),
     (19, 'return text.trim().split(" ");'),
     (17, 'let text = format!("{}", context);'),
@@ -77,28 +88,86 @@ def measure(font):
     return moves
 
 
-def candidate(path, ids, moves, separate):
+def recover_texture(f, ids):
+    """Reclaim only the room a trimmed stem frees in this exact context."""
+    lookups = f["GPOS"].table.LookupList.Lookup
+    edge, balance = [lookups[i] for i, label in ids.items() if label == "Texture"]
+
+    def placements(lookup):
+        for wrapper in lookup.SubTable:
+            sub = wrapper.ExtSubTable
+            if not sub.PosCount:
+                continue
+            selector = (
+                lookups[sub.PosLookupRecord[0].LookupListIndex].SubTable[0].ExtSubTable
+            )
+            for target in sub.InputCoverage[0].glyphs:
+                value = (
+                    selector.Value
+                    if selector.Format == 1
+                    else selector.Value[selector.Coverage.glyphs.index(target)]
+                )
+                yield sub, target, value.XPlacement
+
+    outward = {}
+    for sub, receiver, dx in placements(edge):
+        right = bool(sub.BacktrackGlyphCount)
+        for stem in (sub.BacktrackCoverage if right else sub.LookAheadCoverage)[
+            0
+        ].glyphs:
+            outward[right, receiver, stem] = dx
+    closed = " ".join(n for n in f.getGlyphOrder() if n not in ("space", "period"))
+    rules = []
+    for sub, stem, dx in placements(balance):
+        right = dx < 0
+        left, ahead = sub.BacktrackCoverage[0].glyphs, sub.LookAheadCoverage[0].glyphs
+        for receiver in ahead if right else left:
+            previous = outward.get((right, receiver, stem), 0)
+            if previous * dx >= 0:
+                continue
+            amount = min(abs(previous), abs(dx)) * (-1 if right else 1)
+            third = "[" + " ".join(left if right else ahead) + "]"
+            target = receiver + "'"
+            triple = f"{third} {stem} {target}" if right else f"{target} {stem} {third}"
+            guard = triple + " @ClosedTexture" if right else "@ClosedTexture " + triple
+            rules.append(f"ignore pos {guard};")
+            rules.append(
+                "pos " + triple.replace(target, f"{target} <{amount} 0 0 0>") + ";"
+            )
+    assert rules
+    add_features(
+        f,
+        f"@ClosedTexture=[{closed}]; feature kern {{ lookup RecoverTexture {{ "
+        + " ".join(rules)
+        + " } RecoverTexture; } kern;",
+    )
+
+
+def candidate(path, ids, moves, target=None):
     with TTFont(path) as f:
         kern = features(f, "GPOS")["kern"]
-        drop = {"Base", "Optical", "Directional"}
-        if not separate:
-            drop.add("Stem")
+        drop = {"Base", "Optical", "Directional", "Stem"}
         remove = {i for i, label in ids.items() if label in drop}
         assert remove <= set(kern.LookupListIndex)
         set_lookups(kern, set(kern.LookupListIndex) - remove)
         rules = {
-            (pair, before, after): shift
-            for pair, (stem, shift) in moves.items()
-            if not (separate and stem)
+            (pair, before, after): shift + (4 if target else 0)
+            for pair, (_, shift) in moves.items()
             for before, after in ((True, False), (False, True), (False, False))
         }
-        install_optical_moves(f, rules)
+        if target:
+            recover_texture(f, ids)
+        install_optical_moves(
+            f, rules, visual_boundaries=("underscore",) if target else ()
+        )
         assert not remove.intersection(kern.LookupListIndex)
+        if target:
+            f.save(target)
         return engine(f)
 
 
 def verify(f, faces):
-    samples = WORDS + [
+    samples = SAMPLES + [
         "".join(chars) for n in (2, 3) for chars in product(ascii_lowercase, repeat=n)
     ]
     samples += ["_" + a + b + "_" for a, b in product(ascii_lowercase, repeat=2)]
@@ -108,7 +177,11 @@ def verify(f, faces):
         for h in faces[1:]:
             run = shape(h, word, {})
             assert [r[:4] for r in old] == [r[:4] for r in run]
-            assert [r[4:] for r in old[1:-1]] == [r[4:] for r in run[1:-1]], word
+            for i in range(1, len(old) - 1):
+                if not {"underscore", "period"}.intersection(
+                    (old[i - 1][0], old[i + 1][0])
+                ):
+                    assert old[i][4:] == run[i][4:], word
             if old != run:
                 assert shape(faces[0], word, {"kern": False}) == shape(
                     h, word, {"kern": False}
@@ -156,7 +229,8 @@ def review(folder, out):
             moves = measure(f)
             faces = [
                 engine(f),
-                *[candidate(path, ids, moves, s) for s in (False, True)],
+                candidate(path, ids, moves),
+                candidate(path, ids, moves, out / path.name),
             ]
             verify(f, faces)
             for w, d, h in product(
@@ -191,7 +265,7 @@ def review(folder, out):
                             pdf.restoreState()
                             x += factor * advance
                         assert x - origin < 449, (text, x - origin)
-                for word in WORDS:
+                for word in SAMPLES:
                     runs = [shape(face, word, {}) for face in faces]
                     for i, rows in enumerate(zip(*runs, strict=True)):
                         assert all(r[:4] == rows[0][:4] for r in rows)

@@ -133,9 +133,9 @@ def apply_optical_edges(font):
     install_optical_moves(font, corrections(font))
 
 
-def install_optical_moves(font, moves):
+def install_optical_moves(font, moves, *, visual_boundaries=()):
     pairs = sorted({key[0] for key in moves})
-    continued = " ".join(sorted(identifier_glyphs(font, contextual=True)))
+    continued = " ".join(sorted(identifier_glyphs(font, contextual=True) - set(visual_boundaries)))
     rules = [f"@OpticalContinue = [{continued}];"]
     for side in (0, 1):
         label = ("OpticalLeft", "OpticalRight")[side]
