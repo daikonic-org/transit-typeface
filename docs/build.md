@@ -119,6 +119,16 @@ The full local build compiles Metropolitan Line, rebuilds each Transit family, a
 python tools/stage_typography.py --review-output .build/current
 ```
 
+For the Code optical trial with SemiBold, add `--code-maximum 600` to that command. Use `700` in a separate output directory to preview Bold alongside SemiBold. Both include the measured triplets, lighter stem trims, capped m and optical spacing trial. The upper weights continue the Regular-to-Medium outline deltas. Layout adjustments plateau at Medium, and the wide texture forms give up some expansion to preserve clearance.
+
+```sh
+python tools/stage_typography.py --review-output .build/heavy --code-maximum 700 --no-fontra
+python tools/check_code_texture.py .build/heavy/code/*.ttf
+python tools/code_heavy_proof.py .build/heavy/code .build/weight-review
+```
+
+The operator study on pages 3 and 4 holds the right-hand operators at Medium for comparison. The trial fonts use the left-hand treatment. To compare with a matching optical trial built through 500, run `python tools/check_code_heavy.py PATH_TO_OPTICAL_VFS .build/heavy/code`.
+
 The `width_review` release step adds the Sans width axis, adjusts the alphabet across all three families and assembles the shared strokes before hinting. It preserves terminal cuts and the advance of paired stems, then applies the proportional spacing corrections and italic diamond lean. The width review on the proof site uses these same release fonts.
 
 Code builds its `XHGT` masters after width fitting. The hybrid scaler preserves the strokes around the baseline and x-height, interpolates interior curves between compatible weight masters, and moves slanted outlines along their original lean. A final terminal check protects the handles at cut edges from rounding. The crossbar of `f` travels independently of its hook. The separate `ff` and `tt` pairs reuse the base glyph twice, with the second component placed at the current cell advance.
