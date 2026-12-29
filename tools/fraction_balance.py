@@ -1,0 +1,81 @@
+"""Balance fraction components at each master, leaving standalone scripts intact."""
+
+import json
+
+from fontTools.pens.ttGlyphPen import TTGlyphPen
+from fontTools.pens.recordingPen import DecomposingRecordingPen
+
+from code_fractions import SINGLE_SCALE, VULGAR, vulgar_parts
+from code_math import translated
+from code_unicode_operators import install_operator_masters
+from fraction_geometry import centered_slash, stem
+from italic_returns import raw_outline
+from proportional_fractions import assemble_fractions
+from sans_direct_weight import direct_points
+from specimens import ROOT
+from system_accents import install_masters
+from system_italic import designspace
+
+STEM_RATIO = .75
+
+
+def digit(gs, name, change, settings):
+    pen = TTGlyphPen(None)
+    recording = DecomposingRecordingPen(gs)
+    gs[name].draw(recording)
+    recording.replay(pen)
+    glyph = pen.glyph()
+    glyph.coordinates = direct_points(glyph, change, settings["horizontal_growth_ratio"],
+                                      settings["miter_limit"], 0)
+    return glyph
+
+
+def slash(gs, thickness):
+    # Preserve the existing rise and run across widths and italic styles.
+    path = raw_outline(gs, "fraction")
+    _, low, _, high = path.bounds
+    assert low == 0
+    run = path.bounds[2] - max(x for x, y in path.points if y == low)
+    return centered_slash(gs["fraction"].width, high, run, thickness)
+
+
+def balance(font, family):
+    locations, model, default = designspace(font)
+    masters = [font.getGlyphSet(location=loc) for loc in locations]
+    settings = json.loads((ROOT / "recipes/weights.json").read_text())["defaults"]
+    cmap = font.getBestCmap()
+    digits = {str(i): cmap[ord(str(i))] for i in range(10)}
+    target = [STEM_RATIO * stem(gs, digits["0"]) for gs in masters]
+
+    def replace(name, drawings):
+        points = [g.coordinates for g in drawings]
+        install_masters(font, font, name, drawings[default], points, model, default)
+
+    rows = []
+    for suffix in (".numr", ".dnom"):
+        row = {d: name + suffix for d, name in digits.items()}
+        rows.append(row)
+        # One delta per row keeps the inherited differences between digits.
+        changes = [t - stem(gs, row["0"]) for gs, t in zip(masters, target, strict=True)]
+        for name in row.values():
+            replace(name, [digit(gs, name, delta, settings)
+                           for gs, delta in zip(masters, changes, strict=True)])
+    slashes = []
+    for gs, thickness in zip(masters, target, strict=True):
+        pen = TTGlyphPen(None)
+        slash(gs, thickness).draw(pen)
+        slashes.append(pen.glyph())
+    replace("fraction", slashes)
+    if family != "Code":
+        assemble_fractions(font, masters, model, default, {ord(c): v for c, v in VULGAR.items()})
+        return
+
+    # Code's single-cell fractions scale the same parts used by the typed run.
+    # Scale the slash thickness with the digits while preserving its height.
+    def compact(gs, thickness):
+        outlines = {"fraction.compact": slash(gs, thickness * SINGLE_SCALE)}
+        return outlines, vulgar_parts(gs, *rows, font["OS/2"].sCapHeight,
+                                      translated("fraction.compact"))
+
+    install_operator_masters(font, [compact(gs, t) for gs, t in zip(masters, target, strict=True)],
+                             model, default)

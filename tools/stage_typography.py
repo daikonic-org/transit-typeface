@@ -260,7 +260,8 @@ def add_unicode_aliases(font):
 
 def build_current_review(reviews, output, scratch, *, fontra=True, families=None,
                          sans_fontra_return=True, downstream_fontra_return=True, optical_edges=True, revised_forms=True,
-                         aligned_g=True, width_review=True, code_maximum=None, unicode_aliases=True):
+                         aligned_g=True, width_review=True, code_maximum=None, unicode_aliases=True,
+                         balance_fractions=True):
     from scaled_junctions import preserve_scaled_junctions
     from code_capital_fit import fit_capitals
     from code_texture_fit import apply_texture
@@ -355,7 +356,7 @@ def build_current_review(reviews, output, scratch, *, fontra=True, families=None
     if width_review:
         from family_width import finish_family
         for path in binaries:
-            finish_family(path, code_maximum=code_maximum)
+            finish_family(path, code_maximum=code_maximum, balance_fractions=balance_fractions)
     # Apply after layout generation so aliases cannot affect spacing classes.
     if unicode_aliases:
         for path in binaries:
@@ -412,6 +413,7 @@ def main():
                                  aligned_g=RECIPE.get("aligned_g", False),
                                  code_maximum=code_maximum,
                                  unicode_aliases=RECIPE.get("unicode_aliases", True),
+                                 balance_fractions=RECIPE.get("balance_fractions", True),
                                  width_review=RECIPE.get("width_review", False))
         if not donor_reviews and any(settings.get("donor_outline_review")
                                      for settings in RECIPE["typography"].values()):

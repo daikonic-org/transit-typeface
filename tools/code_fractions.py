@@ -1,15 +1,14 @@
 """Build Code fractions and permille from its miniature digits and percent."""
 
-from math import hypot
 from unicodedata import normalize
 
 from fontTools.misc.roundTools import otRound
 
 from code_gpos_lateral import add_positioning_alias
 from code_math import translated
-from code_outlines import polygon
 from code_unicode_operators import encode_operators, install_operator_masters
 from font_feature_tools import TEMP_GLYPH_PREFIX, add_features
+from fraction_geometry import centered_slash, stem
 from italic_returns import raw_outline
 from system_italic import designspace
 
@@ -24,26 +23,14 @@ PERMILLE_RING_SCALE = .57
 MIXED_WHOLE_PREFIX = f"{TEMP_GLYPH_PREFIX}mixedFraction."
 FITTED_SLASH = f"{TEMP_GLYPH_PREFIX}fraction.fitted"
 MAX_OPTICAL_ROW_DIGITS = 10
-
-
-def fraction_slash(glyphs, cell, height, miniature_zero):
-    from audit import spans
-
-    zero = raw_outline(glyphs, miniature_zero)
-    _, bottom, _, top = zero.bounds
-    start, end = spans(zero, (bottom + top) / 2, 1)[0]
-    rise = .28 * cell
-    half_stroke = (end - start) * hypot(height, rise) / (2 * height)
-    left, right = (cell - rise) / 2, (cell + rise) / 2
-    return polygon(((left - half_stroke, 0), (right - half_stroke, height),
-                    (right + half_stroke, height), (left + half_stroke, 0)))
+SINGLE_SCALE = .72
 
 
 def fit_miniatures(glyphs, names, center, cell):
     paths = [raw_outline(glyphs, name) for name in names]
     widths = [path.bounds[2] - path.bounds[0] for path in paths]
     gap = .045 * cell
-    scale = .72 if len(paths) == 1 else .54
+    scale = SINGLE_SCALE if len(paths) == 1 else .54
     cursor = center[0] - (sum(widths) * scale + gap * (len(paths) - 1)) / 2
     fitted = []
     for name, path, width in zip(names, paths, widths, strict=True):
@@ -71,7 +58,7 @@ def fraction_master(glyphs, cmap, height):
     cell = glyphs["space"].width
     upper = {digit: cmap[ord(char)] for digit, char in zip(DIGITS, SUPERSCRIPT, strict=True)}
     lower = {digit: cmap[ord(char)] for digit, char in zip(DIGITS, SUBSCRIPT, strict=True)}
-    slash = fraction_slash(glyphs, cell, height, upper["0"])
+    slash = centered_slash(cell, height, .28 * cell, stem(glyphs, upper["0"]))
     outlines = {ENCODED[FRACTION_SLASH]: slash}
     components = {ENCODED["‰"]: permille(glyphs, cell)}
     rise = height - raw_outline(glyphs, upper["1"]).bounds[3]
@@ -80,11 +67,19 @@ def fraction_master(glyphs, cmap, height):
         name = cmap[ord(digit)]
         components[name + ".numr"] = (translated(upper[digit], y=rise),)
         components[name + ".dnom"] = (translated(lower[digit], y=lift),)
+    components.update(vulgar_parts(glyphs, upper, lower, height))
+    return outlines, components
+
+
+def vulgar_parts(glyphs, upper, lower, height, slash=None):
+    cell = glyphs["space"].width
+    slash = slash or translated(ENCODED[FRACTION_SLASH])
+    components = {}
     for char, (numerator, denominator) in VULGAR.items():
         above = fit_miniatures(glyphs, [upper[digit] for digit in numerator], (.24 * cell, .79 * height), cell)
         below = fit_miniatures(glyphs, [lower[digit] for digit in denominator], (.76 * cell, .21 * height), cell)
-        components[ENCODED[char]] = (*above, translated(ENCODED[FRACTION_SLASH]), *below)
-    return outlines, components
+        components[ENCODED[char]] = (*above, slash, *below)
+    return components
 
 
 def optical_row_rules(locations, cells, shoulder, position_value):

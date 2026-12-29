@@ -86,7 +86,7 @@ def preserve_return(font, italic):
         refresh_bounds(font, user)
 
 
-def finish_family(path, *, code_maximum=None):
+def finish_family(path, *, code_maximum=None, balance_fractions=True):
     family = path.parent.name.title()
     with TTFont(path, recalcTimestamp=False) as font:
         clear_hinting(font)
@@ -117,6 +117,9 @@ def finish_family(path, *, code_maximum=None):
             from proportional_unicode import extend_coverage
 
             extend_coverage(font)
+        if balance_fractions:
+            from fraction_balance import balance
+            balance(font, family)
         add_hinting(font, horizontal=not italic)
         font.save(path)
     if family == "Code":
