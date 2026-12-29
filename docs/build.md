@@ -121,7 +121,7 @@ python tools/check_unicode_aliases.py .build/current
 python tools/check_fraction_balance.py .build/current
 ```
 
-Review builds share Unicode mappings across all three families. The 1.6.3 release recipe pins `unicode_aliases` and `balance_fractions` to false to reproduce its original checksums. Remove both pins when recording the next release’s source hashes.
+Review builds share Unicode mappings across all three families. The coordinated release includes the same Unicode aliases and fraction adjustments.
 
 The release recipe sets the Code maximum to SemiBold (600). Use `--code-maximum 700` in a separate review directory for an experimental Bold proof. The upper weights continue the Regular-to-Medium outline deltas. Layout adjustments plateau at Medium, and the wide texture forms give up some expansion to preserve clearance.
 
@@ -147,7 +147,7 @@ Texture healing selects from three widths of M, W, m and w and two widths of I, 
 
 The single-storey `g` uses a vertical cut in the upright Sans donor. The outside of its hook repeats the inside curve from the cut to the lowest point. Implied quadratic joins keep the return smooth as it rises into the stem. System and Code scale the return to the bowl span. The italic cut follows the normal shear. All three families expose single-storey `a` and `g` together with their accented forms through `cv01` in upright styles. Set `aligned_g` in the release recipe for this construction. Check the finished fonts with `python tools/check_single_storey_g.py .build/current/{sans,system,code}/*.ttf`.
 
-After width scaling, Sans and System assemble the Unicode operators from their own letters, bars, dots and arrowheads. All three families use the full-size zero as the stroke reference for fractions. At each master, the miniature zero and the centered slash target 75% of its stem thickness. The same stroke adjustment carries through the remaining fraction digits. Unicode fractions reuse the `frac` components. Code scales those components to fit one cell, while typed fractions retain their existing advances. Run `python tools/check_proportional_unicode.py .build/current` to check Code coverage, separation of the three bars in ≡ and shaped fraction parity at every proportional master.
+After width scaling, Sans and System assemble the Unicode operators from their own letters, bars, dots and arrowheads. All three families use the full-size zero as the stroke reference for fractions. At each master, the miniature zero and the centered slash target 75% of its stem thickness. The same stroke adjustment carries through the remaining fraction digits. Sans and System substitute the Unicode fractions directly for matching typed fractions. Code keeps compact components for one-cell fractions. Its typed fractions enlarge the numerals by 10% with stroke compensation. For rows of up to ten digits, the build measures the horizontal clearance between digits and the perpendicular clearance beside the slash. GPOS equalizes those gaps while preserving the cell count. Run `python tools/check_proportional_unicode.py .build/current` to check Code coverage, separation of the three bars in ≡ and shaped fraction parity at every proportional master.
 
 Run `python tools/check_code_texture.py .build/current/code/*.ttf` to verify the feature switches, cell advances and edge clearances.
 

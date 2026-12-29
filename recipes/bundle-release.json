@@ -1,8 +1,6 @@
 {
-  "version": "1.6.3",
-  "unicode_aliases": false,
-  "balance_fractions": false,
-  "tag": "Transit-1.6.3",
+  "version": "1.6.4",
+  "tag": "Transit-1.6.4",
   "include_proof_site": true,
   "families": [
     "sans",
@@ -11,37 +9,37 @@
   ],
   "typography": {
     "sans": {
-      "version": "1.6.3",
+      "version": "1.6.4",
       "previous": "1.3.8",
       "font": "releases/1.5.12/sans/VF/DaikonicTransitSans-VF.ttf",
       "italic_font": "releases/1.5.12/sans/VF/DaikonicTransitSans-Italic-VF.ttf",
       "expected_static_faces": 30,
       "source_rebuild": {
-        "DaikonicTransitSans-Italic-VF.ttf": "b331caf1363f19ff160778c082e87ba0b41965b83cd44e3e00a8a115a66fb8c8",
-        "DaikonicTransitSans-VF.ttf": "aeb56fe2ed434d1f0fb15189a35da3fd01275ee62179630455c193a98f024db0"
+        "DaikonicTransitSans-Italic-VF.ttf": "e4ccf813b16d19964473b683df0fa497052bb79fddfda31c07a2fcf142ed9bac",
+        "DaikonicTransitSans-VF.ttf": "ea7b53a3016dbb40dc44f7a1654678c57a7c91f92d4a5b92403330e35aaba9a9"
       },
       "fontra_return": true
     },
     "system": {
-      "version": "1.6.3",
+      "version": "1.6.4",
       "previous": "1.4.8",
       "font": "releases/1.5.12/system/VF/DaikonicTransitSystem-VF.ttf",
       "italic_font": "releases/1.5.12/system/VF/DaikonicTransitSystem-Italic-VF.ttf",
       "expected_static_faces": 90,
       "source_rebuild": {
-        "DaikonicTransitSystem-Italic-VF.ttf": "cbb31e44ba456afee955d37de31e56b1d9f528be52b1755a2186e23ead328583",
-        "DaikonicTransitSystem-VF.ttf": "2524b45237a44c8293df9e71924cac1cd0481a37a9d814aad0986e3a06070465"
+        "DaikonicTransitSystem-Italic-VF.ttf": "002c2aa24a019206d0cc541a7feee53df4555feded55bf3a95c4eb2254d2da96",
+        "DaikonicTransitSystem-VF.ttf": "60c55cc5bb82efb4235a75699de6fbebcda385c15bdede17a565b255e7c690ba"
       }
     },
     "code": {
-      "version": "1.6.3",
+      "version": "1.6.4",
       "previous": "1.5.10",
       "font": "releases/1.5.12/code/VF/DaikonicTransitCode-VF.ttf",
       "italic_font": "releases/1.5.12/code/VF/DaikonicTransitCode-Italic-VF.ttf",
       "expected_static_faces": 26,
       "source_rebuild": {
-        "DaikonicTransitCode-Italic-VF.ttf": "a395aff6d4e9547ddd1fe3529d8cc61b5cccbc7663d60581799ac31f298bc2d3",
-        "DaikonicTransitCode-VF.ttf": "849150fdb85bcd37fb4e9d1bd82571f22ffda35dd2db4e9305ba8c2e8b02f0a4"
+        "DaikonicTransitCode-Italic-VF.ttf": "a8744356e7c05e22b5dc6f0b28d2b58d33dacc9cc54d6fde75ef6a304a0b2c2b",
+        "DaikonicTransitCode-VF.ttf": "361b720d596b725fc6acbd96346cd91bcc528e23a21ef70e0cbf1a509babdb95"
       },
       "fixed_narrow_grid": true,
       "extended_operators": true,
@@ -57,10 +55,9 @@
     }
   },
   "notes": [
-    "- Code adds SemiBold (600) and SemiBold Italic. Regular (400) remains the default.",
-    "- Code\u2019s optical size axis (10\u201336 pt) adjusts the spacing of wide w forms at small sizes.",
-    "- Texture healing uses a narrower m and trims less from adjacent stems. Interior spacing accounts for the widths of neighboring letters.",
-    "- Sans and System retain their existing designs. All three families support weights from 250 through 600.",
+    "- Code uses larger numerals for typed fractions, with the same stroke weight and even spacing between digits and the slash. Unicode fractions still fit one cell.",
+    "- In Sans and System, typed fractions with `frac` enabled match their Unicode equivalents. All three families balance the fraction stroke against the full-size numerals.",
+    "- All three families support both the micro sign (\u00b5) and Greek small mu (\u03bc).",
     "- [Interactive proof](https://daikonic-org.github.io/transit-typeface/)"
   ],
   "downstream_fontra_return": true,
