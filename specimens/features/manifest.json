@@ -1,16 +1,16 @@
 {
   "sources": {
     "sans": {
-      "font": "releases/1.6.2/sans/VF/DaikonicTransitSans-VF.ttf",
-      "sha256": "151f6e7c6eb9db286083016a0b21af25fbecc77a209d2688c714d21a3743cad1",
+      "font": "releases/1.6.3/sans/VF/DaikonicTransitSans-VF.ttf",
+      "sha256": "c21c3c570d30f11ecc09112cd273b2269b947f841030118498cb594786822d89",
       "location": {
         "wght": 350,
         "wdth": 100.0
       }
     },
     "system": {
-      "font": "releases/1.6.2/system/VF/DaikonicTransitSystem-VF.ttf",
-      "sha256": "fe21e9e1ac796e4c2b9754f8670421d3717faedd0aa97451ffa84ead7c248885",
+      "font": "releases/1.6.3/system/VF/DaikonicTransitSystem-VF.ttf",
+      "sha256": "9c9b372c132d2e76391e9bac766890295d44b828b14ac86f6c8e16b24e9034a8",
       "location": {
         "wght": 350,
         "opsz": 15.272720336914062,
@@ -18,12 +18,14 @@
       }
     },
     "code": {
-      "font": "releases/1.6.2/code/VF/DaikonicTransitCode-VF.ttf",
-      "sha256": "c22298c0ea9523f137c598c4b72b22d23531201602d3670fbaa0c9b4e6de8058",
+      "font": "releases/1.6.3/code/VF/DaikonicTransitCode-VF.ttf",
+      "sha256": "af2106e2e99d5d2e026574511f9dcf5c85f51269feb06c6ea2389be66d018846",
       "location": {
         "wght": 350,
         "wdth": 100.0,
-        "XHGT": 506.0
+        "XHGT": 506.0,
+        "opsz": 14.0,
+        "WSPC": 20.0
       }
     }
   },
@@ -1261,7 +1263,7 @@
         [
           "o",
           600,
-          0,
+          3,
           0
         ],
         [
@@ -1279,7 +1281,7 @@
         [
           "e",
           600,
-          0,
+          -13,
           0
         ],
         [
@@ -1303,7 +1305,7 @@
         [
           "e",
           600,
-          -12,
+          12,
           0
         ],
         [
@@ -1345,13 +1347,13 @@
         [
           "e",
           600,
-          12,
+          0,
           0
         ],
         [
           "l",
           600,
-          12,
+          0,
           0
         ],
         [
@@ -1372,7 +1374,7 @@
       },
       "on_shaping": [
         [
-          "i.trim",
+          "i.trim.light",
           600,
           0,
           0
@@ -1384,7 +1386,7 @@
           0
         ],
         [
-          "i.trim",
+          "i.trim.light",
           600,
           0,
           0
@@ -1396,7 +1398,7 @@
           0
         ],
         [
-          "i.trim",
+          "i.trim.light",
           600,
           0,
           0
@@ -1404,7 +1406,7 @@
         [
           "m.texture.middle",
           600,
-          -32,
+          -20,
           0
         ],
         [
@@ -1428,11 +1430,11 @@
         [
           "m.texture.middle",
           600,
-          32,
+          20,
           0
         ],
         [
-          "i.trim",
+          "i.trim.light",
           600,
           0,
           0
@@ -1452,7 +1454,7 @@
         [
           "w.texture.wide",
           600,
-          0,
+          20,
           0
         ],
         [
@@ -1568,7 +1570,7 @@
         [
           "m",
           600,
-          -12,
+          0,
           0
         ],
         [
@@ -1592,7 +1594,7 @@
         [
           "m",
           600,
-          12,
+          0,
           0
         ],
         [
@@ -1994,7 +1996,7 @@
         [
           "a",
           600,
-          0,
+          11,
           0
         ],
         [
@@ -2030,13 +2032,13 @@
         [
           "t",
           600,
-          -12,
+          -10,
           0
         ],
         [
           "e",
           600,
-          -24,
+          -12,
           0
         ],
         [
@@ -2086,7 +2088,7 @@
         [
           "a",
           600,
-          0,
+          11,
           0
         ],
         [
@@ -2122,13 +2124,13 @@
         [
           "t",
           600,
-          -12,
+          -10,
           0
         ],
         [
           "e",
           600,
-          -24,
+          -12,
           0
         ],
         [
@@ -6153,19 +6155,19 @@
         [
           "t",
           600,
-          -12,
+          -10,
           0
         ],
         [
           "e",
           600,
-          -24,
+          -39,
           0
         ],
         [
           "m",
           600,
-          0,
+          15,
           0
         ],
         [
@@ -6243,7 +6245,7 @@
         [
           "e",
           600,
-          0,
+          2,
           0
         ],
         [
@@ -6333,7 +6335,7 @@
         [
           "e",
           600,
-          0,
+          2,
           0
         ],
         [
@@ -7018,13 +7020,13 @@
         [
           "t",
           600,
-          12,
+          0,
           0
         ],
         [
           "i",
           600,
-          0,
+          -3,
           0
         ],
         [
@@ -7140,13 +7142,13 @@
         [
           "t",
           600,
-          12,
+          0,
           0
         ],
         [
           "i",
           600,
-          0,
+          -3,
           0
         ],
         [
@@ -7499,15 +7501,15 @@
           0
         ],
         [
-          "m.texture.wide",
+          "m.texture.middle",
           600,
-          -99,
+          -20,
           0
         ],
         [
           "a",
           600,
-          16,
+          12,
           0
         ],
         [
@@ -8065,7 +8067,7 @@
         [
           "r",
           600,
-          12,
+          0,
           0
         ],
         [
@@ -8077,7 +8079,7 @@
         [
           "n",
           600,
-          -12,
+          0,
           0
         ],
         [
@@ -8107,7 +8109,7 @@
         [
           "t",
           600,
-          0,
+          11,
           0
         ],
         [
@@ -8427,8 +8429,8 @@
     }
   },
   "files": {
-    "Code-Characters.svg": "f471a7d18707d17c20c73b39be9866942053a3ce586f07522bfc0a57fedf20ee",
-    "code-Features.svg": "5321fa411508678557959c3e6318867db0a6355f3434ea7475f74f18d43be220",
+    "Code-Characters.svg": "93df58c86fcb11c780dc5cf918b5195bf279b692d790c794d8a887083da0c500",
+    "code-Features.svg": "27b42408d81bbb840e2b177c1326279ad37a2672c6deb5e8c6d141d4a31e33e0",
     "code-access-off.svg": "989053afe40b5552b9a9207c9d32e9f2379a32f7f89d866d0cdc0ca0a0919f93",
     "code-access-on.svg": "aae0afa1209df63c08ae74944a5edb782105c0bf3d115a54ec006fde95fab2a5",
     "code-arrows-off.svg": "1b32eb3258c89b9fcea04df24719c6958b0e0baaf113cb62818145381677a50f",
@@ -8458,8 +8460,8 @@
     "code-generics-on.svg": "10838e76ab2e744e987215faee9bbef6b61b5de233859b227594c09d8fc65590",
     "code-hairline-delimiters-off.svg": "ae97f824cd1d0e2623317fc5ca99091e2d38d3624e9562e07d3c67478218956f",
     "code-hairline-delimiters-on.svg": "1e5df2fa774676500eeebd8a0210a53f3c4151273a14d06a23d8d31030646bcf",
-    "code-hairline-scope-off.svg": "3319c958f5c8d6d14d370bc8067fb6590db2b4bd3d9e0cedb1eebe5c7e561606",
-    "code-hairline-scope-on.svg": "02a1fea36744160d075698e2d289c5df5c5a4c59602e3085cb9d2924188fcf35",
+    "code-hairline-scope-off.svg": "272b5c277d6bbaf9be6183d4880b35fdd15bc6d32824980527225c79943ed1cb",
+    "code-hairline-scope-on.svg": "7fe8658ce878233ab3825df7dabbef5e2de53cd405bab7f343abe2e9809e1b4e",
     "code-hashes-off.svg": "9cb0b541d95f8e8074d31b0a7c67b4ea2791fa01cee386c88fbf0362fe877666",
     "code-hashes-on.svg": "00206486b0fbe1207e26cc294c26da4e3d1a4d40e1e7f95d9e851e37df72717b",
     "code-haskell-off.svg": "b3ae649d46b12a8bb4447ce936f9ff96b5fc01e81f493349b31a29acc817fe76",
@@ -8468,8 +8470,8 @@
     "code-interpolation-on.svg": "fd5e4dec0a21f1927155f3a5c255625b6ba529b2d196d4ad7e76e61cfd5ad920",
     "code-lifetime-literals-off.svg": "bb7e201ad01554d66662125aea559782be6f05dc01d5bc986ae72c3859d927bc",
     "code-lifetime-literals-on.svg": "22eb025e6454ac05e7cdc0065464db62b86d11f8be4ab842e621461e3db53c4f",
-    "code-lifetimes-off.svg": "e4d1dfcc02a2ec50a22e68b9126e6e48ab4820717597d98ebcc7bf87af06df5a",
-    "code-lifetimes-on.svg": "8dd510610cf8cddb0d80cbf7620aba20fd0a20698d76f8b60547f8f6d61bbd5b",
+    "code-lifetimes-off.svg": "18720ef4011189b6102cf67de899b3d7dab8de2af16527ce3acc9b358122bdcc",
+    "code-lifetimes-on.svg": "45a1c7e131a742f0aaa5048c037d6cca27c0df2dfb18a970b49f630b27fb3872",
     "code-logic-not-off.svg": "fe8faee629bdb6046ee5643bf0f0b35341df4861e7c20570425cbfe51e0101c1",
     "code-logic-not-on.svg": "b2d36ac4ef99330b4d3b91333c9f2015beedbdaf1241f42692998d1b4ec58923",
     "code-logic-off.svg": "858d706abe0e299233f2c4263629180d0eb7f1d872120f5306e52883124ce933",
@@ -8481,11 +8483,11 @@
     "code-nested-delimiters-off.svg": "d852d3be591e20765837a85451667cc96d26ba6ba65d6aba9b76af57e5ca3878",
     "code-nested-delimiters-on.svg": "2bdab9f8f69f9d16c93647370381df0c64baff3dd4caf1216af81fb16d723a2b",
     "code-optical-off.svg": "82f7a0625f62e016acd597b6fd38f15c884799c9dfddccb94aa511882089809d",
-    "code-optical-on.svg": "78315187a6368e82ca29d293b021fd65f436793fb329612fb2d902a54e437afd",
-    "code-paired-stems-off.svg": "9b530812362cf8a69faf552f7336199aaa79119126084ee7257a88a0d4d2998b",
+    "code-optical-on.svg": "360baba0b471ee50abf6399029bb8fa8c614c78f6fecd300b30dde0337a7cc00",
+    "code-paired-stems-off.svg": "a67acf28c60df949b6292929632f3ad5e24bc76603021f044edc7febddcd923f",
     "code-paired-stems-on.svg": "7a09ada69b292bb9a50da099ca44f84246a537a2cf4cba340edc9fc5fdbaf46e",
     "code-pipe-delimiters-off.svg": "ddfdff8259fa005aa0158d8316aa1738924053f9a461a42f0ff4106dedd32590",
-    "code-pipe-delimiters-on.svg": "637aa982a793a173777bccd0251cccb019ba5dea3aae6c46870bfc987cb4b95a",
+    "code-pipe-delimiters-on.svg": "d6d4a9459eb1f12aa26556761542469b215236a4bdf2d8c2d3482708f086a3c3",
     "code-ranges-off.svg": "8bd91f0f4514fe6265d37974124ae7ee5d384dbbb0b865f299b775d6fb8aa9f1",
     "code-ranges-on.svg": "2d929cf6a4dc04b1e83ab432da6a9b8dcfd5ced5af777714e5da02607c24e897",
     "code-rust-inference-off.svg": "7ff0a59a539e8947ce1cb5761a7d0c5e8e52306d440aab0434b9c3cfb5e1dad8",
@@ -8501,9 +8503,9 @@
     "code-spaced-reductions-off.svg": "f9c026176a73c3722e1d290469fb369114fecd5392b58fcf830f79584e09e025",
     "code-spaced-reductions-on.svg": "05107e6cd589c433fbcb5fc796ab2b52a92cfb87a4f636094e809d96c3a588e8",
     "code-spread-off.svg": "7038ac764a57a262ddb253a7576bc1d7ef42d093c07cb8dba5ada3fa5d8035a4",
-    "code-spread-on.svg": "cbee93c3a5faabcf5952d08fa25fd28a25ccfdced28cf8bf70221b12a5794b7e",
-    "code-texture-healing-off.svg": "4c54ffbb9a6da994055b40d481c033738d424b0eed56ecf3ccb325367e4152a9",
-    "code-texture-healing-on.svg": "19d8b654156b89d527257ba1b4fb81e771e04592eca2d7b0f58d259851311a23",
+    "code-spread-on.svg": "0ea93aa79b9cbec457b87ec32b468f78618d247289b2ea14263882b7a85be8a0",
+    "code-texture-healing-off.svg": "2459f64df3bf04a649179ea14596f33b4047c6de4f09a85bd4ad0d7271bb0f03",
+    "code-texture-healing-on.svg": "d7f7fb6238a452aa42dee3f432aa6021cc561cfd79100764d0514b1e0cec5927",
     "sans-Features.svg": "1a056026d1930d09b7d1d40fe7a1f73aed24fbda21618c58185819714923bc61",
     "sans-fractions-off.svg": "edb33cd199f766586b9499b540376b8ba8202724a2fad91c0035106aba3015fd",
     "sans-fractions-on.svg": "bc5f6ebc177b28988bfed5aaaaaf2a6eda90ee56eeb4deae9982950d24bf492f",

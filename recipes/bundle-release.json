@@ -1,6 +1,6 @@
 {
-  "version": "1.6.2",
-  "tag": "Transit-1.6.2",
+  "version": "1.6.3",
+  "tag": "Transit-1.6.3",
   "include_proof_site": true,
   "families": [
     "sans",
@@ -9,7 +9,7 @@
   ],
   "typography": {
     "sans": {
-      "version": "1.6.2",
+      "version": "1.6.3",
       "previous": "1.3.8",
       "font": "releases/1.5.12/sans/VF/DaikonicTransitSans-VF.ttf",
       "italic_font": "releases/1.5.12/sans/VF/DaikonicTransitSans-Italic-VF.ttf",
@@ -21,7 +21,7 @@
       "fontra_return": true
     },
     "system": {
-      "version": "1.6.2",
+      "version": "1.6.3",
       "previous": "1.4.8",
       "font": "releases/1.5.12/system/VF/DaikonicTransitSystem-VF.ttf",
       "italic_font": "releases/1.5.12/system/VF/DaikonicTransitSystem-Italic-VF.ttf",
@@ -32,14 +32,14 @@
       }
     },
     "code": {
-      "version": "1.6.2",
+      "version": "1.6.3",
       "previous": "1.5.10",
       "font": "releases/1.5.12/code/VF/DaikonicTransitCode-VF.ttf",
       "italic_font": "releases/1.5.12/code/VF/DaikonicTransitCode-Italic-VF.ttf",
-      "expected_static_faces": 20,
+      "expected_static_faces": 26,
       "source_rebuild": {
-        "DaikonicTransitCode-Italic-VF.ttf": "ea2f32321277d78d6d5b9b9012bfaed31bda93b8d5023403ce6c73ea99400734",
-        "DaikonicTransitCode-VF.ttf": "ed0bb7d8d7bf6ef5760a3db576cf18772c8d5ca891726079b38a754b750bc6fa"
+        "DaikonicTransitCode-Italic-VF.ttf": "a395aff6d4e9547ddd1fe3529d8cc61b5cccbc7663d60581799ac31f298bc2d3",
+        "DaikonicTransitCode-VF.ttf": "849150fdb85bcd37fb4e9d1bd82571f22ffda35dd2db4e9305ba8c2e8b02f0a4"
       },
       "fixed_narrow_grid": true,
       "extended_operators": true,
@@ -50,13 +50,15 @@
       "x_height_axis": true,
       "operator_review_source": "releases/1.5.0/code/VF",
       "optical_edges": true,
-      "revised_forms": true
+      "revised_forms": true,
+      "code_maximum": 600
     }
   },
   "notes": [
-    "- Code keeps the wide `w` before commas and periods, including in `window.innerWidth`. The final `m` in `maximum,` keeps its intermediate width.",
-    "- Texture healing leaves more room between wide letters and trimmed stems in words such as width and slim.",
-    "- Sans and System retain their 1.6.1 designs.",
+    "- Code adds SemiBold (600) and SemiBold Italic. Regular (400) remains the default.",
+    "- Code\u2019s optical size axis (10\u201336 pt) adjusts the spacing of wide w forms at small sizes.",
+    "- Texture healing uses a narrower m and trims less from adjacent stems. Interior spacing accounts for the widths of neighboring letters.",
+    "- Sans and System retain their existing designs. All three families support weights from 250 through 600.",
     "- [Interactive proof](https://daikonic-org.github.io/transit-typeface/)"
   ],
   "downstream_fontra_return": true,

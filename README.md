@@ -2,7 +2,7 @@
 
 Three typefaces adapted from [Metropolitan Line](https://github.com/cyrealtype/metropolitan-line) - an open-source implementation of Johnston (the original London Underground font); for text, interfaces, and code.
 
-[**Download 1.6.1**](https://github.com/daikonic-org/transit-typeface/releases/tag/Transit-1.6.1) · [Interactive proof](https://daikonic-org.github.io/transit-typeface/) · [Editor setup](docs/editor-setup.md)
+[**Download 1.6.3**](https://github.com/daikonic-org/transit-typeface/releases/tag/Transit-1.6.3) · [Interactive proof](https://daikonic-org.github.io/transit-typeface/) · [Editor setup](docs/editor-setup.md)
 
 ![Daikonic Transit Sans, System, and Code](specimens/Transit-Family.png)
 
@@ -21,17 +21,17 @@ Use `cv01` for single-storey `a` and `g` in all three upright faces. Italics use
 Each animation shows the upright families that support the axis at a fixed text size. [Interactive width review](https://daikonic-org.github.io/transit-typeface/width-review/)
 
 <!-- axis-animations -->
-<img src="specimens/features/motion-axis-wght.gif" width="720" alt="Weight sweeps through these ranges at a fixed text size: Sans 250–600, System 250–600, Code 250–500. Sample: Notify, file, and sign">
+<img src="specimens/features/motion-axis-wght.gif" width="720" alt="Weight sweeps through these ranges at a fixed text size: Sans 250–600, System 250–600, Code 250–600. Sample: Notify, file, and sign">
 
-All three families share a weight scale. Presets are provided for Extra Light (250), Light (300), Book (350), Regular (400), Medium (500) and Semibold (600); Code stops at 500 (Medium). 
+All three families range from Extra Light (250) through SemiBold (600).
 
 <img src="specimens/features/motion-axis-wdth.gif" width="720" alt="Width sweeps through these ranges at a fixed text size: Sans 94–108, System 94–108, Code 94–108. Sample: finish  shift  signal">
 
 The width axis changes the horizontal fit of all three families, _without changing the weight_. Narrow and Wide presets are set at 94% and 108%, respectively.
 
-<img src="specimens/features/motion-axis-opsz.gif" width="720" alt="Optical size sweeps through these ranges at a fixed text size: System 10.9–39.3. Sample: Open the settings menu.">
+<img src="specimens/features/motion-axis-opsz.gif" width="720" alt="Optical size sweeps through these ranges at a fixed text size: System 10.9–39.3, Code 10–36. Sample: window.innerWidth   window">
 
-The System font includes an optical axis to maintain legibility across compact and magnified usages. System uses more open spacing at caption sizes.
+At smaller optical sizes, System opens up the spacing throughout the font. Code gives the wide form of `w` more room within its cell.
 
 <img src="specimens/features/motion-axis-xhgt.gif" width="720" alt="X-height sweeps through these ranges at a fixed text size: Code 480–570. Sample: fn ok&lt;T&gt;(x: T) -&gt; bool { ops::get::&lt;T&gt;(x) &lt;= 1 }">
 

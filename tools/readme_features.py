@@ -73,7 +73,7 @@ DEMO_FLAGS = {
 AXIS_DEMOS = (
     ("wght", "Weight", "Notify, file, and sign"),
     ("wdth", "Width", "finish  shift  signal"),
-    ("opsz", "Optical size", "Open the settings menu."),
+    ("opsz", "Optical size", "window.innerWidth   window"),
     (
         "XHGT", "X-height",
         "fn ok<T>(x: T) -> bool {\n  ops::get::<T>(x) <= 1\n}",
@@ -384,7 +384,7 @@ def animations(cfg, fonts):
         variable = {key: stack.enter_context(TTFont(ROOT / cfg[key]["font"]))
                     for key in ("sans", "system", "code")}
         assert {tag for tag, _, _ in AXIS_DEMOS} == {
-            axis.axisTag for font in variable.values() for axis in font["fvar"].axes
+            axis.axisTag for font in variable.values() for axis in font["fvar"].axes if not axis.flags & 1
         }
         for tag, title, sample in AXIS_DEMOS:
             frames, height, alt = axis_animation(tag, title, sample, variable)

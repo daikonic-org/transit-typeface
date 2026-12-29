@@ -119,7 +119,7 @@ The full local build compiles Metropolitan Line, rebuilds each Transit family, a
 python tools/stage_typography.py --review-output .build/current
 ```
 
-For the Code optical trial with SemiBold, add `--code-maximum 600` to that command. Use `700` in a separate output directory to preview Bold alongside SemiBold. Both include the measured triplets, lighter stem trims, capped m and optical spacing trial. The upper weights continue the Regular-to-Medium outline deltas. Layout adjustments plateau at Medium, and the wide texture forms give up some expansion to preserve clearance.
+The release recipe sets the Code maximum to SemiBold (600). Use `--code-maximum 700` in a separate review directory for an experimental Bold proof. The upper weights continue the Regular-to-Medium outline deltas. Layout adjustments plateau at Medium, and the wide texture forms give up some expansion to preserve clearance.
 
 ```sh
 python tools/stage_typography.py --review-output .build/heavy --code-maximum 700 --no-fontra

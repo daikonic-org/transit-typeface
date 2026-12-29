@@ -122,12 +122,15 @@ def finish_family(path, *, code_maximum=None):
     if family == "Code":
         finish_code_spacing(path, neighbor_trial=bool(code_maximum))
         if code_maximum:
+            from release_metadata import stamp_release
             from code_heavy import extend
             from code_optical_size import optical_spacing
 
             with TTFont(path, recalcTimestamp=False) as font:
+                version = font["name"].getDebugName(5).removeprefix("Version ")
                 optical_spacing(font)
                 extend(font, code_maximum)
+                stamp_release(font, "code", version)
                 font.save(path)
     print("Finished", path, flush=True)
 

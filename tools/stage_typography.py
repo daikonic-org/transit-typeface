@@ -350,6 +350,7 @@ def main():
     args = parser.parse_args()
     if args.code_maximum and not args.review_output:
         parser.error("--code-maximum requires --review-output")
+    code_maximum = args.code_maximum or RECIPE["typography"].get("code", {}).get("code_maximum")
     with TemporaryDirectory() as tmp:
         scratch = Path(tmp)
         code_build = args.code_build
@@ -364,7 +365,7 @@ def main():
             if donor_reviews is None:
                 donor_reviews = args.review_output / "donor-reviews"
                 build_donor_reviews(donor_reviews, scratch)
-            build_current_review(donor_reviews, args.review_output, scratch, fontra=not args.no_fontra, code_maximum=args.code_maximum,
+            build_current_review(donor_reviews, args.review_output, scratch, fontra=not args.no_fontra, code_maximum=code_maximum,
                                  families=source_families if RECIPE.get("width_review") else None)
             return
         if source_build is None and any(settings.get("source_rebuild")
@@ -379,6 +380,7 @@ def main():
                                  optical_edges=RECIPE["typography"].get("code", {}).get("optical_edges", False),
                                  revised_forms=RECIPE["typography"].get("code", {}).get("revised_forms", False),
                                  aligned_g=RECIPE.get("aligned_g", False),
+                                 code_maximum=code_maximum,
                                  width_review=RECIPE.get("width_review", False))
         if not donor_reviews and any(settings.get("donor_outline_review")
                                      for settings in RECIPE["typography"].values()):

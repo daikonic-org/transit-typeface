@@ -22,6 +22,9 @@ def optical_styles(font):
     """Resolve the named optical settings in the same coordinates as fvar."""
     if not any(axis.axisTag == "opsz" for axis in font["fvar"].axes):
         return {None: ""}
+    axis = next(axis for axis in font["fvar"].axes if axis.axisTag == "opsz")
+    if all(i.coordinates["opsz"] == axis.defaultValue for i in font["fvar"].instances):
+        return {axis.defaultValue: ""}
     stat = font["STAT"].table
     index = next(
         i for i, axis in enumerate(stat.DesignAxisRecord.Axis) if axis.AxisTag == "opsz"

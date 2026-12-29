@@ -266,6 +266,11 @@ def build_site(output, *, include_current_code=False, feature_review=False, rela
             scenarios += (CASE_SCENARIO,)
         if key == "code" and settings.get("boundary_spacing") and not operator_review:
             scenarios += (BOUNDARY_SCENARIO,)
+        if key == "code" and settings.get("code_maximum") and not (feature_review or width_review):
+            scenarios += (("optical-spacing", "Optical spacing",
+                           "const width = window.innerWidth;\n"
+                           "emit(maximum, width);\n"
+                           "fn window(name: &str) -> String"),)
         if key == "code" and (settings.get("x_height_alignment") or settings.get("x_height_axis")) and not operator_review:
             scenarios += (X_HEIGHT_SCENARIO,)
         if key == "code" and (settings.get("math_shape") or settings.get("x_height_axis")) and not operator_review:
