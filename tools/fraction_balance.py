@@ -24,14 +24,16 @@ from system_italic import designspace
 STEM_RATIO = .75
 
 
-def digit(gs, name, change, settings):
+def digit(gs, name, change, settings, *, precision=1):
     pen = TTGlyphPen(None)
     recording = DecomposingRecordingPen(gs)
     gs[name].draw(recording)
     recording.replay(pen)
     glyph = pen.glyph()
-    glyph.coordinates = direct_points(glyph, change, settings["horizontal_growth_ratio"],
+    glyph.coordinates *= precision
+    glyph.coordinates = direct_points(glyph, change * precision, settings["horizontal_growth_ratio"],
                                       settings["miter_limit"], 0)
+    glyph.coordinates *= 1 / precision
     return glyph
 
 
@@ -103,7 +105,9 @@ def balance(font, family):
         # Offset before scaling to cancel growth in the stroke, keeping height
         # anchored at the baseline or cap line.
         ratio = TYPED_SCALE
-        g = digit(gs, name, thickness * (1 / ratio - 1), settings | {"horizontal_growth_ratio": 1})
+        reference = "zero" + name[name.index("."):]
+        change = thickness / ratio - stem(gs, reference + ".compact")
+        g = digit(gs, name, change, settings | {"horizontal_growth_ratio": 1}, precision=1024)
         center = gs[name].width / 2
         g.coordinates = GlyphCoordinates(
             (center + ratio * (x - center), anchor + ratio * (y - anchor))

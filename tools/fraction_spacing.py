@@ -125,6 +125,8 @@ def fixed_cell(font, rows):
         assert set(coverage.glyphs) == set(row)
     del indices[3:]
     frac.LookupCount = len(indices)
+    import fontTools.subset  # Register pruning of unreachable positioning lookups.
+    font["GPOS"].prune_lookups()
     locations = designspace(font)[0]
     values = defaultdict(list)
     for loc in locations:

@@ -64,7 +64,7 @@ FRACTIONS_SCENARIO = (
     "fractions", "Fractions and rates",
     "Typed: 2 3/8 kg    1/10 L    0/3\n"
     "Pasted: 2 ⅜ kg    ⅒ L    ↉\n"
-    "Longer fractions: 123/345    32/12\n"
+    "Longer fractions: 11/17    123/345    88/88\n"
     "Rates: 14%    14‰\n"
     "Times and quantities: 02:43    34 kg",
 )
@@ -112,7 +112,7 @@ OPERATOR_SCENARIOS = (
     ("fsharp", "F# pipelines", "value |> normalize    f <| value\nvalue|>normalize      f<|value\n"
      "(x, y) ||> f          f <|| (x, y)\n(x, y, z) |||> f      f <||| (x, y, z)"),
     ("fractions", "Fractions and Unicode symbols", "2 ⅜    2⅜    12 ½    2 3/8\n"
-     "1/2    12/345    123/345    123/456\n¼ ½ ¾ ⅓ ⅔ ⅛ ⅜ ⅝ ⅞ ⅒ ↉    14%    14‰\n"
+     "1/2    1/10    11/17    123/345    88/88\n¼ ½ ¾ ⅓ ⅔ ⅛ ⅜ ⅝ ⅞ ⅒ ↉    14%    14‰\n"
      + UNICODE_OPERATORS),
 )
 CASE_SCENARIO = (
