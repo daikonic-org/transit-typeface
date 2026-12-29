@@ -380,6 +380,10 @@ def check_unicode_operators(engine, cell, font, glyphs, location):
 
 def check_fractions(engine, cell, font, glyphs, location):
     cmap = font.getBestCmap()
+    equal_gaps = "zero.numr.compact" in glyphs
+    if equal_gaps:
+        from check_fraction_balance import check_spacing
+        check_spacing(engine, glyphs, location)
     for char, name in FRACTION_SYMBOLS.items():
         assert cmap[ord(char)] == name, (char, name)
         left, _, right, _ = raw_outline(glyphs, name).bounds
@@ -415,7 +419,7 @@ def check_fractions(engine, cell, font, glyphs, location):
             assert all(cut > 0 for cut in cuts[idx - 1:idx + 2]), (location, text, rows)
             assert not any(cuts[:idx - 1] + cuts[idx + 2:]), (location, text, rows)
             for row in (rows[:idx], rows[idx + 1:]):
-                if 1 < len(row) <= MAX_OPTICAL_ROW_DIGITS:
+                if not equal_gaps and 1 < len(row) <= MAX_OPTICAL_ROW_DIGITS:
                     pitches = [first[2] + second[4] - first[4] for first, second in zip(row, row[1:])]
                     assert max(pitches) - min(pitches) <= 2, (location, text, row)
                     assert .79 * cell <= min(pitches) <= max(pitches) <= .97 * cell, (location, text, pitches)
@@ -442,6 +446,9 @@ def check_fractions(engine, cell, font, glyphs, location):
 def check_code_static(path):
     engine = hb.Font(hb.Face(path.read_bytes()))
     cell = shape(engine, " ", {})[0][2]
+    for symbol in FRACTION_SYMBOLS:
+        row, = shape(engine, symbol, {})
+        assert row[2] == cell, (path, symbol, cell, row)
     for text, flags, cells in (
         ("123/345", {"frac": True}, 6), ("2 ⅜", {}, 2), ("2 ⅜", {COMPACTION: True}, 3),
         ("n <<= 2", {}, 6), ("n <<= 2", {COMPACTION: True}, 7), ("x &&= y", {}, 6),

@@ -127,7 +127,7 @@ def operator_master(glyphs, syntax):
     )
 
 
-def install_operator_masters(font, masters, model, default, *, overlaps=()):
+def install_operator_masters(font, masters, model, default, *, overlaps=(), metrics=None):
     outlines, compounds = zip(*masters, strict=True)
     advance = font["hmtx"]["space"][0]
     for name, path in outlines[default].items():
@@ -136,7 +136,7 @@ def install_operator_masters(font, masters, model, default, *, overlaps=()):
             pen = TTGlyphPen(None)
             source[name].draw(pen)
             masters.append(pen.glyph())
-        variations = build_variations(model, [glyph.coordinates for glyph in masters])
+        variations = build_variations(model, [glyph.coordinates for glyph in masters], metrics)
         append_glyph(font, name, masters[default], variations, advance, metric_source="space")
     for name, parts in compounds[default].items():
         pen = TTGlyphPen(font.getGlyphSet())
@@ -146,7 +146,7 @@ def install_operator_masters(font, masters, model, default, *, overlaps=()):
         if name in overlaps:
             glyph.components[0].flags |= OVERLAP_COMPOUND
         positions = [[matrix[4:] for _, matrix in source[name]] for source in compounds]
-        append_glyph(font, name, glyph, build_variations(model, positions), advance, metric_source="space")
+        append_glyph(font, name, glyph, build_variations(model, positions, metrics), advance, metric_source="space")
 
 
 def encode_operators(font, symbols):

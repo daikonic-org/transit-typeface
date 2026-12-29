@@ -4,7 +4,7 @@ import json
 from copy import deepcopy
 
 from fontTools.ttLib.tables._g_l_y_f import GlyphCoordinates
-from font_feature_tools import append_glyph
+from font_feature_tools import append_glyph, expanded_variations
 
 from fontTools.pens.ttGlyphPen import TTGlyphPen
 from fontTools.pens.recordingPen import DecomposingRecordingPen
@@ -86,7 +86,7 @@ def balance(font, family):
         return outlines, parts
 
     install_operator_masters(font, [compact(gs, t) for gs, t in zip(masters, target, strict=True)],
-                             model, default)
+                             model, default, metrics=expanded_variations(font, "space"))
 
     # Freeze only the small components actually used in one-cell fractions.
     # The regular numr/dnom glyphs have more room in a typed fraction.
