@@ -234,9 +234,33 @@ def build_donor_reviews(output, scratch):
     build_code_review(output, donors, sources, render_proofs=False)
 
 
+# Single-character canonical equivalents already drawn in Transit. The micro
+# sign is the sole compatibility alias. Broader NFKC folding loses typography.
+UNICODE_ALIASES = {
+    0x00B5: 0x03BC,  # micro sign
+    0x0340: 0x0300,  # combining grave tone mark
+    0x0341: 0x0301,  # combining acute tone mark
+    0x037E: 0x003B,  # Greek question mark
+    0x0387: 0x00B7,  # Greek ano teleia
+    0x1FEF: 0x0060,  # Greek varia
+    0x212A: 0x004B,  # Kelvin sign
+    0x212B: 0x00C5,  # angstrom sign
+}
+
+
+def add_unicode_aliases(font):
+    from code_unicode_operators import encode_operators
+
+    cmap = font.getBestCmap()
+    aliases = {chr(cp): cmap[source] for cp, source in UNICODE_ALIASES.items()
+               if cp not in cmap and source in cmap}
+    if aliases:
+        encode_operators(font, aliases)
+
+
 def build_current_review(reviews, output, scratch, *, fontra=True, families=None,
                          sans_fontra_return=True, downstream_fontra_return=True, optical_edges=True, revised_forms=True,
-                         aligned_g=True, width_review=True, code_maximum=None):
+                         aligned_g=True, width_review=True, code_maximum=None, unicode_aliases=True):
     from scaled_junctions import preserve_scaled_junctions
     from code_capital_fit import fit_capitals
     from code_texture_fit import apply_texture
@@ -332,6 +356,12 @@ def build_current_review(reviews, output, scratch, *, fontra=True, families=None
         from family_width import finish_family
         for path in binaries:
             finish_family(path, code_maximum=code_maximum)
+    # Apply after layout generation so aliases cannot affect spacing classes.
+    if unicode_aliases:
+        for path in binaries:
+            with TTFont(path, recalcTimestamp=False) as font:
+                add_unicode_aliases(font)
+                font.save(path)
     if fontra:
         export_local_projects(binaries)
 
@@ -381,6 +411,7 @@ def main():
                                  revised_forms=RECIPE["typography"].get("code", {}).get("revised_forms", False),
                                  aligned_g=RECIPE.get("aligned_g", False),
                                  code_maximum=code_maximum,
+                                 unicode_aliases=RECIPE.get("unicode_aliases", True),
                                  width_review=RECIPE.get("width_review", False))
         if not donor_reviews and any(settings.get("donor_outline_review")
                                      for settings in RECIPE["typography"].values()):

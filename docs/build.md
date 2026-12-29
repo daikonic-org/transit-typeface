@@ -117,7 +117,10 @@ The full local build compiles Metropolitan Line, rebuilds each Transit family, a
 
 ```sh
 python tools/stage_typography.py --review-output .build/current
+python tools/check_unicode_aliases.py .build/current
 ```
+
+Review builds share Unicode mappings across all three families. The 1.6.3 release recipe pins `unicode_aliases` to false to reproduce its original checksums. Remove that pin when recording the next release’s source hashes.
 
 The release recipe sets the Code maximum to SemiBold (600). Use `--code-maximum 700` in a separate review directory for an experimental Bold proof. The upper weights continue the Regular-to-Medium outline deltas. Layout adjustments plateau at Medium, and the wide texture forms give up some expansion to preserve clearance.
 
