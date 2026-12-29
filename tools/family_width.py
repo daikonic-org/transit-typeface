@@ -120,6 +120,9 @@ def finish_family(path, *, code_maximum=None, balance_fractions=True):
         if balance_fractions:
             from fraction_balance import balance
             balance(font, family)
+            from fraction_spacing import fit_fractions
+            if family != "Code":
+                fit_fractions(font, family)
         add_hinting(font, horizontal=not italic)
         font.save(path)
     if family == "Code":
@@ -134,6 +137,11 @@ def finish_family(path, *, code_maximum=None, balance_fractions=True):
                 optical_spacing(font)
                 extend(font, code_maximum)
                 stamp_release(font, "code", version)
+                font.save(path)
+        if balance_fractions:
+            # Append frac after the reviewed GPOS sequence and measure all weights.
+            with TTFont(path, recalcTimestamp=False) as font:
+                fit_fractions(font, family)
                 font.save(path)
     print("Finished", path, flush=True)
 

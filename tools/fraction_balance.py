@@ -8,6 +8,7 @@ from fontTools.pens.recordingPen import DecomposingRecordingPen
 from code_fractions import SINGLE_SCALE, VULGAR, vulgar_parts
 from code_math import translated
 from code_unicode_operators import install_operator_masters
+from fraction_spacing import fit_compact
 from fraction_geometry import centered_slash, stem
 from italic_returns import raw_outline
 from proportional_fractions import assemble_fractions
@@ -74,8 +75,9 @@ def balance(font, family):
     # Scale the slash thickness with the digits while preserving its height.
     def compact(gs, thickness):
         outlines = {"fraction.compact": slash(gs, thickness * SINGLE_SCALE)}
-        return outlines, vulgar_parts(gs, *rows, font["OS/2"].sCapHeight,
-                                      translated("fraction.compact"))
+        parts = vulgar_parts(gs, *rows, font["OS/2"].sCapHeight, translated("fraction.compact"))
+        fit_compact(gs, outlines["fraction.compact"], parts)
+        return outlines, parts
 
     install_operator_masters(font, [compact(gs, t) for gs, t in zip(masters, target, strict=True)],
                              model, default)

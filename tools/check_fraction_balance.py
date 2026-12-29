@@ -13,9 +13,28 @@ from code_fractions import FITTED_SLASH, SINGLE_SCALE, VULGAR
 from code_weight_width_trial import sanitize
 from fraction_balance import STEM_RATIO
 from fraction_geometry import stem
+from fraction_spacing import slash_projection
 from italic_returns import raw_outline
 from kern_clearance import overlaps
 from system_italic import designspace
+
+
+def check_spacing(engine, gs, location):
+    """Force component shaping even when an equivalent Unicode glyph exists."""
+    project, scale = slash_projection(raw_outline(gs, "fraction"))
+    for digit in "0123456789":
+        text = f"1{digit}/{digit}1"
+        run = shape(engine, text, {"frac": True})
+        assert len(run) == len(text), (location, text, run)
+        edges = []
+        cursor = 0
+        for name, _, advance, _, offset, y in run:
+            path = raw_outline(gs, name).transform(1, 0, 0, 1, cursor + offset, y)
+            edges.append(project(path))
+            cursor += advance
+        for i in (1, 2):
+            gap = (edges[i + 1][0] - edges[i][1]) / scale
+            assert 0 < gap < gs["space"].width / 2, (location, text, gap)
 
 
 def check(path, code):
@@ -27,6 +46,7 @@ def check(path, code):
         for location in locations:
             engine.set_variations(location)
             gs = font.getGlyphSet(location=location)
+            check_spacing(engine, gs, location)
             target = STEM_RATIO * stem(gs, cmap[ord("0")])
             for suffix in (".numr", ".dnom"):
                 assert abs(stem(gs, cmap[ord("0")] + suffix) - target) <= 3, (path, location, suffix)
