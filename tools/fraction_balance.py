@@ -1,6 +1,10 @@
 """Balance fraction components at each master, leaving standalone scripts intact."""
 
 import json
+from copy import deepcopy
+
+from fontTools.ttLib.tables._g_l_y_f import GlyphCoordinates
+from font_feature_tools import append_glyph
 
 from fontTools.pens.ttGlyphPen import TTGlyphPen
 from fontTools.pens.recordingPen import DecomposingRecordingPen
@@ -9,7 +13,7 @@ from code_fractions import SINGLE_SCALE, VULGAR, vulgar_parts
 from code_math import translated
 from code_unicode_operators import install_operator_masters
 from fraction_spacing import fit_compact
-from fraction_geometry import centered_slash, stem
+from fraction_geometry import TYPED_SCALE, centered_slash, stem
 from italic_returns import raw_outline
 from proportional_fractions import assemble_fractions
 from sans_direct_weight import direct_points
@@ -81,3 +85,33 @@ def balance(font, family):
 
     install_operator_masters(font, [compact(gs, t) for gs, t in zip(masters, target, strict=True)],
                              model, default)
+
+    # Freeze only the small components actually used in one-cell fractions.
+    # The regular numr/dnom glyphs have more room in a typed fraction.
+    for char in VULGAR:
+        for part in font["glyf"][cmap[ord(char)]].components:
+            base = part.glyphName
+            if base == "fraction.compact":
+                continue
+            name = base + ".compact"
+            if name not in font["glyf"]:
+                append_glyph(font, name, deepcopy(font["glyf"][base]),
+                             deepcopy(font["gvar"].variations[base]), font["hmtx"][base][0], base)
+            part.glyphName = name
+
+    def enlarge(gs, name, anchor, thickness):
+        # Offset before scaling to cancel growth in the stroke, keeping height
+        # anchored at the baseline or cap line.
+        ratio = TYPED_SCALE
+        g = digit(gs, name, thickness * (1 / ratio - 1), settings | {"horizontal_growth_ratio": 1})
+        center = gs[name].width / 2
+        g.coordinates = GlyphCoordinates(
+            (center + ratio * (x - center), anchor + ratio * (y - anchor))
+            for x, y in g.coordinates)
+        g.coordinates.toInt()
+        return g
+
+    for row, anchor in zip(rows, (font["OS/2"].sCapHeight, 0), strict=True):
+        for name in row.values():
+            replace(name, [enlarge(gs, name, anchor, t)
+                           for gs, t in zip(masters, target, strict=True)])

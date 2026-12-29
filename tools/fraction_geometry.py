@@ -7,6 +7,9 @@ from code_outlines import polygon
 from italic_returns import raw_outline
 
 
+TYPED_SCALE = 1.10
+
+
 def stem(gs, name):
     path = raw_outline(gs, name)
     _, bottom, _, top = path.bounds

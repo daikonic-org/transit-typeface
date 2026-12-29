@@ -1,12 +1,13 @@
 """Measure fraction fit along the slash normal, independently on each side."""
 
 from math import hypot
-from statistics import median
+from collections import defaultdict
 
 from fontTools.misc.roundTools import otRound
 
-from code_fractions import FITTED_SLASH, VULGAR
-from font_feature_tools import add_features
+from code_fractions import FITTED_SLASH, MAX_OPTICAL_ROW_DIGITS, VULGAR
+from font_feature_tools import add_features, variation_value
+from fraction_geometry import TYPED_SCALE
 from italic_returns import raw_outline
 from system_italic import designspace
 
@@ -40,7 +41,7 @@ def fit_compact(gs, path, fractions):
         fractions[name] = tuple(adjusted)
 
 
-def clearance(gs, slash, rows, code):
+def clearance(gs, slash, rows):
     path = raw_outline(gs, slash)
     project, scale = slash_projection(path)
     # In projected coordinates the slash is vertical. Keep one miniature
@@ -48,18 +49,12 @@ def clearance(gs, slash, rows, code):
     left, right = project(path)
     bearing = (gs["zero.numr"].width - (raw_outline(gs, "zero.numr").bounds[2]
                                        - raw_outline(gs, "zero.numr").bounds[0])) / 2
-    if code:
-        bearing *= .35
     goal = bearing * scale
     cuts = {}
     for side, row in enumerate(rows):
         for name in row:
             start, end = project(raw_outline(gs, name))
-            if code:
-                # frac centers the slash between digits trimmed by half its advance.
-                distance = gs["space"].width / 2 + gs[FITTED_SLASH].width / 4
-            else:
-                distance = gs[slash if side else name].width
+            distance = gs[slash if side else name].width
             gap = distance + (start - right if side else left - end)
             cuts[name] = gap - goal
     return cuts
@@ -89,19 +84,76 @@ def proportional(font, rows, cuts):
     return rules
 
 
-def fixed_cell(rows, cuts):
-    # Keep the cell count and move the rest of each row along with its edge.
-    rules = []
+
+def code_gap(gs):
+    # Treatment D uses the pitch of two enlarged zeros as its reference.
+    left, _, right, _ = raw_outline(gs, "zero.numr.compact").bounds
+    return .8 * gs["space"].width - 65 - TYPED_SCALE * (right - left)
+
+
+def code_positions(gs, rows):
+    """Split a row into local contributions, walking out from the slash."""
+    path = raw_outline(gs, "fraction")
+    project, normal = slash_projection(path)
+    gap = code_gap(gs)
+    cell = gs["space"].width
     for row, sign in zip(rows, (1, -1), strict=True):
-        group = "[" + " ".join(row) + "]"
-        for name in row:
-            target = f"{name}' <{sign * cuts[name]} 0 0 0>"
-            context = f"{target} {FITTED_SLASH}" if sign > 0 else f"{FITTED_SLASH} {target}"
-            rules.append(f"pos {context};")
-        offset = otRound(median(cuts[n] for n in row))
-        target = f"{group}' <{sign * offset} 0 0 0>"
-        context = f"{target} {group}" if sign > 0 else f"{group} {target}"
-        rules.append(f"pos {context};")
+        inner = int(sign > 0)
+        slash_edge = project(path)[1 - inner]
+        for n in row:
+            digit = raw_outline(gs, n)
+            lo, hi = digit.bounds[::2]
+            near = slash_edge - project(digit)[inner] + sign * (cell / 2 - gap * normal)
+            yield ("near", n), near + sign * gs[FITTED_SLASH].width / 4
+            yield ("self", n), sign * cell - (lo, hi)[inner]
+            yield ("edge", n), near + (lo, hi)[1 - inner] - sign * gap
+            yield ("inside", n), sign * (cell - gap - (hi - lo))
+
+
+def fixed_cell(font, rows):
+    # Retain both shoulder cuts and the slash centering. Replace only the
+    # two equal-pitch lookups, which treated narrow digits as full-width.
+    from feature_routing import features
+    frac = features(font, "GPOS")["frac"]
+    indices = frac.LookupListIndex
+    lookups = font["GPOS"].table.LookupList.Lookup
+    assert len(indices) == 5
+    for index, row in zip(indices[3:], rows, strict=True):
+        sub = lookups[index].SubTable[0]
+        table = getattr(sub, "ExtSubTable", sub)
+        coverage = table.InputCoverage[0] if table.Format == 3 else table.Coverage
+        assert set(coverage.glyphs) == set(row)
+    del indices[3:]
+    frac.LookupCount = len(indices)
+    locations = designspace(font)[0]
+    values = defaultdict(list)
+    for loc in locations:
+        for key, value in code_positions(font.getGlyphSet(location=loc), rows):
+            values[key].append(value)
+    rules = []
+    targets = " ".join(rows[0] + rows[1])
+    for (kind, name), xs in values.items():
+        label = kind + name.replace(".", "")
+        rules.append(f"lookup {label} {{ pos [{targets}] "
+                     f"<{variation_value(locations, xs)} 0 0 0>; }} {label};")
+
+    rules.append("feature frac {")
+    # Each earlier digit contributes its width exactly once. Only placements
+    # change, so the existing advance and caret for each digit survive.
+    for side, row in enumerate(rows):
+        group = f"@Digits{side}"
+        rules.append(f"{group} = [{' '.join(row)}];")
+        for depth in range(MAX_OPTICAL_ROW_DIGITS):
+            label = f"FitRow{side}At{depth}"
+            rules.append(f"lookup {label} {{")
+            for n in row:
+                for kind, end in (("edge", FITTED_SLASH), ("inside", group)):
+                    lookup = (kind if depth else ("near" if kind == "edge" else "self"))
+                    target = (group if depth else n) + "' lookup " + lookup + n.replace(".", "")
+                    parts = [target] + ([group] * (depth - 1) + [n] if depth else []) + [end]
+                    rules.append("pos " + " ".join(parts[::-1] if side else parts) + ";")
+            rules.append(f"}} {label};")
+    rules.append("} frac;")
     return rules
 
 
@@ -109,9 +161,12 @@ def fit_fractions(font, family):
     cmap = font.getBestCmap()
     rows = [[cmap[ord(c)] + suffix for c in "0123456789"] for suffix in (".numr", ".dnom")]
     code = family == "Code"
-    measures = [clearance(font.getGlyphSet(location=loc), "fraction", rows, code)
-                for loc in designspace(font)[0]]
-    cuts = {n: otRound(min(m[n] for m in measures)) for n in measures[0]}
-    rules = fixed_cell(rows, cuts) if code else proportional(font, rows, cuts)
+    if code:
+        rules = fixed_cell(font, rows)
+    else:
+        measures = [clearance(font.getGlyphSet(location=loc), "fraction", rows)
+                    for loc in designspace(font)[0]]
+        cuts = {n: otRound(min(m[n] for m in measures)) for n in measures[0]}
+        rules = ["feature frac {", *proportional(font, rows, cuts), "} frac;"]
     add_features(font, "\n".join(["languagesystem DFLT dflt;", "languagesystem latn dflt;",
-                                  "feature frac {", *rules, "} frac;"]))
+                                  *rules]), variable=code)
