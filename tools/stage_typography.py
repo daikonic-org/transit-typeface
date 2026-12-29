@@ -236,7 +236,7 @@ def build_donor_reviews(output, scratch):
 
 def build_current_review(reviews, output, scratch, *, fontra=True, families=None,
                          sans_fontra_return=True, downstream_fontra_return=True, optical_edges=True, revised_forms=True,
-                         aligned_g=True, width_review=True):
+                         aligned_g=True, width_review=True, code_maximum=None):
     from scaled_junctions import preserve_scaled_junctions
     from code_capital_fit import fit_capitals
     from code_texture_fit import apply_texture
@@ -331,7 +331,7 @@ def build_current_review(reviews, output, scratch, *, fontra=True, families=None
     if width_review:
         from family_width import finish_family
         for path in binaries:
-            finish_family(path)
+            finish_family(path, code_maximum=code_maximum)
     if fontra:
         export_local_projects(binaries)
 
@@ -344,7 +344,12 @@ def main():
     parser.add_argument("--review-output", type=Path, help="Rebuild the current faces locally from Metropolitan Line")
     parser.add_argument("--source-build", type=Path, help="Stage a verified full source rebuild")
     parser.add_argument("--no-fontra", action="store_true", help="build local review binaries only")
+    from code_heavy import WEIGHTS
+    parser.add_argument("--code-maximum", type=int, choices=WEIGHTS,
+                        help="Use the optical Code trial with SemiBold or preview Bold")
     args = parser.parse_args()
+    if args.code_maximum and not args.review_output:
+        parser.error("--code-maximum requires --review-output")
     with TemporaryDirectory() as tmp:
         scratch = Path(tmp)
         code_build = args.code_build
@@ -359,7 +364,7 @@ def main():
             if donor_reviews is None:
                 donor_reviews = args.review_output / "donor-reviews"
                 build_donor_reviews(donor_reviews, scratch)
-            build_current_review(donor_reviews, args.review_output, scratch, fontra=not args.no_fontra,
+            build_current_review(donor_reviews, args.review_output, scratch, fontra=not args.no_fontra, code_maximum=args.code_maximum,
                                  families=source_families if RECIPE.get("width_review") else None)
             return
         if source_build is None and any(settings.get("source_rebuild")

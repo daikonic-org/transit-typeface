@@ -86,7 +86,7 @@ def preserve_return(font, italic):
         refresh_bounds(font, user)
 
 
-def finish_family(path):
+def finish_family(path, *, code_maximum=None):
     family = path.parent.name.title()
     with TTFont(path, recalcTimestamp=False) as font:
         clear_hinting(font)
@@ -120,7 +120,15 @@ def finish_family(path):
         add_hinting(font, horizontal=not italic)
         font.save(path)
     if family == "Code":
-        finish_code_spacing(path)
+        finish_code_spacing(path, neighbor_trial=bool(code_maximum))
+        if code_maximum:
+            from code_heavy import extend
+            from code_optical_size import optical_spacing
+
+            with TTFont(path, recalcTimestamp=False) as font:
+                optical_spacing(font)
+                extend(font, code_maximum)
+                font.save(path)
     print("Finished", path, flush=True)
 
 

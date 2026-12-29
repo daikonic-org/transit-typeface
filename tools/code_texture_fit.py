@@ -155,11 +155,7 @@ def low_center(upper, actual, base):
     return GlyphCoordinates(result)
 
 
-def align_hook(gs, name, italic, width):
-    """Extend the terminal and tighten the turn in unslanted coordinates."""
-    points = pts(gs, name)
-    shear = tan(radians(9)) * width / 100 if italic else 0
-    xs = [x - shear * y for x, y in points]
+def hook_geometry(xs, name, italic):
     if name == "uni0237":
         hook, tip, target, stem = range(2, 20), 8, xs[32], xs[2]
     elif italic:
@@ -168,6 +164,15 @@ def align_hook(gs, name, italic, width):
         hook, tip, target, stem = (*range(33), *range(47, len(xs))), 9, xs[35] + xs[44] - xs[38], xs[35]
     else:
         hook, tip, target, stem = range(4, 22), 10, xs[0], xs[4]
+    return hook, tip, target, stem
+
+
+def align_hook(gs, name, italic, width):
+    """Extend the terminal and tighten the turn in unslanted coordinates."""
+    points = pts(gs, name)
+    shear = tan(radians(9)) * width / 100 if italic else 0
+    xs = [x - shear * y for x, y in points]
+    hook, tip, target, stem = hook_geometry(xs, name, italic)
     result = GlyphCoordinates(points)
     for i in hook:
         t = min(1, max(0, (stem - xs[i]) / (stem - xs[tip])))
