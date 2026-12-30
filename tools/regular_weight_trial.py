@@ -52,7 +52,7 @@ def deltas(recipe):
     return {w: stems[w] - stems[400] for w in STYLES}
 
 
-def protect_joins(base, points, change):
+def protect_joins(base, points, change, *, runs=None):
     """Keep interrupted stems in order and carry short terminal returns intact."""
     if not change:
         return
@@ -62,7 +62,7 @@ def protect_joins(base, points, change):
     def put(index, value):
         points[index] = otRound(value.real), otRound(value.imag)
 
-    for run in straight_runs(base, old):
+    for run in (straight_runs(base, old) if runs is None else runs):
         a, *inside, b = run
         axis = new[b] - new[a]
         if any(((new[j] - new[i]) * axis.conjugate()).real <= 0 for i, j in zip(run, run[1:])):

@@ -97,6 +97,12 @@ def finish_family(path, *, code_maximum=None, balance_fractions=True):
             width_axis(font)
             # The extra ring follows the scaled percent, with a constant gap.
             add_per_mille(font)
+        if family == "Code" and code_maximum:
+            from code_heavy import extend
+            extend(font, code_maximum, defer_clearance=True)
+        if family in ("System", "Code"):
+            from regular_weights import apply_weights
+            apply_weights(font, family)
         remix(font, LETTERS + ascii_letters)
         assemble(font, family)
         preserve(font, donors(font, ascii_letters))
@@ -129,13 +135,16 @@ def finish_family(path, *, code_maximum=None, balance_fractions=True):
         finish_code_spacing(path, neighbor_trial=bool(code_maximum))
         if code_maximum:
             from release_metadata import stamp_release
-            from code_heavy import extend
+            from code_heavy import heavy_clearance
             from code_optical_size import optical_spacing
 
             with TTFont(path, recalcTimestamp=False) as font:
-                version = font["name"].getDebugName(5).removeprefix("Version ")
+                version = font["name"].getDebugName(5).removeprefix("Version ").split(" Code ")[0]
+                clear_hinting(font)
+                preserve_return(font, italic)
+                add_hinting(font, horizontal=not italic)
                 optical_spacing(font)
-                extend(font, code_maximum)
+                heavy_clearance(font, code_maximum)
                 stamp_release(font, "code", version)
                 font.save(path)
         if balance_fractions:
@@ -172,6 +181,8 @@ def finish_code_spacing(path, *, neighbor_trial=False):
         font["GPOS"].prune_lookups()
         if neighbor_trial:
             lighter_trims(font)
+            from regular_weights import align_code_returns
+            align_code_returns(font)
         balance_contexts(font)
         if neighbor_trial:
             measured_triplets(font)

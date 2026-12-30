@@ -49,6 +49,8 @@ def clearance(gs, slash, rows):
     left, right = project(path)
     bearing = (gs["zero.numr"].width - (raw_outline(gs, "zero.numr").bounds[2]
                                        - raw_outline(gs, "zero.numr").bounds[0])) / 2
+    # Keep enough room for the full range of lighter masters. The
+    # proportional pair cuts are shared by all axis locations.
     goal = bearing * scale
     cuts = {}
     for side, row in enumerate(rows):
@@ -56,7 +58,7 @@ def clearance(gs, slash, rows):
             start, end = project(raw_outline(gs, name))
             distance = gs[slash if side else name].width
             gap = distance + (start - right if side else left - end)
-            cuts[name] = gap - goal
+            cuts[name] = gap - goal, gap - (gs["space"].width / 2 - 2) * scale
     return cuts
 
 
@@ -168,7 +170,8 @@ def fit_fractions(font, family):
     else:
         measures = [clearance(font.getGlyphSet(location=loc), "fraction", rows)
                     for loc in designspace(font)[0]]
-        cuts = {n: otRound(min(m[n] for m in measures)) for n in measures[0]}
+        cuts = {n: otRound(max(min(m[n][0] for m in measures), max(m[n][1] for m in measures)))
+                for n in measures[0]}
         rules = ["feature frac {", *proportional(font, rows, cuts), "} frac;"]
     add_features(font, "\n".join(["languagesystem DFLT dflt;", "languagesystem latn dflt;",
                                   *rules]), variable=code)

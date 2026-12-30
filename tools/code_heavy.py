@@ -12,7 +12,7 @@ from extend_light_weight import extend_store
 WEIGHTS = {600: "SemiBold", 700: "Bold"}
 
 
-def extend(font, maximum=600):
+def extend(font, maximum=600, *, defer_clearance=False):
     font.ensureDecompiled()
     fvar = font["fvar"]
     index, axis = next((i, a) for i, a in enumerate(fvar.axes) if a.axisTag == "wght")
@@ -22,7 +22,7 @@ def extend(font, maximum=600):
     knot = 1 / factor
     # Continue the positive slope, including width and height interactions.
     # The negative half of the normalized axis is unchanged.
-    for variations in [*font["gvar"].variations.values(), font["cvar"].variations]:
+    for variations in [*font["gvar"].variations.values(), font["cvar"].variations if "cvar" in font else []]:
         for variation in list(variations):
             support = variation.axes.get("wght")
             if support and support[1] > 0:
@@ -76,7 +76,8 @@ def extend(font, maximum=600):
             version = record.toUnicode().split(" Optical Trial")[0]
             record.string = f"{version} Code {maximum} trial".encode(record.getEncoding())
 
-    heavy_clearance(font, maximum)
+    if not defer_clearance:
+        heavy_clearance(font, maximum)
 
 
 def heavy_clearance(font, maximum):

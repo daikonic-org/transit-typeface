@@ -113,7 +113,14 @@ def move_bars(native, target, slant):
     result = deepcopy(native)
     indices, top, bottom, room = split_bar(native)
     dy = target - top
-    assert dy < room, (room, dy)
+    # At tall, heavy extremes the bar can reach the return. Translate
+    # the intact crown along the slant to keep the join in order.
+    lift = max(0, dy - room + 1)
+    if lift:
+        for i, (x, y) in enumerate(native.coordinates):
+            if y > top:
+                result.coordinates[i] = otRound(x + slant * lift), y + lift
+    assert dy < room + lift
     for i in indices:
         x, y = native.coordinates[i]
         result.coordinates[i] = otRound(x + slant * dy), y + dy

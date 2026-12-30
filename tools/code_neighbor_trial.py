@@ -200,7 +200,7 @@ def pack_contexts(font):
         wrapper.Format, wrapper.ExtensionLookupType, wrapper.ExtSubTable = 1, 8, result
         yield wrapper
 
-    max_expansion = 12
+    max_expansion = 24
     for lookup in font["GPOS"].table.LookupList.Lookup:
         if lookup.LookupType not in (8, 9) or len(lookup.SubTable) < 20:
             continue
