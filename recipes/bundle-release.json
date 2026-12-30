@@ -1,6 +1,6 @@
 {
-  "version": "1.6.5",
-  "tag": "Transit-1.6.5",
+  "version": "1.6.6",
+  "tag": "Transit-1.6.6",
   "include_proof_site": true,
   "families": [
     "sans",
@@ -9,7 +9,7 @@
   ],
   "typography": {
     "sans": {
-      "version": "1.6.5",
+      "version": "1.6.6",
       "previous": "1.3.8",
       "font": "releases/1.5.12/sans/VF/DaikonicTransitSans-VF.ttf",
       "italic_font": "releases/1.5.12/sans/VF/DaikonicTransitSans-Italic-VF.ttf",
@@ -21,25 +21,25 @@
       "fontra_return": true
     },
     "system": {
-      "version": "1.6.5",
+      "version": "1.6.6",
       "previous": "1.4.8",
       "font": "releases/1.5.12/system/VF/DaikonicTransitSystem-VF.ttf",
       "italic_font": "releases/1.5.12/system/VF/DaikonicTransitSystem-Italic-VF.ttf",
       "expected_static_faces": 90,
       "source_rebuild": {
-        "DaikonicTransitSystem-Italic-VF.ttf": "e833c2d564de5675f5824c57baaa43abdf5dd7f39409f0e8f7a78a45ab5dcbf8",
-        "DaikonicTransitSystem-VF.ttf": "b803c979811d7feb6c886e3a2e5522d5bd5c8ada32e2ea021b4d324f5e8857fc"
+        "DaikonicTransitSystem-Italic-VF.ttf": "9f8eee720adae2fa870bb9b58aac02b19aa2293bb37776ee23510938265fef98",
+        "DaikonicTransitSystem-VF.ttf": "15ad0707b937204a4a6aef61d03f308a410631267f89ca8716c85fec5686f9a8"
       }
     },
     "code": {
-      "version": "1.6.5",
+      "version": "1.6.6",
       "previous": "1.5.10",
       "font": "releases/1.5.12/code/VF/DaikonicTransitCode-VF.ttf",
       "italic_font": "releases/1.5.12/code/VF/DaikonicTransitCode-Italic-VF.ttf",
       "expected_static_faces": 26,
       "source_rebuild": {
-        "DaikonicTransitCode-Italic-VF.ttf": "94708065649f2caebbc98fb56721f682dca98ab43183d9e68bdb89adb959edb7",
-        "DaikonicTransitCode-VF.ttf": "5d3192e72663ee108fb273a696f10471de56c1d3fa6e631d634dde8f2fcf6de4"
+        "DaikonicTransitCode-Italic-VF.ttf": "94896fe13953268eea520de25deb72f7b2e0555d58ea7249f3e2118a8e2e2ea7",
+        "DaikonicTransitCode-VF.ttf": "453ce77132fe13914a685fde2aac09c7f0aad170029a8756bcf162d478f36188"
       },
       "fixed_narrow_grid": true,
       "extended_operators": true,
@@ -55,8 +55,8 @@
     }
   },
   "notes": [
-    "- System and Code now build their letter and numeral weights from Regular. System starts from Sans 400 and Code from Sans 343.",
-    "- System leaves room for heavier strokes by widening the letters\u2019 advances. Code keeps its monospaced grid, with more distinct Medium and SemiBold weights.",
+    "- Corrected weight progression for the single-storey g and italic b and q in System and Code.",
+    "- Fixed Code\u2019s italic i, its texture-healing variants and the existential quantifier. Refined light-weight diagonal joins in k and K.",
     "- The release includes Sans, System and Code in upright and italic, including Code Regular Tall.",
     "- [Interactive proof](https://daikonic-org.github.io/transit-typeface/)"
   ],
