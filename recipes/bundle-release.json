@@ -1,6 +1,6 @@
 {
-  "version": "1.6.4",
-  "tag": "Transit-1.6.4",
+  "version": "1.6.5",
+  "tag": "Transit-1.6.5",
   "include_proof_site": true,
   "families": [
     "sans",
@@ -9,7 +9,7 @@
   ],
   "typography": {
     "sans": {
-      "version": "1.6.4",
+      "version": "1.6.5",
       "previous": "1.3.8",
       "font": "releases/1.5.12/sans/VF/DaikonicTransitSans-VF.ttf",
       "italic_font": "releases/1.5.12/sans/VF/DaikonicTransitSans-Italic-VF.ttf",
@@ -21,25 +21,25 @@
       "fontra_return": true
     },
     "system": {
-      "version": "1.6.4",
+      "version": "1.6.5",
       "previous": "1.4.8",
       "font": "releases/1.5.12/system/VF/DaikonicTransitSystem-VF.ttf",
       "italic_font": "releases/1.5.12/system/VF/DaikonicTransitSystem-Italic-VF.ttf",
       "expected_static_faces": 90,
       "source_rebuild": {
-        "DaikonicTransitSystem-Italic-VF.ttf": "002c2aa24a019206d0cc541a7feee53df4555feded55bf3a95c4eb2254d2da96",
-        "DaikonicTransitSystem-VF.ttf": "60c55cc5bb82efb4235a75699de6fbebcda385c15bdede17a565b255e7c690ba"
+        "DaikonicTransitSystem-Italic-VF.ttf": "e833c2d564de5675f5824c57baaa43abdf5dd7f39409f0e8f7a78a45ab5dcbf8",
+        "DaikonicTransitSystem-VF.ttf": "b803c979811d7feb6c886e3a2e5522d5bd5c8ada32e2ea021b4d324f5e8857fc"
       }
     },
     "code": {
-      "version": "1.6.4",
+      "version": "1.6.5",
       "previous": "1.5.10",
       "font": "releases/1.5.12/code/VF/DaikonicTransitCode-VF.ttf",
       "italic_font": "releases/1.5.12/code/VF/DaikonicTransitCode-Italic-VF.ttf",
       "expected_static_faces": 26,
       "source_rebuild": {
-        "DaikonicTransitCode-Italic-VF.ttf": "a8744356e7c05e22b5dc6f0b28d2b58d33dacc9cc54d6fde75ef6a304a0b2c2b",
-        "DaikonicTransitCode-VF.ttf": "361b720d596b725fc6acbd96346cd91bcc528e23a21ef70e0cbf1a509babdb95"
+        "DaikonicTransitCode-Italic-VF.ttf": "94708065649f2caebbc98fb56721f682dca98ab43183d9e68bdb89adb959edb7",
+        "DaikonicTransitCode-VF.ttf": "5d3192e72663ee108fb273a696f10471de56c1d3fa6e631d634dde8f2fcf6de4"
       },
       "fixed_narrow_grid": true,
       "extended_operators": true,
@@ -55,9 +55,9 @@
     }
   },
   "notes": [
-    "- Code uses larger numerals for typed fractions, with the same stroke weight and even spacing between digits and the slash. Unicode fractions still fit one cell.",
-    "- In Sans and System, typed fractions with `frac` enabled match their Unicode equivalents. All three families balance the fraction stroke against the full-size numerals.",
-    "- All three families support both the micro sign (\u00b5) and Greek small mu (\u03bc).",
+    "- System and Code now build their letter and numeral weights from Regular. System starts from Sans 400 and Code from Sans 343.",
+    "- System leaves room for heavier strokes by widening the letters\u2019 advances. Code keeps its monospaced grid, with more distinct Medium and SemiBold weights.",
+    "- The release includes Sans, System and Code in upright and italic, including Code Regular Tall.",
     "- [Interactive proof](https://daikonic-org.github.io/transit-typeface/)"
   ],
   "downstream_fontra_return": true,
