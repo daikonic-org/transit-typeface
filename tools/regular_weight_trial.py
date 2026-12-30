@@ -18,27 +18,28 @@ from sans_aperture import apertures_for
 from sans_baseline_trial import clear_hints
 from sans_complete_rebuild import geometry_exclusions, miniature_scales
 from sans_direct_weight import direct_points, straight_runs
-from terminal_preservation import cuts, inward
+from terminal_preservation import cuts, inward, repair
 from specimens import ROOT
 
 STYLES = {250: "ExtraLight", 300: "Light", 350: "Book", 400: "Regular",
           500: "Medium", 600: "SemiBold"}
 
 
-def baseline(directory, family):
+def baseline(directory, family, system_anchor=None):
     # Code Regular already has the required Sans donor and custom constructions.
     recipe = json.loads((ROOT / "recipes/code-rebuild.json").read_text())
-    anchor = recipe["alphabet_review"]["weights"]["400"]
+    anchor = system_anchor or recipe["alphabet_review"]["weights"]["400"]
     source = "Sans" if family == "System" else family
     font = TTFont(directory / f"DaikonicTransit{source}DonorReview-VF.ttf", recalcTimestamp=False)
     weight = 400
     if family == "System":
         # Include the exact donor in the System builder's master grid.
-        item = deepcopy(font["fvar"].instances[0])
-        item.coordinates["wght"] = anchor
-        item.subfamilyNameID = font["name"].addName("Trial anchor")
-        item.postscriptNameID = 0xffff
-        font["fvar"].instances.append(item)
+        if not any(i.coordinates["wght"] == anchor for i in font["fvar"].instances):
+            item = deepcopy(font["fvar"].instances[0])
+            item.coordinates["wght"] = anchor
+            item.subfamilyNameID = font["name"].addName("Trial anchor")
+            item.postscriptNameID = 0xffff
+            font["fvar"].instances.append(item)
         font, _, _ = build(font)
         weight = anchor
         assert any(i.coordinates["wght"] == weight for i in font["fvar"].instances)
@@ -68,10 +69,17 @@ def protect_joins(base, points, change):
             for i in inside:
                 put(i, new[a] + axis * ((old[i] - old[a]) / (old[b] - old[a])).real)
     for sides in cuts(base):
-        if not inward(base.coordinates, sides):
-            continue
         (a, _, _), (b, _, _) = sides
         edge = old[b] - old[a]
+        sign = inward(base.coordinates, sides)
+        if not sign:
+            # A handle can already overshoot the cut in the donor. Use the
+            # two return endpoints if they agree on the ink side.
+            depths = [(edge.conjugate() * (old[end] - old[tip])).imag
+                      for tip, _, end in sides]
+            if depths[0] * depths[1] <= 0:
+                continue
+            sign = 1 if depths[0] > 0 else -1
         # A return shorter than the offset can fold back over the terminal.
         for tip, controls, end in sides:
             if abs(old[end] - old[tip]) > abs(change):
@@ -80,6 +88,7 @@ def protect_joins(base, points, change):
             shift += edge * (((new[end] - old[end]) - shift) / edge).real
             for i in (tip, *controls, end):
                 put(i, old[i] + shift)
+        repair(points, sides, sign)
 
 
 def alphabet(font):
@@ -89,8 +98,8 @@ def alphabet(font):
             for c in ascii_letters + digits}
 
 
-def trial(directory, output, family):
-    font = baseline(directory, family)
+def trial(directory, output, family, system_anchor=None):
+    font = baseline(directory, family, system_anchor)
     recipe = json.loads((ROOT / "recipes/weights.json").read_text())
     settings = recipe["defaults"]
     upm = font["head"].unitsPerEm
@@ -143,7 +152,10 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("donors", type=Path)
     parser.add_argument("output", type=Path)
+    parser.add_argument("--system-anchor", type=int, choices=range(300, 601), metavar="WEIGHT",
+                        help="Sans donor for System Regular (defaults to Code's donor)")
+    parser.add_argument("--family", choices=("Code", "System"))
     args = parser.parse_args()
     args.output.mkdir(parents=True, exist_ok=True)
-    for family in ("Code", "System"):
-        trial(args.donors, args.output, family)
+    for family in ([args.family] if args.family else ("Code", "System")):
+        trial(args.donors, args.output, family, args.system_anchor)
