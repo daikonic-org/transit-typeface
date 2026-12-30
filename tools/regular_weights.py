@@ -58,7 +58,7 @@ def apply_weights(font, family):
             base = anchors[i]
             change = changes[j]
             points = direct_points(base, change, settings["horizontal_growth_ratio"],
-                                   settings["miter_limit"], 0, apertures=tips[i],
+                                   settings["miter_limit"], 0, regular_runs=runs, apertures=tips[i],
                                    x_height=locations[j].get("XHGT", font["OS/2"].sxHeight))
             protect_joins(base, points, change, runs=runs)
             if family == "Code":

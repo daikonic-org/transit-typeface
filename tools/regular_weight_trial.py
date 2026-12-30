@@ -122,10 +122,12 @@ def trial(directory, output, family, system_anchor=None):
     reference = alphabet(font)
     for weight, change in changes.items():
         for name, (base, scale, apertures) in sources.items():
+            runs = list(straight_runs(base, [complex(*p) for p in base.coordinates]))
             glyf[name].coordinates = direct_points(
                 base, change * scale, settings["horizontal_growth_ratio"],
-                settings["miter_limit"], 0, apertures=apertures, x_height=font["OS/2"].sxHeight)
-            protect_joins(base, glyf[name].coordinates, change * scale)
+                settings["miter_limit"], 0, regular_runs=runs,
+                apertures=apertures, x_height=font["OS/2"].sxHeight)
+            protect_joins(base, glyf[name].coordinates, change * scale, runs=runs)
         for name in font.getGlyphOrder():
             glyph = glyf[name]
             if glyph.numberOfContours:

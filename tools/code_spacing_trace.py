@@ -122,7 +122,8 @@ def review_ids(source, italic):
             ("d9c99506372f1cce9910741b7cfb793943af72a3fd8cf3548774d87e02cfaf3c",
              "1bfd6e4c615d9d0f67bf03435e66855f0ddc85b999ba91d34891fc555bf3653c"),
             ("f511057e92e6b4abe764c5417746c1c1cd6e85dfd05716f1c906cc141ab28bd9",
-             "4e292b47f7f99e707c7786d29def87a60af8731a8494ca99699e1bc951b2e77a"),
+             "4e292b47f7f99e707c7786d29def87a60af8731a8494ca99699e1bc951b2e77a",
+             "5026132d42f88d5660c8254667755e8887522f8c1583eb1ce3948ff2e2beac60"),
         )[italic]
     ), "Recheck lookup labels against this build before tracing"
     return {

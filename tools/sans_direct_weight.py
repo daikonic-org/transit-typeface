@@ -6,6 +6,7 @@ from math import sqrt
 from statistics import median
 
 from fontTools.misc.roundTools import otRound
+from fontTools.pens.areaPen import AreaPen
 from fontTools.ttLib.tables._g_l_y_f import GlyphCoordinates
 
 from sans_aperture import preserve_apertures
@@ -388,13 +389,22 @@ def keep_crossbar_height(glyph, points, height):
         start = end + 1
 
 
-def direct_points(glyph, change, ratio, miter, x_shift, *, apertures=(), contour_gaps=True, x_height=None):
+def direct_points(glyph, change, ratio, miter, x_shift, *, apertures=(), contour_gaps=True, x_height=None,
+                  regular_runs=None):
     """Move each point using only its contour's adjacent directions."""
     if not change:
         if not x_shift:
             return glyph.coordinates
         return GlyphCoordinates((otRound(x + x_shift), y) for x, y in glyph.coordinates)
     x_offset = change / 2
+    if regular_runs is not None:
+        # Reflected and redrawn donors can reverse the entire outline.
+        # Flip only the offset normal. Counters already run opposite to
+        # the outside, and aperture preservation needs the original change.
+        pen = AreaPen(None)
+        glyph.draw(pen, None)
+        if pen.value > 0:
+            x_offset = -x_offset
     result = []
     start = 0
     for end in glyph.endPtsOfContours:
@@ -420,6 +430,11 @@ def direct_points(glyph, change, ratio, miter, x_shift, *, apertures=(), contour
         low, high = center - height / 2, center + height / 2
     scale_y = (high - low) / (new_high - new_low) if new_high > new_low else 0
     result = [complex(p.real + x_shift, low + (p.imag - new_low) * scale_y) for p in result]
+    if regular_runs and change < 0:
+        # A thinning branch can cross its neighbor. Keep a grid step
+        # either side of the join before local repair resets the full gap.
+        from scaled_junctions import preserve_order
+        preserve_order(result, regular_runs)
     keep_junctions(glyph, result, abs(change) * miter)
     if contour_gaps:
         keep_contour_gaps(glyph, result)

@@ -152,6 +152,8 @@ def finish_family(path, *, code_maximum=None, balance_fractions=True):
             with TTFont(path, recalcTimestamp=False) as font:
                 fit_fractions(font, family)
                 font.save(path)
+    from check_weight_direction import check as check_weight_direction
+    check_weight_direction(path)
     print("Finished", path, flush=True)
 
 
